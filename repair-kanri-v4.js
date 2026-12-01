@@ -19,12 +19,15 @@ var RESULTS = [['直った','◎ 直った','ok'], ['軽くなった','△ 軽�
 var RANK = ['S　新品同様','A　ほぼキレイ','B　使用感あり','C　傷や汚れ多め','D　かなり傷んでいる','E　ジャンク'];
 var MAT = ['ヌメ革','レザー','エナメル','金具','コバ','内装','エキゾチック','起毛','生地・ナイロン','プリント'];
 var STAGE = {'検討中':0,'購入済':0,'仕入済':1,'未割当':2,'作業中':3,'保留':3,'要検品':4,'出品中':5,'査定中':5,'返送待ち':5,'売却済':6,'取消':-1};
-var LABEL = {'検討中':'仕入れ検討','購入済':'届く前','仕入済':'届いた','未割当':'リペア待ち','作業中':'リペア中',
-  '要検品':'確認待ち','出品中':'販売中','査定中':'査定に出した','返送待ち':'返してもらう','売却済':'売れた','保留':'保留','取消':'取消'};
-var TONE = {'購入済':'gray','仕入済':'blue','未割当':'plum','作業中':'amber','要検品':'blue','出品中':'green','査定中':'green',
+var LABEL = {'検討中':'届いた','購入済':'届いた','仕入済':'届いた','未割当':'リペア待ち','作業中':'リペア中',
+  '要検品':'確認待ち','出品中':'販売中','査定中':'販売中','返送待ち':'販売中','売却済':'売れた','保留':'保留','取消':'取消'};
+var TONE = {'購入済':'blue','仕入済':'blue','未割当':'plum','作業中':'amber','要検品':'blue','出品中':'green','査定中':'green',
   '返送待ち':'amber','売却済':'ink','保留':'gray','取消':'gray'};
-var FLOW = ['購入済','仕入済','未割当','作業中','要検品','出品中','売却済'];
-var FLOW_LB = ['買った','届いた','リペア待ち','リペア','確認','販売','売れた'];
+/* 画面に出す段階は5つ。シートの状態はそのまま使い、この5つに当てはめて見せる */
+var FLOW_LB = ['届いた','リペア中','確認','販売','売れた'];
+var FLOW_OF = {'検討中':0,'購入済':0,'仕入済':0,'未割当':0,'作業中':1,'保留':1,'要検品':2,'出品中':3,'査定中':3,'返送待ち':3,'売却済':4};
+var CHANNELS = [['メルカリ','メルカリに出品中'],['ヤフオク','ヤフオクに出品中'],['買取業者','買取業者にある'],['その他','その他で販売中']];
+function channelOf(it) { var c = CHANNELS.filter(function (x) { return x[1] === it.所在; })[0]; return c ? c[0] : ''; }
 
 /* ========== 状態 ========== */
 var S = {
@@ -152,6 +155,7 @@ function load(silent) {
     S.stats = d.stats || {}; S.requests = d.requests || []; S.today = d.today;
     S.role = d.role; S.job = d.job; S.canMoney = !!d.canMoney; S.admin = d.role === '管理者'; S.known = !!d.known;
     S.canDelete = !!d.canDelete; S.deleted = d.deleted || [];
+    S.canCheck = !!d.canCheck; S.checkers = d.checkers || ['はち', 'ほーりー'];
     if (S.cur) S.cur = S.items.filter(function (x) { return x.ID === S.cur.ID; })[0] || S.cur;
     if (!S.me || !S.known) { S.view = 'who'; }
     render();
@@ -385,16 +389,15 @@ function tasks() {
   add('over', 'red', '期限すぎ', over, over.slice(0, 2).map(function (x) { return x.ID + ' ' + (x.型 || x.商品名); }).join('、'));
   var cont = it.filter(function (x) { return handoff(x); });
   if (canRepair()) add('cont', 'amber', '続きの仕事', cont, '途中まで終わった仕事。先に受けた人が続きをやる');
-  if (S.admin) add('insp', 'blue', '仕上がりの確認待ち', it.filter(function (x) { return x.ステータス === '要検品'; }), 'OKか、やり直しかを決める');
+  if (S.canCheck) add('insp', 'blue', '仕上がりの確認待ち', it.filter(function (x) { return x.ステータス === '要検品'; }), 'OKか、やり直しかを決める');
   if (canRepair()) {
     add('mine', 'amber', '自分のリペア中', it.filter(function (x) { return x.ステータス === '作業中' && isMine(x) && !handoff(x); }), '直したあとの写真と、直したところを入れる');
     add('pool', 'plum', '受けられる仕事', it.filter(function (x) { return x.ステータス === '未割当' && (!x.リペア担当 || isMine(x)); }), '「この仕事を受ける」で自分の仕事になる');
   }
   if (canBuy()) {
-    add('coming', 'gray', '届く前', it.filter(function (x) { return x.ステータス === '購入済'; }), '届いたら「届いた」を押す');
-    add('nophoto', 'green', '届いたのに写真がまだ', it.filter(function (x) { return x.ステータス === '仕入済'; }), '直す前の写真と、直すところの丸');
+    add('nophoto', 'green', '届いたのに写真がまだ', it.filter(function (x) { return x.ステータス === '仕入済' || x.ステータス === '購入済'; }), '直す前の写真と、直すところの丸');
   }
-  if (S.canMoney) add('selling', 'green', '販売中・査定中', it.filter(function (x) { return stageOf(x.ステータス) === 5; }), '売れたら「売れた」を押す');
+  if (S.canMoney) add('selling', 'green', '販売中', it.filter(function (x) { return stageOf(x.ステータス) === 5; }), '売れたら「売れた」を押して売値を入れる');
   return T;
 }
 function filterItems(key) {
@@ -407,7 +410,9 @@ function filterItems(key) {
     mine: function (x) { return x.ステータス === '作業中' && isMine(x) && !handoff(x); },
     pool: function (x) { return x.ステータス === '未割当' && (!x.リペア担当 || isMine(x)); },
     coming: function (x) { return x.ステータス === '購入済'; },
-    nophoto: function (x) { return x.ステータス === '仕入済'; },
+    nophoto: function (x) { return x.ステータス === '仕入済' || x.ステータス === '購入済'; },
+    arrived: function (x) { return FLOW_OF[x.ステータス] === 0; },
+    s_要検品: function (x) { return x.ステータス === '要検品'; },
     selling: function (x) { return stageOf(x.ステータス) === 5; },
     s_未割当: function (x) { return x.ステータス === '未割当'; },
     s_作業中: function (x) { return x.ステータス === '作業中'; },
@@ -453,13 +458,13 @@ function renderHome() {
 }
 
 /* ---------- 一覧 ---------- */
-var CHIPS = [['all', 'すべて'], ['coming', '届く前'], ['nophoto', '届いた'], ['s_未割当', 'リペア待ち'], ['s_作業中', 'リペア中'], ['cont', '続き'], ['insp', '確認待ち'], ['selling', '販売中'], ['s_売却済', '売れた'], ['over', '期限すぎ']];
+var CHIPS = [['all', 'すべて'], ['arrived', '届いた'], ['s_作業中', 'リペア中'], ['s_要検品', '確認'], ['selling', '販売'], ['s_売却済', '売れた'], ['cont', '続き'], ['over', '期限すぎ']];
 function renderList() {
   topBar('一覧', false, meBtn());
   navBar('list');
   var items = filterItems(S.filter);
   var h = '<label class="rk-search">' + ico('search', 20) + '<input data-in="q" placeholder="ブランド・モデル・IDで探す" value="' + esc(S.q) + '" aria-label="探す"></label>';
-  h += '<div class="rk-chips">' + CHIPS.filter(function (c) { return S.canMoney || ['selling', 's_売却済', 'coming'].indexOf(c[0]) < 0; }).map(function (c) {
+  h += '<div class="rk-chips">' + CHIPS.filter(function (c) { return S.canMoney || ['selling', 's_売却済'].indexOf(c[0]) < 0; }).map(function (c) {
     var n = filterItems(c[0]).length;
     return '<button class="rk-chip' + (S.filter === c[0] ? ' on' : '') + '" data-act="chip" data-v="' + c[0] + '">' + c[1] + ' ' + n + '</button>';
   }).join('') + '</div>';
@@ -469,11 +474,10 @@ function renderList() {
 function primaryAction(x) {
   var st = x.ステータス, ho = handoff(x);
   if (ho && canRepair()) return ['takeOver', ho.by === S.me ? '続きをやる' : '続きを受ける', 'a'];
-  if (st === '購入済' && canBuy()) return ['arrived', '届いた', 'p'];
-  if (st === '仕入済' && canBuy()) return ['open', '写真を撮る', 'p'];
+  if ((st === '購入済' || st === '仕入済') && canBuy()) return ['open', '写真を撮る', 'p'];
   if (st === '未割当' && canRepair() && (!x.リペア担当 || isMine(x))) return ['claim', 'この仕事を受ける', 'p'];
   if (st === '作業中' && isMine(x)) return ['open', '作業を記録する', 'a'];
-  if (st === '要検品' && S.admin) return ['open', '仕上がりを確認する', 'p'];
+  if (st === '要検品' && S.canCheck) return ['open', '仕上がりを確認する', 'p'];
   if (stageOf(st) === 5 && S.canMoney) return ['sold', '売れた', 'g'];
   return null;
 }
@@ -486,6 +490,7 @@ function itemCard(x) {
   if (S.canMoney && x.ステータス === '売却済') money = '売値 ' + yen(x.売却額) + '・利益 ' + yen(x.利益);
   else if (S.canMoney) money = '仕入れ ' + yen(x.仕入値) + (n0(x.想定売値) ? '・予想利益 ' + yen(n0(x.想定売値) - n0(x.仕入値) - n0(x.材料費)) : '');
   if (x.リペア担当 && stageOf(x.ステータス) >= 2) money += (money ? '・' : '') + '担当 ' + esc(x.リペア担当);
+  if (stageOf(x.ステータス) === 5 && channelOf(x)) money += (money ? '・' : '') + '販売 ' + esc(channelOf(x) === '買取業者' && x.査定先 ? x.査定先 : channelOf(x));
   var warn = '';
   if (overdue(x)) warn = '期限すぎ（' + x.期限日 + '）';
   else if (x.期限日 && x.ステータス === '作業中') { var d = dayDiff(S.today, x.期限日); if (d !== null && d <= 2) warn = '期限まであと' + d + '日'; }
@@ -500,9 +505,8 @@ function itemCard(x) {
 
 /* ---------- 商品画面 ---------- */
 function stepsBar(it) {
-  var st = stageOf(it.ステータス), idx = FLOW.indexOf(it.ステータス);
-  if (idx < 0) idx = st === 5 ? 5 : st;
-  return '<ol class="rk-steps">' + FLOW.map(function (f, i) {
+  var idx = FLOW_OF[it.ステータス]; if (idx === undefined) idx = 0;
+  return '<ol class="rk-steps">' + FLOW_LB.map(function (f, i) {
     return '<li class="' + (i < idx ? 'done' : (i === idx ? 'now' : '')) + '">' + FLOW_LB[i] + '</li>';
   }).join('') + '</ol>';
 }
@@ -545,12 +549,7 @@ function itemPanel(it) {
     return { html: h, bar: bar };
   }
 
-  if (st === '購入済') {
-    h += head('次にやること', '届くのを待つ', '届いたら「届いた」を押します。仕入れの内容はここで直せます。');
-    h += buyFields(it);
-    var need = needFor(it, ['仕入値', '仕入先', '仕入日']);
-    bar = needLine(need) + '<button class="rk-btn p big w" data-act="arrived" data-v="' + esc(it.ID) + '"' + (need.length ? ' disabled' : '') + '>届いた</button>';
-  } else if (st === '仕入済') {
+  if (st === '購入済' || st === '仕入済') {
     var nb = filledCount(it.写真前, slots), marks = marksOf(it);
     h += head('次にやること ①', '直す前の写真を' + slots.length + '枚', 'まとめて選ぶと、撮った順に枠へ入ります。');
     h += '<div class="rk-card">' + slotGrid(it, 'B') + '<div class="rk-two"><button class="rk-btn o" style="flex:1" data-act="shootOne" data-v="B">' + ico('cam', 18) + '撮る</button><button class="rk-btn p" style="flex:1" data-act="pickMany" data-v="B">まとめて選ぶ</button></div>'
@@ -591,15 +590,25 @@ function itemPanel(it) {
     h += head('確認待ち', esc(it.リペア担当 || '') + 'さんの仕上がり', 'ビフォーアフターと直したところを見て決めます。');
     h += '<div class="rk-card">' + fixSummary(it) + (it.まとめ文 ? '<div class="rk-sum"><b>まとめ</b><div>' + esc(it.まとめ文) + '</div></div>' : '') + '</div>';
     h += '<button class="rk-btn o w" data-act="openCompare">ビフォーアフターを見る</button>';
-    if (S.admin) bar = '<div class="two"><button class="rk-btn d" data-act="openReject">やり直してもらう</button><button class="rk-btn g" data-act="pass" data-v="' + esc(it.ID) + '">これでOK</button></div>';
+    if (S.canCheck) {
+      if (!S.checker) S.checker = S.checkers.indexOf(S.me) >= 0 ? S.me : S.checkers[0];
+      h += '<div class="rk-card"><div class="rk-f"><span>確認した人</span><div class="rk-chips">' + S.checkers.map(function (n) {
+        return '<button class="rk-chip' + (S.checker === n ? ' on' : '') + '" data-act="pickChecker" data-v="' + esc(n) + '">' + esc(n) + '</button>';
+      }).join('') + '</div></div></div>';
+      bar = '<div class="two"><button class="rk-btn d" data-act="openReject">やり直してもらう</button><button class="rk-btn g" data-act="pass" data-v="' + esc(it.ID) + '">これでOK（販売へ）</button></div>';
+    }
   } else if (stageOf(st) === 5) {
-    h += head(lb(st), st === '査定中' ? '査定の返事を待つ' : (st === '返送待ち' ? '戻ってくるのを待つ' : '売れるのを待つ'), '');
+    var ch = channelOf(it);
+    h += head('販売', ch ? (ch === '買取業者' && it.査定先 ? it.査定先 + 'に出している' : ch + 'で販売中') : 'どこで販売するかを選ぶ', '売れたら「売れた」を押して、売値を入れます。');
+    if (S.canMoney) {
+      h += '<div class="rk-card"><div class="rk-f"><span>どこで販売？</span><div class="rk-pair">' + CHANNELS.map(function (c) {
+        return '<button class="rk-pill' + (ch === c[0] ? ' on' : '') + '" data-act="setChannel" data-v="' + esc(c[0]) + '">' + esc(c[0]) + '</button>';
+      }).join('') + '</div></div>'
+        + (ch === '買取業者' ? '<div class="rk-two"><label class="rk-f"><span>どの業者？</span><select data-field="査定先">' + opts([''].concat(S.masters.売却先 || []), it.査定先) + '</select></label><label class="rk-f"><span>言われた金額（円）</span><input inputmode="numeric" data-field="査定額" value="' + esc(toN(it.査定額)) + '"></label></div>' : '')
+        + '<label class="rk-f"><span>予想売り値（円）</span><input inputmode="numeric" data-field="想定売値" value="' + esc(toN(it.想定売値)) + '"></label></div>';
+    }
     if (it.まとめ文) h += '<div class="rk-sum"><b>直したところ（出品・説明に使える文）</b><textarea readonly>' + esc(it.まとめ文) + '</textarea><button class="rk-btn o" data-act="copySum">コピーする</button></div>';
     if (S.canMoney) {
-      h += '<div class="rk-card"><div class="rk-two"><label class="rk-f"><span>仕入れ値</span><input inputmode="numeric" data-field="仕入値" value="' + esc(toN(it.仕入値)) + '"></label><label class="rk-f"><span>予想売り値</span><input inputmode="numeric" data-field="想定売値" value="' + esc(toN(it.想定売値)) + '"></label></div>'
-        + '<div class="rk-two"><label class="rk-f"><span>査定に出した先</span><select data-field="査定先">' + opts([''].concat(S.masters.売却先 || []), it.査定先) + '</select></label><label class="rk-f"><span>言われた金額</span><input inputmode="numeric" data-field="査定額" value="' + esc(toN(it.査定額)) + '"></label></div>'
-        + '<div class="rk-two">' + (st !== '査定中' ? '<button class="rk-btn" style="flex:1" data-act="setStatus" data-v="査定中">査定に出した</button>' : '<button class="rk-btn" style="flex:1" data-act="setStatus" data-v="返送待ち">安いので返してもらう</button>')
-        + (st !== '出品中' ? '<button class="rk-btn" style="flex:1" data-act="setStatus" data-v="出品中">販売中に戻す</button>' : '') + '</div></div>';
       h += similarBox(it);
       bar = '<button class="rk-btn g big w" data-act="sold" data-v="' + esc(it.ID) + '">売れた</button>';
     }
@@ -748,13 +757,13 @@ function renderNew() {
     + '<div class="rk-f"><span>モデル</span><button class="rk-btn w" style="justify-content:space-between" data-act="openModel" data-v="draft"><span>' + esc(d.型 || '選ぶ（文字を打って探せます）') + '</span>' + ico('search', 18) + '</button></div>'
     + '<label class="rk-f"><span>商品の状態</span><select data-draft="状態ランク">' + opts([''].concat(RANK), d.状態ランク) + '</select></label></div>';
   h += '<div class="rk-card"><div class="rk-two"><label class="rk-f"><span>仕入れ値（円）</span><input inputmode="numeric" data-draft="仕入値" value="' + esc(d.仕入値) + '"></label><label class="rk-f"><span>予想売り値（円）</span><input inputmode="numeric" data-draft="想定売値" value="' + esc(d.想定売値) + '"></label></div>'
-    + '<div class="rk-two"><label class="rk-f"><span>仕入先</span><select data-draft="仕入先">' + opts([''].concat(S.masters.仕入先 || []), d.仕入先) + '</select></label><label class="rk-f"><span>買った日</span><input type="date" data-draft="仕入日" value="' + esc(d.仕入日) + '"></label></div>'
+    + '<div class="rk-two"><label class="rk-f"><span>仕入先</span><select data-draft="仕入先">' + opts([''].concat(S.masters.仕入先 || []), d.仕入先) + '</select></label><label class="rk-f"><span>仕入れた日</span><input type="date" data-draft="仕入日" value="' + esc(d.仕入日) + '"></label></div>'
     + '<div class="rk-two"><label class="rk-f"><span>仕入れた人</span><select data-draft="仕入れ担当">' + opts(S.masters.仕入れる人 || [], d.仕入れ担当) + '</select></label><label class="rk-f"><span>だれのお金？</span><select data-draft="資金">' + opts(FUNDERS, d.資金) + '</select></label></div></div>';
   if (window.RK_IMPORT) h += '<button class="rk-btn o w" data-act="openImport">エコオクの落札から入れる</button>';
   $('#rk-main').innerHTML = h;
   var need = [];
   if (!d.ブランド) need.push('ブランド'); if (!d.型) need.push('モデル'); if (toN(d.仕入値) === '') need.push('仕入れ値'); if (!d.仕入先) need.push('仕入先');
-  $('#rk-bottom').innerHTML = '<div class="rk-bar">' + needLine(need) + '<button class="rk-btn p big w" data-act="createItem"' + (need.length ? ' disabled' : '') + '>登録する（届く前）</button></div>';
+  $('#rk-bottom').innerHTML = '<div class="rk-bar">' + needLine(need) + '<button class="rk-btn p big w" data-act="createItem"' + (need.length ? ' disabled' : '') + '>登録する（届いた）</button></div>';
 }
 
 /* ---------- 月のまとめ ---------- */
@@ -958,7 +967,7 @@ function modelList(cand) {
 /* --- 売れた --- */
 function ovSold(o) {
   var it = S.cur, d = o.d;
-  var sellers = (S.masters.売却先 || []).slice(0, 5);
+  var sellers = ['メルカリ', 'ヤフオク'].concat((S.masters.売却先 || []).filter(function (s) { return s !== 'メルカリ' && s !== 'ヤフオク'; })).slice(0, 6);
   var x = {}; Object.keys(it).forEach(function (k) { x[k] = it[k]; });
   Object.keys(d).forEach(function (k) { x[k] = d[k]; });
   var sh = shares(x);
@@ -1279,7 +1288,12 @@ var H = {
   claim: function (d) { act('claimItem', d.v, [], '受けました。期限を確認してください'); },
   takeOver: function (d) { act('takeOver', d.v, [], '続きを受けました'); },
   toInspect: function (d) { busy(true, '送信中'); save({ ID: d.v, ステータス: '要検品' }, function () { busy(false); toast('確認待ちにしました'); }); },
-  pass: function (d) { act('inspectPass', d.v, [], 'OKにしました。販売中です'); },
+  pass: function (d) { act('inspectPass', d.v, [S.checker || S.me], 'OKにしました。次は販売です'); },
+  pickChecker: function (d) { S.checker = d.v; S._keepScroll = window.scrollY; render(); },
+  setChannel: function (d) {
+    var c = CHANNELS.filter(function (x) { return x[0] === d.v; })[0]; if (!c) return;
+    busy(true); save({ ID: S.cur.ID, 所在: c[1], ステータス: '出品中' }, function () { busy(false); });
+  },
   setStatus: function (d) { busy(true); save({ ID: S.cur.ID, ステータス: d.v }, function () { busy(false); }); },
   slot: function (d) {
     var it = S.cur, L = d.g === 'B' ? it.写真前 : it.写真後;
@@ -1364,7 +1378,7 @@ var H = {
   draftBrand: function (d) { S.draft.ブランド = d.v; S.draft.型 = ''; render(); },
   createItem: function () {
     var d = S.draft, t = typeOf(d.ブランド, d.型);
-    var data = { ステータス: '購入済', 所在: '発送中', ブランド: d.ブランド, 型: d.型, 商品名: d.型, 素材: t ? t.素材 : '', 状態ランク: d.状態ランク,
+    var data = { ステータス: '仕入済', 所在: '自分の手元', ブランド: d.ブランド, 型: d.型, 商品名: d.型, 素材: t ? t.素材 : '', 状態ランク: d.状態ランク,
       仕入値: toN(d.仕入値), 想定売値: toN(d.想定売値), 仕入先: d.仕入先, 仕入日: d.仕入日, 仕入れ担当: d.仕入れ担当, 資金: d.資金, 登録日: S.today };
     busy(true, '登録中');
     call('saveItem', [data, S.me], function (it) {
@@ -1373,7 +1387,10 @@ var H = {
   },
   sold: function (d) {
     var it = findItem(d.v); S.cur = it;
-    openOv({ type: 'sold', d: { 売却先: it.売却先 || '', 売却額: toN(it.売却額), 手数料: toN(it.手数料), 送料: toN(it.送料), 売却日: it.売却日 || S.today } });
+    var ch = channelOf(it), to = it.売却先 || (ch === '買取業者' ? (it.査定先 || '') : (ch === 'メルカリ' || ch === 'ヤフオク' ? ch : ''));
+    var fee = toN(it.手数料);
+    openOv({ type: 'sold', d: { 売却先: to, 売却額: toN(it.売却額) !== '' ? toN(it.売却額) : (ch === '買取業者' ? toN(it.査定額) : ''), 手数料: fee, 送料: toN(it.送料), 売却日: it.売却日 || S.today } });
+    if (to) H.soldTo({ v: to });
   },
   soldTo: function (d) {
     var o = S.ov.d; o.売却先 = d.v;
