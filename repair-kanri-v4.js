@@ -122,6 +122,7 @@ function store(k, v) { try { if (v === undefined) return localStorage.getItem(k)
 /* ========== 通信 ==========
    読む処理：GET（JSONP）→ だめなら POST
    書く処理：POST だけ。送信ごとに番号（rid）を付けるので、同じ送信が2回届いても1回しか処理されない */
+function myTk() { return (S.me && store('tk_' + S.me)) || ''; }
 var READS = { getAll: 1, getItem: 1, getHistory: 1, findSimilar: 1, monthReport: 1 };
 function call(fn, args, ok, ng) {
   ok = ok || function () {};
@@ -133,7 +134,7 @@ function call(fn, args, ok, ng) {
   function bad(e) { if (done) return; done = true; ng(e); }
 
   function viaPost(tries) {
-    fetch(API_URL, { method: 'POST', body: JSON.stringify({ fn: fn, args: args || [], rid: rid }) })
+    fetch(API_URL, { method: 'POST', body: JSON.stringify({ fn: fn, args: args || [], rid: rid, tk: myTk() }) })
       .then(function (r) { return r.json(); })
       .then(function (j) { if (j && j.ok) good(j.data); else bad(new Error((j && j.error) || '処理に失敗')); })
       .catch(function () {
@@ -148,7 +149,7 @@ function call(fn, args, ok, ng) {
     var t = setTimeout(function () { clean(); if (fallback) viaPost(1); else bad(new Error('サーバーからの返事がない')); }, 25000);
     function clean() { clearTimeout(t); try { delete window[cb]; } catch (x) { window[cb] = undefined; } if (el.parentNode) el.parentNode.removeChild(el); }
     window[cb] = function (res) { clean(); if (res && res.ok) good(res.data); else bad(new Error((res && res.error) || '処理に失敗')); };
-    el.src = API_URL + '?fn=' + encodeURIComponent(fn) + '&cb=' + cb + '&rid=' + rid + '&args=' + encodeURIComponent(JSON.stringify(args || []));
+    el.src = API_URL + '?fn=' + encodeURIComponent(fn) + '&cb=' + cb + '&rid=' + rid + '&tk=' + encodeURIComponent(myTk()) + '&args=' + encodeURIComponent(JSON.stringify(args || []));
     el.onerror = function () { clean(); if (fallback) viaPost(1); else bad(new Error('サーバーに繋がらなかった')); };
     document.head.appendChild(el);
   }
@@ -168,9 +169,11 @@ function load(silent) {
   if (!silent) busy(true, '読み込み中');
   call('getAll', [S.me], function (d) {
     busy(false);
+    if (d.needPin) { S.masters = d.masters || S.masters || {}; S.known = !!d.known; S.today = d.today; S.items = []; S.report = null; $('#rk-gate').innerHTML = pinScreen(d.hasPin); return; }
+    S.owner = !!d.owner; S.report = null;
     S.items = d.items || []; S.masters = d.masters || {}; S.types = d.types || []; S.config = d.config || {};
     S.stats = d.stats || {}; S.requests = d.requests || []; S.today = d.today;
-    S.role = d.role; S.job = d.job; S.canMoney = !!d.canMoney; S.admin = d.role === '管理者'; S.known = !!d.known;
+    S.role = d.role; S.job = d.job; S.canMoney = !!d.canMoney; S.admin = d.role === '管理者' && !!d.owner; S.known = !!d.known;
     S.canDelete = !!d.canDelete; S.deleted = d.deleted || [];
     S.canCheck = !!d.canCheck; S.checkers = d.checkers || ['はち', 'ほーりー'];
     if (S.cur) S.cur = S.items.filter(function (x) { return x.ID === S.cur.ID; })[0] || S.cur;
@@ -197,6 +200,7 @@ function marksOf(it) { return Array.isArray(it.丸) ? it.丸 : []; }
 function fixesOf(it) { return Array.isArray(it.直したところ) ? it.直したところ : []; }
 function handoff(it) { return it.引き継ぎ && it.引き継ぎ.state === '待ち' ? it.引き継ぎ : null; }
 function isMine(it) { return it.リペア担当 === S.me; }
+function mon(it) { return !!it && (S.owner || (S.canMoney && (it.仕入れ担当 === S.me || it.資金 === S.me))); }
 function canRepair() { return S.admin || S.job === 'リペア' || S.job === '両方'; }
 function canBuy() { return S.admin || S.job === '仕入れ' || S.job === '両方'; }
 function overdue(it) { return it.期限日 && (it.ステータス === '作業中' || it.ステータス === '要検品') && dayDiff(S.today, it.期限日) < 0; }
@@ -370,6 +374,13 @@ function gate() {
     + '<div id="rk-pwng" class="rk-warn" style="display:none">合言葉がちがいます</div>'
     + '<button class="rk-btn p big w" data-act="pw">中に入る</button></div>';
 }
+function pinScreen(has) {
+  return '<div class="rk-pick"><h3>' + esc(S.me) + 'さんのパスワード</h3>'
+    + '<p>' + (has ? 'この名前は全体の金額まで見られるので、パスワードが必要です。' : 'はじめてなので、パスワードを決めてください（4文字以上）。次からはこれを入れます。') + '</p>'
+    + '<label class="rk-f"><span>パスワード</span><input id="rk-pin" type="password" autocomplete="current-password"></label>'
+    + '<button class="rk-btn p big w" data-act="pinGo">' + (has ? '中に入る' : 'このパスワードに決める') + '</button>'
+    + '<button class="rk-btn w" data-act="pinOther">別の名前にする</button></div>';
+}
 function whoScreen() {
   var names = (S.masters.担当 || []);
   var bk = (S.me && S.known) ? '<button class="rk-btn backrow" data-act="whoBack">' + ico('back', 18) + 'もどる</button>' : '';
@@ -408,7 +419,7 @@ function foot(active, bar) {
 function navHtml(active) {
   var b = [['home', 'ホーム', 'home'], ['list', '一覧', 'list']];
   if (canBuy()) b.push(['new', '登録', 'plus']);
-  if (S.admin) b.push(['summary', 'まとめ', 'chart']);
+  b.push(['summary', S.owner ? 'まとめ' : '自分の分', 'chart']);
   return '<nav class="rk-nav">' + b.map(function (x) {
     return '<button class="' + (x[0] === active ? 'on' : '') + '" data-act="go" data-v="' + x[0] + '"><i class="pill">' + ico(x[2]) + '</i><span>' + x[1] + '</span></button>';
   }).join('') + '</nav>';
@@ -431,7 +442,7 @@ function tasks() {
   if (canBuy()) {
     add('nophoto', 'green', '届いたのに写真がまだ', it.filter(function (x) { return x.ステータス === '仕入済' || x.ステータス === '購入済'; }), '直す前の写真と、直すところの丸');
   }
-  if (S.canMoney) add('selling', 'green', '販売中', it.filter(function (x) { return stageOf(x.ステータス) === 5; }), '売れたら「売れた」を押して売値を入れる');
+  add('selling', 'green', '販売中', it.filter(function (x) { return stageOf(x.ステータス) === 5 && mon(x); }), '売れたら「売れた」を押して売値を入れる');
   return T;
 }
 function filterItems(key) {
@@ -468,7 +479,12 @@ function renderHome() {
   var hr = new Date().getHours(), hello = hr < 11 ? 'おはようございます' : 'おつかれさまです';
   var cnt = T.reduce(function (a, t) { return a + t.n; }, 0);
   var h = '<section class="rk-hero"><div class="hi"><small>' + (isNaN(dt) ? '' : (dt.getMonth() + 1) + '月' + dt.getDate() + '日（' + wd + '）') + '</small><b>' + esc(S.me || '') + 'さん、' + hello + '</b><span>' + (cnt ? '今日やること ' + cnt + '件' : '今やることはありません') + '</span></div>';
-  if (S.canMoney) {
+  if (!S.owner) {
+    var p = S.stats || {};
+    h += '<div class="rk-kpis"><div class="rk-kpi"><span>今月の自分の取り分</span><b style="color:var(--green)">' + yen(p.今月取り分 || 0) + '</b></div>'
+      + '<div class="rk-kpi"><span>まだもらっていない</span><b style="color:var(--amber)">' + yen(p.未精算 || 0) + '</b></div>'
+      + '<div class="rk-kpi"><span>手元の商品</span><b>' + (p.手元件数 || 0) + '件</b></div></div>';
+  } else {
     var s = S.stats || {};
     h += '<div class="rk-kpis"><div class="rk-kpi"><span>今月の利益</span><b style="color:var(--green)">' + yen(s.今月利益) + '</b></div>'
       + '<div class="rk-kpi"><span>在庫の金額</span><b>' + yen(s.在庫原価) + '</b></div>'
@@ -517,7 +533,7 @@ function primaryAction(x) {
   if (st === '未割当' && canRepair() && (!x.リペア担当 || isMine(x))) return ['claim', 'この仕事を受ける', 'p'];
   if (st === '作業中' && isMine(x)) return ['open', '作業を記録する', 'a'];
   if (st === '要検品' && S.canCheck) return ['open', '仕上がりを確認する', 'p'];
-  if (stageOf(st) === 5 && S.canMoney) return ['sold', '売れた', 'g'];
+  if (stageOf(st) === 5 && mon(x)) return ['sold', '売れた', 'g'];
   return null;
 }
 function itemCard(x) {
@@ -526,8 +542,8 @@ function itemCard(x) {
   var ho = handoff(x);
   var st = ho ? '<span class="rk-st t-amber">続きの仕事</span>' : '<span class="rk-st t-' + (TONE[x.ステータス] || 'gray') + '">' + lb(x.ステータス) + '</span>';
   var money = '';
-  if (S.canMoney && x.ステータス === '売却済') money = '売値 ' + yen(x.売却額) + '・利益 ' + yen(x.利益);
-  else if (S.canMoney) money = '仕入れ ' + yen(x.仕入値) + (n0(x.想定売値) ? '・予想利益 ' + yen(n0(x.想定売値) - n0(x.仕入値) - n0(x.材料費)) : '');
+  if (mon(x) && x.ステータス === '売却済') money = '売値 ' + yen(x.売却額) + '・利益 ' + yen(x.利益);
+  else if (mon(x)) money = '仕入れ ' + yen(x.仕入値) + (n0(x.想定売値) ? '・予想利益 ' + yen(n0(x.想定売値) - n0(x.仕入値) - n0(x.材料費)) : '');
   if (x.リペア担当 && stageOf(x.ステータス) >= 2) money += (money ? '・' : '') + '担当 ' + esc(x.リペア担当);
   if (stageOf(x.ステータス) === 5 && channelOf(x)) money += (money ? '・' : '') + '販売 ' + esc(channelOf(x) === '買取業者' && x.査定先 ? x.査定先 : channelOf(x));
   var warn = '';
@@ -641,7 +657,7 @@ function itemPanel(it) {
   } else if (stageOf(st) === 5) {
     var ch = channelOf(it);
     h += head('販売', ch ? (ch === '買取業者' && it.査定先 ? it.査定先 + 'に出している' : ch + 'で販売中') : 'どこで販売するかを選ぶ', '売れたら「売れた」を押して、売値を入れます。');
-    if (S.canMoney) {
+    if (mon(it)) {
       h += '<div class="rk-card"><div class="rk-f"><span>どこで販売？</span><div class="rk-pair">' + CHANNELS.map(function (c) {
         return '<button class="rk-pill' + (ch === c[0] ? ' on' : '') + '" data-act="setChannel" data-v="' + esc(c[0]) + '">' + esc(c[0]) + '</button>';
       }).join('') + '</div></div>'
@@ -649,13 +665,13 @@ function itemPanel(it) {
         + '<label class="rk-f"><span>予想売り値（円）</span><input inputmode="numeric" data-field="想定売値" value="' + esc(toN(it.想定売値)) + '"></label></div>';
     }
     if (it.まとめ文) h += '<div class="rk-sum"><b>直したところ（出品・説明に使える文）</b><textarea readonly>' + esc(it.まとめ文) + '</textarea><button class="rk-btn o" data-act="copySum">コピーする</button></div>';
-    if (S.canMoney) {
+    if (mon(it)) {
       h += similarBox(it);
       bar = '<button class="rk-btn g big w" data-act="sold" data-v="' + esc(it.ID) + '">売れた</button>';
     }
   } else if (st === '売却済') {
     h += head('売れた', yen(it.売却額) + '・' + esc(it.売却先 || ''), it.売却日 || '');
-    if (S.canMoney) h += payBox(it);
+    if (mon(it)) h += payBox(it);
   }
   if (st === '要検品' || stageOf(st) >= 5) h += '<div class="rk-card">' + slotGrid(it, 'A', true) + '</div>';
   return { html: h, bar: bar };
@@ -670,7 +686,7 @@ function opts(arr, v) {
   return a.map(function (x) { return '<option value="' + esc(x) + '"' + (String(x) === String(v || '') ? ' selected' : '') + '>' + esc(x || '（なし）') + '</option>'; }).join('');
 }
 function buyFields(it) {
-  if (!S.canMoney) return '';
+  if (!mon(it)) return '';
   return '<div class="rk-card"><div class="rk-two"><label class="rk-f"><span>仕入れ値（円）</span><input inputmode="numeric" data-field="仕入値" value="' + esc(toN(it.仕入値)) + '"></label>'
     + '<label class="rk-f"><span>予想売り値（円）</span><input inputmode="numeric" data-field="想定売値" value="' + esc(toN(it.想定売値)) + '"></label></div>'
     + '<div class="rk-two"><label class="rk-f"><span>仕入先</span><select data-field="仕入先">' + opts([''].concat(S.masters.仕入先 || []), it.仕入先) + '</select></label>'
@@ -766,7 +782,7 @@ function moreForm(it) {
   var h = '<div class="rk-card">';
   MORE.forEach(function (m) {
     var k = m[0], t = m[1];
-    if (!S.canMoney && MONEY.indexOf(k) >= 0) return;
+    if (!mon(it) && MONEY.indexOf(k) >= 0) return;
     var v = it[k];
     var input;
     if (Array.isArray(t)) input = '<select data-field="' + k + '">' + opts([''].concat(t), v) + '</select>';
@@ -810,13 +826,22 @@ function renderNew() {
 /* ---------- 月のまとめ ---------- */
 function renderSummary() {
   var ym = S.ym || (S.ym = String(S.today || '').slice(0, 7));
-  topBar(Number(ym.slice(5)) + '月のまとめ', false, '<button class="rk-btn" style="height:38px" data-act="month" data-v="-1">‹ 前</button><button class="rk-btn" style="height:38px;margin-left:4px" data-act="month" data-v="1">次 ›</button>');
+  topBar(Number(ym.slice(5)) + (S.owner ? '月のまとめ' : '月の自分の分'), false, '<button class="rk-btn" style="height:38px" data-act="month" data-v="-1">‹ 前</button><button class="rk-btn" style="height:38px;margin-left:4px" data-act="month" data-v="1">次 ›</button>');
   navBar('summary');
   var R = S.report;
   if (!R || R.ym !== ym) {
     $('#rk-main').innerHTML = '<div class="rk-empty">集計しています</div>';
     call('monthReport', [ym, S.me], function (r) { S.report = r; if (S.view === 'summary') render(); });
     return;
+  }
+  if (R.personal) {
+    var me = R.me;
+    var ph = '<div class="rk-kpis" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div class="rk-kpi"><span>この月の自分の取り分</span><b style="color:var(--green)">' + yen(me ? me.pay : 0) + '</b></div>'
+      + '<div class="rk-kpi"><span>まだもらっていない</span><b style="color:var(--amber)">' + yen(me ? me.left : 0) + '</b></div></div>';
+    ph += '<div class="rk-card"><b style="font-size:15px">内訳（売れた商品ごと）</b>' + (me && me.lines.length ? me.lines.map(function (l) {
+      return '<div class="rk-pay"><div class="who"><b>' + esc(l.id + ' ' + (l.nm || '')) + '</b><small>' + esc(l.kind) + '</small></div><b' + (l.yen < 0 ? ' style="color:var(--red)"' : '') + '>' + yen(l.yen) + '</b></div>';
+    }).join('') + (me.total < 0 ? '<small style="color:var(--sub)">合計がマイナスなので、この月は0円です</small>' : '') : '<div style="font-size:13px;color:var(--sub)">この月に売れた自分の商品はありません</div>') + '</div>';
+    $('#rk-main').innerHTML = ph; return;
   }
   var h = '<div class="rk-kpis" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div class="rk-kpi"><span>利益</span><b style="color:var(--green)">' + yen(R.利益) + '</b></div><div class="rk-kpi"><span>売れた数</span><b>' + R.件数 + '件</b></div>'
     + '<div class="rk-kpi"><span>在庫にある金額（今）</span><b>' + yen(R.在庫原価) + '</b></div><div class="rk-kpi"><span>利益率</span><b>' + R.利益率 + '%</b></div></div>';
@@ -1315,6 +1340,12 @@ var H = {
     busy(true, '追加中');
     call('addMaster', ['担当', v, job], function () { busy(false); H.pickMe({ v: v }); }, function (e) { busy(false); toast(e.message, true); });
   },
+  pinGo: function () {
+    var v = ($('#rk-pin').value || '').trim(); if (v.length < 4) { toast('4文字以上で入れてください', true); return; }
+    busy(true, '確認中');
+    call('ownerLogin', [S.me, v], function (r) { busy(false); store('tk_' + S.me, r.token); $('#rk-gate').innerHTML = ''; if (r.first) toast('パスワードを決めました'); load(); }, function (e) { busy(false); toast(e.message, true); });
+  },
+  pinOther: function () { $('#rk-gate').innerHTML = ''; S.me = ''; S.view = 'who'; render(); },
   changeMe: function () { if (S.view !== 'who') { S._prevView = (S.view === 'item' ? 'home' : S.view); if (S.view === 'item') { S.cur = null; S.stack = []; navReset(); } navPush('who'); } S.view = 'who'; render(); },
   whoBack: function () { navPop('who'); S.view = S._prevView || 'home'; render(); },
   reload: function () { load(); },
@@ -1331,7 +1362,7 @@ var H = {
   toggleMore: function () { S.more = !S.more; S._keepScroll = window.scrollY; render(); },
   arrived: function (d) {
     var it = findItem(d.v);
-    if (S.canMoney && (toN(it.仕入値) === '' || !it.仕入先 || !it.仕入日)) { H.openItem(d); toast('仕入れ値・仕入先・仕入日を入れてから押してください', true); return; }
+    if (mon(it) && (toN(it.仕入値) === '' || !it.仕入先 || !it.仕入日)) { H.openItem(d); toast('仕入れ値・仕入先・仕入日を入れてから押してください', true); return; }
     busy(true, '送信中');
     save({ ID: d.v, ステータス: '仕入済', 所在: '自分の手元' }, function () { busy(false); toast('届いたにしました。次は写真です'); });
   },
