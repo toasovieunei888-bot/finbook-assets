@@ -205,7 +205,7 @@ var CSS = [
 ':root{--bg:#F3F4F6;--card:#fff;--ink:#111827;--sub:#4B5563;--line:#E5E7EB;--blue:#2457F5;--blue-l:#EEF2FF;--green:#047857;--green-l:#D1FAE5;--amber:#B45309;--amber-l:#FEF3C7;--red:#B91C1C;--red-l:#FEE2E2;--plum:#6D28D9;--plum-l:#EDE9FE;--mark:#F97316}',
 '#rk-root{position:relative;min-height:100vh;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased;padding-bottom:92px}',
 '#rk-root *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}',
-'#rk-root button,#rk-root input,#rk-root select,#rk-root textarea{font-family:inherit;font-size:16px;color:var(--ink)}',
+':where(#rk-root button,#rk-root input,#rk-root select,#rk-root textarea){font-family:inherit;font-size:16px;color:var(--ink)}',
 '.rk-top{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:4px;padding:10px 12px 10px 16px;min-height:60px}',
 '.rk-top h1{margin:0;font-size:19px;font-weight:900;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
 '.rk-top .sub{font-size:12px;color:var(--sub)}',
@@ -1522,6 +1522,7 @@ function onClick(e) {
 }
 function markTap(e, el) {
   var o = S.ov, r = el.getBoundingClientRect();
+  if (r.width < 20 || r.height < 20) return;   /* 写真がまだ読み込めていない */
   var x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
   /* 既存の丸の近くなら選ぶ */
   var hit = o.marks.filter(function (m) {
