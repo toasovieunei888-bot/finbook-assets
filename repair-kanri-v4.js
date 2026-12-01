@@ -1,0 +1,1592 @@
+/* リペア＆仕入れ管理 v4（見た目と動きを1つにまとめたファイル）
+   ページ側に必要なもの：
+     <div id="rk-root"></div>
+     <script>window.KANRI_URL='Apps Script のウェブアプリURL';</script>
+     <script src="このファイル"></script>                                          */
+(function () {
+'use strict';
+
+/* ========== 設定 ========== */
+var API_URL = window.KANRI_URL || '';
+var PASSWORD = 'toasovie';
+var FUNDERS = ['はち', '高下', '内場'];
+var FUND_SELF = ['はち', 'はーち'];
+var BUY_RATE = 20, FUND_RATE = 20;
+var BEFORE = ['前','後ろ','横','逆の横','角','逆の角','取っ手','取っ手のアップ','中身','ロゴ','ファスナーの金具','シリアル'];
+var PARTS = ['持ち手','コバ','内装','金具','底・角','外装全体','ファスナー','ロゴ周り'];
+var DID = ['クリーニング','補色','コバ塗り','保湿','染め直し','磨き','縫い直し','金具磨き','パーツ交換'];
+var RESULTS = [['直った','◎ 直った','ok'], ['軽くなった','△ 軽くなった','mid'], ['直らない','× 直らない','ng']];
+var RANK = ['S　新品同様','A　ほぼキレイ','B　使用感あり','C　傷や汚れ多め','D　かなり傷んでいる','E　ジャンク'];
+var MAT = ['ヌメ革','レザー','エナメル','金具','コバ','内装','エキゾチック','起毛','生地・ナイロン','プリント'];
+var STAGE = {'検討中':0,'購入済':0,'仕入済':1,'未割当':2,'作業中':3,'保留':3,'要検品':4,'出品中':5,'査定中':5,'返送待ち':5,'売却済':6,'取消':-1};
+var LABEL = {'検討中':'仕入れ検討','購入済':'届く前','仕入済':'届いた','未割当':'リペア待ち','作業中':'リペア中',
+  '要検品':'確認待ち','出品中':'販売中','査定中':'査定に出した','返送待ち':'返してもらう','売却済':'売れた','保留':'保留','取消':'取消'};
+var TONE = {'購入済':'gray','仕入済':'blue','未割当':'plum','作業中':'amber','要検品':'blue','出品中':'green','査定中':'green',
+  '返送待ち':'amber','売却済':'ink','保留':'gray','取消':'gray'};
+var FLOW = ['購入済','仕入済','未割当','作業中','要検品','出品中','売却済'];
+var FLOW_LB = ['買った','届いた','リペア待ち','リペア','確認','販売','売れた'];
+
+/* ========== 状態 ========== */
+var S = {
+  items: [], masters: {}, types: [], config: {}, stats: {}, requests: [], today: '',
+  me: '', role: '', job: '', canMoney: false, admin: false, known: false,
+  view: 'home', stack: [], filter: 'all', q: '',
+  cur: null,      /* 開いている商品 */
+  ov: null,       /* 上に重ねて出す画面 */
+  loading: false
+};
+var root;
+
+/* ========== 小さな道具 ========== */
+function $(s, el) { return (el || document).querySelector(s); }
+function esc(s) { return String(s === undefined || s === null ? '' : s).replace(/[&<>"']/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function toN(v) {
+  if (v === 0) return 0;
+  if (v === null || v === undefined) return '';
+  var t = String(v).replace(/[０-９]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); })
+    .replace(/[，,円¥￥\s　]/g, '').replace(/[－−]/g, '-');
+  if (t === '') return '';
+  var n = Number(t);
+  return isNaN(n) ? '' : n;
+}
+function n0(v) { return Number(toN(v)) || 0; }
+function yen(v) { var x = toN(v); return x === '' ? '—' : Math.round(x).toLocaleString('ja-JP') + '円'; }
+function norm(s) {
+  s = String(s || '');
+  try { s = s.normalize('NFKC'); } catch (e) {}
+  /* ひらがなをカタカナにそろえる（「もんす」で「モンスリ」が出るように） */
+  s = s.replace(/[ぁ-ゖ]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) + 0x60); });
+  return s.replace(/[・･\s　\-‐_.]/g, '').toLowerCase();
+}
+function stageOf(s) { var v = STAGE[s]; return v === undefined ? 0 : v; }
+function lb(s) { return LABEL[s] || s; }
+function thumb(id, w) { return 'https://drive.google.com/thumbnail?id=' + id + '&sz=w' + (w || 400); }
+function dayDiff(a, b) {
+  if (!a || !b) return null;
+  var p = String(a).split('-'), q = String(b).split('-');
+  return Math.round((new Date(q[0], q[1] - 1, q[2]) - new Date(p[0], p[1] - 1, p[2])) / 86400000);
+}
+function list(s) { return String(s || '').split(',').map(function (x) { return x.trim(); }).filter(String); }
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+function ico(name, size) {
+  var P = {
+    home: '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+    list: '<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    chart: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+    search: '<circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/>',
+    back: '<path d="M15 18l-6-6 6-6"/>',
+    cam: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="4"/>',
+    check: '<path d="M5 12l5 5L20 7"/>',
+    x: '<path d="M6 6l12 12M18 6L6 18"/>',
+    refresh: '<path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/>',
+    img: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 17l-5-5-9 8"/>'
+  };
+  var s = size || 22;
+  return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (P[name] || '') + '</svg>';
+}
+function toast(msg, bad) {
+  var t = $('#rk-toast');
+  t.textContent = msg;
+  t.className = 'rk-toast on' + (bad ? ' bad' : '');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(function () { t.className = 'rk-toast'; }, bad ? 5000 : 2200);
+}
+function busy(on, text) {
+  var b = $('#rk-busy');
+  b.className = 'rk-busy' + (on ? ' on' : '');
+  $('#rk-busy-t').textContent = text || '通信中';
+}
+function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
+
+/* ========== 通信 ==========
+   読む処理：GET（JSONP）→ だめなら POST
+   書く処理：POST だけ。送信ごとに番号（rid）を付けるので、同じ送信が2回届いても1回しか処理されない */
+var READS = { getAll: 1, getItem: 1, getHistory: 1, findSimilar: 1, monthReport: 1 };
+function call(fn, args, ok, ng) {
+  ok = ok || function () {};
+  ng = ng || function (e) { toast(e.message || String(e), true); };
+  if (!API_URL) { ng(new Error('サーバーのURLが設定されていない')); return; }
+  var rid = READS[fn] ? '' : uid();
+  var done = false;
+  function good(r) { if (done) return; done = true; ok(r); }
+  function bad(e) { if (done) return; done = true; ng(e); }
+
+  function viaPost(tries) {
+    fetch(API_URL, { method: 'POST', body: JSON.stringify({ fn: fn, args: args || [], rid: rid }) })
+      .then(function (r) { return r.json(); })
+      .then(function (j) { if (j && j.ok) good(j.data); else bad(new Error((j && j.error) || '処理に失敗')); })
+      .catch(function () {
+        if (tries > 0) setTimeout(function () { viaPost(tries - 1); }, 1500);
+        else if (!READS[fn] && fn !== 'uploadPhoto') viaGet(false);
+        else bad(new Error('サーバーに繋がらなかった。電波を確認してもう一度'));
+      });
+  }
+  function viaGet(fallback) {
+    var cb = '__rk' + uid();
+    var el = document.createElement('script');
+    var t = setTimeout(function () { clean(); if (fallback) viaPost(1); else bad(new Error('サーバーからの返事がない')); }, 25000);
+    function clean() { clearTimeout(t); try { delete window[cb]; } catch (x) { window[cb] = undefined; } if (el.parentNode) el.parentNode.removeChild(el); }
+    window[cb] = function (res) { clean(); if (res && res.ok) good(res.data); else bad(new Error((res && res.error) || '処理に失敗')); };
+    el.src = API_URL + '?fn=' + encodeURIComponent(fn) + '&cb=' + cb + '&rid=' + rid + '&args=' + encodeURIComponent(JSON.stringify(args || []));
+    el.onerror = function () { clean(); if (fallback) viaPost(1); else bad(new Error('サーバーに繋がらなかった')); };
+    document.head.appendChild(el);
+  }
+  if (READS[fn]) viaGet(true); else viaPost(1);
+}
+
+/* 1件だけ差し替える（全件を読み直さない） */
+function putItem(it) {
+  if (!it || !it.ID) return;
+  var i = S.items.findIndex(function (x) { return x.ID === it.ID; });
+  if (it.ステータス === '取消') { if (i >= 0) S.items.splice(i, 1); }
+  else if (i >= 0) S.items[i] = it; else S.items.unshift(it);
+  if (S.cur && S.cur.ID === it.ID) S.cur = it;
+}
+
+function load(silent) {
+  if (!silent) busy(true, '読み込み中');
+  call('getAll', [S.me], function (d) {
+    busy(false);
+    S.items = d.items || []; S.masters = d.masters || {}; S.types = d.types || []; S.config = d.config || {};
+    S.stats = d.stats || {}; S.requests = d.requests || []; S.today = d.today;
+    S.role = d.role; S.job = d.job; S.canMoney = !!d.canMoney; S.admin = d.role === '管理者'; S.known = !!d.known;
+    S.canDelete = !!d.canDelete; S.deleted = d.deleted || [];
+    if (S.cur) S.cur = S.items.filter(function (x) { return x.ID === S.cur.ID; })[0] || S.cur;
+    if (!S.me || !S.known) { S.view = 'who'; }
+    render();
+  }, function (e) {
+    busy(false);
+    root.querySelector('#rk-main').innerHTML = '<div class="rk-empty bad">読み込めなかった<br><small>' + esc(e.message) + '</small><br><br><button class="rk-btn" data-act="reload">もう一度読む</button></div>';
+  });
+}
+
+/* ========== 型（モデル）と写真の枠 ========== */
+function typeOf(brand, name) {
+  for (var i = 0; i < S.types.length; i++) {
+    var t = S.types[i];
+    if (norm(t.型名) === norm(name) && (!brand || norm(t.ブランド) === norm(brand))) return t;
+  }
+  return null;
+}
+function slotsOf(it) { var t = typeOf(it.ブランド, it.型); return (t && t.枠 && t.枠.length) ? t.枠 : BEFORE; }
+function photo(list_, slot) { for (var i = 0; i < (list_ || []).length; i++) if (list_[i].s === slot) return list_[i]; return null; }
+function filledCount(list_, slots) { return slots.filter(function (s) { return photo(list_, s); }).length; }
+function marksOf(it) { return Array.isArray(it.丸) ? it.丸 : []; }
+function fixesOf(it) { return Array.isArray(it.直したところ) ? it.直したところ : []; }
+function handoff(it) { return it.引き継ぎ && it.引き継ぎ.state === '待ち' ? it.引き継ぎ : null; }
+function isMine(it) { return it.リペア担当 === S.me; }
+function canRepair() { return S.admin || S.job === 'リペア' || S.job === '両方'; }
+function canBuy() { return S.admin || S.job === '仕入れ' || S.job === '両方'; }
+function overdue(it) { return it.期限日 && (it.ステータス === '作業中' || it.ステータス === '要検品') && dayDiff(S.today, it.期限日) < 0; }
+
+/* ========== 取り分の計算（画面で先に見せる用。保存はサーバーが計算する） ========== */
+function shares(o) {
+  var sale = n0(o.売却額);
+  var before = sale - n0(o.仕入値) - n0(o.材料費) - n0(o.手数料) - n0(o.送料);
+  var rate = n0(S.config.報酬値) || 30;
+  var rep = toN(o.リペア取り分) !== '' ? n0(o.リペア取り分) : (o.リペア担当 ? Math.max(0, Math.round(before * rate / 100)) : 0);
+  var buy = toN(o.仕入れ取り分) !== '' ? n0(o.仕入れ取り分) : (o.仕入れ担当 ? (before < 0 ? Math.round(before) : Math.max(0, Math.round(before * BUY_RATE / 100))) : 0);
+  var fund = toN(o.資金取り分) !== '' ? n0(o.資金取り分) : (o.資金 && FUND_SELF.indexOf(String(o.資金).trim()) < 0 ? Math.max(0, Math.round(before * FUND_RATE / 100)) : 0);
+  var people = list(o.リペア参加者); if (o.リペア担当 && people.indexOf(o.リペア担当) < 0) people.push(o.リペア担当);
+  var pct = {};
+  list(o.リペア分け方).forEach(function (p) { var i = p.indexOf(':'); if (i > 0) pct[p.slice(0, i)] = n0(p.slice(i + 1)); });
+  var useRule = Object.keys(pct).length > 0, used = 0;
+  var parts = people.map(function (n, k) {
+    var v = k === people.length - 1 ? rep - used : Math.round(rep * (useRule ? (pct[n] || 0) / 100 : 1 / people.length));
+    used += v;
+    return { name: n, yen: v, pct: useRule ? (pct[n] || 0) : Math.round(100 / people.length) };
+  });
+  return { before: before, rep: rep, buy: buy, fund: fund, parts: parts, left: before - rep - buy - fund };
+}
+
+/* ========== 画面の土台 ========== */
+var CSS = [
+':root{--bg:#F3F4F6;--card:#fff;--ink:#111827;--sub:#4B5563;--line:#E5E7EB;--blue:#2457F5;--blue-l:#EEF2FF;--green:#047857;--green-l:#D1FAE5;--amber:#B45309;--amber-l:#FEF3C7;--red:#B91C1C;--red-l:#FEE2E2;--plum:#6D28D9;--plum-l:#EDE9FE;--mark:#F97316}',
+'#rk-root{position:relative;min-height:100vh;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased;padding-bottom:92px}',
+'#rk-root *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}',
+'#rk-root button,#rk-root input,#rk-root select,#rk-root textarea{font-family:inherit;font-size:16px;color:var(--ink)}',
+'.rk-top{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:4px;padding:10px 12px 10px 16px;min-height:60px}',
+'.rk-top h1{margin:0;font-size:19px;font-weight:900;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
+'.rk-top .sub{font-size:12px;color:var(--sub)}',
+'.rk-icon{width:44px;height:44px;border:none;background:transparent;display:flex;align-items:center;justify-content:center;border-radius:10px;cursor:pointer;color:var(--ink);flex:none}',
+'.rk-me{font-size:13px;font-weight:700;background:var(--blue-l);color:var(--blue);padding:6px 12px;border-radius:999px;border:none;cursor:pointer}',
+'.rk-main{padding:14px 16px;display:flex;flex-direction:column;gap:12px;max-width:640px;margin:0 auto}',
+'.rk-card{background:#fff;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px}',
+'.rk-h2{margin:6px 0 0;font-size:15px;font-weight:900}',
+'.rk-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}',
+'.rk-kpi{background:#fff;border-radius:14px;padding:10px 12px}.rk-kpi span{display:block;font-size:11px;color:var(--sub)}.rk-kpi b{font-size:17px;font-weight:900;white-space:nowrap}',
+'.rk-task{display:flex;align-items:center;gap:12px;background:#fff;border-radius:14px;padding:11px 14px;border:none;width:100%;text-align:left;cursor:pointer}',
+'.rk-task .n{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:900;flex:none}',
+'.rk-task b{display:block;font-size:15px}.rk-task small{display:block;font-size:12px;color:var(--sub);line-height:1.4}',
+'.t-red{background:var(--red-l);color:var(--red)}.t-amber{background:var(--amber-l);color:var(--amber)}.t-blue{background:var(--blue-l);color:var(--blue)}.t-green{background:var(--green-l);color:var(--green)}.t-plum{background:var(--plum-l);color:var(--plum)}.t-gray{background:#F3F4F6;color:var(--sub)}.t-ink{background:#111827;color:#fff}',
+'.rk-search{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:0 12px;height:46px;color:var(--sub)}',
+'.rk-search input{border:none;outline:none;flex:1;background:transparent;min-width:0}',
+'.rk-chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}.rk-chips::-webkit-scrollbar{display:none}',
+'.rk-chip{flex:none;border:1px solid var(--line);background:#fff;color:#374151;border-radius:999px;padding:7px 14px;font-size:13px!important;cursor:pointer;white-space:nowrap}',
+'.rk-chip.on{background:var(--ink);border-color:var(--ink);color:#fff;font-weight:700}',
+'.rk-item{background:#fff;border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:10px}',
+'.rk-item .row{display:flex;gap:12px;cursor:pointer}',
+'.rk-th{width:64px;height:64px;border-radius:10px;background:#E5E7EB;object-fit:cover;flex:none;display:flex;align-items:center;justify-content:center;font-size:10px;color:var(--sub)}',
+'.rk-item .meta{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}',
+'.rk-item .top{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--sub)}',
+'.rk-st{margin-left:auto;font-size:11px;font-weight:700;border-radius:6px;padding:2px 8px;white-space:nowrap}',
+'.rk-item .name{font-size:16px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
+'.rk-item .money{font-size:12px;color:#374151}.rk-warn{font-size:12px;color:var(--red);font-weight:700}',
+'.rk-btn{height:46px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:15px!important;font-weight:700;cursor:pointer;padding:0 14px;display:inline-flex;align-items:center;justify-content:center;gap:6px}',
+'.rk-btn.p{background:var(--blue);border-color:var(--blue);color:#fff}.rk-btn.g{background:var(--green);border-color:var(--green);color:#fff}.rk-btn.a{background:var(--amber);border-color:var(--amber);color:#fff}.rk-btn.k{background:var(--ink);border-color:var(--ink);color:#fff}.rk-btn.o{border-color:var(--blue);color:var(--blue)}.rk-btn.d{color:var(--red);border-color:#F3C4C4}',
+'.rk-btn[disabled]{background:#E5E7EB!important;border-color:#E5E7EB!important;color:#6B7280!important;cursor:default}',
+'.rk-btn.w{width:100%}.rk-btn.big{height:52px;font-size:16px!important;font-weight:900;border-radius:12px}',
+'.rk-nav{position:fixed;left:0;right:0;bottom:0;z-index:25;background:#fff;border-top:1px solid var(--line);display:flex;padding:6px 8px calc(10px + env(safe-area-inset-bottom))}',
+'.rk-nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;border:none;background:none;color:var(--sub);font-size:11px!important;cursor:pointer}',
+'.rk-nav button.on{color:var(--blue);font-weight:700}',
+'.rk-bar{position:fixed;left:0;right:0;bottom:0;z-index:26;background:#fff;border-top:1px solid var(--line);padding:10px 16px calc(14px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:6px}',
+'.rk-bar .need{font-size:12px;color:var(--red);font-weight:700;text-align:center}',
+'.rk-bar .two{display:flex;gap:8px}.rk-bar .two>*{flex:1}',
+'.rk-steps{display:flex;gap:3px;list-style:none;margin:0;padding:0}',
+'.rk-steps li{flex:1;text-align:center;font-size:10.5px;padding:5px 0;border-radius:6px;background:#E5E7EB;color:var(--sub);white-space:nowrap;overflow:hidden}',
+'.rk-steps li.done{background:var(--blue);color:#fff}.rk-steps li.now{background:var(--ink);color:#fff;font-weight:900}',
+'.rk-next small{font-size:12px;color:var(--blue);font-weight:700}.rk-next h2{margin:0;font-size:18px;font-weight:900}.rk-next p{margin:0;font-size:13px;color:#374151}',
+'.rk-f{display:flex;flex-direction:column;gap:4px;flex:1;min-width:0}.rk-f>span{font-size:12px;color:#374151;font-weight:500}',
+'.rk-f input,.rk-f select,.rk-f textarea{height:46px;border:1px solid #D1D5DB;border-radius:10px;padding:0 12px;background:#fff;width:100%}',
+'.rk-f textarea{height:auto;min-height:80px;padding:10px 12px;resize:vertical}',
+'.rk-two{display:flex;gap:10px}',
+'.rk-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}',
+'.rk-slot{border:none;background:none;padding:0;display:flex;flex-direction:column;gap:3px;cursor:pointer;position:relative}',
+'.rk-slot .ph{display:block;width:100%;aspect-ratio:1;border-radius:9px;background:#F9FAFB;border:1.5px dashed #9CA3AF;object-fit:cover}',
+'.rk-slot img.ph{border:2px solid var(--green)}.rk-slot.sel .ph{outline:3px solid var(--blue);outline-offset:1px}',
+'.rk-slot span{font-size:11px;color:#374151;text-align:center;line-height:1.3}',
+'.rk-slot .tag{position:absolute;left:3px;right:3px;bottom:20px;background:rgba(4,120,87,.92);color:#fff;font-size:10px;font-weight:700;border-radius:4px;padding:1px 3px;text-align:center}',
+'.rk-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}',
+'.rk-pill{height:44px;border-radius:10px;border:1px solid #D1D5DB;background:#fff;font-size:14px!important;cursor:pointer}',
+'.rk-pill.on{background:var(--green);border-color:var(--green);color:#fff;font-weight:700}',
+'.rk-res{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}',
+'.rk-res button{height:40px;border-radius:9px;border:1px solid #D1D5DB;background:#fff;font-size:13px!important;cursor:pointer}',
+'.rk-res button.ok.on{background:var(--green-l);border:2px solid var(--green);color:var(--green);font-weight:900}',
+'.rk-res button.mid.on{background:var(--amber-l);border:2px solid var(--amber);color:var(--amber);font-weight:900}',
+'.rk-res button.ng.on{background:var(--red-l);border:2px solid var(--red);color:var(--red);font-weight:900}',
+'.rk-tag{font-size:12px!important;border-radius:999px;padding:5px 11px;border:1px dashed #9CA3AF;background:#fff;color:#374151;cursor:pointer}',
+'.rk-tag.on{background:var(--blue-l);border:1px solid var(--blue-l);color:#1E3A8A;font-weight:700}',
+'.rk-num{width:26px;height:26px;border-radius:50%;background:var(--mark);color:#fff;font-size:13px;font-weight:900;display:inline-flex;align-items:center;justify-content:center;flex:none}',
+'.rk-canvas{position:relative;width:100%;border-radius:14px;overflow:hidden;background:#CBD5E1;touch-action:manipulation}',
+'.rk-canvas img{display:block;width:100%;user-select:none;-webkit-user-drag:none;pointer-events:none}',
+'.rk-circ{position:absolute;border-radius:50%;border:3px solid var(--mark);box-shadow:0 0 0 2px #fff;transform:translate(-50%,-50%);pointer-events:none}',
+'.rk-circ i{position:absolute;top:-12px;left:-12px;width:24px;height:24px;border-radius:50%;background:var(--mark);color:#fff;font-size:12px;font-style:normal;font-weight:900;display:flex;align-items:center;justify-content:center;border:2px solid #fff}',
+'.rk-circ.sel{border-color:var(--blue)}.rk-circ.sel i{background:var(--blue)}',
+'.rk-cmp{position:relative;width:100%;border-radius:14px;overflow:hidden;background:#E2E8F0}',
+'.rk-cmp img{display:block;width:100%}.rk-cmp .bf{position:absolute;inset:0}.rk-cmp .bf img{width:100%;height:100%;object-fit:cover}',
+'.rk-cmp .line{position:absolute;top:0;bottom:0;width:4px;background:#fff;transform:translateX(-2px);pointer-events:none}',
+'.rk-cmp .lb{position:absolute;top:10px;font-size:12px;font-weight:700;border-radius:6px;padding:3px 10px;color:#fff}',
+'.rk-crop{aspect-ratio:1;border-radius:8px;background-color:#E5E7EB;background-repeat:no-repeat;position:relative}',
+'.rk-crop:after{content:"";position:absolute;inset:18%;border-radius:50%;border:3px solid var(--mark)}',
+'.rk-ov{position:fixed;inset:0;z-index:40;background:var(--bg);overflow-y:auto;padding-bottom:110px}',
+'.rk-sheet-bg{position:fixed;inset:0;z-index:45;background:rgba(17,24,39,.45)}',
+'.rk-sheet{position:fixed;left:0;right:0;bottom:0;z-index:46;background:#fff;border-radius:20px 20px 0 0;padding:10px 18px calc(22px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px;max-height:92vh;overflow-y:auto}',
+'.rk-sheet .grab{width:40px;height:4px;border-radius:2px;background:#D1D5DB;align-self:center}',
+'.rk-cam{position:fixed;inset:0;z-index:60;background:#0B0F19;color:#fff;display:flex;flex-direction:column}',
+'.rk-cam .vw{position:relative;flex:1;margin:4px 12px 0;border-radius:14px;overflow:hidden;background:#111}',
+'.rk-cam video,.rk-cam .ghost{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}',
+'.rk-cam .ghost{opacity:.3;pointer-events:none}',
+'.rk-cam .hint{position:absolute;left:12px;right:12px;top:12px;background:rgba(0,0,0,.6);border-radius:8px;padding:8px 10px;font-size:13px}',
+'.rk-cam .ctl{display:flex;align-items:center;justify-content:space-between;padding:14px 28px calc(22px + env(safe-area-inset-bottom))}',
+'.rk-cam .shut{width:76px;height:76px;border-radius:50%;border:5px solid #fff;background:#fff;box-shadow:inset 0 0 0 4px #0B0F19;cursor:pointer}',
+'.rk-cam .sm{width:60px;height:52px;border-radius:12px;border:1px solid #4B5563;background:#111827;color:#fff;font-size:12px!important;cursor:pointer}',
+'.rk-sum{background:#F0FDF4;border:1px solid #BBF7D0;border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:6px}',
+'.rk-sum b{font-size:13px;color:var(--green)}.rk-sum textarea{border:1px solid #BBF7D0;border-radius:10px;padding:10px;min-height:90px;background:#fff;line-height:1.65}',
+'.rk-calc{background:#F9FAFB;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:5px;font-size:14px}',
+'.rk-calc div{display:flex;justify-content:space-between;gap:8px}.rk-calc span{color:#374151}',
+'.rk-info{border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.55}',
+'.rk-empty{text-align:center;color:var(--sub);padding:48px 20px}.rk-empty.bad{color:var(--red)}',
+'.rk-log{font-size:13px;border-top:1px solid var(--line);padding:8px 0}.rk-log span{display:block;font-size:11px;color:var(--sub)}',
+'.rk-pick{position:fixed;inset:0;z-index:70;background:var(--bg);display:flex;flex-direction:column;justify-content:center;padding:28px 22px;gap:10px;overflow-y:auto}',
+'.rk-pick h3{font-size:22px;margin:0}.rk-pick p{font-size:13px;color:var(--sub);margin:0 0 8px}',
+'.rk-pick .names{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}',
+'.rk-busy{position:fixed;inset:0;z-index:90;background:rgba(243,244,246,.7);display:none;align-items:center;justify-content:center}',
+'.rk-busy.on{display:flex}.rk-busy div{background:#fff;border-radius:12px;padding:14px 20px;font-size:14px;color:var(--sub);box-shadow:0 4px 16px rgba(0,0,0,.12)}',
+'.rk-toast{position:fixed;left:16px;right:16px;bottom:100px;z-index:95;background:#111827;color:#fff;border-radius:12px;padding:12px 14px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;text-align:center}',
+'.rk-toast.on{opacity:1}.rk-toast.bad{background:var(--red)}',
+'.rk-opt{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:52px;padding:8px 14px;border:none;border-bottom:1px solid #F3F4F6;background:#fff;text-align:left;cursor:pointer}',
+'.rk-opt b{font-size:15px}.rk-opt small{display:block;font-size:12px;color:var(--sub)}',
+'.rk-range{width:100%;accent-color:var(--blue)}',
+'.rk-pay{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #F3F4F6}',
+'.rk-pay .who{flex:1;min-width:0}.rk-pay .who b{display:block;font-size:15px}.rk-pay .who small{font-size:12px;color:var(--sub)}',
+'@media (min-width:700px){.rk-grid{grid-template-columns:repeat(6,minmax(0,1fr))}}'
+].join('\n');
+
+function shell() {
+  var st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
+  root = document.getElementById('rk-root');
+  if (!root) { root = document.createElement('div'); root.id = 'rk-root'; document.body.appendChild(root); }
+  root.innerHTML = '<div id="rk-top"></div><main id="rk-main" class="rk-main"></main><div id="rk-bottom"></div>'
+    + '<div id="rk-ov"></div><div id="rk-cam"></div><div id="rk-gate"></div>'
+    + '<input type="file" id="rk-file" accept="image/*" style="display:none">'
+    + '<input type="file" id="rk-files" accept="image/*" multiple style="display:none">'
+    + '<div id="rk-busy" class="rk-busy"><div id="rk-busy-t">通信中</div></div><div id="rk-toast" class="rk-toast"></div>';
+  root.addEventListener('click', onClick);
+  root.addEventListener('input', onInput);
+  root.addEventListener('change', onChange);
+  $('#rk-file').addEventListener('change', onFile);
+  $('#rk-files').addEventListener('change', onFiles);
+}
+
+/* ========== 合言葉と名前 ========== */
+function gate() {
+  var ok = store('pwOK') === '1';
+  if (ok) { S.me = store('actor') || ''; load(); return; }
+  $('#rk-gate').innerHTML = '<div class="rk-pick"><h3>リペア＆仕入れ管理</h3><p>合言葉を入れてください。一度入れれば、この端末では次から聞かれません。</p>'
+    + '<label class="rk-f"><span>合言葉</span><input id="rk-pw" type="password" autocomplete="off"></label>'
+    + '<div id="rk-pwng" class="rk-warn" style="display:none">合言葉がちがいます</div>'
+    + '<button class="rk-btn p big w" data-act="pw">中に入る</button></div>';
+}
+function whoScreen() {
+  var names = (S.masters.担当 || []);
+  return '<div class="rk-pick"><h3>あなたはだれですか？</h3><p>名前を選ぶと、あなたの仕事だけが出ます。名前がなければ追加してください。</p>'
+    + '<div class="names">' + names.map(function (n) { return '<button class="rk-btn" data-act="pickMe" data-v="' + esc(n) + '">' + esc(n) + '</button>'; }).join('') + '</div>'
+    + '<button class="rk-btn o w" data-act="addMe">名前がないので追加する</button></div>';
+}
+
+/* ========== 描画 ========== */
+function render() {
+  if (S.view === 'who') {
+    $('#rk-gate').innerHTML = whoScreen();
+    return;
+  }
+  $('#rk-gate').innerHTML = '';
+  var v = S.view;
+  if (v === 'home') renderHome();
+  else if (v === 'list') renderList();
+  else if (v === 'item') renderItem();
+  else if (v === 'summary') renderSummary();
+  else if (v === 'new') renderNew();
+  renderOv();
+  window.scrollTo(0, S._keepScroll || 0);
+  S._keepScroll = 0;
+}
+
+function topBar(title, back, right) {
+  $('#rk-top').innerHTML = '<header class="rk-top">' + (back ? '<button class="rk-icon" data-act="back" aria-label="もどる">' + ico('back', 24) + '</button>' : '')
+    + '<h1>' + title + '</h1>' + (right || '') + '</header>';
+}
+function navBar(active) {
+  var b = [['home', 'ホーム', 'home'], ['list', '一覧', 'list']];
+  if (canBuy()) b.push(['new', '登録', 'plus']);
+  if (S.admin) b.push(['summary', 'まとめ', 'chart']);
+  $('#rk-bottom').innerHTML = '<nav class="rk-nav">' + b.map(function (x) {
+    return '<button class="' + (x[0] === active ? 'on' : '') + '" data-act="go" data-v="' + x[0] + '">' + ico(x[2]) + '<span>' + x[1] + '</span></button>';
+  }).join('') + '</nav>';
+}
+function meBtn() { return '<button class="rk-icon" data-act="reload" aria-label="読み直す">' + ico('refresh', 20) + '</button><button class="rk-me" data-act="changeMe">' + esc(S.me || '未設定') + '</button>'; }
+
+/* ---------- ホーム ---------- */
+function tasks() {
+  var it = S.items, me = S.me, T = [];
+  function add(key, tone, label, arr, sub) { if (arr.length) T.push({ key: key, tone: tone, label: label, n: arr.length, sub: sub }); }
+  var over = it.filter(function (x) { return overdue(x) && (S.admin || isMine(x)); });
+  add('over', 'red', '期限すぎ', over, over.slice(0, 2).map(function (x) { return x.ID + ' ' + (x.型 || x.商品名); }).join('、'));
+  var cont = it.filter(function (x) { return handoff(x); });
+  if (canRepair()) add('cont', 'amber', '続きの仕事', cont, '途中まで終わった仕事。先に受けた人が続きをやる');
+  if (S.admin) add('insp', 'blue', '仕上がりの確認待ち', it.filter(function (x) { return x.ステータス === '要検品'; }), 'OKか、やり直しかを決める');
+  if (canRepair()) {
+    add('mine', 'amber', '自分のリペア中', it.filter(function (x) { return x.ステータス === '作業中' && isMine(x) && !handoff(x); }), '直したあとの写真と、直したところを入れる');
+    add('pool', 'plum', '受けられる仕事', it.filter(function (x) { return x.ステータス === '未割当' && (!x.リペア担当 || isMine(x)); }), '「この仕事を受ける」で自分の仕事になる');
+  }
+  if (canBuy()) {
+    add('coming', 'gray', '届く前', it.filter(function (x) { return x.ステータス === '購入済'; }), '届いたら「届いた」を押す');
+    add('nophoto', 'green', '届いたのに写真がまだ', it.filter(function (x) { return x.ステータス === '仕入済'; }), '直す前の写真と、直すところの丸');
+  }
+  if (S.canMoney) add('selling', 'green', '販売中・査定中', it.filter(function (x) { return stageOf(x.ステータス) === 5; }), '売れたら「売れた」を押す');
+  return T;
+}
+function filterItems(key) {
+  var it = S.items;
+  var F = {
+    all: function () { return true; },
+    over: function (x) { return overdue(x) && (S.admin || isMine(x)); },
+    cont: function (x) { return !!handoff(x); },
+    insp: function (x) { return x.ステータス === '要検品'; },
+    mine: function (x) { return x.ステータス === '作業中' && isMine(x) && !handoff(x); },
+    pool: function (x) { return x.ステータス === '未割当' && (!x.リペア担当 || isMine(x)); },
+    coming: function (x) { return x.ステータス === '購入済'; },
+    nophoto: function (x) { return x.ステータス === '仕入済'; },
+    selling: function (x) { return stageOf(x.ステータス) === 5; },
+    s_未割当: function (x) { return x.ステータス === '未割当'; },
+    s_作業中: function (x) { return x.ステータス === '作業中'; },
+    s_売却済: function (x) { return x.ステータス === '売却済'; }
+  };
+  var f = F[key] || F.all;
+  var q = norm(S.q);
+  return it.filter(function (x) {
+    if (!f(x)) return false;
+    if (!q) return true;
+    return norm([x.ID, x.ブランド, x.型, x.商品名, x.リペア担当, x.仕入れ担当].join(' ')).indexOf(q) >= 0;
+  });
+}
+function renderHome() {
+  topBar('リペア管理', false, meBtn());
+  navBar('home');
+  var h = '';
+  h += '<label class="rk-search">' + ico('search', 20) + '<input data-in="q" placeholder="ブランド・モデル・IDで探す" value="' + esc(S.q) + '" aria-label="探す"></label>';
+  if (S.canMoney) {
+    var s = S.stats || {};
+    h += '<div class="rk-kpis"><div class="rk-kpi"><span>今月の利益</span><b style="color:var(--green)">' + yen(s.今月利益) + '</b></div>'
+      + '<div class="rk-kpi"><span>在庫の金額</span><b>' + yen(s.在庫原価) + '</b></div>'
+      + '<div class="rk-kpi"><span>未精算</span><b style="color:var(--amber)">' + yen(s.未精算) + '</b></div></div>';
+  }
+  if (S.admin && S.requests.length) {
+    h += '<div class="rk-info t-blue"><b>モデルの登録依頼 ' + S.requests.length + '件</b><br>' + S.requests.slice(-3).map(function (r) { return esc(r.by + '：' + r.brand + ' ' + r.name); }).join('<br>') + '<br><button class="rk-btn o" style="margin-top:8px" data-act="openModelReq">登録する</button></div>';
+  }
+  var T = tasks();
+  if (S.canDelete) {
+    var sim = similarGroups();
+    h += '<button class="rk-task" data-act="openClean"><span class="n t-gray">' + (sim.length || '…') + '</span><span style="flex:1;min-width:0"><b>名前・モデルの整理と削除</b><small>'
+      + (sim.length ? '似ている名前が ' + sim.length + ' 組あります。まとめられます' : '間違えた名前・重複・仕入れていない商品を消す') + '</small></span><span style="color:#6B7280;font-size:22px" aria-hidden="true">›</span></button>';
+  }
+  h += '<h2 class="rk-h2">今日やること</h2>';
+  if (!T.length) h += '<div class="rk-card" style="color:var(--sub);font-size:14px">今やることはありません</div>';
+  T.forEach(function (t) {
+    h += '<button class="rk-task" data-act="filter" data-v="' + t.key + '"><span class="n t-' + t.tone + '">' + t.n + '</span><span style="flex:1;min-width:0"><b>' + t.label + '</b><small>' + esc(t.sub || '') + '</small></span><span style="color:#6B7280;font-size:22px" aria-hidden="true">›</span></button>';
+  });
+  if (S.q) {
+    h += '<h2 class="rk-h2">「' + esc(S.q) + '」の結果</h2>' + filterItems('all').slice(0, 30).map(itemCard).join('');
+  }
+  $('#rk-main').innerHTML = h;
+}
+
+/* ---------- 一覧 ---------- */
+var CHIPS = [['all', 'すべて'], ['coming', '届く前'], ['nophoto', '届いた'], ['s_未割当', 'リペア待ち'], ['s_作業中', 'リペア中'], ['cont', '続き'], ['insp', '確認待ち'], ['selling', '販売中'], ['s_売却済', '売れた'], ['over', '期限すぎ']];
+function renderList() {
+  topBar('一覧', false, meBtn());
+  navBar('list');
+  var items = filterItems(S.filter);
+  var h = '<label class="rk-search">' + ico('search', 20) + '<input data-in="q" placeholder="ブランド・モデル・IDで探す" value="' + esc(S.q) + '" aria-label="探す"></label>';
+  h += '<div class="rk-chips">' + CHIPS.filter(function (c) { return S.canMoney || ['selling', 's_売却済', 'coming'].indexOf(c[0]) < 0; }).map(function (c) {
+    var n = filterItems(c[0]).length;
+    return '<button class="rk-chip' + (S.filter === c[0] ? ' on' : '') + '" data-act="chip" data-v="' + c[0] + '">' + c[1] + ' ' + n + '</button>';
+  }).join('') + '</div>';
+  h += items.length ? items.map(itemCard).join('') : '<div class="rk-empty">ここには何もありません</div>';
+  $('#rk-main').innerHTML = h;
+}
+function primaryAction(x) {
+  var st = x.ステータス, ho = handoff(x);
+  if (ho && canRepair()) return ['takeOver', ho.by === S.me ? '続きをやる' : '続きを受ける', 'a'];
+  if (st === '購入済' && canBuy()) return ['arrived', '届いた', 'p'];
+  if (st === '仕入済' && canBuy()) return ['open', '写真を撮る', 'p'];
+  if (st === '未割当' && canRepair() && (!x.リペア担当 || isMine(x))) return ['claim', 'この仕事を受ける', 'p'];
+  if (st === '作業中' && isMine(x)) return ['open', '作業を記録する', 'a'];
+  if (st === '要検品' && S.admin) return ['open', '仕上がりを確認する', 'p'];
+  if (stageOf(st) === 5 && S.canMoney) return ['sold', '売れた', 'g'];
+  return null;
+}
+function itemCard(x) {
+  var ph = (x.写真後 && x.写真後[0]) || (x.写真前 && x.写真前[0]);
+  var img = ph ? '<img class="rk-th" loading="lazy" src="' + thumb(ph.id, 200) + '" alt="">' : '<span class="rk-th">写真なし</span>';
+  var ho = handoff(x);
+  var st = ho ? '<span class="rk-st t-amber">続きの仕事</span>' : '<span class="rk-st t-' + (TONE[x.ステータス] || 'gray') + '">' + lb(x.ステータス) + '</span>';
+  var money = '';
+  if (S.canMoney && x.ステータス === '売却済') money = '売値 ' + yen(x.売却額) + '・利益 ' + yen(x.利益);
+  else if (S.canMoney) money = '仕入れ ' + yen(x.仕入値) + (n0(x.想定売値) ? '・予想利益 ' + yen(n0(x.想定売値) - n0(x.仕入値) - n0(x.材料費)) : '');
+  if (x.リペア担当 && stageOf(x.ステータス) >= 2) money += (money ? '・' : '') + '担当 ' + esc(x.リペア担当);
+  var warn = '';
+  if (overdue(x)) warn = '期限すぎ（' + x.期限日 + '）';
+  else if (x.期限日 && x.ステータス === '作業中') { var d = dayDiff(S.today, x.期限日); if (d !== null && d <= 2) warn = '期限まであと' + d + '日'; }
+  if (ho) warn = esc(ho.by) + 'さんが途中まで。残り：' + esc(ho.left);
+  var a = primaryAction(x);
+  return '<div class="rk-item"><div class="row" data-act="openItem" data-v="' + esc(x.ID) + '">' + img
+    + '<div class="meta"><div class="top"><span>' + esc(x.ブランド) + '・' + esc(x.ID) + '</span>' + st + '</div>'
+    + '<div class="name">' + esc(x.型 || x.商品名 || '（モデル未設定）') + '</div>'
+    + '<div class="money">' + money + '</div>' + (warn ? '<div class="rk-warn">' + warn + '</div>' : '') + '</div></div>'
+    + (a ? '<button class="rk-btn ' + a[2] + ' w" data-act="' + a[0] + '" data-v="' + esc(x.ID) + '">' + a[1] + '</button>' : '') + '</div>';
+}
+
+/* ---------- 商品画面 ---------- */
+function stepsBar(it) {
+  var st = stageOf(it.ステータス), idx = FLOW.indexOf(it.ステータス);
+  if (idx < 0) idx = st === 5 ? 5 : st;
+  return '<ol class="rk-steps">' + FLOW.map(function (f, i) {
+    return '<li class="' + (i < idx ? 'done' : (i === idx ? 'now' : '')) + '">' + FLOW_LB[i] + '</li>';
+  }).join('') + '</ol>';
+}
+function renderItem() {
+  var it = S.cur;
+  if (!it) { S.view = 'list'; return render(); }
+  topBar(esc(it.型 || it.商品名 || '商品'), true, '<span class="sub">' + esc(it.ID) + '</span>');
+  var h = stepsBar(it);
+  var P = itemPanel(it);
+  h += P.html;
+  h += '<button class="rk-btn w" data-act="toggleMore" style="background:none;border:none;color:var(--blue);justify-content:flex-start;padding:0">' + (S.more ? 'くわしい項目を閉じる' : 'くわしく見る（全部の項目・記録）') + '</button>';
+  if (S.more) h += moreForm(it);
+  h += '<div style="height:70px"></div>';
+  $('#rk-main').innerHTML = h;
+  var bar = P.bar || '';
+  $('#rk-bottom').innerHTML = bar ? '<div class="rk-bar">' + bar + '</div>' : '';
+  if (S.more && S._histFor !== it.ID) { S._histFor = it.ID; loadHist(it.ID); }
+}
+
+/* 段階ごとの「次にやること」 */
+function itemPanel(it) {
+  var st = it.ステータス, ho = handoff(it), slots = slotsOf(it);
+  var h = '', bar = '';
+  var head = function (small, title, p) { return '<div class="rk-next"><small>' + small + '</small><h2>' + title + '</h2>' + (p ? '<p>' + p + '</p>' : '') + '</div>'; };
+
+  if (ho) {
+    var mineOld = ho.by === S.me;
+    h += '<div class="rk-info t-amber"><b>' + esc(ho.by) + 'さんが ' + esc(ho.date) + ' にここまでやりました</b><br>期限 ' + esc(it.期限日 || '—') + '・先に受けた人が続きをやります</div>';
+    h += '<div class="rk-card"><div><div style="font-size:12px;color:var(--sub);font-weight:700">終わったところ</div><div style="white-space:pre-wrap">' + esc(ho.done) + '</div></div>'
+      + '<div><div style="font-size:12px;color:var(--sub);font-weight:700">残りの作業</div><div style="white-space:pre-wrap">' + esc(ho.left) + '</div></div>'
+      + (ho.photo ? '<img src="' + thumb(ho.photo, 600) + '" style="width:100%;border-radius:10px" alt="途中の写真">' : '') + '</div>';
+    var people = list(it.リペア参加者); if (people.indexOf(S.me) < 0 && !mineOld) people.push(S.me);
+    if (canRepair()) {
+      h += '<div class="rk-card"><div style="font-size:12px;color:var(--sub);font-weight:700">受けたときのリペアの取り分（利益の' + (S.config.報酬値 || 30) + '%）</div><div class="rk-pair">'
+        + people.map(function (n) { return '<div class="rk-info ' + (n === S.me ? 't-blue' : 't-gray') + '" style="text-align:center">' + esc(n === S.me ? 'あなた' : n) + '<br><b style="font-size:20px">' + Math.round(100 / people.length) + '%</b></div>'; }).join('')
+        + '</div><small style="color:var(--sub)">分け方を変えられるのは管理者だけです</small></div>';
+      bar = '<button class="rk-btn a big w" data-act="takeOver" data-v="' + esc(it.ID) + '">' + (mineOld ? '続きをやる（1人の作業に戻る）' : '続きを受ける') + '</button>';
+    }
+    h += workList(it);
+    return { html: h, bar: bar };
+  }
+
+  if (st === '購入済') {
+    h += head('次にやること', '届くのを待つ', '届いたら「届いた」を押します。仕入れの内容はここで直せます。');
+    h += buyFields(it);
+    var need = needFor(it, ['仕入値', '仕入先', '仕入日']);
+    bar = needLine(need) + '<button class="rk-btn p big w" data-act="arrived" data-v="' + esc(it.ID) + '"' + (need.length ? ' disabled' : '') + '>届いた</button>';
+  } else if (st === '仕入済') {
+    var nb = filledCount(it.写真前, slots), marks = marksOf(it);
+    h += head('次にやること ①', '直す前の写真を' + slots.length + '枚', 'まとめて選ぶと、撮った順に枠へ入ります。');
+    h += '<div class="rk-card">' + slotGrid(it, 'B') + '<div class="rk-two"><button class="rk-btn o" style="flex:1" data-act="shootOne" data-v="B">' + ico('cam', 18) + '撮る</button><button class="rk-btn p" style="flex:1" data-act="pickMany" data-v="B">まとめて選ぶ</button></div>'
+      + serialLine(it) + '</div>';
+    h += head('次にやること ②', '直すところに丸を付ける', '丸の場所と内容が、リペアの人の作業リストになります。');
+    h += '<div class="rk-card">' + (marks.length ? marks.map(markRow).join('') : '<div style="font-size:13px;color:var(--sub)">まだ丸がありません</div>')
+      + '<button class="rk-btn o w" data-act="openMarks"' + (nb ? '' : ' disabled') + '>' + (marks.length ? '丸を直す' : '丸を付ける') + '</button>'
+      + '<label style="display:flex;gap:8px;align-items:center;font-size:14px"><input type="checkbox" data-in="noRepair"' + (it.リペア箇所 === 'なし' ? ' checked' : '') + ' style="width:22px;height:22px"> 直すところはない</label></div>';
+    h += '<div class="rk-card"><label class="rk-f"><span>商品の状態</span><select data-field="状態ランク">' + opts(RANK, it.状態ランク) + '</select></label>'
+      + '<label class="rk-f"><span>リペアの人を指名する（空なら誰でも受けられる）</span><select data-field="リペア担当">' + opts([''].concat(S.masters.直す人 || []), it.リペア担当) + '</select></label></div>';
+    var n2 = [];
+    if (nb < slots.length) n2.push('写真あと' + (slots.length - nb) + '枚');
+    if (!marks.length && it.リペア箇所 !== 'なし') n2.push('直すところの丸');
+    bar = needLine(n2) + '<button class="rk-btn p big w" data-act="toPool" data-v="' + esc(it.ID) + '"' + (n2.length ? ' disabled' : '') + '>次へ：リペア待ちにする</button>';
+  } else if (st === '未割当') {
+    h += head('リペア待ち', 'この仕事の内容', it.リペア担当 ? esc(it.リペア担当) + 'さんが指名されています' : 'リペアの人なら誰でも受けられます');
+    h += workList(it);
+    h += '<div class="rk-card">' + slotGrid(it, 'B', true) + '</div>';
+    if (canRepair() && (!it.リペア担当 || isMine(it))) bar = '<button class="rk-btn p big w" data-act="claim" data-v="' + esc(it.ID) + '">この仕事を受ける</button>';
+  } else if (st === '作業中') {
+    var mine = isMine(it);
+    var na = filledCount(it.写真後, slots), fx = fixesOf(it), mk = marksOf(it);
+    if (it.差戻理由 && n0(it.差戻回数)) h += '<div class="rk-info t-red"><b>やり直し（' + n0(it.差戻回数) + '回目）</b><br>' + esc(it.差戻理由) + '</div>';
+    h += workList(it);
+    h += head('次にやること ①', '直したあとの写真を' + slots.length + '枚', '前の写真を薄く重ねたカメラで撮ると、同じ角度になります。');
+    h += '<div class="rk-card">' + slotGrid(it, 'A', !mine && !S.admin)
+      + (mine || S.admin ? '<div class="rk-two"><button class="rk-btn p" style="flex:1" data-act="camera" data-v="">' + ico('cam', 18) + '重ねて撮る</button><button class="rk-btn o" style="flex:1" data-act="pickMany" data-v="A">まとめて選ぶ</button></div>' : '') + '</div>';
+    h += head('次にやること ②', '直したところ', '丸ごとに、やったことと仕上がりを選びます。');
+    h += '<div class="rk-card">' + fixSummary(it) + (mine || S.admin ? '<button class="rk-btn o w" data-act="openFixed">直したところを書く</button>' : '') + '</div>';
+    if (na) h += '<button class="rk-btn w" data-act="openCompare">ビフォーアフターを見る</button>';
+    var n3 = [];
+    if (na < slots.length) n3.push('直したあとの写真あと' + (slots.length - na) + '枚');
+    var undone = mk.filter(function (m) { var f = fx.filter(function (x) { return String(x.n) === String(m.n); })[0]; return !f || !f.result; }).length;
+    if (undone) n3.push('仕上がり未記入の丸' + undone + 'つ');
+    if (mine) bar = needLine(n3) + '<div class="two"><button class="rk-btn" data-act="pause" data-v="' + esc(it.ID) + '">今日はここまで</button>'
+      + '<button class="rk-btn p" data-act="toInspect" data-v="' + esc(it.ID) + '"' + (n3.length ? ' disabled' : '') + '>確認待ちにする</button></div>';
+  } else if (st === '要検品') {
+    h += head('確認待ち', esc(it.リペア担当 || '') + 'さんの仕上がり', 'ビフォーアフターと直したところを見て決めます。');
+    h += '<div class="rk-card">' + fixSummary(it) + (it.まとめ文 ? '<div class="rk-sum"><b>まとめ</b><div>' + esc(it.まとめ文) + '</div></div>' : '') + '</div>';
+    h += '<button class="rk-btn o w" data-act="openCompare">ビフォーアフターを見る</button>';
+    if (S.admin) bar = '<div class="two"><button class="rk-btn d" data-act="openReject">やり直してもらう</button><button class="rk-btn g" data-act="pass" data-v="' + esc(it.ID) + '">これでOK</button></div>';
+  } else if (stageOf(st) === 5) {
+    h += head(lb(st), st === '査定中' ? '査定の返事を待つ' : (st === '返送待ち' ? '戻ってくるのを待つ' : '売れるのを待つ'), '');
+    if (it.まとめ文) h += '<div class="rk-sum"><b>直したところ（出品・説明に使える文）</b><textarea readonly>' + esc(it.まとめ文) + '</textarea><button class="rk-btn o" data-act="copySum">コピーする</button></div>';
+    if (S.canMoney) {
+      h += '<div class="rk-card"><div class="rk-two"><label class="rk-f"><span>仕入れ値</span><input inputmode="numeric" data-field="仕入値" value="' + esc(toN(it.仕入値)) + '"></label><label class="rk-f"><span>予想売り値</span><input inputmode="numeric" data-field="想定売値" value="' + esc(toN(it.想定売値)) + '"></label></div>'
+        + '<div class="rk-two"><label class="rk-f"><span>査定に出した先</span><select data-field="査定先">' + opts([''].concat(S.masters.売却先 || []), it.査定先) + '</select></label><label class="rk-f"><span>言われた金額</span><input inputmode="numeric" data-field="査定額" value="' + esc(toN(it.査定額)) + '"></label></div>'
+        + '<div class="rk-two">' + (st !== '査定中' ? '<button class="rk-btn" style="flex:1" data-act="setStatus" data-v="査定中">査定に出した</button>' : '<button class="rk-btn" style="flex:1" data-act="setStatus" data-v="返送待ち">安いので返してもらう</button>')
+        + (st !== '出品中' ? '<button class="rk-btn" style="flex:1" data-act="setStatus" data-v="出品中">販売中に戻す</button>' : '') + '</div></div>';
+      h += similarBox(it);
+      bar = '<button class="rk-btn g big w" data-act="sold" data-v="' + esc(it.ID) + '">売れた</button>';
+    }
+  } else if (st === '売却済') {
+    h += head('売れた', yen(it.売却額) + '・' + esc(it.売却先 || ''), it.売却日 || '');
+    if (S.canMoney) h += payBox(it);
+  }
+  if (st === '要検品' || stageOf(st) >= 5) h += '<div class="rk-card">' + slotGrid(it, 'A', true) + '</div>';
+  return { html: h, bar: bar };
+}
+function needFor(it, fields) {
+  return fields.filter(function (f) { var v = it[f]; return v === '' || v === null || v === undefined; })
+    .map(function (f) { return { 仕入値: '仕入れ値', 仕入先: '仕入先', 仕入日: '仕入日' }[f] || f; });
+}
+function needLine(n) { return n.length ? '<div class="need">あと：' + n.map(esc).join('・') + '</div>' : ''; }
+function opts(arr, v) {
+  var a = (arr || []).slice(); if (v && a.indexOf(v) < 0) a.push(v);
+  return a.map(function (x) { return '<option value="' + esc(x) + '"' + (String(x) === String(v || '') ? ' selected' : '') + '>' + esc(x || '（なし）') + '</option>'; }).join('');
+}
+function buyFields(it) {
+  if (!S.canMoney) return '';
+  return '<div class="rk-card"><div class="rk-two"><label class="rk-f"><span>仕入れ値（円）</span><input inputmode="numeric" data-field="仕入値" value="' + esc(toN(it.仕入値)) + '"></label>'
+    + '<label class="rk-f"><span>予想売り値（円）</span><input inputmode="numeric" data-field="想定売値" value="' + esc(toN(it.想定売値)) + '"></label></div>'
+    + '<div class="rk-two"><label class="rk-f"><span>仕入先</span><select data-field="仕入先">' + opts([''].concat(S.masters.仕入先 || []), it.仕入先) + '</select></label>'
+    + '<label class="rk-f"><span>仕入日</span><input type="date" data-field="仕入日" value="' + esc(it.仕入日) + '"></label></div>'
+    + '<div class="rk-two"><label class="rk-f"><span>仕入れた人</span><select data-field="仕入れ担当">' + opts([''].concat(S.masters.仕入れる人 || []), it.仕入れ担当) + '</select></label>'
+    + '<label class="rk-f"><span>だれのお金？</span><select data-field="資金">' + opts([''].concat(FUNDERS), it.資金) + '</select></label></div></div>';
+}
+function slotGrid(it, g, ro) {
+  var slots = slotsOf(it), L = g === 'B' ? it.写真前 : it.写真後;
+  return '<div class="rk-grid">' + slots.map(function (s, i) {
+    var p = photo(L, s);
+    var inner = p ? '<img class="ph" loading="lazy" src="' + thumb(p.id, 300) + '" alt="' + esc(s) + '">' : '<span class="ph"></span>';
+    var tag = (s.indexOf('シリアル') >= 0 && it.シリアル && g === 'B') ? '<span class="tag">' + esc(it.シリアル) + '</span>' : '';
+    return '<button class="rk-slot" ' + (ro ? 'data-act="viewPhoto"' : 'data-act="slot"') + ' data-g="' + g + '" data-v="' + esc(s) + '">' + inner + tag + '<span>' + (i + 1) + '. ' + esc(s) + '</span></button>';
+  }).join('') + '</div>';
+}
+function serialLine(it) {
+  var slot = slotsOf(it).filter(function (s) { return s.indexOf('シリアル') >= 0; })[0];
+  if (!slot) return '';
+  var p = photo(it.写真前, slot);
+  if (!p) return '';
+  if (it.シリアル) return '<div class="rk-info t-green">シリアル：<b>' + esc(it.シリアル) + '</b>　<button class="rk-btn" style="height:34px" data-act="editSerial">直す</button></div>';
+  return '<div class="rk-info t-amber">シリアルの写真から番号を読み取れていません。<button class="rk-btn" style="height:34px;margin-left:6px" data-act="readSerial">読み取る</button><button class="rk-btn" style="height:34px;margin-left:6px" data-act="editSerial">手で入れる</button></div>';
+}
+function markRow(m) {
+  return '<div style="display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid #F3F4F6"><span class="rk-num">' + m.n + '</span><span style="flex:1;min-width:0"><b style="font-size:14px">' + esc(m.part || '場所未設定') + '</b><br><small style="color:var(--sub)">' + esc(m.text || '') + '（' + esc(m.s) + 'の写真）</small></span></div>';
+}
+function workList(it) {
+  var mk = marksOf(it);
+  if (!mk.length) return '<div class="rk-card"><b style="font-size:14px">作業リスト</b><div style="font-size:13px;color:var(--sub)">' + (it.リペア箇所 === 'なし' ? '直すところはなし（クリーニングのみ）' : '丸はまだ付いていません') + '</div></div>';
+  return '<div class="rk-card"><b style="font-size:14px">作業リスト（丸の場所）</b>' + mk.map(function (m) {
+    var p = photo(it.写真前, m.s);
+    var crop = p ? '<span class="rk-crop" style="width:56px;flex:none;' + cropStyle(p.id, m) + '"></span>' : '';
+    return '<div style="display:flex;align-items:center;gap:10px"><span class="rk-num">' + m.n + '</span>' + crop + '<span style="flex:1"><b style="font-size:14px">' + esc(m.part || '') + '</b><br><small style="color:var(--sub)">' + esc(m.text || '') + '</small></span></div>';
+  }).join('') + '</div>';
+}
+function cropStyle(id, m) {
+  /* 丸の中心を拡大して見せる */
+  var z = Math.max(2, Math.min(6, 0.5 / Math.max(0.04, m.r || 0.12)));
+  var px = m.x * 100, py = m.y * 100;
+  return 'background-image:url(' + thumb(id, 800) + ');background-size:' + (z * 100) + '% auto;background-position:' + px + '% ' + py + '%';
+}
+function fixSummary(it) {
+  var mk = marksOf(it), fx = fixesOf(it);
+  if (!mk.length && !fx.length) return '<div style="font-size:13px;color:var(--sub)">まだ書かれていません</div>';
+  var rows = mk.map(function (m) {
+    var f = fx.filter(function (x) { return String(x.n) === String(m.n); })[0] || {};
+    var r = RESULTS.filter(function (x) { return x[0] === f.result; })[0];
+    return '<div style="display:flex;gap:10px;align-items:center"><span class="rk-num">' + m.n + '</span><span style="flex:1"><b style="font-size:14px">' + esc(m.part || m.text || '') + '</b><br><small style="color:var(--sub)">' + esc((f.did || []).join('・') || '未記入') + (f.redo ? '（やり直し）' : '') + '</small></span>'
+      + (r ? '<span class="rk-st t-' + (r[2] === 'ok' ? 'green' : r[2] === 'mid' ? 'amber' : 'red') + '">' + r[1] + '</span>' : '<span class="rk-st t-gray">未記入</span>') + '</div>';
+  });
+  fx.filter(function (x) { return x.extra; }).forEach(function (f) {
+    rows.push('<div style="font-size:13px">＋ ' + esc(f.part || '') + '：' + esc((f.did || []).join('・')) + '</div>');
+  });
+  return rows.join('');
+}
+function similarBox(it) {
+  var key = it.ID;
+  if (S._sim && S._sim.id === key) {
+    var L = S._sim.list;
+    if (!L.length) return '';
+    return '<div class="rk-card"><b style="font-size:14px">同じモデルが売れた記録</b>' + L.slice(0, 5).map(function (x) {
+      return '<div style="font-size:13px;display:flex;justify-content:space-between"><span>' + esc(x.売却日) + '・' + esc(x.売却先 || '') + '</span><b>' + yen(x.売却額) + '</b></div>';
+    }).join('') + '</div>';
+  }
+  S._sim = { id: key, list: [] };
+  call('findSimilar', [it.ブランド, it.型, it.商品名, it.ID], function (r) { S._sim = { id: key, list: r || [] }; if (S.view === 'item' && S.cur && S.cur.ID === key) { S._keepScroll = window.scrollY; render(); } }, function () {});
+  return '';
+}
+function payBox(it) {
+  var sh = shares(it);
+  var h = '<div class="rk-calc"><div><span>売値</span><b>' + yen(it.売却額) + '</b></div><div><span>手数料・送料</span><b>' + yen(n0(it.手数料) + n0(it.送料)) + '</b></div><div><span>利益（分ける前）</span><b style="color:' + (sh.before < 0 ? 'var(--red)' : 'var(--green)') + '">' + yen(sh.before) + '</b></div>';
+  sh.parts.forEach(function (p) { h += '<div><span>リペア（' + esc(p.name) + '）' + p.pct + '%</span><b>' + yen(p.yen) + '</b></div>'; });
+  h += '<div><span>仕入れ（' + esc(it.仕入れ担当 || '—') + '）</span><b>' + yen(sh.buy) + '</b></div>';
+  if (sh.fund) h += '<div><span>資金（' + esc(it.資金) + '）</span><b>' + yen(sh.fund) + '</b></div>';
+  h += '<div><span>はちに残る</span><b>' + yen(sh.left) + '</b></div></div>';
+  if (S.admin) {
+    h += '<div class="rk-card"><b style="font-size:14px">精算</b>'
+      + '<div class="rk-two"><label class="rk-f"><span>リペアに払った</span><input inputmode="numeric" data-field="リペア精算済" value="' + esc(toN(it.リペア精算済)) + '"></label><label class="rk-f"><span>仕入れに払った</span><input inputmode="numeric" data-field="仕入れ精算済" value="' + esc(toN(it.仕入れ精算済)) + '"></label></div>'
+      + (sh.fund ? '<label class="rk-f"><span>資金に払った</span><input inputmode="numeric" data-field="資金精算済" value="' + esc(toN(it.資金精算済)) + '"></label>' : '')
+      + (sh.parts.length > 1 ? '<label class="rk-f"><span>リペアの分け方（例　' + esc(sh.parts.map(function (p) { return p.name + ':' + p.pct; }).join(',')) + '）空なら人数で同じ額</span><input data-field="リペア分け方" value="' + esc(it.リペア分け方) + '"></label>' : '')
+      + '<button class="rk-btn o w" data-act="payAll">取り分を全額払った（精算済みにする）</button></div>';
+  }
+  return h;
+}
+
+/* くわしい項目（全部） */
+var MORE = [['ブランド', 'text'], ['型', 'text'], ['素材', MAT], ['状態ランク', RANK], ['所在', 'places'], ['仕入れ担当', 'text'], ['仕入先', 'text'], ['仕入日', 'date'],
+  ['仕入値', 'num'], ['想定売値', 'num'], ['資金', FUNDERS], ['リペア担当', 'text'], ['着手日', 'date'], ['期限日', 'date'], ['材料費', 'num'],
+  ['査定先', 'text'], ['査定額', 'num'], ['売却先', 'text'], ['売却日', 'date'], ['売却額', 'num'], ['手数料', 'num'], ['送料', 'num'], ['シリアル', 'text'], ['備考', 'area']];
+var MONEY = ['仕入値', '想定売値', '資金', '材料費', '査定額', '売却額', '手数料', '送料'];
+function moreForm(it) {
+  var h = '<div class="rk-card">';
+  MORE.forEach(function (m) {
+    var k = m[0], t = m[1];
+    if (!S.canMoney && MONEY.indexOf(k) >= 0) return;
+    var v = it[k];
+    var input;
+    if (Array.isArray(t)) input = '<select data-field="' + k + '">' + opts([''].concat(t), v) + '</select>';
+    else if (t === 'places') input = '<select data-field="' + k + '">' + opts([''].concat(['自分の手元', 'リペアの人が持ってる', '発送中', 'メルカリに出品中', 'ヤフオクに出品中', '買取業者にある', '売れて発送ずみ']), v) + '</select>';
+    else if (t === 'area') input = '<textarea data-field="' + k + '">' + esc(v) + '</textarea>';
+    else input = '<input ' + (t === 'date' ? 'type="date"' : (t === 'num' ? 'inputmode="numeric"' : '')) + ' data-field="' + k + '" value="' + esc(t === 'num' ? toN(v) : v) + '">';
+    h += '<label class="rk-f"><span>' + k + '</span>' + input + '</label>';
+  });
+  if (S.admin) h += '<label class="rk-f"><span>状態を手で変える</span><select data-act-change="status">' + opts(['購入済', '仕入済', '未割当', '作業中', '要検品', '出品中', '査定中', '返送待ち', '売却済', '保留'], it.ステータス) + '</select></label>';
+  if (S.canDelete) h += '<button class="rk-btn d w" data-act="delItem">この商品を削除する</button>';
+  h += '</div><div class="rk-card"><b style="font-size:14px">やったことの記録</b><div id="rk-hist">' + (S._hist ? histHtml(S._hist) : '読み込み中') + '</div>'
+    + '<div class="rk-two"><input id="rk-note" placeholder="やったことを一言で" style="flex:1;height:44px;border:1px solid #D1D5DB;border-radius:10px;padding:0 12px"><button class="rk-btn" data-act="addNote">書く</button></div></div>';
+  return h;
+}
+function histHtml(L) { return (L || []).map(function (x) { return '<div class="rk-log"><span>' + esc(x.日時) + '　' + esc(x.操作者) + '</span>' + esc(x.内容) + '</div>'; }).join('') || '<div style="font-size:13px;color:var(--sub)">記録はまだありません</div>'; }
+function loadHist(id) {
+  S._hist = null;
+  call('getHistory', [id], function (L) { S._hist = L; var el = $('#rk-hist'); if (el) el.innerHTML = histHtml(L); }, function () {});
+}
+
+/* ---------- 新規登録 ---------- */
+function renderNew() {
+  topBar('商品を登録', false, meBtn());
+  navBar('new');
+  var d = S.draft || (S.draft = { ブランド: (S.masters.ブランド || [])[0] || '', 型: '', 仕入値: '', 想定売値: '', 仕入先: '', 仕入日: S.today, 仕入れ担当: S.me, 資金: 'はち', 状態ランク: '' });
+  var h = '<div class="rk-card"><div class="rk-f"><span>ブランド</span><div class="rk-chips">' + (S.masters.ブランド || []).map(function (b) {
+    return '<button class="rk-chip' + (norm(b) === norm(d.ブランド) ? ' on' : '') + '" data-act="draftBrand" data-v="' + esc(b) + '">' + esc(b) + '</button>';
+  }).join('') + '</div></div>'
+    + '<div class="rk-f"><span>モデル</span><button class="rk-btn w" style="justify-content:space-between" data-act="openModel" data-v="draft"><span>' + esc(d.型 || '選ぶ（文字を打って探せます）') + '</span>' + ico('search', 18) + '</button></div>'
+    + '<label class="rk-f"><span>商品の状態</span><select data-draft="状態ランク">' + opts([''].concat(RANK), d.状態ランク) + '</select></label></div>';
+  h += '<div class="rk-card"><div class="rk-two"><label class="rk-f"><span>仕入れ値（円）</span><input inputmode="numeric" data-draft="仕入値" value="' + esc(d.仕入値) + '"></label><label class="rk-f"><span>予想売り値（円）</span><input inputmode="numeric" data-draft="想定売値" value="' + esc(d.想定売値) + '"></label></div>'
+    + '<div class="rk-two"><label class="rk-f"><span>仕入先</span><select data-draft="仕入先">' + opts([''].concat(S.masters.仕入先 || []), d.仕入先) + '</select></label><label class="rk-f"><span>買った日</span><input type="date" data-draft="仕入日" value="' + esc(d.仕入日) + '"></label></div>'
+    + '<div class="rk-two"><label class="rk-f"><span>仕入れた人</span><select data-draft="仕入れ担当">' + opts(S.masters.仕入れる人 || [], d.仕入れ担当) + '</select></label><label class="rk-f"><span>だれのお金？</span><select data-draft="資金">' + opts(FUNDERS, d.資金) + '</select></label></div></div>';
+  if (window.RK_IMPORT) h += '<button class="rk-btn o w" data-act="openImport">エコオクの落札から入れる</button>';
+  $('#rk-main').innerHTML = h;
+  var need = [];
+  if (!d.ブランド) need.push('ブランド'); if (!d.型) need.push('モデル'); if (toN(d.仕入値) === '') need.push('仕入れ値'); if (!d.仕入先) need.push('仕入先');
+  $('#rk-bottom').innerHTML = '<div class="rk-bar">' + needLine(need) + '<button class="rk-btn p big w" data-act="createItem"' + (need.length ? ' disabled' : '') + '>登録する（届く前）</button></div>';
+}
+
+/* ---------- 月のまとめ ---------- */
+function renderSummary() {
+  var ym = S.ym || (S.ym = String(S.today || '').slice(0, 7));
+  topBar(Number(ym.slice(5)) + '月のまとめ', false, '<button class="rk-btn" style="height:38px" data-act="month" data-v="-1">‹ 前</button><button class="rk-btn" style="height:38px;margin-left:4px" data-act="month" data-v="1">次 ›</button>');
+  navBar('summary');
+  var R = S.report;
+  if (!R || R.ym !== ym) {
+    $('#rk-main').innerHTML = '<div class="rk-empty">集計しています</div>';
+    call('monthReport', [ym, S.me], function (r) { S.report = r; if (S.view === 'summary') render(); });
+    return;
+  }
+  var h = '<div class="rk-kpis" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div class="rk-kpi"><span>利益</span><b style="color:var(--green)">' + yen(R.利益) + '</b></div><div class="rk-kpi"><span>売れた数</span><b>' + R.件数 + '件</b></div>'
+    + '<div class="rk-kpi"><span>在庫にある金額（今）</span><b>' + yen(R.在庫原価) + '</b></div><div class="rk-kpi"><span>利益率</span><b>' + R.利益率 + '%</b></div></div>';
+  h += '<div class="rk-card"><b style="font-size:15px">人ごとに払う金額</b>' + (R.people.length ? R.people.map(function (p) {
+    var kinds = {}; p.lines.forEach(function (l) { kinds[l.kind] = (kinds[l.kind] || 0) + 1; });
+    return '<div class="rk-pay"><div class="who"><b>' + esc(p.name) + '</b><small>' + Object.keys(kinds).map(function (k) { return k + kinds[k] + '件'; }).join('・') + (p.total < 0 ? '（合計マイナスのため0円）' : '') + '</small></div><b>' + yen(p.pay) + '</b>'
+      + (p.left > 0 ? '<span class="rk-st t-amber">まだ ' + yen(p.left) + '</span>' : '<span class="rk-st t-green">払った</span>') + '</div>';
+  }).join('') : '<div style="font-size:13px;color:var(--sub)">この月に売れた商品はありません</div>')
+    + '<button class="rk-btn k w" data-act="copyReport">振込用にコピーする</button></div>';
+  if (R.赤字.length) h += '<div class="rk-card"><b style="font-size:15px">赤字の商品</b><small style="color:var(--sub)">仕入れした人から引く・翌月に持ち越さない</small>' + R.赤字.map(function (x) {
+    return '<div style="display:flex;justify-content:space-between;font-size:14px"><span>' + esc(x.id + ' ' + x.name) + '</span><b style="color:var(--red)">' + yen(x.yen) + '</b></div>';
+  }).join('') + '</div>';
+  $('#rk-main').innerHTML = h;
+}
+
+/* ========== 重ねて出す画面 ========== */
+function openOv(o) { S.ov = o; renderOv(); }
+function closeOv() { S.ov = null; renderOv(); render(); }
+function renderOv() {
+  var box = $('#rk-ov');
+  var o = S.ov;
+  if (!o) { box.innerHTML = ''; return; }
+  var f = { photoCheck: ovPhotoCheck, marks: ovMarks, fixed: ovFixed, compare: ovCompare, model: ovModel, sold: ovSold, pause: ovPause, reject: ovReject, viewPhoto: ovViewPhoto, imp: ovImport, clean: ovClean, del: ovDel }[o.type];
+  box.innerHTML = f ? f(o) : '';
+}
+function ovHead(title, right) {
+  return '<header class="rk-top"><button class="rk-icon" data-act="closeOv" aria-label="閉じる">' + ico('back', 24) + '</button><h1>' + title + '</h1>' + (right || '') + '</header>';
+}
+function sheetWrap(inner) { return '<div class="rk-sheet-bg" data-act="closeOv"></div><div class="rk-sheet"><div class="grab"></div>' + inner + '</div>'; }
+
+/* --- まとめて選んだ写真の確認（2枚押すと入れ替え） --- */
+function ovPhotoCheck(o) {
+  var h = '<div class="rk-ov">' + ovHead('写真の確認', '<span class="sub">' + esc(S.cur.ID) + '</span>') + '<div class="rk-main">';
+  h += '<div class="rk-info t-blue">撮った時間の順に、決まった順番の枠へ入れました。違うところは、2枚を続けて押すと入れ替わります。</div>';
+  h += '<div class="rk-grid">' + o.slots.map(function (s, i) {
+    var f = o.files[i];
+    var inner = f ? '<img class="ph" src="' + f.url + '" alt="">' : '<span class="ph"></span>';
+    return '<button class="rk-slot' + (o.sel === i ? ' sel' : '') + '" data-act="swap" data-v="' + i + '">' + inner + '<span>' + (i + 1) + '. ' + esc(s) + '</span></button>';
+  }).join('') + '</div>';
+  if (o.sel !== null && o.sel !== undefined) h += '<div class="rk-info t-amber"><b>' + (o.sel + 1) + '. ' + esc(o.slots[o.sel]) + ' を選んでいます：</b>入れ替える写真をもう1枚押す</div>';
+  if (o.extra) h += '<div class="rk-info t-red">枠より多い' + o.extra + '枚は入れていません</div>';
+  h += '</div><div class="rk-bar"><button class="rk-btn p big w" data-act="photoCheckOk">この並びで決める（送信）</button></div></div>';
+  return h;
+}
+
+/* --- 丸を付ける --- */
+function ovMarks(o) {
+  var it = S.cur, slots = slotsOf(it).filter(function (s) { return photo(it.写真前, s); });
+  if (!o.slot || slots.indexOf(o.slot) < 0) o.slot = slots[0];
+  var p = photo(it.写真前, o.slot);
+  var mk = o.marks;
+  var h = '<div class="rk-ov">' + ovHead('直すところに丸', '<span class="sub">' + esc(it.ID) + '</span>') + '<div class="rk-main">';
+  h += '<div class="rk-chips">' + slots.map(function (s) {
+    var n = mk.filter(function (m) { return m.s === s; }).length;
+    return '<button class="rk-chip' + (s === o.slot ? ' on' : '') + '" data-act="markSlot" data-v="' + esc(s) + '">' + esc(s) + (n ? ' ' + n : '') + '</button>';
+  }).join('') + '</div>';
+  h += '<div class="rk-canvas" id="rk-mk" data-act="markTap"><img src="' + thumb(p.id, 1000) + '" alt="">'
+    + mk.filter(function (m) { return m.s === o.slot; }).map(function (m) {
+      return '<span class="rk-circ' + (o.selN === m.n ? ' sel' : '') + '" style="left:' + (m.x * 100) + '%;top:' + (m.y * 100) + '%;width:' + (m.r * 200) + '%;aspect-ratio:1"><i>' + m.n + '</i></span>';
+    }).join('') + '</div>';
+  h += '<div style="font-size:12px;color:var(--sub);text-align:center">写真を押すと丸が付きます。丸を押すと選べます</div>';
+  var sel = mk.filter(function (m) { return m.n === o.selN; })[0];
+  if (sel) {
+    h += '<div class="rk-card"><div style="display:flex;align-items:center;gap:8px"><span class="rk-num">' + sel.n + '</span><b style="flex:1">この丸</b><button class="rk-btn d" style="height:38px" data-act="markDel">消す</button></div>'
+      + '<label class="rk-f"><span>大きさ</span><input type="range" class="rk-range" min="4" max="40" value="' + Math.round(sel.r * 100) + '" data-in="markR"></label>'
+      + '<label class="rk-f"><span>場所</span><select data-in="markPart">' + opts([''].concat(PARTS), sel.part) + '</select></label>'
+      + '<label class="rk-f"><span>どんな状態？</span><input data-in="markText" value="' + esc(sel.text) + '" placeholder="例　角の擦れ（色はげ）"></label></div>';
+  }
+  h += '<div class="rk-card">' + (mk.length ? mk.map(markRow).join('') : '<div style="font-size:13px;color:var(--sub)">まだ丸がありません</div>') + '</div>';
+  h += '<p style="margin:0;font-size:12px;color:var(--sub)">丸を付けた場所は、直したあとの写真にも同じ位置で出ます。</p></div>';
+  h += '<div class="rk-bar"><button class="rk-btn p big w" data-act="marksOk">これで決める</button></div></div>';
+  return h;
+}
+
+/* --- 直したところ --- */
+function manualCases(part) {
+  if (typeof window.D === 'undefined' || !window.D) return [];
+  var PM = { '持ち手': /持ち手|肩紐|ハンドル|ショルダー/, 'コバ': /フチ|パイピング|合わせ目|コバ/, '内装': /内装|内袋|ポケット|カード段|小銭|内側|裏地/,
+    '金具': /ボタン|鋲|ホック|南京錠|プレート|引き手|紐通し|金具/, '底・角': /底面|角|擦れ/, '外装全体': /全体|本体/, 'ファスナー': /ファスナー/, 'ロゴ周り': /ロゴ|イニシャル|刻印|箔押し/ };
+  var re = PM[part]; if (!re) return [];
+  var mat = S.cur.素材;
+  return window.D.filter(function (x) { return re.test(x.p || '') || (part === 'コバ' && x.m === 'コバ') || (part === '内装' && x.m === '内装') || (part === '金具' && x.m === '金具'); })
+    .sort(function (a, b) { return (a.m === mat ? 0 : 1) - (b.m === mat ? 0 : 1); }).slice(0, 4);
+}
+function ovFixed(o) {
+  var it = S.cur, mk = marksOf(it);
+  var h = '<div class="rk-ov">' + ovHead('直したところ', '<span class="sub">' + esc(it.ID) + '</span>') + '<div class="rk-main">';
+  mk.forEach(function (m) {
+    var f = o.fx.filter(function (x) { return String(x.n) === String(m.n); })[0];
+    if (!f) { f = { n: m.n, s: m.s, part: m.part, text: m.text, did: [], result: '' }; o.fx.push(f); }
+    var pb = photo(it.写真前, m.s), pa = photo(it.写真後, m.s);
+    var tags = DID.slice();
+    (f.did || []).forEach(function (d) { if (tags.indexOf(d) < 0) tags.push(d); });
+    h += '<section class="rk-card"><div style="display:flex;align-items:center;gap:10px"><span class="rk-num">' + m.n + '</span><b style="flex:1">' + esc(m.part || '') + '　' + esc(m.text || '') + '</b>'
+      + (pb ? '<span class="rk-crop" style="width:44px;' + cropStyle(pb.id, m) + '"></span>' : '') + (pa ? '<span class="rk-crop" style="width:44px;' + cropStyle(pa.id, m) + '"></span>' : '') + '</div>'
+      + (f.redo ? '<div class="rk-warn">ここはやり直し</div>' : '')
+      + '<div style="display:flex;flex-wrap:wrap;gap:6px">' + tags.map(function (t) { return '<button class="rk-tag' + ((f.did || []).indexOf(t) >= 0 ? ' on' : '') + '" data-act="fxDid" data-n="' + m.n + '" data-v="' + esc(t) + '">' + esc(t) + '</button>'; }).join('')
+      + '<button class="rk-tag" data-act="fxAddDid" data-n="' + m.n + '">＋ ほか</button></div>';
+    var cases = manualCases(m.part);
+    if (cases.length) h += '<div style="font-size:12px;color:var(--sub)">マニュアルの手順から選ぶ：</div><div style="display:flex;flex-wrap:wrap;gap:6px">' + cases.map(function (c) {
+      var name = c.sym + '（' + c.m + '）';
+      return '<button class="rk-tag' + ((f.did || []).indexOf(name) >= 0 ? ' on' : '') + '" data-act="fxDid" data-n="' + m.n + '" data-v="' + esc(name) + '" data-case="' + esc(c.id) + '">' + esc(name) + '</button>';
+    }).join('') + '</div>';
+    h += '<div class="rk-res">' + RESULTS.map(function (r) { return '<button class="' + r[2] + (f.result === r[0] ? ' on' : '') + '" data-act="fxRes" data-n="' + m.n + '" data-v="' + r[0] + '">' + r[1] + '</button>'; }).join('') + '</div></section>';
+  });
+  o.fx.filter(function (x) { return x.extra; }).forEach(function (f, i) {
+    h += '<section class="rk-card"><div style="display:flex;gap:8px;align-items:center"><b style="flex:1">丸の外：' + esc(f.part) + '</b><button class="rk-btn d" style="height:36px" data-act="fxDelExtra" data-v="' + i + '">消す</button></div><div style="font-size:14px">' + esc((f.did || []).join('・')) + '</div></section>';
+  });
+  h += '<button class="rk-btn w" style="border-style:dashed" data-act="fxExtra">＋ 丸の外で直したところを足す</button>';
+  var text = o.sumEdited ? o.sum : makeSummary(o.fx, mk);
+  o.sum = text;
+  h += '<div class="rk-sum"><b>まとめ（出品・報告にそのまま使える文）</b><textarea data-in="sum">' + esc(text) + '</textarea><small style="color:var(--sub)">自動で作ります。書き直してもかまいません</small></div>';
+  h += '</div><div class="rk-bar"><button class="rk-btn p big w" data-act="fixedOk">保存する</button></div></div>';
+  return h;
+}
+function makeSummary(fx, mk) {
+  var parts = [];
+  mk.forEach(function (m) {
+    var f = fx.filter(function (x) { return String(x.n) === String(m.n); })[0];
+    if (!f || !f.result) return;
+    var what = (m.text || m.part || 'この部分');
+    var how = (f.did || []).filter(function (d) { return d.indexOf('（') < 0; }).join('と') || (f.did || []).join('と');
+    if (f.result === '直った') parts.push(what + 'を' + (how ? how + 'で' : '') + '修復しました。');
+    else if (f.result === '軽くなった') parts.push(what + 'は' + (how ? how + 'で' : '') + '目立たなくなっています（完全には消えていません）。');
+    else parts.push(what + 'は直していません（直らない状態です）。');
+  });
+  fx.filter(function (x) { return x.extra && (x.did || []).length; }).forEach(function (f) { parts.push((f.part || 'ほかの部分') + 'も' + f.did.join('と') + 'をしています。'); });
+  return parts.join('');
+}
+
+/* --- ビフォーアフター --- */
+function ovCompare(o) {
+  var it = S.cur, slots = slotsOf(it).filter(function (s) { return photo(it.写真前, s) && photo(it.写真後, s); });
+  if (!slots.length) return '<div class="rk-ov">' + ovHead('ビフォーアフター') + '<div class="rk-empty">前と後の両方がそろった写真がまだありません</div></div>';
+  if (!o.slot || slots.indexOf(o.slot) < 0) {
+    var withMark = slots.filter(function (s) { return marksOf(it).some(function (m) { return m.s === s; }); });
+    o.slot = withMark[0] || slots[0];
+  }
+  var pb = photo(it.写真前, o.slot), pa = photo(it.写真後, o.slot), pos = o.pos === undefined ? 50 : o.pos;
+  var mk = marksOf(it).filter(function (m) { return m.s === o.slot; });
+  var circles = mk.map(function (m) { return '<span class="rk-circ" style="left:' + (m.x * 100) + '%;top:' + (m.y * 100) + '%;width:' + (m.r * 200) + '%;aspect-ratio:1"><i>' + m.n + '</i></span>'; }).join('');
+  var h = '<div class="rk-ov">' + ovHead('ビフォーアフター', '<span class="sub">' + esc(it.ID) + '</span>') + '<div class="rk-main">';
+  h += '<div class="rk-pair" style="background:#E5E7EB;border-radius:10px;padding:3px;gap:3px"><button class="rk-btn" style="height:38px;border:none;' + (o.mode !== 'side' ? '' : 'background:transparent') + '" data-act="cmpMode" data-v="slide">スライドで比べる</button><button class="rk-btn" style="height:38px;border:none;' + (o.mode === 'side' ? '' : 'background:transparent') + '" data-act="cmpMode" data-v="side">並べて比べる</button></div>';
+  if (o.mode === 'side') {
+    var all = marksOf(it);
+    h += all.length ? '<div class="rk-pair">' + all.map(function (m) {
+      var b = photo(it.写真前, m.s), a = photo(it.写真後, m.s);
+      return '<div class="rk-card" style="padding:10px;gap:6px"><b style="font-size:13px"><span style="color:var(--mark)">' + m.n + '</span> ' + esc(m.text || m.part || '') + '</b><div class="rk-pair" style="gap:6px">'
+        + '<div><div class="rk-crop" style="' + (b ? cropStyle(b.id, m) : '') + '"></div><div style="font-size:11px;text-align:center;color:var(--sub)">前</div></div>'
+        + '<div><div class="rk-crop" style="' + (a ? cropStyle(a.id, m) : '') + '"></div><div style="font-size:11px;text-align:center;color:var(--sub)">後</div></div></div></div>';
+    }).join('') + '</div>' : '<div class="rk-empty">丸がない商品です</div>';
+  } else {
+    h += '<div class="rk-chips">' + slots.map(function (s) { return '<button class="rk-chip' + (s === o.slot ? ' on' : '') + '" data-act="cmpSlot" data-v="' + esc(s) + '">' + esc(s) + '</button>'; }).join('') + '</div>';
+    h += '<div class="rk-cmp" id="rk-cmp"><img src="' + thumb(pa.id, 1000) + '" alt="後">'
+      + '<div class="bf" id="rk-cmp-bf" style="clip-path:inset(0 ' + (100 - pos) + '% 0 0)"><img src="' + thumb(pb.id, 1000) + '" alt="前"></div>' + circles
+      + '<span class="line" id="rk-cmp-line" style="left:' + pos + '%"></span><span class="lb" style="left:10px;background:rgba(17,24,39,.8)">前</span><span class="lb" style="right:10px;background:var(--green)">後</span></div>';
+    h += '<input type="range" class="rk-range" min="0" max="100" value="' + pos + '" data-in="cmpPos" aria-label="前と後の境目">';
+    h += '<div style="font-size:12px;color:var(--sub);text-align:center">左右に動かして見比べる</div>';
+  }
+  h += '</div><div class="rk-bar"><button class="rk-btn k big w" data-act="saveCompare">比較の画像を保存（出品・報告用）</button></div></div>';
+  return h;
+}
+
+/* --- モデルを選ぶ --- */
+function ovModel(o) {
+  var brand = o.brand;
+  var q = norm(o.q || '');
+  var used = {};
+  S.items.forEach(function (x) { var k = norm(x.ブランド) + '|' + norm(x.型); used[k] = (used[k] || 0) + 1; });
+  var cand = S.types.filter(function (t) { return (!brand || norm(t.ブランド) === norm(brand)) && (!q || norm(t.型名).indexOf(q) >= 0); })
+    .sort(function (a, b) { return (used[norm(b.ブランド) + '|' + norm(b.型名)] || 0) - (used[norm(a.ブランド) + '|' + norm(a.型名)] || 0); });
+  var h = '<div class="rk-ov">' + ovHead('モデルを選ぶ') + '<div class="rk-main">';
+  h += '<div class="rk-chips">' + (S.masters.ブランド || []).map(function (b) { return '<button class="rk-chip' + (norm(b) === norm(brand) ? ' on' : '') + '" data-act="modelBrand" data-v="' + esc(b) + '">' + esc(b) + '</button>'; }).join('') + '</div>';
+  h += '<label class="rk-search" style="border:2px solid var(--blue)">' + ico('search', 20) + '<input id="rk-mq" data-in="modelQ" value="' + esc(o.q || '') + '" placeholder="モデル名を打つ（ひらがなでもOK）" aria-label="モデルを探す"></label>';
+  h += '<div style="font-size:12px;color:var(--sub);font-weight:700">候補（よく使う順）</div><div class="rk-card" style="padding:0;overflow:hidden;gap:0" id="rk-mlist">' + modelList(cand) + '</div>';
+  h += '<div class="rk-card"><b>候補にないとき</b>' + (S.admin
+    ? '<span style="font-size:13px;color:#374151">新しいモデルとして登録します。予測変換で別の言葉になっていないか確認してください。</span><button class="rk-btn o w" data-act="modelNew">「' + esc(o.q || '') + '」を新しく登録する</button>'
+    : '<span style="font-size:13px;color:#374151">新しいモデルを登録できるのは、はちだけです。依頼を送ると、はちの画面に届きます。</span><button class="rk-btn o w" data-act="modelReq">はちに登録をお願いする</button>') + '</div>';
+  h += '</div></div>';
+  return h;
+}
+function modelList(cand) {
+  if (!cand.length) return '<div style="padding:14px;font-size:13px;color:var(--sub)">見つかりません</div>';
+  return cand.slice(0, 30).map(function (t) {
+    return '<button class="rk-opt" data-act="modelPick" data-b="' + esc(t.ブランド) + '" data-v="' + esc(t.型名) + '"><span><b>' + esc(t.型名) + '</b><small>' + esc([t.ブランド, t.素材, t.目安 ? '目安 ' + yen(t.目安) : ''].filter(String).join('・')) + '</small></span></button>';
+  }).join('');
+}
+
+/* --- 売れた --- */
+function ovSold(o) {
+  var it = S.cur, d = o.d;
+  var sellers = (S.masters.売却先 || []).slice(0, 5);
+  var x = {}; Object.keys(it).forEach(function (k) { x[k] = it[k]; });
+  Object.keys(d).forEach(function (k) { x[k] = d[k]; });
+  var sh = shares(x);
+  var h = '<div><div class="rk-next"><small>' + esc(it.ブランド + '・' + it.ID) + '</small><h2>' + esc(it.型 || it.商品名) + 'が売れた</h2></div></div>';
+  h += '<div class="rk-f"><span>どこに売れた？</span><div class="rk-chips" style="flex-wrap:wrap">' + sellers.map(function (s) { return '<button class="rk-chip' + (d.売却先 === s ? ' on' : '') + '" data-act="soldTo" data-v="' + esc(s) + '">' + esc(s) + '</button>'; }).join('')
+    + '<select data-sold="売却先" style="height:36px;border-radius:999px;border:1px solid var(--line);padding:0 10px;font-size:13px">' + opts([''].concat(S.masters.売却先 || []), sellers.indexOf(d.売却先) < 0 ? d.売却先 : '') + '</select></div></div>';
+  h += '<div class="rk-two"><label class="rk-f"><span>売れた金額（円）</span><input inputmode="numeric" data-sold="売却額" value="' + esc(d.売却額) + '"></label><label class="rk-f"><span>手数料（円）</span><input inputmode="numeric" data-sold="手数料" value="' + esc(d.手数料) + '"></label></div>';
+  h += '<div class="rk-two"><label class="rk-f"><span>送料（円）</span><input inputmode="numeric" data-sold="送料" value="' + esc(d.送料) + '"></label><label class="rk-f"><span>売れた日</span><input type="date" data-sold="売却日" value="' + esc(d.売却日) + '"></label></div>';
+  h += '<div class="rk-calc" id="rk-soldcalc">' + soldCalc(sh, x) + '</div>';
+  var ok = d.売却先 && toN(d.売却額) !== '';
+  h += '<button class="rk-btn g big w" data-act="soldOk"' + (ok ? '' : ' disabled') + '>売却済みにする</button>';
+  return sheetWrap(h);
+}
+function soldCalc(sh, x) {
+  var h = '<div><span>利益</span><b style="color:' + (sh.before < 0 ? 'var(--red)' : 'var(--green)') + '">' + yen(sh.before) + '</b></div>';
+  sh.parts.forEach(function (p) { h += '<div><span>リペア（' + esc(p.name) + '）</span><b>' + yen(p.yen) + '</b></div>'; });
+  h += '<div><span>仕入れ（' + esc(x.仕入れ担当 || '—') + '）</span><b>' + yen(sh.buy) + '</b></div>';
+  if (sh.fund) h += '<div><span>資金（' + esc(x.資金) + '）</span><b>' + yen(sh.fund) + '</b></div>';
+  h += '<div><span>はちに残る</span><b>' + yen(sh.left) + '</b></div>';
+  return h;
+}
+
+/* --- 今日はここまで --- */
+function ovPause(o) {
+  var h = '<div class="rk-next"><small>' + esc(S.cur.ID) + '</small><h2>今日はここまで</h2><p>書いた内容は、続きを受ける人がいちばん上で見ます。</p></div>';
+  h += '<label class="rk-f"><span>終わったところ</span><textarea data-pause="done" placeholder="例　持ち手のコバ塗り（1回目）、内装のベタつき除去">' + esc(o.done || '') + '</textarea></label>';
+  h += '<label class="rk-f"><span>残りの作業</span><textarea data-pause="left" placeholder="例　コバ塗り2回目と磨き、底の角の補色">' + esc(o.left || '') + '</textarea></label>';
+  h += o.photo ? '<img src="' + thumb(o.photo, 600) + '" style="width:100%;border-radius:10px" alt="">' : '<button class="rk-btn o w" data-act="pausePhoto">' + ico('cam', 18) + '今の状態の写真を撮る（なくてもOK）</button>';
+  var ok = String(o.done || '').trim() && String(o.left || '').trim();
+  h += '<button class="rk-btn a big w" data-act="pauseOk"' + (ok ? '' : ' disabled') + '>続きの仕事にする</button>';
+  return sheetWrap(h);
+}
+
+/* --- やり直し --- */
+function ovReject(o) {
+  var it = S.cur, mk = marksOf(it);
+  var h = '<div class="rk-next"><small>' + esc(it.ID) + '</small><h2>やり直してもらう</h2></div>';
+  if (mk.length) h += '<div class="rk-f"><span>やり直す丸</span><div style="display:flex;flex-wrap:wrap;gap:6px">' + mk.map(function (m) { return '<button class="rk-tag' + (o.marks.indexOf(m.n) >= 0 ? ' on' : '') + '" data-act="rejMark" data-v="' + m.n + '">' + m.n + ' ' + esc(m.text || m.part || '') + '</button>'; }).join('') + '</div></div>';
+  h += '<label class="rk-f"><span>理由</span><select data-rej="reason">' + opts([''].concat(S.reject || ['色ムラがある', 'ツヤが足りない', '拭き残し・汚れ残り', '削りすぎ', '写真が不鮮明', '別の箇所が未対応']), o.reason) + '</select></label>';
+  h += '<label class="rk-f"><span>ひとこと</span><input data-rej="note" value="' + esc(o.note || '') + '"></label>';
+  h += '<button class="rk-btn d big w" data-act="rejectOk"' + (o.reason ? '' : ' disabled') + '>やり直しで戻す</button>';
+  return sheetWrap(h);
+}
+/* --- 名前・モデルの整理 --- */
+var CLEAN_KINDS = [['モデル', 'モデル'], ['担当', '人の名前'], ['ブランド', 'ブランド'], ['仕入先', '仕入先'], ['売却先', '売り先'], ['deleted', '削除した商品']];
+function nameUsage(kind) {
+  var F = { '担当': ['仕入れ担当', 'リペア担当', '検品者', '資金'], 'ブランド': ['ブランド'], '仕入先': ['仕入先'], '売却先': ['売却先', '査定先'] }[kind] || [];
+  var u = {};
+  S.items.forEach(function (x) {
+    if (kind === 'モデル') { var k = x.ブランド + '|' + x.型; u[k] = (u[k] || 0) + 1; return; }
+    F.forEach(function (f) { if (x[f]) u[x[f]] = (u[x[f]] || 0) + 1; });
+    if (kind === '担当') list(x.リペア参加者).forEach(function (n) { if (n !== x.リペア担当) u[n] = (u[n] || 0) + 1; });
+  });
+  return u;
+}
+function nameList(kind) {
+  if (kind === 'モデル') return S.types.map(function (t) { return { v: t.型名, b: t.ブランド, label: t.型名, sub: t.ブランド }; });
+  return (S.masters[kind] || []).map(function (n) { return { v: n, label: n, sub: kind === '担当' ? (S.masters.仕事 || {})[n] || '' : '' }; });
+}
+/* 似ている名前の組（「ほーりー」と「ホーリー」、「ルイ・ヴィトン」と「ルイヴィトン」など） */
+function similarGroups() {
+  var out = [];
+  ['担当', 'ブランド', '仕入先', '売却先', 'モデル'].forEach(function (kind) {
+    var g = {};
+    nameList(kind).forEach(function (x) { var k = (x.b ? norm(x.b) + '|' : '') + (kind === '担当' ? norm(x.v).replace(/[0-9]+$/, '') : norm(x.v)); (g[k] = g[k] || []).push(x); });
+    Object.keys(g).forEach(function (k) { if (g[k].length > 1) out.push({ kind: kind, items: g[k] }); });
+  });
+  return out;
+}
+function ovClean(o) {
+  var kind = o.kind || 'モデル';
+  var h = '<div class="rk-ov">' + ovHead('名前・モデルの整理') + '<div class="rk-main">';
+  h += '<div class="rk-chips">' + CLEAN_KINDS.map(function (k) { return '<button class="rk-chip' + (k[0] === kind ? ' on' : '') + '" data-act="cleanKind" data-v="' + k[0] + '">' + k[1] + '</button>'; }).join('') + '</div>';
+  if (kind === 'deleted') {
+    h += '<div class="rk-info t-gray">削除した商品は一覧と集計から消えています。シートには残っているので、元に戻せます。</div>';
+    h += S.deleted.length ? S.deleted.map(function (x) {
+      return '<div class="rk-card" style="flex-direction:row;align-items:center;gap:10px"><span style="flex:1;min-width:0"><b>' + esc(x.ID + ' ' + (x.型 || '')) + '</b><br><small style="color:var(--sub)">' + esc([x.ブランド, x.date + ' ' + (x.by || '') + 'が削除', x.reason].filter(String).join('・')) + '</small></span><button class="rk-btn o" style="height:40px" data-act="restoreItem" data-v="' + esc(x.ID) + '">元に戻す</button></div>';
+    }).join('') : '<div class="rk-empty">削除した商品はありません</div>';
+    return h + '</div></div>';
+  }
+  var sim = similarGroups().filter(function (g) { return g.kind === kind; });
+  if (sim.length) {
+    h += '<div class="rk-card"><b style="font-size:14px">似ている名前</b><small style="color:var(--sub)">残す方の「これにまとめる」を押すと、もう一方を使っている商品も書き換えて、一方を消します</small>';
+    sim.forEach(function (g) {
+      var use = nameUsage(kind);
+      h += '<div style="border-top:1px solid var(--line);padding-top:8px;display:flex;flex-direction:column;gap:6px">' + g.items.map(function (x) {
+        var n = use[kind === 'モデル' ? x.b + '|' + x.v : x.v] || 0;
+        var others = g.items.filter(function (y) { return y !== x; }).map(function (y) { return y.v; });
+        return '<div style="display:flex;align-items:center;gap:8px"><span style="flex:1"><b>' + esc(x.label) + '</b> <small style="color:var(--sub)">' + esc(x.sub || '') + '・' + n + '件で使用</small></span>'
+          + '<button class="rk-btn o" style="height:38px;font-size:13px!important" data-act="cleanMergeInto" data-k="' + esc(kind) + '" data-v="' + esc(x.v) + '" data-b="' + esc(x.b || '') + '" data-from="' + esc(others.join('||')) + '">これにまとめる</button></div>';
+      }).join('') + '</div>';
+    });
+    h += '</div>';
+  }
+  var use2 = nameUsage(kind);
+  var q = norm(o.q || '');
+  var L = nameList(kind).filter(function (x) { return !q || norm(x.v + ' ' + (x.b || '')).indexOf(q) >= 0; });
+  h += '<label class="rk-search">' + ico('search', 20) + '<input data-in="cleanQ" value="' + esc(o.q || '') + '" placeholder="名前で探す"></label>';
+  h += '<div class="rk-card" style="padding:0;gap:0;overflow:hidden">' + L.map(function (x) {
+    var n = use2[kind === 'モデル' ? x.b + '|' + x.v : x.v] || 0;
+    return '<div class="rk-opt" style="cursor:default"><span><b>' + esc(x.label) + '</b><small>' + esc([x.sub, n + '件で使用'].filter(String).join('・')) + '</small></span>'
+      + '<span style="display:flex;gap:6px"><button class="rk-btn" style="height:36px;font-size:13px!important" data-act="cleanMerge" data-k="' + esc(kind) + '" data-v="' + esc(x.v) + '" data-b="' + esc(x.b || '') + '">まとめる</button>'
+      + '<button class="rk-btn d" style="height:36px;font-size:13px!important" data-act="cleanDel" data-k="' + esc(kind) + '" data-v="' + esc(x.v) + '" data-b="' + esc(x.b || '') + '" data-n="' + n + '">削除</button></span></div>';
+  }).join('') + '</div>';
+  return h + '</div></div>';
+}
+/* --- 商品の削除 --- */
+var DEL_REASONS = ['同じ商品を2回登録した', '仕入れていない（買えなかった・やめた）', '間違えて登録した', 'その他'];
+function ovDel(o) {
+  var it = S.cur;
+  var h = '<div class="rk-next"><small>' + esc(it.ID) + '</small><h2>この商品を削除する</h2><p>一覧と集計から消えます。シートには残るので、「名前・モデルの整理」の「削除した商品」から元に戻せます。</p></div>';
+  h += '<div style="display:flex;flex-direction:column;gap:6px">' + DEL_REASONS.map(function (r) { return '<button class="rk-pill' + (o.reason === r ? ' on' : '') + '" style="text-align:left;padding:0 14px" data-act="delReason" data-v="' + esc(r) + '">' + esc(r) + '</button>'; }).join('') + '</div>';
+  h += '<button class="rk-btn d big w" data-act="delOk"' + (o.reason ? '' : ' disabled') + '>削除する</button>';
+  return sheetWrap(h);
+}
+function ovViewPhoto(o) { return '<div class="rk-ov" data-act="closeOv" style="background:#000;display:flex;align-items:center;justify-content:center"><img src="' + thumb(o.id, 1600) + '" style="max-width:100%;max-height:100%" alt=""></div>'; }
+function ovImport(o) { return window.RK_IMPORT ? window.RK_IMPORT.render(o, S) : ''; }
+
+/* ========== カメラ（前の写真を薄く重ねる） ========== */
+var CAM = null;
+function openCamera(startSlot) {
+  var it = S.cur, slots = slotsOf(it);
+  var i = startSlot ? slots.indexOf(startSlot) : slots.findIndex(function (s) { return !photo(it.写真後, s); });
+  if (i < 0) i = 0;
+  CAM = { i: i, slots: slots, alpha: 30, stream: null };
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { CAM = null; pickOne('A', slots[i]); return; }
+  navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 } }, audio: false }).then(function (st) {
+    CAM.stream = st; drawCam();
+  }).catch(function () { CAM = null; toast('カメラが使えないので、普通の撮影で撮ります'); pickOne('A', slots[i]); });
+}
+function drawCam() {
+  var it = S.cur, s = CAM.slots[CAM.i], pb = photo(it.写真前, s), pa = photo(it.写真後, s);
+  var mk = marksOf(it).filter(function (m) { return m.s === s; });
+  $('#rk-cam').innerHTML = '<div class="rk-cam"><div style="display:flex;align-items:center;padding:12px 12px 6px 4px;gap:4px"><button class="rk-icon" style="color:#fff" data-act="camClose" aria-label="閉じる">' + ico('x', 24) + '</button>'
+    + '<div style="flex:1"><div style="font-size:12px;color:#D1D5DB">直したあと ' + (CAM.i + 1) + ' / ' + CAM.slots.length + (pa ? '（撮影済み）' : '') + '</div><b style="font-size:18px">' + esc(s) + '</b></div>'
+    + '<button class="rk-btn" style="height:36px;background:#1F2937;border-color:#374151;color:#fff;font-size:12px!important" data-act="camAlpha">重ね ' + CAM.alpha + '%</button></div>'
+    + '<div class="vw"><video id="rk-video" autoplay playsinline muted></video>'
+    + (pb ? '<img class="ghost" style="opacity:' + (CAM.alpha / 100) + '" src="' + thumb(pb.id, 1000) + '" alt="">' : '')
+    + mk.map(function (m) { return '<span class="rk-circ" style="left:' + (m.x * 100) + '%;top:' + (m.y * 100) + '%;width:' + (m.r * 200) + '%;aspect-ratio:1"><i>' + m.n + '</i></span>'; }).join('')
+    + '<div class="hint">前の写真を薄く重ねています。形と丸に合わせて撮ると、同じ角度になります</div></div>'
+    + '<div class="ctl"><button class="sm" data-act="camPrev">前の枠</button><button class="shut" data-act="camShot" aria-label="撮る"></button><button class="sm" data-act="camNext">次の枠</button></div></div>';
+  var v = $('#rk-video'); v.srcObject = CAM.stream; v.play && v.play();
+}
+function closeCamera() {
+  if (CAM && CAM.stream) CAM.stream.getTracks().forEach(function (t) { t.stop(); });
+  CAM = null; $('#rk-cam').innerHTML = '';
+  render();
+}
+function camShot() {
+  var v = $('#rk-video'); if (!v || !v.videoWidth) return;
+  /* 画面に見えている範囲（object-fit:cover）と同じ形で切り出す */
+  var box = v.getBoundingClientRect(), vw = v.videoWidth, vh = v.videoHeight;
+  var scale = Math.max(box.width / vw, box.height / vh);
+  var sw = box.width / scale, sh = box.height / scale, sx = (vw - sw) / 2, sy = (vh - sh) / 2;
+  var MAX = 1600, k = Math.min(1, MAX / Math.max(sw, sh));
+  var cv = document.createElement('canvas'); cv.width = Math.round(sw * k); cv.height = Math.round(sh * k);
+  cv.getContext('2d').drawImage(v, sx, sy, sw, sh, 0, 0, cv.width, cv.height);
+  var data = cv.toDataURL('image/jpeg', 0.82).split(',')[1];
+  var slot = CAM.slots[CAM.i];
+  busy(true, slot + ' を送信中');
+  uploadOne('A', slot, data, 'image/jpeg', function () {
+    busy(false);
+    if (CAM.i < CAM.slots.length - 1) { CAM.i++; drawCam(); }
+    else { closeCamera(); toast('全部撮れました'); }
+  });
+}
+
+/* ========== 写真の送信 ========== */
+function shrink(file, done) {
+  var MAX = 1600, Q = 0.82, img = new Image(), url = URL.createObjectURL(file);
+  img.onload = function () {
+    URL.revokeObjectURL(url);
+    var sc = Math.min(1, MAX / Math.max(img.width, img.height));
+    var cv = document.createElement('canvas'); cv.width = Math.round(img.width * sc); cv.height = Math.round(img.height * sc);
+    cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+    done(cv.toDataURL('image/jpeg', Q).split(',')[1], 'image/jpeg');
+  };
+  img.onerror = function () { URL.revokeObjectURL(url); var fr = new FileReader(); fr.onload = function () { done(String(fr.result).split(',')[1], file.type); }; fr.readAsDataURL(file); };
+  img.src = url;
+}
+/* 1枚送って、その商品の写真欄に入れて保存する */
+function uploadOne(g, slot, data, mime, next) {
+  var it = S.cur;
+  call('uploadPhoto', [{ mime: mime, data: data, itemId: it.ID, slot: (g === 'B' ? '前_' : '後_') + slot }], function (fid) {
+    var key = g === 'B' ? '写真前' : '写真後';
+    var L = (S.cur[key] || []).filter(function (p) { return p.s !== slot; }).concat([{ s: slot, id: fid }]);
+    var patch = { ID: it.ID }; patch[key] = L;
+    save(patch, function () {
+      if (g === 'B' && slot.indexOf('シリアル') >= 0 && !S.cur.シリアル) readSerial(fid);
+      next && next();
+    });
+  }, function (e) { busy(false); toast(slot + ' の写真を送れなかった：' + e.message, true); });
+}
+function readSerial(fid) {
+  call('readSerial', [fid], function (r) {
+    if (r && r.text) { save({ ID: S.cur.ID, シリアル: r.text }); toast('シリアル ' + r.text + ' を読み取りました'); }
+    else toast('シリアルを読み取れませんでした。手で入れてください', true);
+  }, function () {});
+}
+var PICK = null;
+function pickOne(g, slot) { PICK = { g: g, slot: slot }; var f = $('#rk-file'); f.setAttribute('capture', 'environment'); f.click(); }
+function onFile(e) {
+  var file = e.target.files && e.target.files[0]; e.target.value = '';
+  if (!file || !PICK) return;
+  var p = PICK; PICK = null;
+  if (p.type === 'pause') {
+    busy(true, '送信中');
+    shrink(file, function (data, mime) {
+      call('uploadPhoto', [{ mime: mime, data: data, itemId: S.cur.ID, slot: '途中_' + Date.now() }], function (fid) { busy(false); S.ov.photo = fid; renderOv(); }, function (er) { busy(false); toast(er.message, true); });
+    });
+    return;
+  }
+  busy(true, p.slot + ' を送信中');
+  shrink(file, function (data, mime) { uploadOne(p.g, p.slot, data, mime, function () { busy(false); toast(p.slot + ' を入れました'); }); });
+}
+var MANY = null;
+function pickMany(g) { MANY = { g: g }; $('#rk-files').click(); }
+function onFiles(e) {
+  var files = Array.prototype.slice.call(e.target.files || []); e.target.value = '';
+  if (!files.length || !MANY) return;
+  var g = MANY.g; MANY = null;
+  files.sort(function (a, b) { return (a.lastModified || 0) - (b.lastModified || 0); });   /* 撮った順 */
+  var slots = slotsOf(S.cur);
+  var extra = Math.max(0, files.length - slots.length);
+  files = files.slice(0, slots.length);
+  openOv({ type: 'photoCheck', g: g, slots: slots, sel: null, extra: extra,
+    files: files.map(function (f) { return { file: f, url: URL.createObjectURL(f) }; }) });
+}
+function sendChecked(o) {
+  var jobs = [];
+  o.slots.forEach(function (s, i) { if (o.files[i]) jobs.push({ slot: s, file: o.files[i].file }); });
+  var key = o.g === 'B' ? '写真前' : '写真後';
+  var L = (S.cur[key] || []).slice();
+  var k = 0, it = S.cur;
+  closeOv();
+  function next() {
+    if (k >= jobs.length) {
+      var patch = { ID: it.ID }; patch[key] = L;
+      busy(true, '保存中');
+      save(patch, function () {
+        busy(false); toast(jobs.length + '枚を入れました');
+        var ser = L.filter(function (p) { return p.s.indexOf('シリアル') >= 0; })[0];
+        if (o.g === 'B' && ser && !S.cur.シリアル) readSerial(ser.id);
+      });
+      return;
+    }
+    var j = jobs[k];
+    busy(true, '写真を送信中 ' + (k + 1) + '/' + jobs.length);
+    shrink(j.file, function (data, mime) {
+      call('uploadPhoto', [{ mime: mime, data: data, itemId: it.ID, slot: (o.g === 'B' ? '前_' : '後_') + j.slot }], function (fid) {
+        L = L.filter(function (p) { return p.s !== j.slot; }).concat([{ s: j.slot, id: fid }]);
+        k++; next();
+      }, function (e) { busy(false); toast(j.slot + ' を送れなかった：' + e.message + '（ここまでの分は保存します）', true); var patch = { ID: it.ID }; patch[key] = L; save(patch); });
+    });
+  }
+  next();
+}
+
+/* ========== 保存 ========== */
+function save(patch, ok) {
+  call('saveItem', [patch, S.me], function (it) {
+    putItem(it);
+    S._keepScroll = window.scrollY;
+    if (!S.ov) render();
+    ok && ok(it);
+  }, function (e) { busy(false); toast('保存できなかった：' + e.message, true); });
+}
+function act(fn, id, extra, msg) {
+  busy(true, '送信中');
+  call(fn, [id, S.me].concat(extra || []), function (it) {
+    busy(false); if (it && it.ID) putItem(it);
+    if (msg) toast(msg);
+    render();
+  }, function (e) { busy(false); toast(e.message, true); });
+}
+function findItem(id) { return S.items.filter(function (x) { return x.ID === id; })[0]; }
+
+/* ========== 操作 ========== */
+var H = {
+  pw: function () {
+    var v = ($('#rk-pw').value || '').trim();
+    if (v !== PASSWORD) { $('#rk-pwng').style.display = 'block'; return; }
+    store('pwOK', '1'); $('#rk-gate').innerHTML = ''; S.me = store('actor') || ''; load();
+  },
+  pickMe: function (d) { S.me = d.v; store('actor', d.v); S.view = 'home'; $('#rk-gate').innerHTML = ''; load(); },
+  addMe: function () {
+    var v = (prompt('あなたの名前を入れる（名簿と同じ書き方で）', '') || '').trim(); if (!v) return;
+    var a = (prompt('どちらの仕事をしますか？\n1 = 仕入れ\n2 = リペア\n3 = 両方', '2') || '2').trim();
+    var job = a === '1' ? '仕入れ' : (a === '3' ? '両方' : 'リペア');
+    busy(true, '追加中');
+    call('addMaster', ['担当', v, job], function () { busy(false); H.pickMe({ v: v }); }, function (e) { busy(false); toast(e.message, true); });
+  },
+  changeMe: function () { S.view = 'who'; render(); },
+  reload: function () { load(); },
+  go: function (d) { S.view = d.v; S.stack = []; S.cur = null; S.more = false; if (d.v === 'list' && S.filter === undefined) S.filter = 'all'; render(); },
+  back: function () {
+    if (S.view === 'item') { S.view = S.stack.pop() || 'list'; S.cur = null; S.more = false; S._hist = null; render(); return; }
+    S.view = 'home'; render();
+  },
+  filter: function (d) { S.filter = d.v; S.view = 'list'; render(); },
+  chip: function (d) { S.filter = d.v; render(); },
+  openItem: function (d) { var it = findItem(d.v); if (!it) return; S.stack.push(S.view); S.cur = it; S.view = 'item'; S.more = false; S._hist = null; S._histFor = null; S._sim = null; render(); },
+  open: function (d) { H.openItem(d); },
+  toggleMore: function () { S.more = !S.more; S._keepScroll = window.scrollY; render(); },
+  arrived: function (d) {
+    var it = findItem(d.v);
+    if (S.canMoney && (toN(it.仕入値) === '' || !it.仕入先 || !it.仕入日)) { H.openItem(d); toast('仕入れ値・仕入先・仕入日を入れてから押してください', true); return; }
+    busy(true, '送信中');
+    save({ ID: d.v, ステータス: '仕入済', 所在: '自分の手元' }, function () { busy(false); toast('届いたにしました。次は写真です'); });
+  },
+  toPool: function (d) {
+    var it = findItem(d.v), patch = { ID: d.v, ステータス: '未割当' };
+    var mk = marksOf(it);
+    if (mk.length) patch.リペア箇所 = mk.map(function (m) { return m.part; }).filter(String).filter(function (v, i, a) { return a.indexOf(v) === i; }).join(',');
+    busy(true, '送信中');
+    save(patch, function () { busy(false); toast('リペア待ちにしました'); });
+  },
+  claim: function (d) { act('claimItem', d.v, [], '受けました。期限を確認してください'); },
+  takeOver: function (d) { act('takeOver', d.v, [], '続きを受けました'); },
+  toInspect: function (d) { busy(true, '送信中'); save({ ID: d.v, ステータス: '要検品' }, function () { busy(false); toast('確認待ちにしました'); }); },
+  pass: function (d) { act('inspectPass', d.v, [], 'OKにしました。販売中です'); },
+  setStatus: function (d) { busy(true); save({ ID: S.cur.ID, ステータス: d.v }, function () { busy(false); }); },
+  slot: function (d) {
+    var it = S.cur, L = d.g === 'B' ? it.写真前 : it.写真後;
+    if (d.g === 'A' && CAM === null && navigator.mediaDevices && photo(it.写真前, d.v)) { openCamera(d.v); return; }
+    if (photo(L, d.v) && !confirm(d.v + ' を撮り直しますか？')) return;
+    pickOne(d.g, d.v);
+  },
+  viewPhoto: function (d) { var it = S.cur, p = photo(d.g === 'B' ? it.写真前 : it.写真後, d.v); if (p) openOv({ type: 'viewPhoto', id: p.id }); },
+  shootOne: function (d) { var it = S.cur, slots = slotsOf(it), L = d.v === 'B' ? it.写真前 : it.写真後; var s = slots.filter(function (x) { return !photo(L, x); })[0] || slots[0]; pickOne(d.v, s); },
+  pickMany: function (d) { pickMany(d.v); },
+  camera: function () { openCamera(''); },
+  camClose: closeCamera,
+  camShot: camShot,
+  camPrev: function () { if (CAM.i > 0) { CAM.i--; drawCam(); } },
+  camNext: function () { if (CAM.i < CAM.slots.length - 1) { CAM.i++; drawCam(); } },
+  camAlpha: function () { CAM.alpha = CAM.alpha >= 60 ? 0 : CAM.alpha + 15; drawCam(); },
+  swap: function (d) {
+    var o = S.ov, i = Number(d.v);
+    if (o.sel === null || o.sel === undefined) { o.sel = i; }
+    else { var t = o.files[o.sel]; o.files[o.sel] = o.files[i]; o.files[i] = t; o.sel = null; }
+    renderOv();
+  },
+  photoCheckOk: function () { sendChecked(S.ov); },
+  openMarks: function () { openOv({ type: 'marks', marks: JSON.parse(JSON.stringify(marksOf(S.cur))), slot: '', selN: null }); },
+  markSlot: function (d) { S.ov.slot = d.v; S.ov.selN = null; renderOv(); },
+  markDel: function () { var o = S.ov; o.marks = o.marks.filter(function (m) { return m.n !== o.selN; }); o.marks.forEach(function (m, i) { m.n = i + 1; }); o.selN = null; renderOv(); },
+  marksOk: function () {
+    var mk = S.ov.marks; closeOv(); busy(true, '保存中');
+    save({ ID: S.cur.ID, 丸: mk, リペア箇所: mk.length ? '' : S.cur.リペア箇所 }, function () { busy(false); toast('丸を保存しました'); });
+  },
+  openFixed: function () { openOv({ type: 'fixed', fx: JSON.parse(JSON.stringify(fixesOf(S.cur))), sum: S.cur.まとめ文 || '', sumEdited: !!S.cur.まとめ文 }); },
+  fxDid: function (d) {
+    var f = S.ov.fx.filter(function (x) { return String(x.n) === String(d.n) && !x.extra; })[0]; if (!f) return;
+    f.did = f.did || []; var i = f.did.indexOf(d.v);
+    if (i >= 0) f.did.splice(i, 1); else f.did.push(d.v);
+    if (d.case) { f.cases = f.cases || []; var j = f.cases.indexOf(d.case); if (i >= 0 && j >= 0) f.cases.splice(j, 1); else if (i < 0 && j < 0) f.cases.push(d.case); }
+    if (!S.ov.sumEdited) S.ov.sum = ''; renderOv();
+  },
+  fxAddDid: function (d) { var v = (prompt('やったことを入れる', '') || '').trim(); if (!v) return; H.fxDid({ n: d.n, v: v }); },
+  fxRes: function (d) { var f = S.ov.fx.filter(function (x) { return String(x.n) === String(d.n) && !x.extra; })[0]; f.result = d.v; f.redo = false; if (!S.ov.sumEdited) S.ov.sum = ''; renderOv(); },
+  fxExtra: function () {
+    var part = (prompt('どこを直しましたか？（例　ファスナー）', '') || '').trim(); if (!part) return;
+    var did = (prompt('やったことは？（例　金具磨き）', '') || '').trim();
+    S.ov.fx.push({ extra: true, part: part, did: did ? [did] : [], result: '直った' }); renderOv();
+  },
+  fxDelExtra: function (d) { var ex = S.ov.fx.filter(function (x) { return x.extra; }); var t = ex[Number(d.v)]; S.ov.fx = S.ov.fx.filter(function (x) { return x !== t; }); renderOv(); },
+  fixedOk: function () {
+    var o = S.ov; closeOv(); busy(true, '保存中');
+    var cases = []; o.fx.forEach(function (f) { (f.cases || []).forEach(function (c) { if (cases.indexOf(c) < 0) cases.push(c); }); });
+    save({ ID: S.cur.ID, 直したところ: o.fx, まとめ文: o.sum, 使用症例: cases.join(',') }, function () { busy(false); toast('直したところを保存しました'); });
+  },
+  copySum: function () { copyText(S.cur.まとめ文); },
+  openCompare: function () { openOv({ type: 'compare', slot: '', pos: 50, mode: 'slide' }); },
+  cmpSlot: function (d) { S.ov.slot = d.v; renderOv(); },
+  cmpMode: function (d) { S.ov.mode = d.v; renderOv(); },
+  saveCompare: function () { saveCompareImage(); },
+  openModel: function (d) { openOv({ type: 'model', target: d.v, brand: d.v === 'draft' ? S.draft.ブランド : (S.cur && S.cur.ブランド), q: '' }); setTimeout(function () { var q = $('#rk-mq'); q && q.focus(); }, 50); },
+  openModelReq: function () { var r = S.requests[S.requests.length - 1]; openOv({ type: 'model', target: 'none', brand: r ? r.brand : '', q: r ? r.name : '' }); },
+  modelBrand: function (d) { S.ov.brand = d.v; renderOv(); },
+  modelPick: function (d) {
+    var o = S.ov, t = typeOf(d.b, d.v);
+    if (o.target === 'draft') { S.draft.ブランド = d.b; S.draft.型 = d.v; if (t && t.目安 && !S.draft.想定売値) S.draft.想定売値 = t.目安; closeOv(); return; }
+    if (o.target === 'item') { closeOv(); save({ ID: S.cur.ID, ブランド: d.b, 型: d.v, 商品名: d.v, 素材: (t && t.素材) || S.cur.素材 }); return; }
+    closeOv();
+  },
+  modelNew: function () {
+    var o = S.ov, name = (o.q || '').trim();
+    if (!name) { toast('モデル名を打ってください', true); return; }
+    if (!o.brand) { toast('先にブランドを選んでください', true); return; }
+    if (!confirm('「' + o.brand + '」に「' + name + '」を新しく登録します。\n名前に間違いはないですか？（予測変換で別の言葉になっていないか確認）')) return;
+    busy(true, '登録中');
+    call('addType', [{ ブランド: o.brand, 型名: name }, S.me], function (r) {
+      busy(false); S.types = r.types; S.requests = S.requests.filter(function (x) { return norm(x.name) !== norm(name); });
+      H.modelPick({ b: o.brand, v: r.name });
+    }, function (e) { busy(false); toast(e.message, true); });
+  },
+  modelReq: function () {
+    var o = S.ov, name = (o.q || '').trim();
+    if (!name) { toast('モデル名を打ってから押してください', true); return; }
+    call('requestType', [o.brand, name, S.me], function () { toast('はちに依頼しました。登録されるまで、近いモデルを選んでおいてください'); }, function (e) { toast(e.message, true); });
+  },
+  draftBrand: function (d) { S.draft.ブランド = d.v; S.draft.型 = ''; render(); },
+  createItem: function () {
+    var d = S.draft, t = typeOf(d.ブランド, d.型);
+    var data = { ステータス: '購入済', 所在: '発送中', ブランド: d.ブランド, 型: d.型, 商品名: d.型, 素材: t ? t.素材 : '', 状態ランク: d.状態ランク,
+      仕入値: toN(d.仕入値), 想定売値: toN(d.想定売値), 仕入先: d.仕入先, 仕入日: d.仕入日, 仕入れ担当: d.仕入れ担当, 資金: d.資金, 登録日: S.today };
+    busy(true, '登録中');
+    call('saveItem', [data, S.me], function (it) {
+      busy(false); putItem(it); S.draft = null; S.cur = it; S.stack = ['list']; S.view = 'item'; toast(it.ID + ' を登録しました'); render();
+    }, function (e) { busy(false); toast(e.message, true); });
+  },
+  sold: function (d) {
+    var it = findItem(d.v); S.cur = it;
+    openOv({ type: 'sold', d: { 売却先: it.売却先 || '', 売却額: toN(it.売却額), 手数料: toN(it.手数料), 送料: toN(it.送料), 売却日: it.売却日 || S.today } });
+  },
+  soldTo: function (d) {
+    var o = S.ov.d; o.売却先 = d.v;
+    if (/メルカリ/.test(d.v) && o.手数料 === '' && toN(o.売却額) !== '') o.手数料 = Math.round(toN(o.売却額) * 0.1);
+    if (!/メルカリ|ヤフオク/.test(d.v) && o.手数料 === '') o.手数料 = 0;
+    renderOv();
+  },
+  soldOk: function () {
+    var d = S.ov.d; closeOv(); busy(true, '保存中');
+    save({ ID: S.cur.ID, ステータス: '売却済', 所在: '売れて発送ずみ', 売却先: d.売却先, 売却額: toN(d.売却額), 手数料: toN(d.手数料) === '' ? 0 : toN(d.手数料), 送料: toN(d.送料) === '' ? 0 : toN(d.送料), 売却日: d.売却日 },
+      function () { busy(false); toast('売却済みにしました'); });
+  },
+  pause: function () { openOv({ type: 'pause', done: '', left: '', photo: '' }); },
+  pausePhoto: function () { PICK = { type: 'pause' }; var f = $('#rk-file'); f.setAttribute('capture', 'environment'); f.click(); },
+  pauseOk: function () {
+    var o = S.ov; closeOv();
+    act('pauseItem', S.cur.ID, [{ done: o.done, left: o.left, photo: o.photo }], '続きの仕事にしました');
+  },
+  openReject: function () { openOv({ type: 'reject', marks: [], reason: '', note: '' }); },
+  rejMark: function (d) { var n = Number(d.v), m = S.ov.marks, i = m.indexOf(n); if (i >= 0) m.splice(i, 1); else m.push(n); renderOv(); },
+  rejectOk: function () { var o = S.ov; closeOv(); act('inspectReject', S.cur.ID, [o.reason, o.note, o.marks], 'やり直しで戻しました'); },
+  payAll: function () {
+    var sh = shares(S.cur), p = { ID: S.cur.ID, リペア精算済: sh.rep, 仕入れ精算済: Math.max(0, sh.buy), 精算日: S.today };
+    if (sh.fund) p.資金精算済 = sh.fund;
+    busy(true); save(p, function () { busy(false); toast('精算済みにしました'); });
+  },
+  cancel: function () { if (!confirm('この商品を一覧から外しますか？（データは残ります）')) return; busy(true); call('cancelItem', [S.cur.ID, S.me], function () { busy(false); S.items = S.items.filter(function (x) { return x.ID !== S.cur.ID; }); S.cur = null; S.view = 'list'; render(); }, function (e) { busy(false); toast(e.message, true); }); },
+  addNote: function () {
+    var v = ($('#rk-note').value || '').trim(); if (!v) return;
+    call('addNote', [S.cur.ID, S.cur.商品名, S.me, v], function () { loadHist(S.cur.ID); }, function (e) { toast(e.message, true); });
+  },
+  readSerial: function () { var p = photo(S.cur.写真前, slotsOf(S.cur).filter(function (s) { return s.indexOf('シリアル') >= 0; })[0]); if (p) { toast('読み取り中'); readSerial(p.id); } },
+  editSerial: function () { var v = prompt('シリアル番号', S.cur.シリアル || ''); if (v === null) return; save({ ID: S.cur.ID, シリアル: v.trim().toUpperCase() }); },
+  month: function (d) {
+    var p = S.ym.split('-'), dt = new Date(Number(p[0]), Number(p[1]) - 1 + Number(d.v), 1);
+    S.ym = dt.getFullYear() + '-' + ('0' + (dt.getMonth() + 1)).slice(-2); render();
+  },
+  copyReport: function () {
+    var R = S.report; if (!R) return;
+    copyText(R.ym + ' リペア・仕入れの振込\n' + R.people.map(function (p) { return p.name + '　' + Math.round(p.pay).toLocaleString('ja-JP') + '円' + (p.left > 0 ? '（未払い ' + Math.round(p.left).toLocaleString('ja-JP') + '円）' : '（払い済み）'); }).join('\n'));
+  },
+  openImport: function () { openOv({ type: 'imp' }); },
+  openClean: function () { openOv({ type: 'clean', kind: similarGroups().length ? similarGroups()[0].kind : 'モデル', q: '' }); },
+  cleanKind: function (d) { S.ov.kind = d.v; S.ov.q = ''; renderOv(); },
+  delItem: function () { openOv({ type: 'del', reason: '' }); },
+  delReason: function (d) { S.ov.reason = d.v; renderOv(); },
+  delOk: function () {
+    var r = S.ov.reason; closeOv(); busy(true, '削除中');
+    call('deleteItem', [S.cur.ID, S.me, r], function () {
+      busy(false); var id = S.cur.ID;
+      S.items = S.items.filter(function (x) { return x.ID !== id; });
+      S.deleted.unshift({ ID: id, ブランド: S.cur.ブランド, 型: S.cur.型, date: S.today, by: S.me, reason: r });
+      S.cur = null; S.view = S.stack.pop() || 'list'; toast(id + ' を削除しました'); render();
+    }, function (e) { busy(false); toast(e.message, true); });
+  },
+  restoreItem: function (d) {
+    busy(true, '元に戻しています');
+    call('restoreItem', [d.v, S.me], function (it) { busy(false); putItem(it); S.deleted = S.deleted.filter(function (x) { return x.ID !== d.v; }); toast(d.v + ' を元に戻しました'); renderOv(); },
+      function (e) { busy(false); toast(e.message, true); });
+  },
+  cleanDel: function (d) {
+    if (Number(d.n) > 0) { toast('「' + d.v + '」は ' + d.n + '件で使われています。「まとめる」で正しい名前に寄せてください', true); return; }
+    if (!confirm('「' + d.v + '」を削除しますか？')) return;
+    cleanCall(d.k, d.v, '', d.b);
+  },
+  cleanMerge: function (d) {
+    var names = d.k === 'モデル' ? S.types.filter(function (t) { return norm(t.ブランド) === norm(d.b) && t.型名 !== d.v; }).map(function (t) { return t.型名; })
+      : (S.masters[d.k] || []).filter(function (n) { return n !== d.v; });
+    var to = prompt('「' + d.v + '」をどれにまとめますか？（残す方の名前をそのまま入れる）\n\n候補：' + names.slice(0, 30).join('、'), '');
+    if (to === null) return; to = to.trim();
+    if (names.indexOf(to) < 0) { toast('「' + to + '」は一覧にありません。候補の名前をそのまま入れてください', true); return; }
+    if (!confirm('「' + d.v + '」を使っている商品をすべて「' + to + '」に書き換えて、「' + d.v + '」を消します。よいですか？')) return;
+    cleanCall(d.k, d.v, to, d.b);
+  },
+  cleanMergeInto: function (d) {
+    var from = String(d.from || '').split('||').filter(String);
+    if (!confirm('「' + from.join('」「') + '」を「' + d.v + '」にまとめます。使っている商品もすべて書き換えます。よいですか？')) return;
+    var i = 0;
+    (function next() {
+      if (i >= from.length) return;
+      cleanCall(d.k, from[i++], d.v, d.b, next);
+    })();
+  },
+  closeOv: function () { closeOv(); }
+};
+
+function cleanCall(kind, value, to, brand, next) {
+  busy(true, '整理しています');
+  call('cleanName', [kind, value, to, S.me, brand || ''], function (r) {
+    busy(false);
+    S.masters = r.masters; S.types = r.types;
+    if (to) {
+      var F = { 'モデル': ['型', '商品名'], '担当': ['仕入れ担当', 'リペア担当', '検品者', '資金'], 'ブランド': ['ブランド'], '仕入先': ['仕入先'], '売却先': ['売却先', '査定先'] }[kind] || [];
+      S.items.forEach(function (x) {
+        if (kind === 'モデル' && brand && norm(x.ブランド) !== norm(brand)) return;
+        F.forEach(function (f) { if (x[f] === value) x[f] = to; });
+        if (kind === '担当') x.リペア参加者 = list(x.リペア参加者).map(function (n) { return n === value ? to : n; }).filter(function (n, k, a) { return a.indexOf(n) === k; }).join(',');
+      });
+    }
+    toast(to ? '「' + value + '」を「' + to + '」にまとめました（' + r.changed + 'か所）' : '「' + value + '」を削除しました');
+    renderOv();
+    next && next();
+  }, function (e) { busy(false); toast(e.message, true); });
+}
+
+function copyText(t) {
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(function () { toast('コピーしました'); }, function () { prompt('コピーしてください', t); });
+  else prompt('コピーしてください', t);
+}
+
+/* 比較の画像を作る（前・後を左右に並べた1枚） */
+function saveCompareImage() {
+  var it = S.cur, o = S.ov, slot = o.slot;
+  var pb = photo(it.写真前, slot), pa = photo(it.写真後, slot);
+  if (!pb || !pa) return;
+  var a = new Image(), b = new Image(), n = 0;
+  a.crossOrigin = b.crossOrigin = 'anonymous';
+  function done() {
+    if (++n < 2) return;
+    try {
+      var W = 1000, h1 = Math.round(W * b.height / b.width);
+      var cv = document.createElement('canvas'); cv.width = W * 2 + 20; cv.height = h1 + 60;
+      var c = cv.getContext('2d'); c.fillStyle = '#fff'; c.fillRect(0, 0, cv.width, cv.height);
+      c.drawImage(b, 0, 60, W, h1); c.drawImage(a, W + 20, 60, W, h1);
+      c.fillStyle = '#111827'; c.font = 'bold 36px sans-serif'; c.fillText('前', 20, 44); c.fillText('後', W + 40, 44);
+      c.strokeStyle = '#F97316'; c.lineWidth = 6;
+      marksOf(it).filter(function (m) { return m.s === slot; }).forEach(function (m) {
+        [0, W + 20].forEach(function (ox) { c.beginPath(); c.arc(ox + m.x * W, 60 + m.y * h1, m.r * W, 0, Math.PI * 2); c.stroke(); });
+      });
+      var url = cv.toDataURL('image/jpeg', 0.9);
+      openOv({ type: 'viewPhoto', id: '' }); $('#rk-ov').innerHTML = '<div class="rk-ov" style="background:#000;padding:16px;display:flex;flex-direction:column;gap:12px"><img src="' + url + '" style="width:100%" alt="比較画像"><div style="color:#fff;font-size:13px;text-align:center">画像を長押しして保存してください</div><button class="rk-btn w" data-act="closeOv">閉じる</button></div>';
+    } catch (e) { toast('画像を作れませんでした。画面のスクリーンショットを使ってください', true); }
+  }
+  a.onload = b.onload = done; a.onerror = b.onerror = function () { toast('写真を読み込めませんでした', true); };
+  b.src = 'https://lh3.googleusercontent.com/d/' + pb.id + '=w1000'; a.src = 'https://lh3.googleusercontent.com/d/' + pa.id + '=w1000';
+}
+
+/* クリック */
+function onClick(e) {
+  var a = e.target.closest('[data-act]');
+  if (!a || !root.contains(a)) return;
+  var name = a.getAttribute('data-act');
+  if (name === 'markTap') { markTap(e, a); return; }
+  var f = H[name];
+  if (f) { e.preventDefault(); f(a.dataset, e); }
+}
+function markTap(e, el) {
+  var o = S.ov, r = el.getBoundingClientRect();
+  var x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+  /* 既存の丸の近くなら選ぶ */
+  var hit = o.marks.filter(function (m) {
+    if (m.s !== o.slot) return false;
+    var dx = (m.x - x) * r.width, dy = (m.y - y) * r.height;
+    return Math.sqrt(dx * dx + dy * dy) < Math.max(28, m.r * r.width);
+  })[0];
+  if (hit) { o.selN = hit.n; renderOv(); return; }
+  var n = o.marks.length + 1;
+  o.marks.push({ n: n, s: o.slot, x: x, y: y, r: 0.12, part: '', text: '' });
+  o.selN = n; renderOv();
+}
+function onInput(e) {
+  var t = e.target, k;
+  if ((k = t.getAttribute('data-in'))) {
+    if (k === 'q') { S.q = t.value; var pos = t.selectionStart; render(); var q = root.querySelector('[data-in="q"]'); if (q) { q.focus(); try { q.setSelectionRange(pos, pos); } catch (x) {} } return; }
+    if (k === 'modelQ') {
+      S.ov.q = t.value;
+      var o = S.ov, qq = norm(o.q);
+      var cand = S.types.filter(function (tt) { return (!o.brand || norm(tt.ブランド) === norm(o.brand)) && (!qq || norm(tt.型名).indexOf(qq) >= 0); });
+      $('#rk-mlist').innerHTML = modelList(cand);
+      var nb = root.querySelector('[data-act="modelNew"]'); if (nb) nb.textContent = '「' + o.q + '」を新しく登録する';
+      return;
+    }
+    if (k === 'markR') { sel().r = Number(t.value) / 100; var c = root.querySelector('.rk-circ.sel'); if (c) c.style.width = (sel().r * 200) + '%'; return; }
+    if (k === 'markText') { sel().text = t.value; return; }
+    if (k === 'cleanQ') { S.ov.q = t.value; var ps = t.selectionStart; renderOv(); var ci = root.querySelector('[data-in="cleanQ"]'); if (ci) { ci.focus(); try { ci.setSelectionRange(ps, ps); } catch (x) {} } return; }
+    if (k === 'sum') { S.ov.sum = t.value; S.ov.sumEdited = true; return; }
+    if (k === 'cmpPos') { S.ov.pos = Number(t.value); $('#rk-cmp-bf').style.clipPath = 'inset(0 ' + (100 - S.ov.pos) + '% 0 0)'; $('#rk-cmp-line').style.left = S.ov.pos + '%'; return; }
+  }
+  if ((k = t.getAttribute('data-sold'))) { S.ov.d[k] = t.value; var x = {}; Object.keys(S.cur).forEach(function (kk) { x[kk] = S.cur[kk]; }); Object.keys(S.ov.d).forEach(function (kk) { x[kk] = S.ov.d[kk]; }); $('#rk-soldcalc').innerHTML = soldCalc(shares(x), x); var b = root.querySelector('[data-act="soldOk"]'); if (b) b.disabled = !(S.ov.d.売却先 && toN(S.ov.d.売却額) !== ''); return; }
+  if ((k = t.getAttribute('data-pause'))) { S.ov[k] = t.value; var pb = root.querySelector('[data-act="pauseOk"]'); if (pb) pb.disabled = !(String(S.ov.done).trim() && String(S.ov.left).trim()); return; }
+  if ((k = t.getAttribute('data-rej'))) { S.ov[k] = t.value; return; }
+  if ((k = t.getAttribute('data-draft'))) { S.draft[k] = t.value; return; }
+}
+function sel() { var o = S.ov; return o.marks.filter(function (m) { return m.n === o.selN; })[0] || {}; }
+function onChange(e) {
+  var t = e.target, k;
+  if ((k = t.getAttribute('data-field'))) {
+    var p = { ID: S.cur.ID }; p[k] = ['仕入値', '想定売値', '査定額', '売却額', '手数料', '送料', '材料費', 'リペア精算済', '仕入れ精算済', '資金精算済'].indexOf(k) >= 0 ? toN(t.value) : t.value;
+    save(p); return;
+  }
+  if (t.getAttribute('data-act-change') === 'status') { save({ ID: S.cur.ID, ステータス: t.value }); return; }
+  if (t.getAttribute('data-in') === 'noRepair') { save({ ID: S.cur.ID, リペア箇所: t.checked ? 'なし' : '' }); return; }
+  if (t.getAttribute('data-in') === 'markPart') { sel().part = t.value; renderOv(); return; }
+  if (t.getAttribute('data-in') === 'markR' || t.getAttribute('data-in') === 'markText') { renderOv(); return; }
+  if ((k = t.getAttribute('data-draft'))) { S.draft[k] = t.value; render(); return; }
+  if (t.getAttribute('data-sold') === '売却先') { H.soldTo({ v: t.value }); return; }
+  if ((k = t.getAttribute('data-rej'))) { S.ov[k] = t.value; renderOv(); return; }
+}
+
+/* ========== リペアマニュアル（直したところの候補に使う） ========== */
+function loadManual() {
+  var srcs = ['https://cdn.jsdelivr.net/gh/toasovieunei888-bot/finbook-assets@main/repair-daicho-v21-data.js',
+    'https://raw.githubusercontent.com/toasovieunei888-bot/finbook-assets/main/repair-daicho-v21-data.js'];
+  (function go(i) {
+    if (i >= srcs.length) return;
+    var el = document.createElement('script'); el.src = srcs[i]; el.onerror = function () { go(i + 1); };
+    el.onload = function () { try { if (typeof D !== 'undefined') window.D = D; } catch (x) {} };
+    document.head.appendChild(el);
+  })(0);
+}
+
+window.RK = { S: S, call: call, render: render, save: save, putItem: putItem, openOv: openOv, closeOv: closeOv, toast: toast, busy: busy, esc: esc, yen: yen, toN: toN, norm: norm, H: H };
+shell();
+gate();
+setTimeout(loadManual, 1200);
+})();
