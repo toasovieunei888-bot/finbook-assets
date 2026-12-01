@@ -240,7 +240,7 @@ var CSS = [
 '.rk-chip.on{background:var(--ink);border-color:var(--ink);color:#fff;font-weight:700}',
 '.rk-hero{margin:-14px -16px 0;padding:4px 16px 18px;background:linear-gradient(180deg,var(--navy) 0%,var(--navy2) 100%);color:#fff;border-radius:0 0 24px 24px;display:flex;flex-direction:column;gap:12px}',
 '.rk-hero .hi small{display:block;font-size:12px;color:#C7CEDB}.rk-hero .hi b{display:block;font-size:20px;font-weight:900;line-height:1.35}.rk-hero .hi span{display:inline-block;margin-top:6px;font-size:12px;font-weight:700;background:rgba(201,164,92,.22);color:#F3DFB4;border-radius:999px;padding:3px 10px}',
-'.rk-hero .rk-kpi{box-shadow:none}',
+'.rk-hero .rk-kpi{box-shadow:none;color:var(--ink)}',
 '.rk-ok{display:flex;align-items:center;gap:12px;font-size:14px;color:var(--sub)}.rk-ok i{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:var(--green-l);color:var(--green);flex:none}',
 '.rk-item{background:#fff;border-radius:14px;padding:12px;border-left:4px solid var(--gray);display:flex;flex-direction:column;gap:10px}',
 '.rk-item .row{display:flex;gap:12px;cursor:pointer}',
