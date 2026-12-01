@@ -64,6 +64,16 @@ function norm(s) {
 function stageOf(s) { var v = STAGE[s]; return v === undefined ? 0 : v; }
 function lb(s) { return LABEL[s] || s; }
 function thumb(id, w) { return 'https://drive.google.com/thumbnail?id=' + id + '&sz=w' + (w || 400); }
+function addD(ymd, n) { var p = String(ymd).split('-'); var d = new Date(p[0], p[1] - 1, Number(p[2]) + n); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+function releaseDay(it) { var b = it.着手日 || (it.期限日 ? addD(it.期限日, -4) : ''); return b ? addD(b, 8) : ''; }
+function md(ymd) { var p = String(ymd).split('-'); return p.length === 3 ? Number(p[1]) + '/' + Number(p[2]) : ymd; }
+function dueLine(it) {
+  if (it.ステータス !== '作業中' || !it.期限日) return '';
+  var d = dayDiff(S.today, it.期限日), r = releaseDay(it);
+  if (d === null) return '';
+  if (d < 0) return '<div class="rk-info t-red"><b>期限すぎ（' + md(it.期限日) + ' まで）</b><br>' + (r ? md(r) + ' になると、この仕事は誰のものでもなくなり、他の人が受けられるようになります' : '') + '</div>';
+  return '<div class="rk-info ' + (d <= 1 ? 't-amber' : 't-gray') + '"><b>期限 ' + md(it.期限日) + '（' + (d === 0 ? '今日まで' : 'あと' + d + '日') + '）</b><br>目安は受けてから3日。4日で期限、8日たつと他の人に回ります</div>';
+}
 function dayDiff(a, b) {
   if (!a || !b) return null;
   var p = String(a).split('-'), q = String(b).split('-');
@@ -416,7 +426,7 @@ function tasks() {
   if (S.canCheck) add('insp', 'blue', '仕上がりの確認待ち', it.filter(function (x) { return x.ステータス === '要検品'; }), 'OKか、やり直しかを決める');
   if (canRepair()) {
     add('mine', 'amber', '自分のリペア中', it.filter(function (x) { return x.ステータス === '作業中' && isMine(x) && !handoff(x); }), '直したあとの写真と、直したところを入れる');
-    add('pool', 'plum', '受けられる仕事', it.filter(function (x) { return x.ステータス === '未割当' && (!x.リペア担当 || isMine(x)); }), '「この仕事を受ける」で自分の仕事になる');
+    add('pool', 'plum', '受けられる仕事', it.filter(function (x) { return x.ステータス === '未割当' && (!x.リペア担当 || isMine(x)); }), '受けたら4日が期限（目安3日）');
   }
   if (canBuy()) {
     add('nophoto', 'green', '届いたのに写真がまだ', it.filter(function (x) { return x.ステータス === '仕入済' || x.ステータス === '購入済'; }), '直す前の写真と、直すところの丸');
@@ -521,8 +531,8 @@ function itemCard(x) {
   if (x.リペア担当 && stageOf(x.ステータス) >= 2) money += (money ? '・' : '') + '担当 ' + esc(x.リペア担当);
   if (stageOf(x.ステータス) === 5 && channelOf(x)) money += (money ? '・' : '') + '販売 ' + esc(channelOf(x) === '買取業者' && x.査定先 ? x.査定先 : channelOf(x));
   var warn = '';
-  if (overdue(x)) warn = '期限すぎ（' + x.期限日 + '）';
-  else if (x.期限日 && x.ステータス === '作業中') { var d = dayDiff(S.today, x.期限日); if (d !== null && d <= 2) warn = '期限まであと' + d + '日'; }
+  if (overdue(x)) warn = '期限すぎ・' + md(releaseDay(x)) + ' に他の人へ回ります';
+  else if (x.期限日 && x.ステータス === '作業中') { var d = dayDiff(S.today, x.期限日); if (d !== null && d <= 1) warn = d === 0 ? '今日が期限' : '期限まであと1日'; }
   if (ho) warn = esc(ho.by) + 'さんが途中まで。残り：' + esc(ho.left);
   var a = primaryAction(x);
   var tone = ho ? 'amber' : (TONE[x.ステータス] || 'gray');
@@ -592,6 +602,7 @@ function itemPanel(it) {
     var n2 = [];
     if (nb < slots.length) n2.push('写真あと' + (slots.length - nb) + '枚');
     if (!marks.length && it.リペア箇所 !== 'なし') n2.push('直すところの丸');
+    if (it.仕入れ担当 === S.me || S.canDelete) h += '<button class="rk-btn d w" data-act="undoCreate" data-v="' + esc(it.ID) + '">間違えて登録したので取り消す</button>';
     bar = needLine(n2) + '<button class="rk-btn p big w" data-act="toPool" data-v="' + esc(it.ID) + '"' + (n2.length ? ' disabled' : '') + '>次へ：リペア待ちにする</button>';
   } else if (st === '未割当') {
     h += head('リペア待ち', 'この仕事の内容', it.リペア担当 ? esc(it.リペア担当) + 'さんが指名されています' : 'リペアの人なら誰でも受けられます');
@@ -601,6 +612,7 @@ function itemPanel(it) {
   } else if (st === '作業中') {
     var mine = isMine(it);
     var na = filledCount(it.写真後, slots), fx = fixesOf(it), mk = marksOf(it);
+    h += dueLine(it);
     if (it.差戻理由 && n0(it.差戻回数)) h += '<div class="rk-info t-red"><b>やり直し（' + n0(it.差戻回数) + '回目）</b><br>' + esc(it.差戻理由) + '</div>';
     h += workList(it);
     h += head('次にやること ①', '直したあとの写真を' + slots.length + '枚', '前の写真を薄く重ねたカメラで撮ると、同じ角度になります。');
@@ -777,7 +789,7 @@ function loadHist(id) {
 
 /* ---------- 新規登録 ---------- */
 function renderNew() {
-  topBar('商品を登録', false, meBtn());
+  topBar('商品を登録', true, meBtn());
   navBar('new');
   var d = S.draft || (S.draft = { ブランド: (S.masters.ブランド || [])[0] || '', 型: '', 仕入値: '', 想定売値: '', 仕入先: '', 仕入日: S.today, 仕入れ担当: S.me, 資金: 'はち', 状態ランク: '' });
   var h = '<div class="rk-card"><div class="rk-f"><span>ブランド</span><div class="rk-chips">' + (S.masters.ブランド || []).map(function (b) {
@@ -1306,9 +1318,10 @@ var H = {
   changeMe: function () { if (S.view !== 'who') { S._prevView = (S.view === 'item' ? 'home' : S.view); if (S.view === 'item') { S.cur = null; S.stack = []; navReset(); } navPush('who'); } S.view = 'who'; render(); },
   whoBack: function () { navPop('who'); S.view = S._prevView || 'home'; render(); },
   reload: function () { load(); },
-  go: function (d) { if (S.ov) { S.ov = null; renderOv(); } navReset(); S.view = d.v; S.stack = []; S.cur = null; S.more = false; if (d.v === 'list' && S.filter === undefined) S.filter = 'all'; render(); },
+  go: function (d) { if (S.ov) { S.ov = null; renderOv(); } navReset(); if (d.v === 'new' && S.view !== 'new') S._prevNew = (S.view === 'item' ? 'list' : S.view); S.view = d.v; S.stack = []; S.cur = null; S.more = false; if (d.v === 'list' && S.filter === undefined) S.filter = 'all'; render(); },
   back: function () {
     if (S.view === 'item') { navPop('item'); itemBack(); return; }
+    if (S.view === 'new') { S.draft = null; S.view = S._prevNew || 'home'; render(); return; }
     S.view = 'home'; render();
   },
   filter: function (d) { S.filter = d.v; S.view = 'list'; render(); },
@@ -1329,7 +1342,7 @@ var H = {
     busy(true, '送信中');
     save(patch, function () { busy(false); toast('リペア待ちにしました'); });
   },
-  claim: function (d) { act('claimItem', d.v, [], '受けました。期限を確認してください'); },
+  claim: function (d) { act('claimItem', d.v, [], '受けました。期限は4日（目安3日）。8日たつと他の人に回ります'); },
   takeOver: function (d) { act('takeOver', d.v, [], '続きを受けました'); },
   toInspect: function (d) { busy(true, '送信中'); save({ ID: d.v, ステータス: '要検品' }, function () { busy(false); toast('確認待ちにしました'); }); },
   pass: function (d) { act('inspectPass', d.v, [S.checker || S.me], 'OKにしました。次は販売です'); },
@@ -1480,6 +1493,15 @@ var H = {
   openClean: function () { openOv({ type: 'clean', kind: similarGroups().length ? similarGroups()[0].kind : 'モデル', q: '' }); },
   cleanKind: function (d) { S.ov.kind = d.v; S.ov.q = ''; renderOv(); },
   delItem: function () { openOv({ type: 'del', reason: '' }); },
+  undoCreate: function (d) {
+    var it = findItem(d.v); if (!it) return;
+    if (!confirm(it.ID + '（' + (it.型 || '') + '）の登録を取り消しますか？')) return;
+    busy(true, '取り消し中');
+    call('undoCreate', [d.v, S.me], function () {
+      busy(false); S.items = S.items.filter(function (x) { return x.ID !== d.v; });
+      navPop('item'); S.cur = null; S.view = 'home'; S.stack = []; toast(d.v + ' の登録を取り消しました'); render();
+    }, function (e) { busy(false); toast(e.message, true); });
+  },
   delReason: function (d) { S.ov.reason = d.v; renderOv(); },
   delOk: function () {
     var r = S.ov.reason; closeOv(); busy(true, '削除中');
