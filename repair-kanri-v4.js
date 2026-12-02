@@ -631,6 +631,7 @@ function itemPanel(it) {
     h += dueLine(it);
     if (it.差戻理由 && n0(it.差戻回数)) h += '<div class="rk-info t-red"><b>やり直し（' + n0(it.差戻回数) + '回目）</b><br>' + esc(it.差戻理由) + '</div>';
     h += workList(it);
+    if (filledCount(it.写真前, slots)) h += '<div class="rk-card"><b style="font-size:14px">直す前の写真（押すと大きく見られる）</b>' + slotGrid(it, 'B', true) + '</div>';
     h += head('次にやること ①', '直したあとの写真を' + slots.length + '枚', '前の写真を薄く重ねたカメラで撮ると、同じ角度になります。');
     h += '<div class="rk-card">' + slotGrid(it, 'A', !mine && !S.admin)
       + (mine || S.admin ? '<div class="rk-two"><button class="rk-btn p" style="flex:1" data-act="camera" data-v="">' + ico('cam', 18) + '重ねて撮る</button><button class="rk-btn o" style="flex:1" data-act="pickMany" data-v="A">まとめて選ぶ</button></div>' : '') + '</div>';
@@ -673,7 +674,7 @@ function itemPanel(it) {
     h += head('売れた', yen(it.売却額) + '・' + esc(it.売却先 || ''), it.売却日 || '');
     if (mon(it)) h += payBox(it);
   }
-  if (st === '要検品' || stageOf(st) >= 5) h += '<div class="rk-card">' + slotGrid(it, 'A', true) + '</div>';
+  if (st === '要検品' || stageOf(st) >= 5) h += photoCard(it, '', st === '要検品');
   return { html: h, bar: bar };
 }
 function needFor(it, fields) {
@@ -693,6 +694,14 @@ function buyFields(it) {
     + '<label class="rk-f"><span>仕入日</span><input type="date" data-field="仕入日" value="' + esc(it.仕入日) + '"></label></div>'
     + '<div class="rk-two"><label class="rk-f"><span>仕入れた人</span><select data-field="仕入れ担当">' + opts([''].concat(S.masters.仕入れる人 || []), it.仕入れ担当) + '</select></label>'
     + '<label class="rk-f"><span>だれのお金？</span><select data-field="資金">' + opts([''].concat(FUNDERS), it.資金) + '</select></label></div></div>';
+}
+function photoCard(it, def, noCmp) {
+  var sl = slotsOf(it), nb = filledCount(it.写真前, sl), na = filledCount(it.写真後, sl);
+  var g = (S.phFor === it.ID && S.phTab) ? S.phTab : (def || (na ? 'A' : 'B'));
+  return '<div class="rk-card"><div class="rk-chips"><button class="rk-chip' + (g === 'B' ? ' on' : '') + '" data-act="phTab" data-v="B">直す前（' + nb + '枚）</button>'
+    + '<button class="rk-chip' + (g === 'A' ? ' on' : '') + '" data-act="phTab" data-v="A">直したあと（' + na + '枚）</button></div>'
+    + slotGrid(it, g, true) + '<small style="color:var(--sub)">写真を押すと大きく見られます</small>'
+    + (nb && na && !noCmp ? '<button class="rk-btn o w" data-act="openCompare">ビフォーアフターを並べて見る</button>' : '') + '</div>';
 }
 function slotGrid(it, g, ro) {
   var slots = slotsOf(it), L = g === 'B' ? it.写真前 : it.写真後;
@@ -1434,6 +1443,7 @@ var H = {
     save({ ID: S.cur.ID, 直したところ: o.fx, まとめ文: o.sum, 使用症例: cases.join(',') }, function () { busy(false); toast('直したところを保存しました'); });
   },
   copySum: function () { copyText(S.cur.まとめ文); },
+  phTab: function (d) { S.phTab = d.v; S.phFor = S.cur.ID; S._keepScroll = window.scrollY; render(); },
   openCompare: function () { openOv({ type: 'compare', slot: '', pos: 50, mode: 'slide' }); },
   cmpSlot: function (d) { S.ov.slot = d.v; renderOv(); },
   cmpMode: function (d) { S.ov.mode = d.v; renderOv(); },
