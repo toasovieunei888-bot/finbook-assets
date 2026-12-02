@@ -334,9 +334,12 @@ var CSS = [
 '.rk-empty{text-align:center;color:var(--sub);padding:48px 20px}.rk-empty.bad{color:var(--red)}',
 '.rk-log{font-size:13px;border-top:1px solid var(--line);padding:8px 0}.rk-log span{display:block;font-size:11px;color:var(--sub)}',
 '.rk-pick{position:fixed;inset:0;z-index:70;background:var(--bg);display:flex;flex-direction:column;justify-content:center;padding:28px 22px;gap:10px;overflow-y:auto}',
-'.rk-pick .backrow{position:absolute;top:12px;left:8px}',
+'.rk-pick .backrow{position:absolute;top:12px;left:8px}','.rk-pick{justify-content:flex-start;padding-top:64px}',
 '.rk-pick h3{font-size:22px;margin:0}.rk-pick p{font-size:13px;color:var(--sub);margin:0 0 8px}',
 '.rk-pick .names{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}',
+'.rk-nm{position:relative;display:flex;flex-direction:column;gap:4px}.rk-nm>.rk-btn{width:100%}',
+'.rk-nx{position:absolute;top:-6px;right:-6px;width:26px;height:26px;border-radius:50%;border:none;background:var(--red);color:#fff!important;font-size:16px;font-weight:900;line-height:26px;padding:0;cursor:pointer}',
+'.rk-nk{border:none;background:none;color:var(--red)!important;font-size:12px;text-decoration:underline;cursor:pointer;padding:0}',
 '.rk-busy{position:fixed;inset:0;z-index:90;background:rgba(243,244,246,.7);display:none;align-items:center;justify-content:center}',
 '.rk-busy.on{display:flex}.rk-busy div{background:#fff;border-radius:12px;padding:14px 20px;font-size:14px;color:var(--sub);box-shadow:0 4px 16px rgba(0,0,0,.12)}',
 '.rk-toast{position:fixed;left:16px;right:16px;bottom:100px;z-index:95;background:#111827;color:#fff;border-radius:12px;padding:12px 14px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;text-align:center}',
@@ -385,7 +388,12 @@ function whoScreen() {
   var names = (S.masters.担当 || []);
   var bk = (S.me && S.known) ? '<button class="rk-btn backrow" data-act="whoBack">' + ico('back', 18) + 'もどる</button>' : '';
   return '<div class="rk-pick">' + bk + '<h3>あなたはだれですか？</h3><p>名前を選ぶと、あなたの仕事だけが出ます。名前がなければ追加してください。</p>'
-    + '<div class="names">' + names.map(function (n) { return '<button class="rk-btn" data-act="pickMe" data-v="' + esc(n) + '">' + esc(n) + '</button>'; }).join('') + '</div>'
+    + '<div class="names">' + names.map(function (n) {
+      var own = ['はち', 'ほーりー', '檜山大喜'].indexOf(n) >= 0, mgr = S.owner || S.canDelete;
+      var x = (mgr && !own && n !== S.me) ? '<button class="rk-nx" data-act="rmName" data-v="' + esc(n) + '" aria-label="' + esc(n) + 'を消す">×</button>' : '';
+      var key = (S.owner && own && n !== S.me) ? '<button class="rk-nk" data-act="rmPin" data-v="' + esc(n) + '">パスワードを消す</button>' : '';
+      return '<div class="rk-nm"><button class="rk-btn" data-act="pickMe" data-v="' + esc(n) + '">' + esc(n) + '</button>' + x + key + '</div>';
+    }).join('') + '</div>'
     + '<button class="rk-btn o w" data-act="addMe">名前がないので追加する</button></div>';
 }
 
@@ -1359,6 +1367,16 @@ var H = {
     store('pwOK', '1'); $('#rk-gate').innerHTML = ''; S.me = store('actor') || ''; load();
   },
   pickMe: function (d) { navPop('who'); S.me = d.v; store('actor', d.v); S.view = 'home'; $('#rk-gate').innerHTML = ''; load(); },
+  rmName: function (d) {
+    if (!confirm('「' + d.v + '」を名前の一覧から消しますか？\n（商品の記録に残っている名前はそのままです）')) return;
+    busy(true, '消しています');
+    call('removePerson', [d.v, S.me], function (m) { busy(false); S.masters = m; render(); toast('「' + d.v + '」を消しました'); }, function (e) { busy(false); toast(e.message, true); });
+  },
+  rmPin: function (d) {
+    if (!confirm(d.v + ' のパスワードを消しますか？\n次に ' + d.v + ' を選んだ人が、新しいパスワードを決めます。')) return;
+    busy(true, '消しています');
+    call('resetOwnerPin', [d.v, S.me], function () { busy(false); toast(d.v + ' のパスワードを消しました'); }, function (e) { busy(false); toast(e.message, true); });
+  },
   addMe: function () {
     var v = (prompt('あなたの名前を入れる（名簿と同じ書き方で）', '') || '').trim(); if (!v) return;
     var a = (prompt('どちらの仕事をしますか？\n1 = 仕入れ\n2 = リペア\n3 = 両方', '2') || '2').trim();
