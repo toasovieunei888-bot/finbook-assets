@@ -174,7 +174,7 @@ function load(silent) {
     S.items = d.items || []; S.masters = d.masters || {}; S.types = d.types || []; S.config = d.config || {};
     S.stats = d.stats || {}; S.requests = d.requests || []; S.today = d.today;
     S.role = d.role; S.job = d.job; S.canMoney = !!d.canMoney; S.admin = d.role === '管理者' && !!d.owner; S.known = !!d.known;
-    S.canDelete = !!d.canDelete; S.deleted = d.deleted || [];
+    S.canDelete = !!d.canDelete; S.canAssign = !!d.canAssign; S.deleted = d.deleted || [];
     S.canCheck = !!d.canCheck; S.checkers = d.checkers || ['はち', 'ほーりー'];
     if (S.cur) S.cur = S.items.filter(function (x) { return x.ID === S.cur.ID; })[0] || S.cur;
     if (!S.me || !S.known) { S.view = 'who'; }
@@ -573,6 +573,10 @@ function renderItem() {
   var h = stepsBar(it);
   var P = itemPanel(it);
   h += P.html;
+  if (S.canAssign && stageOf(it.ステータス) >= 2) {
+    var rp = String(it.リペア参加者 || it.リペア担当 || '').split(',').map(function (x) { return x.trim(); }).filter(String);
+    h += '<div class="rk-card" style="flex-direction:row;align-items:center;justify-content:space-between;gap:10px"><div><small style="color:var(--sub)">リペアした人</small><div style="font-weight:900;font-size:15px">' + (rp.length ? esc(rp.join('・')) : 'まだいない') + '</div></div><button class="rk-btn o" data-act="openAssign">変える</button></div>';
+  }
   h += '<button class="rk-btn w" data-act="toggleMore" style="background:none;border:none;color:var(--blue);justify-content:flex-start;padding:0">' + (S.more ? 'くわしい項目を閉じる' : 'くわしく見る（全部の項目・記録）') + '</button>';
   if (S.more) h += moreForm(it);
   $('#rk-main').innerHTML = h;
@@ -886,7 +890,7 @@ function renderOv() {
   var box = $('#rk-ov');
   var o = S.ov;
   if (!o) { box.innerHTML = ''; return; }
-  var f = { photoCheck: ovPhotoCheck, marks: ovMarks, fixed: ovFixed, compare: ovCompare, model: ovModel, sold: ovSold, pause: ovPause, reject: ovReject, viewPhoto: ovViewPhoto, imp: ovImport, clean: ovClean, del: ovDel }[o.type];
+  var f = { photoCheck: ovPhotoCheck, marks: ovMarks, fixed: ovFixed, compare: ovCompare, model: ovModel, sold: ovSold, pause: ovPause, reject: ovReject, viewPhoto: ovViewPhoto, imp: ovImport, clean: ovClean, del: ovDel, assign: ovAssign }[o.type];
   box.innerHTML = f ? f(o) : '';
 }
 function ovHead(title, right) {
@@ -1079,6 +1083,19 @@ function soldCalc(sh, x) {
 }
 
 /* --- 今日はここまで --- */
+function ovAssign(o) {
+  var it = S.cur, ms = S.masters || {}, job = ms.仕事 || {};
+  var cand = (ms.担当 || []).filter(function (n) { var j = job[n] || '両方'; return j === 'リペア' || j === '両方'; });
+  o.names.forEach(function (n) { if (cand.indexOf(n) < 0) cand.unshift(n); });
+  var h = '<div class="rk-next"><small>' + esc(it.ID) + '</small><h2>リペアした人を変える</h2><p>押した人がリペアした人になります。2人以上選ぶと、リペアの取り分を人数で分けます。</p></div>';
+  h += '<div style="display:flex;flex-wrap:wrap;gap:8px">' + cand.map(function (n) {
+    var i = o.names.indexOf(n);
+    return '<button class="rk-tag' + (i >= 0 ? ' on' : '') + '" data-act="asgTog" data-v="' + esc(n) + '">' + (i >= 0 ? (i + 1) + '. ' : '') + esc(n) + '</button>';
+  }).join('') + '</div>';
+  h += '<small style="color:var(--sub)">今：' + (o.names.length ? esc(o.names.join('・')) : 'だれもいない') + '</small>';
+  h += '<button class="rk-btn p big w" data-act="asgOk">これで決める</button>';
+  return sheetWrap(h);
+}
 function ovPause(o) {
   var h = '<div class="rk-next"><small>' + esc(S.cur.ID) + '</small><h2>今日はここまで</h2><p>書いた内容は、続きを受ける人がいちばん上で見ます。</p></div>';
   h += '<label class="rk-f"><span>終わったところ</span><textarea data-pause="done" placeholder="例　持ち手のコバ塗り（1回目）、内装のベタつき除去">' + esc(o.done || '') + '</textarea></label>';
@@ -1534,6 +1551,15 @@ var H = {
   openClean: function () { openOv({ type: 'clean', kind: similarGroups().length ? similarGroups()[0].kind : 'モデル', q: '' }); },
   cleanKind: function (d) { S.ov.kind = d.v; S.ov.q = ''; renderOv(); },
   delItem: function () { openOv({ type: 'del', reason: '' }); },
+  openAssign: function () {
+    var it = S.cur; openOv({ type: 'assign', names: String(it.リペア参加者 || it.リペア担当 || '').split(',').map(function (x) { return x.trim(); }).filter(String) });
+  },
+  asgTog: function (d) { var a = S.ov.names, i = a.indexOf(d.v); if (i >= 0) a.splice(i, 1); else a.push(d.v); renderOv(); },
+  asgOk: function () {
+    var it = S.cur, names = S.ov.names.slice();
+    busy(true, '保存中');
+    call('setRepairer', [it.ID, S.me, names], function (r) { busy(false); putItem(r); S.cur = findItem(it.ID) || r; closeOv(); toast('リペアした人を変えました'); }, function (e) { busy(false); toast(e.message, true); });
+  },
   undoCreate: function (d) {
     var it = findItem(d.v); if (!it) return;
     if (!confirm(it.ID + '（' + (it.型 || '') + '）の登録を取り消しますか？')) return;
