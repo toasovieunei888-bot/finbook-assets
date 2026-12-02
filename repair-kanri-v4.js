@@ -392,6 +392,7 @@ function whoScreen() {
       var own = ['はち', 'ほーりー', '檜山大喜'].indexOf(n) >= 0, mgr = S.owner || S.canDelete;
       var x = (mgr && !own && n !== S.me) ? '<button class="rk-nx" data-act="rmName" data-v="' + esc(n) + '" aria-label="' + esc(n) + 'を消す">×</button>' : '';
       var key = (S.owner && own && n !== S.me) ? '<button class="rk-nk" data-act="rmPin" data-v="' + esc(n) + '">パスワードを消す</button>' : '';
+      if (mgr && !own) key += '<button class="rk-nk" style="color:var(--blue)!important" data-act="renName" data-v="' + esc(n) + '">名前を変える</button>';
       return '<div class="rk-nm"><button class="rk-btn" data-act="pickMe" data-v="' + esc(n) + '">' + esc(n) + '</button>' + x + key + '</div>';
     }).join('') + '</div>'
     + '<button class="rk-btn o w" data-act="addMe">名前がないので追加する</button></div>';
@@ -1371,6 +1372,14 @@ var H = {
     if (!confirm('「' + d.v + '」を名前の一覧から消しますか？\n（商品の記録に残っている名前はそのままです）')) return;
     busy(true, '消しています');
     call('removePerson', [d.v, S.me], function (m) { busy(false); S.masters = m; render(); toast('「' + d.v + '」を消しました'); }, function (e) { busy(false); toast(e.message, true); });
+  },
+  renName: function (d) {
+    var nv = prompt('「' + d.v + '」の新しい名前を入れてください。\nすでにある名前（例：ほーりー）を入れると、その人にまとめます。', d.v);
+    if (nv === null) return; nv = String(nv).trim(); if (!nv || nv === d.v) return;
+    var same = (S.masters.担当 || []).indexOf(nv) >= 0;
+    if (same && !confirm('「' + d.v + '」を「' + nv + '」にまとめます。\n「' + d.v + '」の商品・リペアの記録は全部「' + nv + '」になります。よいですか？')) return;
+    busy(true, '書き換えています');
+    call('renamePerson', [d.v, nv, S.me], function (m) { busy(false); S.masters = m; render(); toast(same ? '「' + nv + '」にまとめました' : '「' + nv + '」に変えました'); }, function (e) { busy(false); toast(e.message, true); });
   },
   rmPin: function (d) {
     if (!confirm(d.v + ' のパスワードを消しますか？\n次に ' + d.v + ' を選んだ人が、新しいパスワードを決めます。')) return;
