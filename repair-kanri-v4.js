@@ -285,6 +285,13 @@ var CSS = [
 '.rk-f input,.rk-f select,.rk-f textarea{height:46px;border:1px solid #D1D5DB;border-radius:10px;padding:0 12px;background:#fff;width:100%}',
 '.rk-f textarea{height:auto;min-height:80px;padding:10px 12px;resize:vertical}',
 '.rk-two{display:flex;gap:10px}',
+'.rk-guide{background:#EEF4FF;border:1px solid #C7D7FE;border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:4px}.rk-guide b{font-size:15px}.rk-guide span{font-size:13px;color:#374151}',
+'.rk-step .sh{display:flex;align-items:center;gap:10px}.rk-step .sh i{width:28px;height:28px;border-radius:50%;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:900;font-size:14px;flex:none}.rk-step .sh b{font-size:16px;flex:1}.rk-step .sh em{font-style:normal;font-size:11px;font-weight:700;color:var(--red);background:#FEE2E2;border-radius:999px;padding:2px 8px}',
+'.rk-step small{font-size:12px;color:var(--sub)}.rk-step input,.rk-step select{font-size:17px!important;height:48px}',
+'.rk-step.ok .sh i{background:var(--green)}.rk-step.ok .sh em{color:var(--green);background:var(--green-l)}.rk-step.ok{border:1px solid #BBF7D0}',
+'.rk-step.flash{box-shadow:0 0 0 3px var(--red)!important}',
+'.rk-chips.wrap{flex-wrap:wrap;overflow:visible}',
+'.rk-opt summary{font-weight:700;font-size:14px;cursor:pointer;display:flex;flex-direction:column;gap:2px}.rk-opt summary small{font-weight:400;color:var(--sub);font-size:12px}.rk-opt[open]{gap:10px}',
 '.rk-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}',
 '.rk-slot{border:none;background:none;padding:0;display:flex;flex-direction:column;gap:3px;cursor:pointer;position:relative}',
 '.rk-slot .ph{display:block;width:100%;aspect-ratio:1;border-radius:9px;background:#F9FAFB;border:1.5px dashed #9CA3AF;object-fit:cover}',
@@ -828,21 +835,36 @@ function loadHist(id) {
 /* ---------- 新規登録 ---------- */
 function renderNew() {
   topBar('商品を登録', true, meBtn());
-  navBar('new');
   var d = S.draft || (S.draft = { ブランド: (S.masters.ブランド || [])[0] || '', 型: '', 仕入値: '', 想定売値: '', 仕入先: '', 仕入日: S.today, 仕入れ担当: S.me, 資金: 'はち', 状態ランク: '' });
-  var h = '<div class="rk-card"><div class="rk-f"><span>ブランド</span><div class="rk-chips">' + (S.masters.ブランド || []).map(function (b) {
+  function step(n, key, title, hint, body, ok) {
+    return '<div class="rk-card rk-step' + (ok ? ' ok' : '') + '" data-step="' + key + '"><div class="sh"><i>' + (ok ? ico('check', 16) : n) + '</i><b>' + title + '</b><em>' + (ok ? '入力ずみ' : 'ひっす') + '</em></div>' + (hint ? '<small>' + hint + '</small>' : '') + body + '</div>';
+  }
+  var h = '<div class="rk-guide"><b>買った商品を登録します</b><span>①〜④の4つを入れて、いちばん下の「登録する」を押すだけです。写真はこのあと撮ります。</span></div>';
+  h += step(1, 'brand', 'ブランドを押す', '', '<div class="rk-chips wrap">' + (S.masters.ブランド || []).map(function (b) {
     return '<button class="rk-chip' + (norm(b) === norm(d.ブランド) ? ' on' : '') + '" data-act="draftBrand" data-v="' + esc(b) + '">' + esc(b) + '</button>';
-  }).join('') + '</div></div>'
-    + '<div class="rk-f"><span>モデル</span><button class="rk-btn w" style="justify-content:space-between" data-act="openModel" data-v="draft"><span>' + esc(d.型 || '選ぶ（文字を打って探せます）') + '</span>' + ico('search', 18) + '</button></div>'
-    + '<label class="rk-f"><span>商品の状態</span><select data-draft="状態ランク">' + opts([''].concat(RANK), d.状態ランク) + '</select></label></div>';
-  h += '<div class="rk-card"><div class="rk-two"><label class="rk-f"><span>仕入れ値（円）</span><input inputmode="numeric" data-draft="仕入値" value="' + esc(d.仕入値) + '"></label><label class="rk-f"><span>予想売り値（円）</span><input inputmode="numeric" data-draft="想定売値" value="' + esc(d.想定売値) + '"></label></div>'
-    + '<div class="rk-two"><label class="rk-f"><span>仕入先</span><select data-draft="仕入先">' + opts([''].concat(S.masters.仕入先 || []), d.仕入先) + '</select></label><label class="rk-f"><span>仕入れた日</span><input type="date" data-draft="仕入日" value="' + esc(d.仕入日) + '"></label></div>'
-    + '<div class="rk-two"><label class="rk-f"><span>仕入れた人</span><select data-draft="仕入れ担当">' + opts(S.masters.仕入れる人 || [], d.仕入れ担当) + '</select></label><label class="rk-f"><span>だれのお金？</span><select data-draft="資金">' + opts(FUNDERS, d.資金) + '</select></label></div></div>';
+  }).join('') + '</div>', !!d.ブランド);
+  h += step(2, 'model', 'モデルを選ぶ', '押すと一覧が出ます。ひらがなで打っても探せます（例：ねゔぁ → ネヴァーフル）', '<button class="rk-btn w big" style="justify-content:space-between" data-act="openModel" data-v="draft"><span>' + esc(d.型 || 'ここを押してモデルを選ぶ') + '</span>' + ico('search', 18) + '</button>', !!d.型);
+  h += step(3, 'price', '仕入れ値を入れる', '払った金額の合計（落札額＋手数料＋送料）。数字だけでOK', '<label class="rk-f"><input inputmode="numeric" data-draft="仕入値" placeholder="例　45000" value="' + esc(d.仕入値) + '"></label>', toN(d.仕入値) !== '');
+  h += step(4, 'from', 'どこで買ったか', '', '<label class="rk-f"><select data-draft="仕入先">' + opts([''].concat(S.masters.仕入先 || []), d.仕入先) + '</select></label>', !!d.仕入先);
+  h += '<details class="rk-card rk-opt"' + (S._newMore ? ' open' : '') + '><summary data-act="newMore">そのほか（入れなくてもOK）<small>仕入れた日：' + esc(d.仕入日 || '') + '・仕入れた人：' + esc(d.仕入れ担当 || '') + '・お金：' + esc(d.資金 || '') + '</small></summary>'
+    + '<div class="rk-two"><label class="rk-f"><span>商品の状態</span><select data-draft="状態ランク">' + opts([''].concat(RANK), d.状態ランク) + '</select></label><label class="rk-f"><span>予想売り値（円）</span><input inputmode="numeric" data-draft="想定売値" value="' + esc(d.想定売値) + '"></label></div>'
+    + '<div class="rk-two"><label class="rk-f"><span>仕入れた日</span><input type="date" data-draft="仕入日" value="' + esc(d.仕入日) + '"></label><label class="rk-f"><span>仕入れた人</span><select data-draft="仕入れ担当">' + opts(S.masters.仕入れる人 || [], d.仕入れ担当) + '</select></label></div>'
+    + '<label class="rk-f"><span>だれのお金で買った？</span><select data-draft="資金">' + opts(FUNDERS, d.資金) + '</select></label></details>';
   if (window.RK_IMPORT) h += '<button class="rk-btn o w" data-act="openImport">エコオクの落札から入れる</button>';
   $('#rk-main').innerHTML = h;
-  var need = [];
-  if (!d.ブランド) need.push('ブランド'); if (!d.型) need.push('モデル'); if (toN(d.仕入値) === '') need.push('仕入れ値'); if (!d.仕入先) need.push('仕入先');
-  foot('new', needLine(need) + '<button class="rk-btn p big w" data-act="createItem"' + (need.length ? ' disabled' : '') + '>登録する（届いた）</button>');
+  newFoot();
+}
+function newNeed() {
+  var d = S.draft || {}, need = [];
+  if (!d.ブランド) need.push(['brand', 'ブランド']); if (!d.型) need.push(['model', 'モデル']); if (toN(d.仕入値) === '') need.push(['price', '仕入れ値']); if (!d.仕入先) need.push(['from', 'どこで買ったか']);
+  return need;
+}
+function newFoot() {
+  var need = newNeed();
+  foot('new', need.length
+    ? '<div class="need">あと ' + need.length + ' つ：' + need.map(function (x) { return x[1]; }).join('・') + '</div><button class="rk-btn big w" style="background:#E5E7EB;color:#6B7280" data-act="createItem">登録する</button>'
+    : '<div class="need" style="color:var(--green)">全部入りました</div><button class="rk-btn p big w" data-act="createItem">登録する</button>');
+  var fc = $('#rk-bottom').firstElementChild; $('#rk-main').style.paddingBottom = ((fc ? fc.offsetHeight : 0) + 20) + 'px';
 }
 
 /* ---------- 月のまとめ ---------- */
@@ -1517,8 +1539,11 @@ var H = {
     if (!name) { toast('モデル名を打ってから押してください', true); return; }
     call('requestType', [o.brand, name, S.me], function () { toast('はちに依頼しました。登録されるまで、近いモデルを選んでおいてください'); }, function (e) { toast(e.message, true); });
   },
-  draftBrand: function (d) { S.draft.ブランド = d.v; S.draft.型 = ''; render(); },
+  draftBrand: function (d) { S.draft.ブランド = d.v; S.draft.型 = ''; S._keepScroll = window.scrollY; render(); },
+  newMore: function () { S._newMore = !S._newMore; S._keepScroll = window.scrollY; render(); },
   createItem: function () {
+    var miss = newNeed();
+    if (miss.length) { var el = document.querySelector('[data-step="' + miss[0][0] + '"]'); if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); el.classList.add('flash'); setTimeout(function () { el.classList.remove('flash'); }, 1600); } toast('「' + miss[0][1] + '」がまだです', true); return; }
     var d = S.draft, t = typeOf(d.ブランド, d.型);
     var data = { ステータス: '仕入済', 所在: '自分の手元', ブランド: d.ブランド, 型: d.型, 商品名: d.型, 素材: t ? t.素材 : '', 状態ランク: d.状態ランク,
       仕入値: toN(d.仕入値), 想定売値: toN(d.想定売値), 仕入先: d.仕入先, 仕入日: d.仕入日, 仕入れ担当: d.仕入れ担当, 資金: d.資金, 登録日: S.today };
@@ -1733,7 +1758,7 @@ function onInput(e) {
   if ((k = t.getAttribute('data-sold'))) { S.ov.d[k] = t.value; var x = {}; Object.keys(S.cur).forEach(function (kk) { x[kk] = S.cur[kk]; }); Object.keys(S.ov.d).forEach(function (kk) { x[kk] = S.ov.d[kk]; }); $('#rk-soldcalc').innerHTML = soldCalc(shares(x), x); var b = root.querySelector('[data-act="soldOk"]'); if (b) b.disabled = !(S.ov.d.売却先 && toN(S.ov.d.売却額) !== ''); return; }
   if ((k = t.getAttribute('data-pause'))) { S.ov[k] = t.value; var pb = root.querySelector('[data-act="pauseOk"]'); if (pb) pb.disabled = !(String(S.ov.done).trim() && String(S.ov.left).trim()); return; }
   if ((k = t.getAttribute('data-rej'))) { S.ov[k] = t.value; return; }
-  if ((k = t.getAttribute('data-draft'))) { S.draft[k] = t.value; return; }
+  if ((k = t.getAttribute('data-draft'))) { S.draft[k] = t.value; if (S.view === 'new') newFoot(); return; }
 }
 function sel() { var o = S.ov; return o.marks.filter(function (m) { return m.n === o.selN; })[0] || {}; }
 function onChange(e) {
@@ -1746,7 +1771,7 @@ function onChange(e) {
   if (t.getAttribute('data-in') === 'noRepair') { save({ ID: S.cur.ID, リペア箇所: t.checked ? 'なし' : '' }); return; }
   if (t.getAttribute('data-in') === 'markPart') { sel().part = t.value; renderOv(); return; }
   if (t.getAttribute('data-in') === 'markR' || t.getAttribute('data-in') === 'markText') { renderOv(); return; }
-  if ((k = t.getAttribute('data-draft'))) { S.draft[k] = t.value; render(); return; }
+  if ((k = t.getAttribute('data-draft'))) { S.draft[k] = t.value; S._keepScroll = window.scrollY; render(); return; }
   if (t.getAttribute('data-sold') === '売却先') { H.soldTo({ v: t.value }); return; }
   if ((k = t.getAttribute('data-rej'))) { S.ov[k] = t.value; renderOv(); return; }
 }
