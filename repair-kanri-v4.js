@@ -200,13 +200,27 @@ function marksOf(it) { return Array.isArray(it.丸) ? it.丸 : []; }
 function fixesOf(it) { return Array.isArray(it.直したところ) ? it.直したところ : []; }
 function handoff(it) { return it.引き継ぎ && it.引き継ぎ.state === '待ち' ? it.引き継ぎ : null; }
 function isMine(it) { return it.リペア担当 === S.me; }
-function mon(it) { return !!it && (S.owner || it.仕入れ担当 === S.me || it.資金 === S.me); }
+function mon(it) { return !!it && (S.owner || it.仕入れ担当 === S.me || it.資金 === S.me || (!!it.持ち主 && it.持ち主 === S.me)); }
+/* だれの商品か（空＝うちの商品。名前＝代理で仕入れた、その人の商品） */
+function ownerSel(attr, v) {
+  var names = (S.masters.担当 || []).slice(); if (v && names.indexOf(v) < 0) names.push(v);
+  return '<select ' + attr + '><option value=""' + (!v ? ' selected' : '') + '>うちの商品（はちの在庫）</option>' + names.map(function (n) {
+    return '<option value="' + esc(n) + '"' + (n === v ? ' selected' : '') + '>' + esc(n) + ' さんの商品</option>';
+  }).join('') + '<option value="__add">＋ ほかの人の名前を入れる</option></select>';
+}
+function ownerCard(it) {
+  if (!S.boss && !mon(it) && !it.持ち主) return '';
+  var h = '<div class="rk-card"><label class="rk-f"><span>だれの商品？（代理で仕入れた商品は、持ち主を選ぶ）</span>' + ownerSel('data-field="持ち主"', it.持ち主) + '</label>';
+  if (it.持ち主) h += '<label class="rk-f"><span>代行料（こっちがもらう金額・円）</span><input inputmode="numeric" data-field="代行料" value="' + esc(toN(it.代行料)) + '"></label>'
+    + '<small style="color:var(--sub)">' + esc(it.持ち主) + ' さんの商品なので、うちの在庫と利益には入りません。売れたときの利益は ' + esc(it.持ち主) + ' さんの分として、まとめに別で出ます。</small>';
+  return h + '</div>';
+}
 /* お金の欄を変えられるか。はち だけ。登録した本人は買ったばかりの間だけ仕入れ値などを直せる */
-var MKEYS = ['仕入値', '想定売値', '査定額', '売却額', '手数料', '送料', '材料費', '仕入れ担当', '資金', 'リペア精算済', '仕入れ精算済', '資金精算済', 'リペア分け方'];
+var MKEYS = ['仕入値', '想定売値', '査定額', '売却額', '手数料', '送料', '材料費', '仕入れ担当', '資金', 'リペア精算済', '仕入れ精算済', '資金精算済', 'リペア分け方', '持ち主', '代行料'];
 function moneyEdit(it, k) {
   if (S.boss) return true;
   var early = (it.ステータス === '仕入済' || it.ステータス === '購入済') && (it.仕入れ担当 === S.me || it.資金 === S.me);
-  return early && ['仕入値', '想定売値', '仕入れ担当', '資金'].indexOf(k) >= 0;
+  return early && ['仕入値', '想定売値', '仕入れ担当', '資金', '持ち主'].indexOf(k) >= 0;
 }
 /* エコオクから取り込んだ写真（枠の名前が「エコ1」「エコ2」…） */
 function ecoOf(it) { return (it.写真前 || []).filter(function (p) { return /^エコ\d+$/.test(p.s); }); }
@@ -534,6 +548,8 @@ function renderHome() {
       + '<div class="rk-kpi"><span>未精算</span><b style="color:var(--amber)">' + yen(s.未精算) + '</b></div></div>';
   }
   h += '</section>';
+  var DS = S.owner && S.stats && S.stats.代理;
+  if (DS && DS.件数) h += '<div class="rk-info t-blue"><b>ほかの人の商品（代理で仕入れ）' + DS.件数 + '件</b><br>手元・販売中 ' + DS.在庫件数 + '件・代行料 ' + yen(DS.代行料) + '（今月 ' + yen(DS.今月代行料) + '）・持ち主の利益 ' + yen(DS.持ち主利益) + '<br><small>うちの在庫・利益には入れていません</small></div>';
   h += '<button class="rk-btn p big w rk-addbtn" data-act="go" data-v="new">' + ico('plus', 22) + '買った商品を登録する</button>';
   h += '<label class="rk-search">' + ico('search', 20) + '<input data-in="q" placeholder="ブランド・モデル・IDで探す" value="' + esc(S.q) + '" aria-label="探す"></label>';
   if (S.admin && S.requests.length) {
@@ -598,7 +614,7 @@ function itemCard(x) {
   var tone = ho ? 'amber' : (TONE[x.ステータス] || 'gray');
   return '<div class="rk-item" style="border-left-color:var(--' + tone + ')"><div class="row" data-act="openItem" data-v="' + esc(x.ID) + '">' + img
     + '<div class="meta"><div class="top"><span>' + esc(x.ブランド) + '・' + esc(x.ID) + '</span>' + st + '</div>'
-    + '<div class="name">' + esc(x.型 || x.商品名 || '（モデル未設定）') + '</div>'
+    + '<div class="name">' + esc(x.型 || x.商品名 || '（モデル未設定）') + (x.持ち主 ? ' <span class="rk-st t-plum">' + esc(x.持ち主) + 'さんの商品</span>' : '') + '</div>'
     + '<div class="money">' + money + '</div>' + (warn ? '<div class="rk-warn">' + warn + '</div>' : '') + '</div></div>'
     + (a ? '<button class="rk-btn ' + a[2] + ' w" data-act="' + a[0] + '" data-v="' + esc(x.ID) + '">' + a[1] + '</button>' : '') + '</div>';
 }
@@ -618,6 +634,7 @@ function renderItem() {
   var P = itemPanel(it);
   h += P.html;
   if (stageOf(it.ステータス) >= 2) h += ecoBox(it, false);
+  h += ownerCard(it);
   if (S.canAssign && stageOf(it.ステータス) >= 2 && (it.ステータス !== '売却済' || S.boss)) {
     var rp = String(it.リペア参加者 || it.リペア担当 || '').split(',').map(function (x) { return x.trim(); }).filter(String);
     h += '<div class="rk-card" style="flex-direction:row;align-items:center;justify-content:space-between;gap:10px"><div><small style="color:var(--sub)">リペアした人</small><div style="font-weight:900;font-size:15px">' + (rp.length ? esc(rp.join('・')) : 'まだいない') + '</div></div><button class="rk-btn o" data-act="openAssign">変える</button></div>';
@@ -889,7 +906,8 @@ function renderNew() {
   h += '<details class="rk-card rk-opt"' + (S._newMore ? ' open' : '') + '><summary data-act="newMore">そのほか（入れなくてもOK）<small>仕入れた日：' + esc(d.仕入日 || '') + '・仕入れた人：' + esc(d.仕入れ担当 || '') + '・お金：' + esc(d.資金 || '') + '</small></summary>'
     + '<div class="rk-two"><label class="rk-f"><span>商品の状態</span><select data-draft="状態ランク">' + opts([''].concat(RANK), d.状態ランク) + '</select></label><label class="rk-f"><span>予想売り値（円）</span><input inputmode="numeric" data-draft="想定売値" value="' + esc(d.想定売値) + '"></label></div>'
     + '<div class="rk-two"><label class="rk-f"><span>仕入れた日</span><input type="date" data-draft="仕入日" value="' + esc(d.仕入日) + '"></label><label class="rk-f"><span>仕入れた人</span><select data-draft="仕入れ担当">' + opts(S.masters.仕入れる人 || [], d.仕入れ担当) + '</select></label></div>'
-    + '<label class="rk-f"><span>だれのお金で買った？</span><select data-draft="資金">' + opts(FUNDERS, d.資金) + '</select></label></details>';
+    + '<label class="rk-f"><span>だれのお金で買った？</span><select data-draft="資金">' + opts(FUNDERS, d.資金) + '</select></label>'
+    + '<label class="rk-f"><span>だれの商品？（代理で仕入れたときは持ち主を選ぶ）</span>' + ownerSel('data-draft="持ち主"', d.持ち主) + '</label></details>';
   h += ecoHow();
   $('#rk-main').innerHTML = h;
   newFoot();
@@ -953,6 +971,14 @@ function renderSummary() {
       + (p.left > 0 ? '<span class="rk-st t-amber">まだ ' + yen(p.left) + '</span>' : '<span class="rk-st t-green">払った</span>') + '</div>';
   }).join('') : '<div style="font-size:13px;color:var(--sub)">この月に売れた商品はありません</div>')
     + '<button class="rk-btn k w" data-act="copyReport">振込用にコピーする</button></div>';
+  var RD = R.代理;
+  if (RD && (RD.売れた || RD.代行料 || RD.在庫件数)) {
+    h += '<div class="rk-card"><b style="font-size:15px">ほかの人の商品（代理で仕入れ）</b><small style="color:var(--sub)">上の利益には入れていません</small>'
+      + '<div class="rk-pay"><div class="who"><b>こっちの利益（代行料）</b><small>この月に仕入れた分</small></div><b style="color:var(--green)">' + yen(RD.代行料) + '</b></div>'
+      + '<div class="rk-pay"><div class="who"><b>売れた</b><small>売上 ' + yen(RD.売上) + '</small></div><b>' + RD.売れた + '件</b></div>'
+      + Object.keys(RD.人).map(function (n) { var q = RD.人[n]; return '<div class="rk-pay"><div class="who"><b>' + esc(n) + ' さんの利益</b><small>' + q.件数 + '件売れた</small></div><b>' + yen(q.利益) + '</b></div>'; }).join('')
+      + '<div class="rk-pay"><div class="who"><b>まだ売れていない</b></div><b>' + RD.在庫件数 + '件</b></div></div>';
+  }
   if (R.赤字.length) h += '<div class="rk-card"><b style="font-size:15px">赤字の商品</b><small style="color:var(--sub)">仕入れした人から引く・翌月に持ち越さない</small>' + R.赤字.map(function (x) {
     return '<div style="display:flex;justify-content:space-between;font-size:14px"><span>' + esc(x.id + ' ' + x.name) + '</span><b style="color:var(--red)">' + yen(x.yen) + '</b></div>';
   }).join('') + '</div>';
@@ -1628,7 +1654,7 @@ var H = {
     if (miss.length) { var el = document.querySelector('[data-step="' + miss[0][0] + '"]'); if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); el.classList.add('flash'); setTimeout(function () { el.classList.remove('flash'); }, 1600); } toast('「' + miss[0][1] + '」がまだです', true); return; }
     var d = S.draft, t = typeOf(d.ブランド, d.型);
     var data = { ステータス: '仕入済', 所在: '自分の手元', ブランド: d.ブランド, 型: d.型, 商品名: d.型, 素材: t ? t.素材 : '', 状態ランク: d.状態ランク,
-      仕入値: toN(d.仕入値), 想定売値: toN(d.想定売値), 仕入先: d.仕入先, 仕入日: d.仕入日, 仕入れ担当: d.仕入れ担当, 資金: d.資金, 登録日: S.today };
+      仕入値: toN(d.仕入値), 想定売値: toN(d.想定売値), 仕入先: d.仕入先, 仕入日: d.仕入日, 仕入れ担当: d.仕入れ担当, 資金: d.持ち主 ? '' : d.資金, 持ち主: d.持ち主 || '', 登録日: S.today };
     busy(true, '登録中');
     call('saveItem', [data, S.me], function (it) {
       busy(false); putItem(it); S.draft = null; S.cur = it; S.stack = ['list']; S.view = 'item'; toast(it.ID + ' を登録しました'); render();
@@ -1846,7 +1872,12 @@ function sel() { var o = S.ov; return o.marks.filter(function (m) { return m.n =
 function onChange(e) {
   var t = e.target, k;
   if ((k = t.getAttribute('data-field'))) {
-    var p = { ID: S.cur.ID }; p[k] = ['仕入値', '想定売値', '査定額', '売却額', '手数料', '送料', '材料費', 'リペア精算済', '仕入れ精算済', '資金精算済'].indexOf(k) >= 0 ? toN(t.value) : t.value;
+    if (k === '持ち主' && t.value === '__add') {
+      var on = prompt('だれの商品ですか？（名前）'); on = on === null ? '' : String(on).trim();
+      if (!on) { t.value = S.cur.持ち主 || ''; return; }
+      save({ ID: S.cur.ID, 持ち主: on }); return;
+    }
+    var p = { ID: S.cur.ID }; p[k] = ['仕入値', '想定売値', '査定額', '売却額', '手数料', '送料', '材料費', 'リペア精算済', '仕入れ精算済', '資金精算済', '代行料'].indexOf(k) >= 0 ? toN(t.value) : t.value;
     save(p); return;
   }
   if (t.getAttribute('data-act-change') === 'status') { save({ ID: S.cur.ID, ステータス: t.value }); return; }
@@ -1854,6 +1885,10 @@ function onChange(e) {
   if (t.getAttribute('data-in') === 'markPart') { sel().part = t.value; renderOv(); return; }
   if (t.getAttribute('data-in') === 'markR' || t.getAttribute('data-in') === 'markText') { renderOv(); return; }
   if ((k = t.getAttribute('data-draft'))) {
+    if (k === '持ち主' && t.value === '__add') {
+      var dn = prompt('だれの商品ですか？（名前）'); dn = dn === null ? '' : String(dn).trim();
+      S.draft.持ち主 = dn; S._keepScroll = window.scrollY; render(); return;
+    }
     if (k === '仕入先' && t.value === '__add') {
       var nv = prompt('どこで買いましたか？（例：エコリング、メルカリ）'); nv = nv === null ? '' : String(nv).trim();
       if (!nv) { t.value = S.draft.仕入先 || ''; return; }
