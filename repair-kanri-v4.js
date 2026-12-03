@@ -552,7 +552,7 @@ function renderHome() {
   var DS = S.owner && S.stats && S.stats.代理;
   if (DS && DS.件数) h += '<div class="rk-info t-blue"><b>ほかの人の商品（代理で仕入れ）' + DS.件数 + '件</b><br>手元・販売中 ' + DS.在庫件数 + '件・代行料 ' + yen(DS.代行料) + '（今月 ' + yen(DS.今月代行料) + '）・持ち主の利益 ' + yen(DS.持ち主利益) + '<br><small>うちの在庫・利益には入れていません</small></div>';
   h += '<button class="rk-btn p big w rk-addbtn" data-act="go" data-v="new">' + ico('plus', 22) + '買った商品を登録する</button>';
-  if (S.ecoWait) h += '<button class="rk-task" data-act="openEco"><span class="n t-blue">' + ico('img', 22) + '</span><span style="flex:1;min-width:0"><b>エコオクの仕入れを振り分ける</b><small>日付ごとに、だれの商品かを選んで取り込む</small></span><span class="cnt t-blue">' + S.ecoWait + '件</span><span style="color:#6B7280;font-size:22px" aria-hidden="true">›</span></button>';
+  if (S.ecoWait) h += '<button class="rk-task" data-act="openEco"><span class="n t-blue">' + ico('img', 22) + '</span><span style="flex:1;min-width:0"><b>エコオクの仕入れを振り分ける</b><small>全部うちの商品で取り込む。違うものだけ外す</small></span><span class="cnt t-blue">' + S.ecoWait + '件</span><span style="color:#6B7280;font-size:22px" aria-hidden="true">›</span></button>';
   h += '<label class="rk-search">' + ico('search', 20) + '<input data-in="q" placeholder="ブランド・モデル・IDで探す" value="' + esc(S.q) + '" aria-label="探す"></label>';
   if (S.admin && S.requests.length) {
     h += '<div class="rk-info t-blue"><b>モデルの登録依頼 ' + S.requests.length + '件</b><br>' + S.requests.slice(-3).map(function (r) { return esc(r.by + '：' + r.brand + ' ' + r.name); }).join('<br>') + '<br><button class="rk-btn o" style="margin-top:8px" data-act="openModelReq">登録する</button></div>';
@@ -922,22 +922,37 @@ function ecoHow() {
     + '<li>エコオクにログインして「ご請求」の画面を開く</li>'
     + '<li>ブックマークバーの「リペア管理に送る」を押す</li>'
     + '<li>落札した商品が全部リペア管理に送られる</li>'
-    + '<li>ホームの「エコオクの仕入れを振り分ける」で、日付を選んで、だれの商品かを選んで「取り込む」（写真・仕入れ値・ランク・シリアルが入ります）</li></ol>'
+    + '<li>ホームの「エコオクの仕入れを振り分ける」を開く。全部うちの商品になっているので、違うものだけ「外す」を押して「取り込む」（写真・仕入れ値・ランク・シリアルが入ります）</li></ol>'
     + '<button class="rk-btn o w" data-act="openEco">エコオクの仕入れを振り分ける</button>'
     + '<a href="' + esc(ECO_BM) + '" onclick="alert(\'このボタンは、ブックマークバーに引っぱって置いてから、エコオクの画面で押します\');return false;" style="display:inline-block;margin-top:10px;padding:10px 16px;border-radius:10px;background:#2563EB;color:#fff;font-weight:700;text-decoration:none">リペア管理に送る</a>'
     + '<small style="display:block;color:var(--sub);margin-top:6px">ブックマークバーが出ていないときは「Ctrl」と「Shift」と「B」を同時に押す</small></details>';
 }
 /* ---------- エコオクの仕入れの振り分け ---------- */
 function fmtDay(k) { var p = String(k || '').split('-'); return p.length === 3 ? Number(p[1]) + '/' + Number(p[2]) : String(k || '日付なし'); }
-function ecoGuess(x, cands, used) {
-  var nn = norm(x.商品名), best = null;
-  cands.forEach(function (c) {
-    if (used[c.ID] || !c.仕入日 || !x.仕入日 || Math.abs(dayDiff(c.仕入日, x.仕入日)) > 3) return;
-    var k = norm(c.型); if (k.length < 2 || nn.indexOf(k) < 0) return;
-    if (!best || k.length > norm(best.型).length || (k.length === norm(best.型).length && Math.abs(dayDiff(c.仕入日, x.仕入日)) < Math.abs(dayDiff(best.仕入日, x.仕入日)))) best = c;
+/* 手で登録ずみの商品と、エコオクの落札を自動でつなげる。
+   モデル名が同じで、手で登録した日がエコオクの落札日の3日前〜30日後のもの。近い日を優先、1つの商品は1回だけ */
+function ecoKey(s) { return norm(String(s || '').split(/[\s　(（]/)[0]).replace(/ー/g, ''); }
+function ecoBase(k) { return k.replace(/[0-9a-z]+$/, ''); }
+function ecoMatchAll(E) {
+  var used = {}, pick = {};
+  var list = E.wait.slice().sort(function (a, b) { return String(a.仕入日).localeCompare(String(b.仕入日)); });
+  [false, true].forEach(function (loose) {
+    list.forEach(function (x) {
+      if (pick[x.落札番号]) return;
+      var nn = norm(x.商品名).replace(/ー/g, ''), best = null, bg = 999;
+      E.cands.forEach(function (c) {
+        if (used[c.ID] || !c.仕入日 || !x.仕入日) return;
+        var g = dayDiff(x.仕入日, c.仕入日); if (g < -3 || g > 30) return;
+        var k = ecoKey(c.型); if (loose) k = ecoBase(k);
+        if (k.length < 2 || nn.indexOf(k) < 0) return;
+        var score = Math.abs(g) + (/エコ/.test(c.仕入先 || '') ? 0 : 10);
+        if (score < bg) { bg = score; best = c; }
+      });
+      if (best) { used[best.ID] = 1; pick[x.落札番号] = 'l:' + best.ID; }
+    });
   });
-  if (best) { used[best.ID] = 1; return 'l:' + best.ID; }
-  return 'own';
+  E.wait.forEach(function (x) { if (!pick[x.落札番号]) pick[x.落札番号] = 'own'; });
+  return pick;
 }
 function ecoSel(attr, v, cands, x, bulk) {
   var names = (S.masters.担当 || []).slice();
@@ -968,35 +983,46 @@ function renderEco() {
   if (!E) {
     foot('home', '');
     $('#rk-main').innerHTML = '<div class="rk-empty">読み込んでいます</div>';
-    call('ecoPending', [S.me], function (r) { S.eco = r; S.ecoPick = S.ecoPick || {}; S._ecoUsed = {}; if (S.view === 'eco') render(); },
+    call('ecoPending', [S.me], function (r) { S.eco = r; S.ecoPick = ecoMatchAll(r); if (S.view === 'eco') render(); },
       function (e) { $('#rk-main').innerHTML = '<div class="rk-empty bad">' + esc(e.message) + '</div>'; });
     return;
   }
-  var days = {};
-  E.wait.forEach(function (x) { (days[x.仕入日] = days[x.仕入日] || []).push(x); });
-  var keys = Object.keys(days).sort().reverse();
-  if (!keys.length) {
+  if (!E.wait.length) {
     foot('home', '');
-    $('#rk-main').innerHTML = '<div class="rk-empty">振り分け待ちの商品はありません<br><small>エコオクの「ご請求」画面で「リペア管理に送る」を押すと、ここに入ります</small></div>' + ecoSkipBox(E);
+    $('#rk-main').innerHTML = '<div class="rk-empty">振り分け待ちの商品はありません<br><small>エコオクの画面で「リペア管理に送る」を押すと、ここに入ります</small></div>' + ecoSkipBox(E);
     return;
   }
-  var day = S.ecoDay && days[S.ecoDay] ? S.ecoDay : keys[0]; S.ecoDay = day;
-  var list = days[day];
-  list.forEach(function (x) { if (S.ecoPick[x.落札番号] === undefined) S.ecoPick[x.落札番号] = ecoGuess(x, E.cands, S._ecoUsed); });
-  var h = '<div class="rk-info t-blue">紙に書いた「何日にだれの分を仕入れたか」を見ながら、日付を選んで振り分けます。手で登録ずみの商品と同じものは、自動で「つなげる」になっています（写真だけ足されます）。</div>';
-  h += '<div class="rk-chips">' + keys.map(function (k) { return '<button class="rk-chip' + (k === day ? ' on' : '') + '" data-act="ecoDay" data-v="' + esc(k) + '">' + esc(fmtDay(k)) + '（' + days[k].length + '）</button>'; }).join('') + '</div>';
-  h += '<div class="rk-card"><div class="rk-two"><label class="rk-f"><span>' + esc(fmtDay(day)) + ' の商品をまとめて</span>' + ecoSel('data-eco-all="1"', '', E.cands, null, true) + '</label>'
-    + '<label class="rk-f"><span>仕入れた人</span><select data-eco-buyer="1">' + opts(S.masters.担当 || [], S.ecoBuyer || S.me) + '</select></label></div></div>';
-  h += list.map(function (x) {
-    var src = x.サムネ ? String(x.サムネ).split('?')[0].replace('assets.ecoauc.com', 'resize.ecoauc.com') + '?w=200&h=200' : '';
-    var img = src ? '<img class="rk-th" loading="lazy" src="' + esc(src) + '" alt="">' : '<span class="rk-th">写真なし</span>';
-    return '<div class="rk-item" style="border-left-color:var(--blue)"><div class="row">' + img + '<div class="meta"><div class="top"><span>' + esc(x.ブランド) + '・ランク ' + esc(x.ランク) + '</span></div>'
-      + '<div class="name" style="font-size:14px">' + esc(x.商品名) + '</div><div class="money">' + (x.仕入値 !== '' ? '仕入れ ' + yen(x.仕入値) + '・' : '') + '写真 ' + x.写真数 + '枚</div></div></div>'
-      + '<label class="rk-f" style="padding:0 12px 12px"><span>どうする？</span>' + ecoSel('data-eco="' + esc(x.落札番号) + '"', S.ecoPick[x.落札番号], E.cands, x) + '</label></div>';
-  }).join('');
+  var cand = {}; E.cands.forEach(function (c) { cand[c.ID] = c; });
+  var P = S.ecoPick, n = { own: 0, link: 0, other: 0, skip: 0 };
+  E.wait.forEach(function (x) { var v = P[x.落札番号] || 'own'; if (v === 'skip') n.skip++; else if (v.indexOf('l:') === 0) n.link++; else if (v.indexOf('o:') === 0) n.other++; else n.own++; });
+  var h = '<div class="rk-info t-blue"><b>全部「うちの商品」で取り込みます。</b>違うものだけ「外す」を押すか、「だれの商品」を変えてください。<br>'
+    + '手で登録ずみの商品と同じものは、自動で「つなげる」になっています（写真と落札番号だけ足すので二重になりません）。</div>';
+  h += '<div class="rk-kpis"><div class="rk-kpi"><span>新しく登録</span><b>' + n.own + '件</b></div><div class="rk-kpi"><span>登録ずみとつなげる</span><b>' + n.link + '件</b></div><div class="rk-kpi"><span>ほかの人・外す</span><b>' + n.other + '・' + n.skip + '件</b></div></div>';
+  h += '<div class="rk-card"><label class="rk-f"><span>仕入れた人（新しく登録する商品）</span><select data-eco-buyer="1">' + opts(S.masters.担当 || [], S.ecoBuyer || S.me) + '</select></label></div>';
+  var days = {};
+  E.wait.forEach(function (x) { (days[x.仕入日] = days[x.仕入日] || []).push(x); });
+  Object.keys(days).sort().reverse().forEach(function (d) {
+    h += '<div style="font-weight:900;font-size:15px;margin-top:6px">' + esc(fmtDay(d)) + ' に落札（' + days[d].length + '件）</div>';
+    h += days[d].map(function (x) {
+      var v = P[x.落札番号] || 'own', skip = v === 'skip';
+      var src = x.サムネ ? String(x.サムネ).split('?')[0].replace('assets.ecoauc.com', 'resize.ecoauc.com') + '?w=200&h=200' : '';
+      var img = src ? '<img class="rk-th" loading="lazy" src="' + esc(src) + '" alt="">' : '<span class="rk-th">写真なし</span>';
+      var tag = skip ? '<span class="rk-st t-gray">外す</span>'
+        : v.indexOf('l:') === 0 ? '<span class="rk-st t-green">' + esc(v.slice(2)) + ' とつなげる</span>'
+        : v.indexOf('o:') === 0 ? '<span class="rk-st t-plum">' + esc(v.slice(2)) + 'さんの商品</span>'
+        : '<span class="rk-st t-blue">うちの商品（新しく登録）</span>';
+      var old = v === 'own' && dayDiff(x.仕入日, S.today) > 21 ? '<div class="rk-warn">3週間以上前の落札で、手で登録した商品が見つかりません。売れた・違う商品なら外してください</div>' : '';
+      var lc = v.indexOf('l:') === 0 && cand[v.slice(2)] ? '<small style="color:var(--sub)">' + esc(cand[v.slice(2)].型 + '・' + fmtDay(cand[v.slice(2)].仕入日) + ' 登録・' + cand[v.slice(2)].ステータス) + '</small>' : '';
+      return '<div class="rk-item" style="border-left-color:var(--' + (skip ? 'gray' : 'blue') + ');' + (skip ? 'opacity:.55' : '') + '"><div class="row">' + img + '<div class="meta"><div class="top"><span>' + esc(x.ブランド) + '・ランク ' + esc(x.ランク) + '</span>' + tag + '</div>'
+        + '<div class="name" style="font-size:14px">' + esc(String(x.商品名).replace(/^\s*[\(（][^)）]*[\)）]\s*/, '')) + '</div><div class="money">' + (x.仕入値 !== '' ? '仕入れ ' + yen(x.仕入値) + '・' : '') + '写真 ' + x.写真数 + '枚</div>' + lc + old + '</div></div>'
+        + '<div class="rk-two" style="padding:0 12px 12px;align-items:end"><label class="rk-f" style="flex:1"><span>変える</span>' + ecoSel('data-eco="' + esc(x.落札番号) + '"', v, E.cands, x) + '</label>'
+        + '<button class="rk-btn ' + (skip ? 'o' : 'd') + '" style="height:46px" data-act="ecoToggle" data-v="' + esc(x.落札番号) + '">' + (skip ? '戻す' : '外す') + '</button></div></div>';
+    }).join('');
+  });
   h += ecoSkipBox(E);
   $('#rk-main').innerHTML = h;
-  foot('home', '<button class="rk-btn p big w" data-act="ecoGo">' + esc(fmtDay(day)) + ' の ' + list.length + '件を取り込む</button>');
+  var go = E.wait.length - n.skip;
+  foot('home', '<button class="rk-btn p big w" data-act="ecoGo">' + go + '件を取り込む' + (n.skip ? '（' + n.skip + '件は外す）' : '') + '</button>');
 }
 function newFootLight() {
   var need = newNeed(), nd = root.querySelector('#rk-bottom .need'), bt = root.querySelector('#rk-bottom [data-act="createItem"]');
@@ -1627,20 +1653,21 @@ var H = {
     if (!n) { toast('空いている枠がありません'); return; }
     busy(true); save({ ID: it.ID, 写真前: L }, function () { busy(false); toast(n + 'つの枠に入れました。違う写真は、枠を選んで入れ直せます'); });
   },
-  openEco: function () { if (S.ov) { S.ov = null; renderOv(); } navReset(); S.eco = null; S.ecoPick = {}; S.ecoDay = ''; S.view = 'eco'; S.stack = []; S.cur = null; render(); },
-  ecoDay: function (d) { S.ecoDay = d.v; render(); },
+  openEco: function () { if (S.ov) { S.ov = null; renderOv(); } navReset(); S.eco = null; S.ecoPick = {}; S.view = 'eco'; S.stack = []; S.cur = null; render(); },
+  ecoToggle: function (d) { S.ecoPick[d.v] = S.ecoPick[d.v] === 'skip' ? 'own' : 'skip'; S._keepScroll = window.scrollY; render(); },
   ecoBack: function (d) { busy(true); call('ecoSkip', [d.v, S.me, true], function () { busy(false); S.eco = null; render(); }, function (e) { busy(false); toast(e.message, true); }); },
   ecoGo: function () {
-    var day = S.ecoDay, list = S.eco.wait.filter(function (x) { return x.仕入日 === day; }), buyer = S.ecoBuyer || S.me, i = 0, ok = 0, ng = [];
+    var list = S.eco.wait.slice(), buyer = S.ecoBuyer || S.me, i = 0, ok = 0, ng = [];
+    if (!confirm(list.length + '件を取り込みます。1件10〜20秒かかるので、終わるまでこの画面を開いたままにしてください。')) return;
     (function next() {
       if (i >= list.length) {
         busy(false);
-        toast(ok + '件を振り分けました' + (ng.length ? '。できなかった ' + ng.length + '件：' + ng[0] : ''), !!ng.length);
+        toast(ok + '件を取り込みました' + (ng.length ? '。できなかった ' + ng.length + '件：' + ng[0] : ''), !!ng.length);
         S.eco = null; S.ecoPick = {}; load(true); return;
       }
       var x = list[i++], v = S.ecoPick[x.落札番号] || 'own';
       busy(true, i + ' / ' + list.length + ' 件目（写真を取り込んでいます）');
-      var done = function () { ok++; next(); }, fail = function (e) { ng.push(x.商品名.slice(0, 20) + '：' + e.message); next(); };
+      var done = function () { ok++; next(); }, fail = function (e) { ng.push(String(x.商品名).slice(0, 20) + '：' + e.message); next(); };
       if (v === 'skip') call('ecoSkip', [x.落札番号, S.me, false], done, fail);
       else if (v.indexOf('l:') === 0) call('ecoAccept', [x.落札番号, '', v.slice(2), buyer, S.me], done, fail);
       else call('ecoAccept', [x.落札番号, v.indexOf('o:') === 0 ? v.slice(2) : '', '', buyer, S.me], done, fail);
@@ -1979,7 +2006,6 @@ function onChange(e) {
     var val = t.value;
     if (val === 'add') { var nm = prompt('だれの商品ですか？（名前）'); nm = nm === null ? '' : String(nm).trim(); if (!nm) { render(); return; } val = 'o:' + nm; }
     if (k) S.ecoPick[k] = val;
-    else if (val) S.eco.wait.forEach(function (x) { if (x.仕入日 === S.ecoDay) S.ecoPick[x.落札番号] = val; });
     S._keepScroll = window.scrollY; render(); return;
   }
   if (t.getAttribute('data-eco-buyer')) { S.ecoBuyer = t.value; return; }
