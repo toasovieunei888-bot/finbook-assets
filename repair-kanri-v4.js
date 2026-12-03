@@ -170,7 +170,7 @@ function load(silent) {
   call('getAll', [S.me], function (d) {
     busy(false);
     if (d.needPin) { S.masters = d.masters || S.masters || {}; S.known = !!d.known; S.today = d.today; S.items = []; S.report = null; $('#rk-gate').innerHTML = pinScreen(d.hasPin); return; }
-    S.owner = !!d.owner; S.report = null;
+    S.owner = !!d.owner; S.boss = !!d.boss; S.report = null;
     S.items = d.items || []; S.masters = d.masters || {}; S.types = d.types || []; S.config = d.config || {};
     S.stats = d.stats || {}; S.requests = d.requests || []; S.today = d.today;
     S.role = d.role; S.job = d.job; S.canMoney = !!d.canMoney; S.admin = d.role === '管理者' && !!d.owner; S.known = !!d.known;
@@ -201,6 +201,15 @@ function fixesOf(it) { return Array.isArray(it.直したところ) ? it.直し�
 function handoff(it) { return it.引き継ぎ && it.引き継ぎ.state === '待ち' ? it.引き継ぎ : null; }
 function isMine(it) { return it.リペア担当 === S.me; }
 function mon(it) { return !!it && (S.owner || it.仕入れ担当 === S.me || it.資金 === S.me); }
+/* お金の欄を変えられるか。はち だけ。登録した本人は買ったばかりの間だけ仕入れ値などを直せる */
+var MKEYS = ['仕入値', '想定売値', '査定額', '売却額', '手数料', '送料', '材料費', '仕入れ担当', '資金', 'リペア精算済', '仕入れ精算済', '資金精算済', 'リペア分け方'];
+function moneyEdit(it, k) {
+  if (S.boss) return true;
+  var early = (it.ステータス === '仕入済' || it.ステータス === '購入済') && (it.仕入れ担当 === S.me || it.資金 === S.me);
+  return early && ['仕入値', '想定売値', '仕入れ担当', '資金'].indexOf(k) >= 0;
+}
+function iDid(it) { return it.リペア担当 === S.me || String(it.リペア参加者 || '').split(',').map(function (x) { return x.trim(); }).indexOf(S.me) >= 0; }
+var PREV = { '仕入済': '購入済', '未割当': '仕入済', '作業中': '未割当', '要検品': '作業中', '出品中': '要検品', '査定中': '出品中', '返送待ち': '査定中', '売却済': '出品中', '保留': '' };
 function canRepair() { return S.admin || S.job === 'リペア' || S.job === '両方'; }
 function canBuy() { return true; }   /* 商品の登録はみんなできる */
 function overdue(it) { return it.期限日 && (it.ステータス === '作業中' || it.ステータス === '要検品') && dayDiff(S.today, it.期限日) < 0; }
@@ -451,7 +460,7 @@ function tasks() {
   add('over', 'red', '期限すぎ', over, over.slice(0, 2).map(function (x) { return x.ID + ' ' + (x.型 || x.商品名); }).join('、'));
   var cont = it.filter(function (x) { return handoff(x); });
   if (canRepair()) add('cont', 'amber', '続きの仕事', cont, '途中まで終わった仕事。先に受けた人が続きをやる');
-  if (S.canCheck) add('insp', 'blue', '仕上がりの確認待ち', it.filter(function (x) { return x.ステータス === '要検品'; }), 'OKか、やり直しかを決める');
+  if (S.canCheck) add('insp', 'blue', '仕上がりの確認待ち', it.filter(function (x) { return x.ステータス === '要検品' && (S.boss || !iDid(x)); }), 'OKか、やり直しかを決める（自分が直した商品はほかの人が確認）');
   if (canRepair()) {
     add('mine', 'amber', '自分のリペア中', it.filter(function (x) { return x.ステータス === '作業中' && isMine(x) && !handoff(x); }), '直したあとの写真と、直したところを入れる');
     add('pool', 'plum', '受けられる仕事', it.filter(function (x) { return x.ステータス === '未割当' && (!x.リペア担当 || isMine(x)); }), '受けたら4日が期限（目安3日）');
@@ -459,7 +468,7 @@ function tasks() {
   if (canBuy()) {
     add('nophoto', 'green', '届いたのに写真がまだ', it.filter(function (x) { return x.ステータス === '仕入済' || x.ステータス === '購入済'; }), '直す前の写真と、直すところの丸');
   }
-  add('selling', 'green', '販売中', it.filter(function (x) { return stageOf(x.ステータス) === 5 && mon(x); }), '売れたら「売れた」を押して売値を入れる');
+  if (S.boss) add('selling', 'green', '販売中', it.filter(function (x) { return stageOf(x.ステータス) === 5; }), '売れたら「売れた」を押して売値を入れる');
   return T;
 }
 function filterItems(key) {
@@ -550,8 +559,8 @@ function primaryAction(x) {
   if ((st === '購入済' || st === '仕入済') && canBuy()) return ['open', '写真を撮る', 'p'];
   if (st === '未割当' && canRepair() && (!x.リペア担当 || isMine(x))) return ['claim', 'この仕事を受ける', 'p'];
   if (st === '作業中' && isMine(x)) return ['open', '作業を記録する', 'a'];
-  if (st === '要検品' && S.canCheck) return ['open', '仕上がりを確認する', 'p'];
-  if (stageOf(st) === 5 && mon(x)) return ['sold', '売れた', 'g'];
+  if (st === '要検品' && S.canCheck && (S.boss || !iDid(x))) return ['open', '仕上がりを確認する', 'p'];
+  if (stageOf(st) === 5 && S.boss) return ['sold', '売れた', 'g'];
   return null;
 }
 function itemCard(x) {
@@ -591,13 +600,21 @@ function renderItem() {
   var h = stepsBar(it);
   var P = itemPanel(it);
   h += P.html;
-  if (S.canAssign && stageOf(it.ステータス) >= 2) {
+  if (S.canAssign && stageOf(it.ステータス) >= 2 && (it.ステータス !== '売却済' || S.boss)) {
     var rp = String(it.リペア参加者 || it.リペア担当 || '').split(',').map(function (x) { return x.trim(); }).filter(String);
     h += '<div class="rk-card" style="flex-direction:row;align-items:center;justify-content:space-between;gap:10px"><div><small style="color:var(--sub)">リペアした人</small><div style="font-weight:900;font-size:15px">' + (rp.length ? esc(rp.join('・')) : 'まだいない') + '</div></div><button class="rk-btn o" data-act="openAssign">変える</button></div>';
   }
   h += '<button class="rk-btn w" data-act="toggleMore" style="background:none;border:none;color:var(--blue);justify-content:flex-start;padding:0">' + (S.more ? 'くわしい項目を閉じる' : 'くわしく見る（全部の項目・記録）') + '</button>';
   if (S.more) h += moreForm(it);
   $('#rk-main').innerHTML = h;
+  if (!S.boss) {
+    var locked = 0;
+    Array.prototype.forEach.call($('#rk-main').querySelectorAll('[data-field]'), function (el) {
+      var k = el.getAttribute('data-field');
+      if (MKEYS.indexOf(k) >= 0 && !moneyEdit(it, k)) { el.disabled = true; el.style.background = '#F3F4F6'; locked++; }
+    });
+    if (locked) { var nt = document.createElement('small'); nt.style.cssText = 'color:var(--sub);display:block;margin-top:6px'; nt.textContent = '灰色の金額の欄は、はち だけが変えられます'; $('#rk-main').appendChild(nt); }
+  }
   var bar = P.bar || '';
   foot(S.stack[S.stack.length - 1] || 'list', bar);
   if (S.more && S._histFor !== it.ID) { S._histFor = it.ID; loadHist(it.ID); }
@@ -670,28 +687,27 @@ function itemPanel(it) {
     h += head('確認待ち', esc(it.リペア担当 || '') + 'さんの仕上がり', 'ビフォーアフターと直したところを見て決めます。');
     h += '<div class="rk-card">' + fixSummary(it) + (it.まとめ文 ? '<div class="rk-sum"><b>まとめ</b><div>' + esc(it.まとめ文) + '</div></div>' : '') + '</div>';
     h += '<button class="rk-btn o w" data-act="openCompare">ビフォーアフターを見る</button>';
-    if (S.canCheck) {
-      if (!S.checker) S.checker = S.checkers.indexOf(S.me) >= 0 ? S.me : S.checkers[0];
-      h += '<div class="rk-card"><div class="rk-f"><span>確認した人</span><div class="rk-chips">' + S.checkers.map(function (n) {
-        return '<button class="rk-chip' + (S.checker === n ? ' on' : '') + '" data-act="pickChecker" data-v="' + esc(n) + '">' + esc(n) + '</button>';
-      }).join('') + '</div></div></div>';
+    if (S.canCheck && iDid(it) && !S.boss) {
+      h += '<div class="rk-card"><b style="font-size:14px">自分が直した商品です</b><small style="color:var(--sub)">ほかの人に確認してもらってください。</small></div>';
+    } else if (S.canCheck) {
+      S.checker = S.me;
+      h += '<div class="rk-card"><div class="rk-f"><span>確認する人</span><div style="font-weight:900;font-size:15px">' + esc(S.me) + '</div></div></div>';
       bar = '<div class="two"><button class="rk-btn d" data-act="openReject">やり直してもらう</button><button class="rk-btn g" data-act="pass" data-v="' + esc(it.ID) + '">これでOK（販売へ）</button></div>';
     }
   } else if (stageOf(st) === 5) {
     var ch = channelOf(it);
     h += head('販売', ch ? (ch === '買取業者' && it.査定先 ? it.査定先 + 'に出している' : ch + 'で販売中') : 'どこで販売するかを選ぶ', '売れたら「売れた」を押して、売値を入れます。');
-    if (mon(it)) {
+    {
       h += '<div class="rk-card"><div class="rk-f"><span>どこで販売？</span><div class="rk-pair">' + CHANNELS.map(function (c) {
         return '<button class="rk-pill' + (ch === c[0] ? ' on' : '') + '" data-act="setChannel" data-v="' + esc(c[0]) + '">' + esc(c[0]) + '</button>';
       }).join('') + '</div></div>'
-        + (ch === '買取業者' ? '<div class="rk-two"><label class="rk-f"><span>どの業者？</span><select data-field="査定先">' + opts([''].concat(S.masters.売却先 || []), it.査定先) + '</select></label><label class="rk-f"><span>言われた金額（円）</span><input inputmode="numeric" data-field="査定額" value="' + esc(toN(it.査定額)) + '"></label></div>' : '')
-        + '<label class="rk-f"><span>予想売り値（円）</span><input inputmode="numeric" data-field="想定売値" value="' + esc(toN(it.想定売値)) + '"></label></div>';
+        + (ch === '買取業者' ? '<div class="rk-two"><label class="rk-f"><span>どの業者？</span><select data-field="査定先">' + opts([''].concat(S.masters.売却先 || []), it.査定先) + '</select></label>' + (mon(it) ? '<label class="rk-f"><span>言われた金額（円）</span><input inputmode="numeric" data-field="査定額" value="' + esc(toN(it.査定額)) + '"></label>' : '') + '</div>' : '')
+        + (mon(it) ? '<label class="rk-f"><span>予想売り値（円）</span><input inputmode="numeric" data-field="想定売値" value="' + esc(toN(it.想定売値)) + '"></label>' : '') + '</div>';
     }
     if (it.まとめ文) h += '<div class="rk-sum"><b>直したところ（出品・説明に使える文）</b><textarea readonly>' + esc(it.まとめ文) + '</textarea><button class="rk-btn o" data-act="copySum">コピーする</button></div>';
-    if (mon(it)) {
-      h += similarBox(it);
-      bar = '<button class="rk-btn g big w" data-act="sold" data-v="' + esc(it.ID) + '">売れた</button>';
-    }
+    if (mon(it)) h += similarBox(it);
+    if (S.boss) bar = '<button class="rk-btn g big w" data-act="sold" data-v="' + esc(it.ID) + '">売れた</button>';
+    else h += '<small style="color:var(--sub)">売れたら はち に伝えてください（「売れた」の入力は はち がします）</small>';
   } else if (st === '売却済') {
     h += head('売れた', yen(it.売却額) + '・' + esc(it.売却先 || ''), it.売却日 || '');
     if (mon(it)) h += payBox(it);
@@ -794,7 +810,7 @@ function payBox(it) {
   h += '<div><span>仕入れ（' + esc(it.仕入れ担当 || '—') + '）</span><b>' + yen(sh.buy) + '</b></div>';
   if (sh.fund) h += '<div><span>資金（' + esc(it.資金) + '）</span><b>' + yen(sh.fund) + '</b></div>';
   h += '<div><span>はちに残る</span><b>' + yen(sh.left) + '</b></div></div>';
-  if (S.admin) {
+  if (S.boss) {
     h += '<div class="rk-card"><b style="font-size:14px">精算</b>'
       + '<div class="rk-two"><label class="rk-f"><span>リペアに払った</span><input inputmode="numeric" data-field="リペア精算済" value="' + esc(toN(it.リペア精算済)) + '"></label><label class="rk-f"><span>仕入れに払った</span><input inputmode="numeric" data-field="仕入れ精算済" value="' + esc(toN(it.仕入れ精算済)) + '"></label></div>'
       + (sh.fund ? '<label class="rk-f"><span>資金に払った</span><input inputmode="numeric" data-field="資金精算済" value="' + esc(toN(it.資金精算済)) + '"></label>' : '')
@@ -822,7 +838,10 @@ function moreForm(it) {
     else input = '<input ' + (t === 'date' ? 'type="date"' : (t === 'num' ? 'inputmode="numeric"' : '')) + ' data-field="' + k + '" value="' + esc(t === 'num' ? toN(v) : v) + '">';
     h += '<label class="rk-f"><span>' + k + '</span>' + input + '</label>';
   });
-  if (S.admin) h += '<label class="rk-f"><span>状態を手で変える</span><select data-act-change="status">' + opts(['購入済', '仕入済', '未割当', '作業中', '要検品', '出品中', '査定中', '返送待ち', '売却済', '保留'], it.ステータス) + '</select></label>';
+  var stl = ['購入済', '仕入済', '未割当', '作業中', '要検品', '出品中', '査定中', '返送待ち', '保留'].concat(S.boss || it.ステータス === '売却済' ? ['売却済'] : []);
+  var stLock = it.ステータス === '売却済' && !S.boss;
+  h += '<label class="rk-f"><span>状態を手で変える</span><select data-act-change="status"' + (stLock ? ' disabled' : '') + '>' + opts(stl, it.ステータス) + '</select></label>';
+  if (PREV[it.ステータス] && !stLock) h += '<button class="rk-btn o w" data-act="stepBack">一つ前（' + esc(PREV[it.ステータス]) + '）に戻す</button>';
   if (S.canDelete) h += '<button class="rk-btn d w" data-act="delItem">この商品を削除する</button>';
   h += '</div><div class="rk-card"><b style="font-size:14px">やったことの記録</b><div id="rk-hist">' + (S._hist ? histHtml(S._hist) : '読み込み中') + '</div>'
     + '<div class="rk-two"><input id="rk-note" placeholder="やったことを一言で" style="flex:1;height:44px;border:1px solid #D1D5DB;border-radius:10px;padding:0 12px"><button class="rk-btn" data-act="addNote">書く</button></div></div>';
@@ -1460,6 +1479,11 @@ var H = {
   toInspect: function (d) { busy(true, '送信中'); save({ ID: d.v, ステータス: '要検品' }, function () { busy(false); toast('確認待ちにしました'); }); },
   pass: function (d) { act('inspectPass', d.v, [S.checker || S.me], 'OKにしました。次は販売です'); },
   pickChecker: function (d) { S.checker = d.v; S._keepScroll = window.scrollY; render(); },
+  stepBack: function () {
+    var it = S.cur, p = PREV[it.ステータス]; if (!p) return;
+    if (!confirm('「' + it.ステータス + '」から「' + p + '」に戻しますか？')) return;
+    busy(true); save({ ID: it.ID, ステータス: p }, function () { busy(false); toast(p + ' に戻しました'); });
+  },
   setChannel: function (d) {
     var c = CHANNELS.filter(function (x) { return x[0] === d.v; })[0]; if (!c) return;
     busy(true); save({ ID: S.cur.ID, 所在: c[1], ステータス: '出品中' }, function () { busy(false); });
