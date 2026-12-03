@@ -844,10 +844,10 @@ function renderNew() {
   var h = '<div class="rk-guide"><b>買った商品を登録します</b><span>①〜④の4つを入れて、いちばん下の「登録する」を押すだけです。写真はこのあと撮ります。</span></div>';
   h += step(1, 'brand', 'ブランドを押す', '', '<div class="rk-chips wrap">' + (S.masters.ブランド || []).map(function (b) {
     return '<button class="rk-chip' + (norm(b) === norm(d.ブランド) ? ' on' : '') + '" data-act="draftBrand" data-v="' + esc(b) + '">' + esc(b) + '</button>';
-  }).join('') + '</div>', !!d.ブランド);
+  }).join('') + '<button class="rk-chip" style="border-style:dashed;color:var(--blue)" data-act="addBrand">＋ ほかのブランド</button></div>', !!d.ブランド);
   h += step(2, 'model', 'モデルを選ぶ', '押すと一覧が出ます。ひらがなで打っても探せます（例：ねゔぁ → ネヴァーフル）', '<button class="rk-btn w big" style="justify-content:space-between" data-act="openModel" data-v="draft"><span>' + esc(d.型 || 'ここを押してモデルを選ぶ') + '</span>' + ico('search', 18) + '</button>', !!d.型);
   h += step(3, 'price', '仕入れ値を入れる', '払った金額の合計（落札額＋手数料＋送料）。数字だけでOK', '<label class="rk-f"><input inputmode="numeric" data-draft="仕入値" placeholder="例　45000" value="' + esc(d.仕入値) + '"></label>', toN(d.仕入値) !== '');
-  h += step(4, 'from', 'どこで買ったか', '', '<label class="rk-f"><select data-draft="仕入先">' + opts([''].concat(S.masters.仕入先 || []), d.仕入先) + '</select></label>', !!d.仕入先);
+  h += step(4, 'from', 'どこで買ったか', '', '<label class="rk-f"><select data-draft="仕入先">' + opts([''].concat(S.masters.仕入先 || []), d.仕入先) + '<option value="__add">＋ ほかの買った所を足す</option></select></label>', !!d.仕入先);
   h += '<details class="rk-card rk-opt"' + (S._newMore ? ' open' : '') + '><summary data-act="newMore">そのほか（入れなくてもOK）<small>仕入れた日：' + esc(d.仕入日 || '') + '・仕入れた人：' + esc(d.仕入れ担当 || '') + '・お金：' + esc(d.資金 || '') + '</small></summary>'
     + '<div class="rk-two"><label class="rk-f"><span>商品の状態</span><select data-draft="状態ランク">' + opts([''].concat(RANK), d.状態ランク) + '</select></label><label class="rk-f"><span>予想売り値（円）</span><input inputmode="numeric" data-draft="想定売値" value="' + esc(d.想定売値) + '"></label></div>'
     + '<div class="rk-two"><label class="rk-f"><span>仕入れた日</span><input type="date" data-draft="仕入日" value="' + esc(d.仕入日) + '"></label><label class="rk-f"><span>仕入れた人</span><select data-draft="仕入れ担当">' + opts(S.masters.仕入れる人 || [], d.仕入れ担当) + '</select></label></div>'
@@ -1083,9 +1083,7 @@ function ovModel(o) {
   h += '<div class="rk-chips">' + (S.masters.ブランド || []).map(function (b) { return '<button class="rk-chip' + (norm(b) === norm(brand) ? ' on' : '') + '" data-act="modelBrand" data-v="' + esc(b) + '">' + esc(b) + '</button>'; }).join('') + '</div>';
   h += '<label class="rk-search" style="border:2px solid var(--blue)">' + ico('search', 20) + '<input id="rk-mq" data-in="modelQ" value="' + esc(o.q || '') + '" placeholder="モデル名を打つ（ひらがなでもOK）" aria-label="モデルを探す"></label>';
   h += '<div style="font-size:12px;color:var(--sub);font-weight:700">候補（よく使う順）</div><div class="rk-card" style="padding:0;overflow:hidden;gap:0" id="rk-mlist">' + modelList(cand) + '</div>';
-  h += '<div class="rk-card"><b>候補にないとき</b>' + (S.admin
-    ? '<span style="font-size:13px;color:#374151">新しいモデルとして登録します。予測変換で別の言葉になっていないか確認してください。</span><button class="rk-btn o w" data-act="modelNew">「' + esc(o.q || '') + '」を新しく登録する</button>'
-    : '<span style="font-size:13px;color:#374151">新しいモデルを登録できるのは、はちだけです。依頼を送ると、はちの画面に届きます。</span><button class="rk-btn o w" data-act="modelReq">はちに登録をお願いする</button>') + '</div>';
+  h += '<div class="rk-card"><b>候補にないとき</b><span style="font-size:13px;color:#374151">上の欄にモデル名を打ってから、下のボタンを押すと新しく登録できます。予測変換で別の言葉になっていないか確認してください。</span><button class="rk-btn o w" data-act="modelNew">「' + esc(o.q || '') + '」を新しく登録する</button></div>';
   h += '</div></div>';
   return h;
 }
@@ -1549,6 +1547,11 @@ var H = {
     call('requestType', [o.brand, name, S.me], function () { toast('はちに依頼しました。登録されるまで、近いモデルを選んでおいてください'); }, function (e) { toast(e.message, true); });
   },
   draftBrand: function (d) { S.draft.ブランド = d.v; S.draft.型 = ''; S._keepScroll = window.scrollY; render(); },
+  addBrand: function () {
+    var nv = prompt('足すブランドの名前を入れてください（例：グッチ）'); if (nv === null) return; nv = String(nv).trim(); if (!nv) return;
+    busy(true, '足しています');
+    call('addMaster', ['ブランド', nv, '', S.me], function (m) { busy(false); S.masters = m; var hit = (m.ブランド || []).filter(function (b) { return norm(b) === norm(nv); })[0] || nv; S.draft.ブランド = hit; S.draft.型 = ''; S._keepScroll = window.scrollY; render(); toast('「' + hit + '」を足しました'); }, function (e) { busy(false); toast(e.message, true); });
+  },
   newMore: function () { S._newMore = !S._newMore; S._keepScroll = window.scrollY; render(); },
   createItem: function () {
     var miss = newNeed();
@@ -1780,7 +1783,16 @@ function onChange(e) {
   if (t.getAttribute('data-in') === 'noRepair') { save({ ID: S.cur.ID, リペア箇所: t.checked ? 'なし' : '' }); return; }
   if (t.getAttribute('data-in') === 'markPart') { sel().part = t.value; renderOv(); return; }
   if (t.getAttribute('data-in') === 'markR' || t.getAttribute('data-in') === 'markText') { renderOv(); return; }
-  if ((k = t.getAttribute('data-draft'))) { S.draft[k] = t.value; S._keepScroll = window.scrollY; render(); return; }
+  if ((k = t.getAttribute('data-draft'))) {
+    if (k === '仕入先' && t.value === '__add') {
+      var nv = prompt('どこで買いましたか？（例：エコリング、メルカリ）'); nv = nv === null ? '' : String(nv).trim();
+      if (!nv) { t.value = S.draft.仕入先 || ''; return; }
+      busy(true, '足しています');
+      call('addMaster', ['仕入先', nv, '', S.me], function (m) { busy(false); S.masters = m; var hit = (m.仕入先 || []).filter(function (b) { return norm(b) === norm(nv); })[0] || nv; S.draft.仕入先 = hit; S._keepScroll = window.scrollY; render(); toast('「' + hit + '」を足しました'); }, function (e) { busy(false); toast(e.message, true); });
+      return;
+    }
+    S.draft[k] = t.value; S._keepScroll = window.scrollY; render(); return;
+  }
   if (t.getAttribute('data-sold') === '売却先') { H.soldTo({ v: t.value }); return; }
   if ((k = t.getAttribute('data-rej'))) { S.ov[k] = t.value; renderOv(); return; }
 }
