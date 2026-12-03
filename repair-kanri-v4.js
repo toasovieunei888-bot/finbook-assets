@@ -628,8 +628,8 @@ function itemPanel(it) {
 
   if (st === '購入済' || st === '仕入済') {
     var nb = filledCount(it.写真前, slots), marks = marksOf(it);
-    h += head('次にやること ①', '直す前の写真を' + slots.length + '枚', 'まとめて選ぶと、撮った順に枠へ入ります。');
-    h += '<div class="rk-card">' + slotGrid(it, 'B') + '<div class="rk-two"><button class="rk-btn o" style="flex:1" data-act="shootOne" data-v="B">' + ico('cam', 18) + '撮る</button><button class="rk-btn p" style="flex:1" data-act="pickMany" data-v="B">まとめて選ぶ</button></div>'
+    h += head('次にやること ①', '直す前の写真を' + slots.length + '枚', '枠を押すと、カメラで撮るかアルバムから選ぶかを選べます。「アルバムからまとめて」で選ぶと、撮った順に枠へ入ります。');
+    h += '<div class="rk-card">' + slotGrid(it, 'B') + '<div class="rk-two"><button class="rk-btn o" style="flex:1" data-act="shootOne" data-v="B">' + ico('cam', 18) + '撮る</button><button class="rk-btn p" style="flex:1" data-act="pickMany" data-v="B">' + ico('img', 18) + 'アルバムからまとめて</button></div>'
       + serialLine(it) + '</div>';
     h += head('次にやること ②', '直すところに丸を付ける', '丸の場所と内容が、リペアの人の作業リストになります。');
     h += '<div class="rk-card">' + (marks.length ? marks.map(markRow).join('') : '<div style="font-size:13px;color:var(--sub)">まだ丸がありません</div>')
@@ -656,7 +656,7 @@ function itemPanel(it) {
     if (filledCount(it.写真前, slots)) h += '<div class="rk-card"><b style="font-size:14px">直す前の写真（押すと大きく見られる）</b>' + slotGrid(it, 'B', true) + '</div>';
     h += head('次にやること ①', '直したあとの写真を' + slots.length + '枚', '前の写真を薄く重ねたカメラで撮ると、同じ角度になります。');
     h += '<div class="rk-card">' + slotGrid(it, 'A', !mine && !S.admin)
-      + (mine || S.admin ? '<div class="rk-two"><button class="rk-btn p" style="flex:1" data-act="camera" data-v="">' + ico('cam', 18) + '重ねて撮る</button><button class="rk-btn o" style="flex:1" data-act="pickMany" data-v="A">まとめて選ぶ</button></div>' : '') + '</div>';
+      + (mine || S.admin ? '<div class="rk-two"><button class="rk-btn p" style="flex:1" data-act="camera" data-v="">' + ico('cam', 18) + '重ねて撮る</button><button class="rk-btn o" style="flex:1" data-act="pickMany" data-v="A">' + ico('img', 18) + 'アルバムからまとめて</button></div>' : '') + '</div>';
     h += head('次にやること ②', '直したところ', '丸ごとに、やったことと仕上がりを選びます。');
     h += '<div class="rk-card">' + fixSummary(it) + (mine || S.admin ? '<button class="rk-btn o w" data-act="openFixed">直したところを書く</button>' : '') + '</div>';
     if (na) h += '<button class="rk-btn w" data-act="openCompare">ビフォーアフターを見る</button>';
@@ -1312,7 +1312,7 @@ function readSerial(fid) {
   }, function () {});
 }
 var PICK = null;
-function pickOne(g, slot) { PICK = { g: g, slot: slot }; var f = $('#rk-file'); f.setAttribute('capture', 'environment'); f.click(); }
+function pickOne(g, slot) { PICK = { g: g, slot: slot }; var f = $('#rk-file'); f.removeAttribute('capture'); f.click(); }   /* カメラかアルバムかを選べる */
 function onFile(e) {
   var file = e.target.files && e.target.files[0]; e.target.value = '';
   if (!file || !PICK) return;
@@ -1583,7 +1583,7 @@ var H = {
       function () { busy(false); toast('売却済みにしました'); });
   },
   pause: function () { openOv({ type: 'pause', done: '', left: '', photo: '' }); },
-  pausePhoto: function () { PICK = { type: 'pause' }; var f = $('#rk-file'); f.setAttribute('capture', 'environment'); f.click(); },
+  pausePhoto: function () { PICK = { type: 'pause' }; var f = $('#rk-file'); f.removeAttribute('capture'); f.click(); },
   pauseOk: function () {
     var o = S.ov; closeOv();
     act('pauseItem', S.cur.ID, [{ done: o.done, left: o.left, photo: o.photo }], '続きの仕事にしました');
