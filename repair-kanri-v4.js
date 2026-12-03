@@ -553,7 +553,6 @@ function renderHome() {
   var DS = S.owner && S.stats && S.stats.代理;
   if (DS && DS.件数) h += '<div class="rk-info t-blue"><b>ほかの人の商品（代理で仕入れ）' + DS.件数 + '件</b><br>手元・販売中 ' + DS.在庫件数 + '件・代行料 ' + yen(DS.代行料) + '（今月 ' + yen(DS.今月代行料) + '）・持ち主の利益 ' + yen(DS.持ち主利益) + '<br><small>うちの在庫・利益には入れていません</small></div>';
   h += '<button class="rk-btn p big w rk-addbtn" data-act="go" data-v="new">' + ico('plus', 22) + '買った商品を登録する</button>';
-  if (S.ecoWait) h += '<button class="rk-task" data-act="openEco"><span class="n t-blue">' + ico('img', 22) + '</span><span style="flex:1;min-width:0"><b>エコオクの仕入れを振り分ける</b><small>全部うちの商品で取り込む。違うものだけ外す</small></span><span class="cnt t-blue">' + S.ecoWait + '件</span><span style="color:#6B7280;font-size:22px" aria-hidden="true">›</span></button>';
   h += '<label class="rk-search">' + ico('search', 20) + '<input data-in="q" placeholder="ブランド・モデル・IDで探す" value="' + esc(S.q) + '" aria-label="探す"></label>';
   if (S.admin && S.requests.length) {
     h += '<div class="rk-info t-blue"><b>モデルの登録依頼 ' + S.requests.length + '件</b><br>' + S.requests.slice(-3).map(function (r) { return esc(r.by + '：' + r.brand + ' ' + r.name); }).join('<br>') + '<br><button class="rk-btn o" style="margin-top:8px" data-act="openModelReq">登録する</button></div>';
@@ -924,9 +923,7 @@ function ecoHow() {
     + '<li>パソコンのChromeで、下の青いボタンを上のブックマークバーまで引っぱって置く（最初の1回だけ）</li>'
     + '<li>エコオクにログインして「ご請求」の画面を開く</li>'
     + '<li>ブックマークバーの「リペア管理に送る」を押す</li>'
-    + '<li>落札した商品が全部リペア管理に送られる</li>'
-    + '<li>ホームの「エコオクの仕入れを振り分ける」を開く。全部うちの商品になっているので、違うものだけ「外す」を押して「取り込む」（写真・仕入れ値・ランク・シリアルが入ります）</li></ol>'
-    + '<button class="rk-btn o w" data-act="openEco">エコオクの仕入れを振り分ける</button>'
+    + '<li>落札した商品は、ここ（登録の画面）のいちばん上に出てくる。入力はいらない。自分が仕入れた商品を押して「登録する」を押すだけ</li></ol>'
     + '<a href="' + esc(ECO_BM) + '" onclick="alert(\'このボタンは、ブックマークバーに引っぱって置いてから、エコオクの画面で押します\');return false;" style="display:inline-block;margin-top:10px;padding:10px 16px;border-radius:10px;background:#2563EB;color:#fff;font-weight:700;text-decoration:none">リペア管理に送る</a>'
     + '<small style="display:block;color:var(--sub);margin-top:6px">ブックマークバーが出ていないときは「Ctrl」と「Shift」と「B」を同時に押す</small></details>';
 }
@@ -1029,25 +1026,38 @@ function renderEco() {
 }
 /* エコオクで落札した商品は自動で登録ずみ。登録画面では、まだ届いていないエコオクの商品を先に見せる */
 function ecoOpen() { return (S.items || []).filter(function (x) { return x.落札番号 && (x.ステータス === '購入済' || x.ステータス === '仕入済'); }); }
+/* エコオクで落札した、まだ登録していない商品。登録の画面を開いたときだけ出す */
+function ecoPoolLoad() {
+  if (S._poolLoading) return; S._poolLoading = true;
+  call('ecoPending', [S.me], function (r) { S._poolLoading = false; S.ecoPool = r; if (S.view === 'new') { S._keepScroll = window.scrollY; render(); } },
+    function () { S._poolLoading = false; S.ecoPool = { wait: [] }; });
+}
 function ecoArrived() {
-  var L = ecoOpen(); if (!L.length) return '';
-  var days = {}; L.forEach(function (x) { (days[x.仕入日] = days[x.仕入日] || []).push(x); });
-  var h = '<div class="rk-card" style="border:2px solid var(--blue)"><b style="font-size:16px">エコオクで買った商品は、もう登録されています</b>'
-    + '<small style="color:var(--sub)">届いた商品・自分が仕入れた商品をここから選んでください（入力はいりません）。開いて「だれの商品？」を自分の名前にすると、自分の分になります。</small>';
-  Object.keys(days).sort().reverse().slice(0, 8).forEach(function (k) {
-    h += '<div style="font-weight:900;font-size:14px;margin-top:6px">' + esc(fmtDay(k)) + ' に落札した分（' + days[k].length + '件）</div><div class="rk-grid">' + days[k].map(function (x) {
-      var p = (x.写真前 || [])[0];
-      return '<button class="rk-slot" data-act="openItem" data-v="' + esc(x.ID) + '">' + (p ? '<img class="ph" loading="lazy" src="' + thumb(p.id, 300) + '" alt="">' : '') + '<span>' + esc(x.型 || x.商品名) + (x.持ち主 ? '（' + esc(x.持ち主) + '）' : '') + '</span></button>';
+  if (!S.ecoPool) { ecoPoolLoad(); return '<div class="rk-card"><small style="color:var(--sub)">エコオクで落札した商品を読み込んでいます…</small></div>'; }
+  var W = S.ecoPool.wait || []; if (!W.length) return '';
+  var days = {}; W.forEach(function (x) { (days[x.仕入日] = days[x.仕入日] || []).push(x); });
+  var h = '<div class="rk-card" style="border:2px solid var(--blue)"><b style="font-size:16px">エコオクで落札した商品から選ぶ</b>'
+    + '<small style="color:var(--sub)">エコオクで仕入れた商品は入力しなくていいです。自分が仕入れた商品を押して「登録する」を押すと、写真・仕入れ値・ランクが入ります。</small>';
+  Object.keys(days).sort().reverse().slice(0, 10).forEach(function (k) {
+    h += '<div style="font-weight:900;font-size:14px;margin-top:6px">' + esc(fmtDay(k)) + ' に落札（' + days[k].length + '件）</div><div class="rk-grid">' + days[k].map(function (x) {
+      var src = x.サムネ ? String(x.サムネ).split('?')[0].replace('assets.ecoauc.com', 'resize.ecoauc.com') + '?w=300&h=300' : '';
+      var on = S.ecoSel === x.落札番号;
+      return '<button class="rk-slot" style="' + (on ? 'outline:3px solid var(--blue)' : '') + '" data-act="ecoPick" data-v="' + esc(x.落札番号) + '">' + (src ? '<img class="ph" loading="lazy" src="' + esc(src) + '" alt="">' : '') + '<span>' + esc(String(x.商品名).replace(/^\s*[\(（][^)）]*[\)）]\s*/, '').replace(/LOUIS VUITTON|ルイヴィトン|ヴィトン/g, '').trim().slice(0, 24)) + '</span></button>';
     }).join('') + '</div>';
+    var sel = days[k].filter(function (x) { return x.落札番号 === S.ecoSel; })[0];
+    if (sel) h += '<div class="rk-card" style="background:var(--soft,#F3F6FB)"><b>' + esc(String(sel.商品名).replace(/^\s*[\(（][^)）]*[\)）]\s*/, '')) + '</b>'
+      + '<small style="color:var(--sub)">' + esc(fmtDay(sel.仕入日)) + ' 落札・ランク ' + esc(sel.ランク) + (sel.仕入値 !== '' ? '・仕入れ ' + yen(sel.仕入値) : '') + '・写真 ' + sel.写真数 + '枚</small>'
+      + '<label class="rk-f"><span>だれの商品？</span>' + ownerSel('data-eco-owner="1"', S.ecoOwner || '') + '</label>'
+      + '<button class="rk-btn p big w" data-act="ecoReg">この商品を登録する</button></div>';
   });
   return h + '</div>';
 }
 function ecoDupWarn(d) {
-  var k = norm(d.型).replace(/ー/g, ''); if (k.length < 2) return '';
-  var hit = ecoOpen().filter(function (x) { var t = norm(x.型 + ' ' + x.商品名).replace(/ー/g, ''); return t.indexOf(k) >= 0; });
+  var k = norm(d.型).replace(/ー/g, ''); if (k.length < 2 || !S.ecoPool) return '';
+  var hit = (S.ecoPool.wait || []).filter(function (x) { return norm(x.商品名).replace(/ー/g, '').indexOf(k) >= 0; });
   if (!hit.length) return '';
-  return '<div class="rk-warn"><b>エコオクで買ったこの商品ではないですか？</b>もう登録されているので、同じなら下から開いてください（二重になります）。<div class="rk-chips wrap" style="margin-top:6px">'
-    + hit.map(function (x) { return '<button class="rk-chip" data-act="openItem" data-v="' + esc(x.ID) + '">' + esc(x.ID + ' ' + (x.型 || '') + '・' + fmtDay(x.仕入日)) + '</button>'; }).join('') + '</div></div>';
+  return '<div class="rk-warn"><b>エコオクで落札したこの商品ではないですか？</b>同じなら、下を押して上から登録してください（写真も入ります）。<div class="rk-chips wrap" style="margin-top:6px">'
+    + hit.map(function (x) { return '<button class="rk-chip" data-act="ecoPick" data-v="' + esc(x.落札番号) + '">' + esc(fmtDay(x.仕入日) + ' ' + String(x.商品名).replace(/^\s*[\(（][^)）]*[\)）]\s*/, '').slice(0, 20)) + '</button>'; }).join('') + '</div></div>';
 }
 function newFootLight() {
   var need = newNeed(), nd = root.querySelector('#rk-bottom .need'), bt = root.querySelector('#rk-bottom [data-act="createItem"]');
@@ -1632,7 +1642,7 @@ var H = {
   changeMe: function () { if (S.view !== 'who') { S._prevView = (S.view === 'item' ? 'home' : S.view); if (S.view === 'item') { S.cur = null; S.stack = []; navReset(); } navPush('who'); } S.view = 'who'; render(); },
   whoBack: function () { navPop('who'); S.view = S._prevView || 'home'; render(); },
   reload: function () { load(); },
-  go: function (d) { if (S.ov) { S.ov = null; renderOv(); } navReset(); if (d.v === 'new' && S.view !== 'new') S._prevNew = (S.view === 'item' ? 'list' : S.view); S.view = d.v; S.stack = []; S.cur = null; S.more = false; if (d.v === 'list' && S.filter === undefined) S.filter = 'all'; render(); },
+  go: function (d) { if (S.ov) { S.ov = null; renderOv(); } navReset(); if (d.v === 'new') { S.ecoPool = null; S.ecoSel = ''; } if (d.v === 'new' && S.view !== 'new') S._prevNew = (S.view === 'item' ? 'list' : S.view); S.view = d.v; S.stack = []; S.cur = null; S.more = false; if (d.v === 'list' && S.filter === undefined) S.filter = 'all'; render(); },
   back: function () {
     if (S.view === 'item') { navPop('item'); itemBack(); return; }
     if (S.view === 'new') { S.draft = null; S.view = S._prevNew || 'home'; render(); return; }
@@ -1697,6 +1707,18 @@ var H = {
       else if (v.indexOf('l:') === 0) call('ecoAccept', [x.落札番号, '', v.slice(2), buyer, S.me], done, fail);
       else call('ecoAccept', [x.落札番号, v.indexOf('o:') === 0 ? v.slice(2) : '', '', buyer, S.me], done, fail);
     })();
+  },
+  ecoPick: function (d) { S.ecoSel = S.ecoSel === d.v ? '' : d.v; S.ecoOwner = ''; S._keepScroll = window.scrollY; render(); },
+  ecoReg: function () {
+    var no = S.ecoSel; if (!no) return;
+    busy(true, '登録しています（写真も入れています）');
+    call('ecoAccept', [no, S.ecoOwner || '', '', S.me, S.me], function (r) {
+      call('getItem', [r.ID, S.me], function (it) {
+        busy(false); S.ecoPool = null; S.ecoSel = ''; S.ecoOwner = ''; S.draft = null;
+        S.items = (S.items || []).filter(function (x) { return x.ID !== it.ID; }); S.items.unshift(it);
+        toast(it.ID + ' で登録しました'); S.view = 'home'; S.stack = []; H.openItem({ v: it.ID }); load(true);
+      }, function (e) { busy(false); toast(e.message, true); load(true); });
+    }, function (e) { busy(false); toast(e.message, true); });
   },
   stepBack: function () {
     var it = S.cur, p = PREV[it.ステータス]; if (!p) return;
@@ -2034,6 +2056,11 @@ function onChange(e) {
     S._keepScroll = window.scrollY; render(); return;
   }
   if (t.getAttribute('data-eco-buyer')) { S.ecoBuyer = t.value; return; }
+  if (t.getAttribute('data-eco-owner')) {
+    var ow = t.value;
+    if (ow === '__add') { ow = prompt('だれの商品ですか？（名前）'); ow = ow === null ? '' : String(ow).trim(); }
+    S.ecoOwner = ow; S._keepScroll = window.scrollY; render(); return;
+  }
   if (t.getAttribute('data-act-change') === 'status') { save({ ID: S.cur.ID, ステータス: t.value }); return; }
   if (t.getAttribute('data-in') === 'noRepair') { save({ ID: S.cur.ID, リペア箇所: t.checked ? 'なし' : '' }); return; }
   if (t.getAttribute('data-in') === 'markPart') { sel().part = t.value; renderOv(); return; }

@@ -103,13 +103,14 @@
   }
   function acceptAll() {
     return call('ecoPending', [who]).then(function (E) {
-      if (!E.wait.length) return { n: 0, link: 0 };
-      var pick = match(E), i = 0, link = 0, ng = 0;
+      /* 手で登録ずみの商品とつながるものだけ取り込む。残りは、だれかが「登録」したときに出てくる */
+      var pick = match(E), T = E.wait.filter(function (x) { return pick[x.落札番号]; }), i = 0, link = 0, ng = 0, left = E.wait.length - T.length;
+      if (!T.length) return { n: 0, link: 0, left: left };
       return new Promise(function (done) {
         (function next() {
-          if (i >= E.wait.length) return done({ n: E.wait.length - ng, link: link, ng: ng });
-          var x = E.wait[i++], id = pick[x.落札番号] || '';
-          msg('リペア管理に取り込んでいます…（写真もコピーします）', i + ' / ' + E.wait.length + ' 件・1件30秒ほど', (i / E.wait.length) * 100);
+          if (i >= T.length) return done({ n: T.length - ng, link: link, ng: ng, left: left });
+          var x = T[i++], id = pick[x.落札番号] || '';
+          msg('登録ずみの商品に写真をつなげています…', i + ' / ' + T.length + ' 件・1件30秒ほど', (i / T.length) * 100);
           call('ecoAccept', [x.落札番号, '', id, 'はち', who]).then(function () { if (id) link++; next(); }).catch(function () { ng++; next(); });
         })();
       });
@@ -164,8 +165,9 @@
     });
   }).then(function () { return acceptAll(); }).then(function (r) {
     BUSY = false;
-    msg(r.n ? '<span class="ok">' + r.n + '件をリペア管理に入れました</span><br>うち ' + r.link + '件は、手で登録ずみの商品とつなげました。' + (r.ng ? '<br><span class="ng">' + r.ng + '件は入れられませんでした。もう一度押すと続きから入ります</span>' : '')
-      : '<span class="ok">新しい落札はありません</span>（全部リペア管理に入っています）', 'ほかの人の商品は、その人がリペア管理で開いて「だれの商品？」を自分の名前にします', 100);
+    msg('<span class="ok">リペア管理に送りました</span>' + (r.link ? '<br>' + r.link + '件は、手で登録ずみの商品に写真をつなげました。' : '')
+      + (r.left ? '<br>まだ登録されていない ' + r.left + '件は、リペア管理の「登録」の画面に出てきます。' : '') + (r.ng ? '<br><span class="ng">' + r.ng + '件はつなげられませんでした。もう一度押すと続きからやります</span>' : ''),
+      '仕入れた人が「登録」を開いて、自分の商品を押すだけで登録できます', 100);
   }).catch(function (e) {
     BUSY = false;
     msg('<span class="ng">送れませんでした：' + esc(e.message) + '</span>', 'エコオクにログインした画面で、もう一度押してください');
