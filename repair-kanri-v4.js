@@ -200,9 +200,9 @@ function marksOf(it) { return Array.isArray(it.丸) ? it.丸 : []; }
 function fixesOf(it) { return Array.isArray(it.直したところ) ? it.直したところ : []; }
 function handoff(it) { return it.引き継ぎ && it.引き継ぎ.state === '待ち' ? it.引き継ぎ : null; }
 function isMine(it) { return it.リペア担当 === S.me; }
-function mon(it) { return !!it && (S.owner || (S.canMoney && (it.仕入れ担当 === S.me || it.資金 === S.me))); }
+function mon(it) { return !!it && (S.owner || it.仕入れ担当 === S.me || it.資金 === S.me); }
 function canRepair() { return S.admin || S.job === 'リペア' || S.job === '両方'; }
-function canBuy() { return S.admin || S.job === '仕入れ' || S.job === '両方'; }
+function canBuy() { return true; }   /* 商品の登録はみんなできる */
 function overdue(it) { return it.期限日 && (it.ステータス === '作業中' || it.ステータス === '要検品') && dayDiff(S.today, it.期限日) < 0; }
 
 /* ========== 取り分の計算（画面で先に見せる用。保存はサーバーが計算する） ========== */
@@ -508,7 +508,7 @@ function renderHome() {
       + '<div class="rk-kpi"><span>未精算</span><b style="color:var(--amber)">' + yen(s.未精算) + '</b></div></div>';
   }
   h += '</section>';
-  if (S.canMoney) h += '<button class="rk-btn p big w rk-addbtn" data-act="go" data-v="new">' + ico('plus', 22) + '買った商品を登録する</button>';
+  h += '<button class="rk-btn p big w rk-addbtn" data-act="go" data-v="new">' + ico('plus', 22) + '買った商品を登録する</button>';
   h += '<label class="rk-search">' + ico('search', 20) + '<input data-in="q" placeholder="ブランド・モデル・IDで探す" value="' + esc(S.q) + '" aria-label="探す"></label>';
   if (S.admin && S.requests.length) {
     h += '<div class="rk-info t-blue"><b>モデルの登録依頼 ' + S.requests.length + '件</b><br>' + S.requests.slice(-3).map(function (r) { return esc(r.by + '：' + r.brand + ' ' + r.name); }).join('<br>') + '<br><button class="rk-btn o" style="margin-top:8px" data-act="openModelReq">登録する</button></div>';
