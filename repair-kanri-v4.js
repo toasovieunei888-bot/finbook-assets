@@ -438,7 +438,7 @@ function whoScreen() {
   var bk = (S.me && S.known) ? '<button class="rk-btn backrow" data-act="whoBack">' + ico('back', 18) + 'もどる</button>' : '';
   return '<div class="rk-pick">' + bk + '<h3>あなたはだれですか？</h3><p>名前を選ぶと、あなたの仕事だけが出ます。名前がなければ追加してください。</p>'
     + '<div class="names">' + names.map(function (n) {
-      var own = ['はち', 'ほーりー', '檜山大喜'].indexOf(n) >= 0, mgr = S.owner || S.canDelete;
+      var own = ['はち', 'ほーりー', '檜山大喜', 'かごしま'].indexOf(n) >= 0, mgr = S.owner || S.canDelete;
       var x = (mgr && !own && n !== S.me) ? '<button class="rk-nx" data-act="rmName" data-v="' + esc(n) + '" aria-label="' + esc(n) + 'を消す">×</button>' : '';
       var key = (S.owner && own && n !== S.me) ? '<button class="rk-nk" data-act="rmPin" data-v="' + esc(n) + '">パスワードを消す</button>' : '';
       if (mgr && !own) key += '<button class="rk-nk" style="color:var(--blue)!important" data-act="renName" data-v="' + esc(n) + '">名前を変える</button>';
