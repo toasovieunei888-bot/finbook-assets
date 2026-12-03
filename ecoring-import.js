@@ -77,6 +77,44 @@
     box.querySelector('#rk-eco-sub').textContent = sub || '';
     if (pct !== undefined) box.querySelector('#rk-eco-bar').style.width = Math.round(pct) + '%';
   }
+  /* 送ったあと、そのまま全部取り込む。手で登録ずみの商品と同じものは、新しく作らずにつなげる */
+  function norm(v) { v = String(v || ''); try { v = v.normalize('NFKC'); } catch (e) {} return v.replace(/[・･\s　\-‐_.]/g, '').toLowerCase(); }
+  function dd(a, b) { return Math.round((new Date(b) - new Date(a)) / 864e5); }
+  function key(v) { return norm(String(v || '').split(/[\s　(（]/)[0]).replace(/ー/g, ''); }
+  function match(E) {
+    var used = {}, pick = {};
+    var list = E.wait.slice().sort(function (a, b) { return String(a.仕入日).localeCompare(String(b.仕入日)); });
+    [false, true].forEach(function (loose) {
+      list.forEach(function (x) {
+        if (pick[x.落札番号]) return;
+        var nn = norm(x.商品名).replace(/ー/g, ''), best = null, bg = 999;
+        E.cands.forEach(function (c) {
+          if (used[c.ID] || !c.仕入日 || !x.仕入日) return;
+          var g = dd(x.仕入日, c.仕入日); if (g < -3 || g > 30) return;
+          var k = key(c.型); if (loose) k = k.replace(/[0-9a-z]+$/, '');
+          if (k.length < 2 || nn.indexOf(k) < 0) return;
+          var sc = Math.abs(g) + (/エコ/.test(c.仕入先 || '') ? 0 : 10);
+          if (sc < bg) { bg = sc; best = c; }
+        });
+        if (best) { used[best.ID] = 1; pick[x.落札番号] = best.ID; }
+      });
+    });
+    return pick;
+  }
+  function acceptAll() {
+    return call('ecoPending', [who]).then(function (E) {
+      if (!E.wait.length) return { n: 0, link: 0 };
+      var pick = match(E), i = 0, link = 0, ng = 0;
+      return new Promise(function (done) {
+        (function next() {
+          if (i >= E.wait.length) return done({ n: E.wait.length - ng, link: link, ng: ng });
+          var x = E.wait[i++], id = pick[x.落札番号] || '';
+          msg('リペア管理に取り込んでいます…（写真もコピーします）', i + ' / ' + E.wait.length + ' 件・1件30秒ほど', (i / E.wait.length) * 100);
+          call('ecoAccept', [x.落札番号, '', id, 'はち', who]).then(function () { if (id) link++; next(); }).catch(function () { ng++; next(); });
+        })();
+      });
+    });
+  }
   var who = 'はち';
   try { who = localStorage.getItem('rk_eco_who') || 'はち'; } catch (e) {}
 
@@ -104,7 +142,7 @@
   }).then(function (known) {
     var k = {}; (known || []).forEach(function (n) { k[String(n)] = 1; });
     var todo = ALL.filter(function (x) { return !k[x.落札番号]; });
-    if (!todo.length) { BUSY = false; msg('<span class="ok">新しく送る商品はありません</span>（' + ALL.length + '件とも送ってあります）', 'リペア管理のホーム「エコオクの仕入れを振り分ける」で振り分けてください', 100); return; }
+    if (!todo.length) return [];
     /* 2. 商品ごとに写真を読む */
     var i = 0, ready = [];
     return new Promise(function (done) {
@@ -122,12 +160,12 @@
           msg('リペア管理に送っています…', Math.min(j + 15, ready.length) + ' / ' + ready.length + ' 件', 80 + (j / ready.length) * 20);
           call('ecoStage', [ready.slice(j, j + 15), who]).then(function (r) { added += r.added; wait = r.wait; j += 15; next(); }).catch(fail);
         })();
-      }).then(function () {
-        BUSY = false;
-        msg('<span class="ok">' + added + '件をリペア管理に送りました</span><br>振り分け待ちは全部で ' + wait + '件です。',
-          'リペア管理のホーム「エコオクの仕入れを振り分ける」で、日付ごとにだれの商品かを選んで取り込んでください', 100);
       });
     });
+  }).then(function () { return acceptAll(); }).then(function (r) {
+    BUSY = false;
+    msg(r.n ? '<span class="ok">' + r.n + '件をリペア管理に入れました</span><br>うち ' + r.link + '件は、手で登録ずみの商品とつなげました。' + (r.ng ? '<br><span class="ng">' + r.ng + '件は入れられませんでした。もう一度押すと続きから入ります</span>' : '')
+      : '<span class="ok">新しい落札はありません</span>（全部リペア管理に入っています）', 'ほかの人の商品は、その人がリペア管理で開いて「だれの商品？」を自分の名前にします', 100);
   }).catch(function (e) {
     BUSY = false;
     msg('<span class="ng">送れませんでした：' + esc(e.message) + '</span>', 'エコオクにログインした画面で、もう一度押してください');
