@@ -285,6 +285,7 @@ var CSS = [
 '.rk-f input,.rk-f select,.rk-f textarea{height:46px;border:1px solid #D1D5DB;border-radius:10px;padding:0 12px;background:#fff;width:100%}',
 '.rk-f textarea{height:auto;min-height:80px;padding:10px 12px;resize:vertical}',
 '.rk-two{display:flex;gap:10px}',
+'.rk-addbtn{height:56px;font-size:17px!important;gap:8px;box-shadow:0 4px 12px rgba(37,99,235,.25)}',
 '.rk-guide{background:#EEF4FF;border:1px solid #C7D7FE;border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:4px}.rk-guide b{font-size:15px}.rk-guide span{font-size:13px;color:#374151}',
 '.rk-step .sh{display:flex;align-items:center;gap:10px}.rk-step .sh i{width:28px;height:28px;border-radius:50%;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:900;font-size:14px;flex:none}.rk-step .sh b{font-size:16px;flex:1}.rk-step .sh em{font-style:normal;font-size:11px;font-weight:700;color:var(--red);background:#FEE2E2;border-radius:999px;padding:2px 8px}',
 '.rk-step small{font-size:12px;color:var(--sub)}.rk-step input,.rk-step select{font-size:17px!important;height:48px}',
@@ -507,6 +508,7 @@ function renderHome() {
       + '<div class="rk-kpi"><span>未精算</span><b style="color:var(--amber)">' + yen(s.未精算) + '</b></div></div>';
   }
   h += '</section>';
+  if (S.canMoney) h += '<button class="rk-btn p big w rk-addbtn" data-act="go" data-v="new">' + ico('plus', 22) + '買った商品を登録する</button>';
   h += '<label class="rk-search">' + ico('search', 20) + '<input data-in="q" placeholder="ブランド・モデル・IDで探す" value="' + esc(S.q) + '" aria-label="探す"></label>';
   if (S.admin && S.requests.length) {
     h += '<div class="rk-info t-blue"><b>モデルの登録依頼 ' + S.requests.length + '件</b><br>' + S.requests.slice(-3).map(function (r) { return esc(r.by + '：' + r.brand + ' ' + r.name); }).join('<br>') + '<br><button class="rk-btn o" style="margin-top:8px" data-act="openModelReq">登録する</button></div>';
@@ -853,6 +855,13 @@ function renderNew() {
   if (window.RK_IMPORT) h += '<button class="rk-btn o w" data-act="openImport">エコオクの落札から入れる</button>';
   $('#rk-main').innerHTML = h;
   newFoot();
+}
+function newFootLight() {
+  var need = newNeed(), nd = root.querySelector('#rk-bottom .need'), bt = root.querySelector('#rk-bottom [data-act="createItem"]');
+  if (!nd || !bt) return;
+  nd.textContent = need.length ? 'あと ' + need.length + ' つ：' + need.map(function (x) { return x[1]; }).join('・') : '全部入りました';
+  nd.style.color = need.length ? '' : 'var(--green)';
+  bt.className = need.length ? 'rk-btn big w' : 'rk-btn p big w'; bt.style.cssText = need.length ? 'background:#E5E7EB;color:#6B7280' : '';
 }
 function newNeed() {
   var d = S.draft || {}, need = [];
@@ -1740,7 +1749,7 @@ function markTap(e, el) {
 function onInput(e) {
   var t = e.target, k;
   if ((k = t.getAttribute('data-in'))) {
-    if (k === 'q') { S.q = t.value; var pos = t.selectionStart; render(); var q = root.querySelector('[data-in="q"]'); if (q) { q.focus(); try { q.setSelectionRange(pos, pos); } catch (x) {} } return; }
+    if (k === 'q') { S.q = t.value; var pos = t.selectionStart; S._keepScroll = window.scrollY; render(); S._keepScroll = 0; var q = root.querySelector('[data-in="q"]'); if (q) { try { q.focus({ preventScroll: true }); } catch (x) { q.focus(); } try { q.setSelectionRange(pos, pos); } catch (x) {} } return; }
     if (k === 'modelQ') {
       S.ov.q = t.value;
       var o = S.ov, qq = norm(o.q);
@@ -1758,7 +1767,7 @@ function onInput(e) {
   if ((k = t.getAttribute('data-sold'))) { S.ov.d[k] = t.value; var x = {}; Object.keys(S.cur).forEach(function (kk) { x[kk] = S.cur[kk]; }); Object.keys(S.ov.d).forEach(function (kk) { x[kk] = S.ov.d[kk]; }); $('#rk-soldcalc').innerHTML = soldCalc(shares(x), x); var b = root.querySelector('[data-act="soldOk"]'); if (b) b.disabled = !(S.ov.d.売却先 && toN(S.ov.d.売却額) !== ''); return; }
   if ((k = t.getAttribute('data-pause'))) { S.ov[k] = t.value; var pb = root.querySelector('[data-act="pauseOk"]'); if (pb) pb.disabled = !(String(S.ov.done).trim() && String(S.ov.left).trim()); return; }
   if ((k = t.getAttribute('data-rej'))) { S.ov[k] = t.value; return; }
-  if ((k = t.getAttribute('data-draft'))) { S.draft[k] = t.value; if (S.view === 'new') newFoot(); return; }
+  if ((k = t.getAttribute('data-draft'))) { S.draft[k] = t.value; if (S.view === 'new') newFootLight(); return; }
 }
 function sel() { var o = S.ov; return o.marks.filter(function (m) { return m.n === o.selN; })[0] || {}; }
 function onChange(e) {
