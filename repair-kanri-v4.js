@@ -208,6 +208,23 @@ function moneyEdit(it, k) {
   var early = (it.ステータス === '仕入済' || it.ステータス === '購入済') && (it.仕入れ担当 === S.me || it.資金 === S.me);
   return early && ['仕入値', '想定売値', '仕入れ担当', '資金'].indexOf(k) >= 0;
 }
+/* エコオクから取り込んだ写真（枠の名前が「エコ1」「エコ2」…） */
+function ecoOf(it) { return (it.写真前 || []).filter(function (p) { return /^エコ\d+$/.test(p.s); }); }
+function ecoCur(it, L) { var slots = slotsOf(it); return (S.ecoSlot && slots.indexOf(S.ecoSlot) >= 0) ? S.ecoSlot : (slots.filter(function (s) { return !photo(L, s); })[0] || slots[0]); }
+function ecoBox(it, put) {
+  var E = ecoOf(it); if (!E.length) return '';
+  var slots = slotsOf(it), L = it.写真前 || [], cur = ecoCur(it, L);
+  var h = '<div class="rk-card"><b style="font-size:14px">エコリングの写真（' + E.length + '枚）</b>';
+  if (put) h += '<small style="color:var(--sub)">入れたい枠を選んでから写真を押すと、その枠に入ります。</small><div class="rk-chips">' + slots.map(function (s) {
+    return '<button class="rk-chip' + (s === cur ? ' on' : '') + '" data-act="ecoSlot" data-v="' + esc(s) + '">' + (photo(L, s) ? '✓ ' : '') + esc(s) + '</button>';
+  }).join('') + '</div>';
+  else h += '<small style="color:var(--sub)">押すと大きく見られます</small>';
+  h += '<div class="rk-grid">' + E.map(function (p) {
+    return '<button class="rk-slot" data-act="' + (put ? 'ecoPut' : 'viewPhoto') + '" data-g="B" data-v="' + esc(p.s) + '"><img class="ph" loading="lazy" src="' + thumb(p.id, 300) + '" alt=""><span>' + esc(p.s) + '</span></button>';
+  }).join('') + '</div>';
+  if (put) h += '<button class="rk-btn o w" data-act="ecoAuto">空いている枠に、まだ使っていない写真を順番に入れる</button>';
+  return h + '</div>';
+}
 function iDid(it) { return it.リペア担当 === S.me || String(it.リペア参加者 || '').split(',').map(function (x) { return x.trim(); }).indexOf(S.me) >= 0; }
 var PREV = { '仕入済': '購入済', '未割当': '仕入済', '作業中': '未割当', '要検品': '作業中', '出品中': '要検品', '査定中': '出品中', '返送待ち': '査定中', '売却済': '出品中', '保留': '' };
 function canRepair() { return S.admin || S.job === 'リペア' || S.job === '両方'; }
@@ -600,6 +617,7 @@ function renderItem() {
   var h = stepsBar(it);
   var P = itemPanel(it);
   h += P.html;
+  if (stageOf(it.ステータス) >= 2) h += ecoBox(it, false);
   if (S.canAssign && stageOf(it.ステータス) >= 2 && (it.ステータス !== '売却済' || S.boss)) {
     var rp = String(it.リペア参加者 || it.リペア担当 || '').split(',').map(function (x) { return x.trim(); }).filter(String);
     h += '<div class="rk-card" style="flex-direction:row;align-items:center;justify-content:space-between;gap:10px"><div><small style="color:var(--sub)">リペアした人</small><div style="font-weight:900;font-size:15px">' + (rp.length ? esc(rp.join('・')) : 'まだいない') + '</div></div><button class="rk-btn o" data-act="openAssign">変える</button></div>';
@@ -648,6 +666,7 @@ function itemPanel(it) {
     h += head('次にやること ①', '直す前の写真を' + slots.length + '枚', '枠を押すと、カメラで撮るかアルバムから選ぶかを選べます。「アルバムからまとめて」で選ぶと、撮った順に枠へ入ります。');
     h += '<div class="rk-card">' + slotGrid(it, 'B') + '<div class="rk-two"><button class="rk-btn o" style="flex:1" data-act="shootOne" data-v="B">' + ico('cam', 18) + '撮る</button><button class="rk-btn p" style="flex:1" data-act="pickMany" data-v="B">' + ico('img', 18) + 'アルバムからまとめて</button></div>'
       + serialLine(it) + '</div>';
+    h += ecoBox(it, true);
     h += head('次にやること ②', '直すところに丸を付ける', '丸の場所と内容が、リペアの人の作業リストになります。');
     h += '<div class="rk-card">' + (marks.length ? marks.map(markRow).join('') : '<div style="font-size:13px;color:var(--sub)">まだ丸がありません</div>')
       + '<button class="rk-btn o w" data-act="openMarks"' + (nb ? '' : ' disabled') + '>' + (marks.length ? '丸を直す' : '丸を付ける') + '</button>'
@@ -871,9 +890,20 @@ function renderNew() {
     + '<div class="rk-two"><label class="rk-f"><span>商品の状態</span><select data-draft="状態ランク">' + opts([''].concat(RANK), d.状態ランク) + '</select></label><label class="rk-f"><span>予想売り値（円）</span><input inputmode="numeric" data-draft="想定売値" value="' + esc(d.想定売値) + '"></label></div>'
     + '<div class="rk-two"><label class="rk-f"><span>仕入れた日</span><input type="date" data-draft="仕入日" value="' + esc(d.仕入日) + '"></label><label class="rk-f"><span>仕入れた人</span><select data-draft="仕入れ担当">' + opts(S.masters.仕入れる人 || [], d.仕入れ担当) + '</select></label></div>'
     + '<label class="rk-f"><span>だれのお金で買った？</span><select data-draft="資金">' + opts(FUNDERS, d.資金) + '</select></label></details>';
-  if (window.RK_IMPORT) h += '<button class="rk-btn o w" data-act="openImport">エコオクの落札から入れる</button>';
+  h += ecoHow();
   $('#rk-main').innerHTML = h;
   newFoot();
+}
+var ECO_BM = "javascript:(function(){fetch('https://api.github.com/repos/toasovieunei888-bot/finbook-assets/commits/main',{headers:{Accept:'application/vnd.github.sha'},cache:'no-store'}).then(function(r){return r.text()}).catch(function(){return ''}).then(function(s){var e=document.createElement('script');e.src='https://cdn.jsdelivr.net/gh/toasovieunei888-bot/finbook-assets@'+(/^[0-9a-f]{40}$/.test(s)?s:'main')+'/ecoring-import.js';document.body.appendChild(e)})})()";
+function ecoHow() {
+  return '<details class="rk-card rk-opt"><summary>エコリングで買った商品は、写真ごとまとめて入れられます（パソコン）</summary>'
+    + '<ol style="margin:8px 0 0 18px;padding:0;font-size:14px;line-height:1.8">'
+    + '<li>パソコンのChromeで、下の青いボタンを上のブックマークバーまで引っぱって置く（最初の1回だけ）</li>'
+    + '<li>エコオクにログインして「ご請求」の画面を開く</li>'
+    + '<li>ブックマークバーの「リペア管理に送る」を押す</li>'
+    + '<li>入れたい商品にチェックを入れて「登録する」を押す（写真・仕入れ値・ランク・シリアルが入ります）</li></ol>'
+    + '<a href="' + esc(ECO_BM) + '" onclick="alert(\'このボタンは、ブックマークバーに引っぱって置いてから、エコオクの画面で押します\');return false;" style="display:inline-block;margin-top:10px;padding:10px 16px;border-radius:10px;background:#2563EB;color:#fff;font-weight:700;text-decoration:none">リペア管理に送る</a>'
+    + '<small style="display:block;color:var(--sub);margin-top:6px">ブックマークバーが出ていないときは「Ctrl」と「Shift」と「B」を同時に押す</small></details>';
 }
 function newFootLight() {
   var need = newNeed(), nd = root.querySelector('#rk-bottom .need'), bt = root.querySelector('#rk-bottom [data-act="createItem"]');
@@ -1479,6 +1509,22 @@ var H = {
   toInspect: function (d) { busy(true, '送信中'); save({ ID: d.v, ステータス: '要検品' }, function () { busy(false); toast('確認待ちにしました'); }); },
   pass: function (d) { act('inspectPass', d.v, [S.checker || S.me], 'OKにしました。次は販売です'); },
   pickChecker: function (d) { S.checker = d.v; S._keepScroll = window.scrollY; render(); },
+  ecoSlot: function (d) { S.ecoSlot = d.v; S._keepScroll = window.scrollY; render(); },
+  ecoPut: function (d) {
+    var it = S.cur, L = (it.写真前 || []).slice(), e = photo(L, d.v); if (!e) return;
+    var cur = ecoCur(it, L);
+    L = L.filter(function (p) { return p.s !== cur; }); L.push({ s: cur, id: e.id });
+    S.ecoSlot = slotsOf(it).filter(function (s) { return !photo(L, s); })[0] || cur;
+    busy(true); save({ ID: it.ID, 写真前: L }, function () { busy(false); toast(cur + ' に入れました'); });
+  },
+  ecoAuto: function () {
+    var it = S.cur, L = (it.写真前 || []).slice(), used = {}, n = 0;
+    slotsOf(it).forEach(function (s) { var p = photo(L, s); if (p) used[p.id] = 1; });
+    var E = ecoOf(it).filter(function (p) { return !used[p.id]; });
+    slotsOf(it).forEach(function (s) { if (photo(L, s) || !E.length) return; L.push({ s: s, id: E.shift().id }); n++; });
+    if (!n) { toast('空いている枠がありません'); return; }
+    busy(true); save({ ID: it.ID, 写真前: L }, function () { busy(false); toast(n + 'つの枠に入れました。違う写真は、枠を選んで入れ直せます'); });
+  },
   stepBack: function () {
     var it = S.cur, p = PREV[it.ステータス]; if (!p) return;
     if (!confirm('「' + it.ステータス + '」から「' + p + '」に戻しますか？')) return;
