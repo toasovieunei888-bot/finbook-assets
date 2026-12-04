@@ -412,6 +412,9 @@ function shell() {
     + '<div id="rk-busy" class="rk-busy"><div id="rk-busy-t">通信中</div></div><div id="rk-toast" class="rk-toast"></div>';
   root.addEventListener('click', onClick);
   root.addEventListener('input', onInput);
+  root.addEventListener('compositionstart', function () { S._ime = true; });
+  root.addEventListener('compositionend', function (e) { S._ime = false; var t = e.target; setTimeout(function () { onInput({ target: t }); }, 0); });
+  root.addEventListener('focusout', function () { setTimeout(function () { if (S._pend && !S._ime && !isField(document.activeElement)) { S._keepScroll = window.scrollY; render(); } }, 400); });
   root.addEventListener('change', onChange);
   $('#rk-file').addEventListener('change', onFile);
   $('#rk-files').addEventListener('change', onFiles);
@@ -448,7 +451,27 @@ function whoScreen() {
 }
 
 /* ========== 描画 ========== */
+var FKEYS = ['data-in', 'data-field', 'data-draft', 'data-sold', 'data-pause', 'data-rej', 'id'];
+function isField(el) { return !!el && root.contains(el) && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) && el.type !== 'file'; }
+function isTyping(el) { return isField(el) && (el.tagName === 'TEXTAREA' || (el.tagName === 'INPUT' && !/^(checkbox|radio|date|button|submit|range|color)$/.test(el.type))); }
+function fieldSel(el) { for (var i = 0; i < FKEYS.length; i++) { var v = el.getAttribute(FKEYS[i]); if (v) return '[' + FKEYS[i] + '="' + String(v).replace(/"/g, '\\"') + '"]'; } return ''; }
+/* 打っている最中なら作り直しを後回しにする（欄を離れたときにまとめて反映） */
+function softRender() { if (S._ime || isTyping(document.activeElement)) { S._pend = true; return; } S._keepScroll = window.scrollY; render(); }
 function render() {
+  var ae = document.activeElement, keep = null;
+  if (isField(ae)) { var fs = fieldSel(ae); if (fs) { keep = { sel: fs, v: ae.value, a: null, b: null }; try { keep.a = ae.selectionStart; keep.b = ae.selectionEnd; } catch (x) {} } }
+  S._pend = false;
+  renderCore();
+  if (keep) {
+    var ne = null; try { ne = root.querySelector(keep.sel); } catch (x) {}
+    if (ne && ne !== ae) {
+      if (isTyping(ne) && ne.value !== keep.v) ne.value = keep.v;
+      try { ne.focus({ preventScroll: true }); } catch (x) { ne.focus(); }
+      if (keep.a !== null && isTyping(ne)) { try { ne.setSelectionRange(keep.a, keep.b); } catch (x) {} }
+    }
+  }
+}
+function renderCore() {
   if (S.view === 'who') {
     $('#rk-gate').innerHTML = whoScreen();
     return;
@@ -838,7 +861,7 @@ function similarBox(it) {
     }).join('') + '</div>';
   }
   S._sim = { id: key, list: [] };
-  call('findSimilar', [it.ブランド, it.型, it.商品名, it.ID], function (r) { S._sim = { id: key, list: r || [] }; if (S.view === 'item' && S.cur && S.cur.ID === key) { S._keepScroll = window.scrollY; render(); } }, function () {});
+  call('findSimilar', [it.ブランド, it.型, it.商品名, it.ID], function (r) { S._sim = { id: key, list: r || [] }; if (S.view === 'item' && S.cur && S.cur.ID === key) softRender(); }, function () {});
   return '';
 }
 function payBox(it) {
@@ -1029,7 +1052,7 @@ function ecoOpen() { return (S.items || []).filter(function (x) { return x.落�
 /* エコオクで落札した、まだ登録していない商品。登録の画面を開いたときだけ出す */
 function ecoPoolLoad() {
   if (S._poolLoading) return; S._poolLoading = true;
-  call('ecoPending', [S.me], function (r) { S._poolLoading = false; S.ecoPool = r; if (S.view === 'new') { S._keepScroll = window.scrollY; render(); } },
+  call('ecoPending', [S.me], function (r) { S._poolLoading = false; S.ecoPool = r; if (S.view === 'new') softRender(); },
     function () { S._poolLoading = false; S.ecoPool = { wait: [] }; });
 }
 function ecoArrived() {
@@ -1585,8 +1608,7 @@ function sendChecked(o) {
 function save(patch, ok) {
   call('saveItem', [patch, S.me], function (it) {
     putItem(it);
-    S._keepScroll = window.scrollY;
-    if (!S.ov) render();
+    if (!S.ov) softRender();
     ok && ok(it);
   }, function (e) { busy(false); toast('保存できなかった：' + e.message, true); });
 }
@@ -2016,6 +2038,7 @@ function markTap(e, el) {
 }
 function onInput(e) {
   var t = e.target, k;
+  if (S._ime || e.isComposing) { var ik = t.getAttribute && t.getAttribute('data-in'); if (ik === 'q' || ik === 'cleanQ') return; }
   if ((k = t.getAttribute('data-in'))) {
     if (k === 'q') { S.q = t.value; var pos = t.selectionStart; S._keepScroll = window.scrollY; render(); S._keepScroll = 0; var q = root.querySelector('[data-in="q"]'); if (q) { try { q.focus({ preventScroll: true }); } catch (x) { q.focus(); } try { q.setSelectionRange(pos, pos); } catch (x) {} } return; }
     if (k === 'modelQ') {
@@ -2077,7 +2100,7 @@ function onChange(e) {
       call('addMaster', ['仕入先', nv, '', S.me], function (m) { busy(false); S.masters = m; var hit = (m.仕入先 || []).filter(function (b) { return norm(b) === norm(nv); })[0] || nv; S.draft.仕入先 = hit; S._keepScroll = window.scrollY; render(); toast('「' + hit + '」を足しました'); }, function (e) { busy(false); toast(e.message, true); });
       return;
     }
-    S.draft[k] = t.value; S._keepScroll = window.scrollY; render(); return;
+    S.draft[k] = t.value; if (isTyping(t)) { S._pend = true; newFootLight(); return; } S._keepScroll = window.scrollY; render(); return;
   }
   if (t.getAttribute('data-sold') === '売却先') { H.soldTo({ v: t.value }); return; }
   if ((k = t.getAttribute('data-rej'))) { S.ov[k] = t.value; renderOv(); return; }
