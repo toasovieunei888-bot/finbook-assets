@@ -326,6 +326,16 @@ var CSS = [
 '.rk-f input,.rk-f select,.rk-f textarea{height:46px;border:1px solid #D1D5DB;border-radius:10px;padding:0 12px;background:#fff;width:100%}',
 '.rk-f textarea{height:auto;min-height:80px;padding:10px 12px;resize:vertical}',
 '.rk-two{display:flex;gap:10px}',
+'.rk-bk{background:#fff;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px}',
+'.rk-bk .ttl{display:flex;gap:8px;align-items:flex-start}.rk-bk .ttl b{font-size:16px;flex:1;line-height:1.35}.rk-bk .ttl small{color:var(--sub);font-size:12px}',
+'.rk-bk .flow{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13px}',
+'.rk-bk .rk{display:inline-flex;align-items:center;justify-content:center;min-width:34px;height:30px;padding:0 8px;border-radius:8px;font-weight:900;font-size:15px;background:#F3F4F6;color:#111827}',
+'.rk-bk .rk.up{background:#DCFCE7;color:#166534}.rk-bk .rk.none{background:#FEF3C7;color:#92400E;font-size:12px;font-weight:700}',
+'.rk-bk .money{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.rk-bk .money div{background:#F9FAFB;border-radius:10px;padding:8px}.rk-bk .money span{display:block;font-size:11px;color:var(--sub)}.rk-bk .money b{font-size:15px}',
+'.rk-bk .grp{display:flex;flex-direction:column;gap:4px}.rk-bk .grp>span{font-size:12px;font-weight:700;color:#374151}',
+'.rk-bk .strip{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}.rk-bk .strip button{flex:none;border:none;padding:0;background:none;cursor:pointer}.rk-bk .strip img{width:92px;height:92px;object-fit:cover;border-radius:9px;background:#F3F4F6;display:block}',
+'.rk-bk .none{font-size:12px;color:var(--sub)}.rk-bk .edit{display:flex;gap:8px}.rk-bk .edit label{flex:1}',
+'.rk-bsum{background:#fff;border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;font-size:13px}.rk-bsum table{width:100%;border-collapse:collapse}.rk-bsum td,.rk-bsum th{padding:5px 4px;border-bottom:1px solid var(--line);text-align:right}.rk-bsum td:first-child,.rk-bsum th:first-child{text-align:left}',
 '.rk-addbtn{height:56px;font-size:17px!important;gap:8px;box-shadow:0 4px 12px rgba(37,99,235,.25)}',
 '.rk-guide{background:#EEF4FF;border:1px solid #C7D7FE;border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:4px}.rk-guide b{font-size:15px}.rk-guide span{font-size:13px;color:#374151}',
 '.rk-step .sh{display:flex;align-items:center;gap:10px}.rk-step .sh i{width:28px;height:28px;border-radius:50%;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:900;font-size:14px;flex:none}.rk-step .sh b{font-size:16px;flex:1}.rk-step .sh em{font-style:normal;font-size:11px;font-weight:700;color:var(--red);background:#FEE2E2;border-radius:999px;padding:2px 8px}',
@@ -484,6 +494,7 @@ function renderCore() {
   else if (v === 'summary') renderSummary();
   else if (v === 'new') renderNew();
   else if (v === 'eco') renderEco();
+  else if (v === 'book') renderBook();
   renderOv();
   var fc = $('#rk-bottom').firstElementChild; $('#rk-main').style.paddingBottom = ((fc ? fc.offsetHeight : 0) + 20) + 'px';
   window.scrollTo(0, S._keepScroll || 0);
@@ -579,6 +590,10 @@ function renderHome() {
   h += '<label class="rk-search">' + ico('search', 20) + '<input data-in="q" placeholder="ブランド・モデル・IDで探す" value="' + esc(S.q) + '" aria-label="探す"></label>';
   if (S.admin && S.requests.length) {
     h += '<div class="rk-info t-blue"><b>モデルの登録依頼 ' + S.requests.length + '件</b><br>' + S.requests.slice(-3).map(function (r) { return esc(r.by + '：' + r.brand + ' ' + r.name); }).join('<br>') + '<br><button class="rk-btn o" style="margin-top:8px" data-act="openModelReq">登録する</button></div>';
+  }
+  if (S.owner) {
+    var nsold = S.items.filter(function (x) { return x.ステータス === '売却済'; }).length;
+    h += '<button class="rk-task" data-act="openBook"><span class="n t-green">' + ico('chart', 22) + '</span><span style="flex:1;min-width:0"><b>売れた商品のビフォーアフター</b><small>仕入れた時の状態と写真 → 直したあと → いくらで売れて、いくら残ったか</small></span><span class="cnt t-green">' + nsold + '件</span><span style="color:#6B7280;font-size:22px" aria-hidden="true">›</span></button>';
   }
   if (S.canDelete) {
     var sim = similarGroups();
@@ -999,6 +1014,59 @@ function ecoSkipBox(E) {
   return '<details class="rk-card rk-opt"><summary>取り込まないにした商品（' + E.skip.length + '件）</summary>' + E.skip.map(function (x) {
     return '<div style="display:flex;gap:8px;align-items:center;justify-content:space-between;font-size:13px"><span>' + esc(fmtDay(x.仕入日) + '　' + x.商品名) + '</span><button class="rk-btn" style="height:34px" data-act="ecoBack" data-v="' + esc(x.落札番号) + '">戻す</button></div>';
   }).join('') + '</details>';
+}
+function bookRankBefore(it) { var e = S.ecoInfo && it.落札番号 ? S.ecoInfo[String(it.落札番号)] : null; return (e && e.ランク) ? String(e.ランク) : String(it.状態ランク || '').charAt(0); }
+function bookRankAfter(it) { return String(it.仕上がりランク || '').charAt(0); }
+function bookMid(u) { var m = String(u || '').match(/m\d{6,}/); return m ? m[0] : ''; }
+function bookProfit(it) { return n0(it.売却額) - n0(it.仕入値) - n0(it.材料費) - n0(it.手数料) - n0(it.送料); }
+function bookDays(it) { var a = new Date(String(it.仕入日 || '').slice(0, 10)), b = new Date(String(it.売却日 || '').slice(0, 10)); return (isNaN(a) || isNaN(b)) ? '' : Math.round((b - a) / 864e5); }
+function bookStrip(title, arr) {
+  if (!arr.length) return '<div class="grp"><span>' + title + '</span><div class="none">写真なし</div></div>';
+  return '<div class="grp"><span>' + title + '（' + arr.length + '枚）</span><div class="strip">' + arr.map(function (p) {
+    return p.u ? '<button data-act="bookPhoto" data-u="' + esc(p.u) + '"><img loading="lazy" src="' + esc(p.u) + '" alt="" onerror="this.parentNode.remove()"></button>'
+      : '<button data-act="bookPhoto" data-id="' + esc(p.id) + '"><img loading="lazy" src="' + thumb(p.id, 240) + '" alt=""></button>';
+  }).join('') + '</div></div>';
+}
+function bookCard(it) {
+  var B = it.写真前 || [], A = it.写真後 || [];
+  var eco = B.filter(function (p) { return /^エコ\d+$/.test(p.s); }), bef = B.filter(function (p) { return !/^エコ\d+$/.test(p.s); });
+  var mid = bookMid(it.メルカリURL), mer = [];
+  if (mid) for (var i = 1; i <= 6; i++) mer.push({ u: 'https://static.mercdn.net/item/detail/orig/photos/' + mid + '_' + i + '.jpg' });
+  var r0 = bookRankBefore(it), r1 = bookRankAfter(it), pf = bookProfit(it), d = bookDays(it), cost = n0(it.材料費) + n0(it.手数料) + n0(it.送料);
+  var order = 'SABCDE', up = r0 && r1 && order.indexOf(r1.charAt(0)) >= 0 && order.indexOf(r1.charAt(0)) < order.indexOf(r0.charAt(0));
+  var fx = marksOf(it).map(function (m) { var f = fixesOf(it).filter(function (x) { return String(x.n) === String(m.n); })[0] || {}; return (m.part || m.text || '') + ((f.did || []).length ? '（' + f.did.join('・') + '）' : ''); })
+    .concat(fixesOf(it).filter(function (x) { return x.extra; }).map(function (f) { return (f.part || '') + ((f.did || []).length ? '（' + f.did.join('・') + '）' : ''); })).filter(String);
+  var h = '<div class="rk-bk"><div class="ttl"><b>' + esc([it.ブランド, it.型 || it.商品名].filter(String).join(' ')) + '<br><small>' + esc(it.ID) + '・' + esc(String(it.売却日 || '').slice(0, 10)) + ' 売れた・' + esc(it.売却先 || '売り先未入力') + (d !== '' ? '・' + d + '日で売れた' : '') + '</small></b>'
+    + '<button class="rk-btn o" style="height:34px;font-size:12px!important" data-act="bookOpen" data-v="' + esc(it.ID) + '">詳しく</button></div>';
+  h += '<div class="flow"><span>仕入れ時</span><span class="rk">' + esc(r0 || '?') + '</span><span>→ 直したあと</span>' + (r1 ? '<span class="rk' + (up ? ' up' : '') + '">' + esc(r1) + '</span>' : '<span class="rk none">未入力</span>') + '</div>';
+  h += '<div class="money"><div><span>仕入れ値</span><b>' + yen(n0(it.仕入値)) + '</b></div><div><span>売れた値段</span><b>' + yen(n0(it.売却額)) + '</b></div><div><span>残った利益</span><b style="color:' + (pf >= 0 ? 'var(--green)' : 'var(--red)') + '">' + yen(pf) + '</b></div></div>';
+  h += '<div class="none">材料費・手数料・送料 ' + yen(cost) + (n0(it.仕入値) ? '・仕入れ値の ' + Math.round(n0(it.売却額) / n0(it.仕入値) * 100) + '% で売れた' : '') + '</div>';
+  h += '<div class="none"><b style="color:#374151">直したところ：</b>' + (fx.length ? esc(fx.join('、')) : '記録なし') + '</div>';
+  h += bookStrip('エコオク（仕入れた時）', eco) + bookStrip('直す前', bef) + bookStrip('直したあと', A) + (mid ? bookStrip('メルカリ（出品した写真）', mer) : '<div class="grp"><span>メルカリ</span><div class="none">下にメルカリの商品URLを入れると、出品した写真が出ます</div></div>');
+  h += '<div class="edit"><label class="rk-f"><span>直したあとの状態</span><select data-book="仕上がりランク" data-id="' + esc(it.ID) + '">' + opts([''].concat(RANK), RANK.filter(function (x) { return x.charAt(0) === r1; })[0] || '') + '</select></label>'
+    + '<label class="rk-f" style="flex:1.4"><span>メルカリの商品URL</span><input data-book="メルカリURL" data-id="' + esc(it.ID) + '" inputmode="url" placeholder="https://jp.mercari.com/item/m…" value="' + esc(it.メルカリURL || '') + '"></label></div>';
+  return h + '</div>';
+}
+function renderBook() {
+  topBar('売れた商品のビフォーアフター', true, '');
+  navBar('home');
+  if (!S.owner) { $('#rk-main').innerHTML = '<div class="rk-empty">パスワードを入れた人だけが見られます</div>'; return; }
+  if (S.ecoInfo === undefined) { S.ecoInfo = null; call('ecoInfo', [S.me], function (m) { S.ecoInfo = m || {}; if (S.view === 'book') softRender(); }, function () { S.ecoInfo = {}; }); }
+  var q = norm(S.bq || ''), all = S.items.filter(function (x) { return x.ステータス === '売却済' && toN(x.売却額) !== ''; });
+  var L = all.filter(function (x) { return !q || norm([x.ID, x.ブランド, x.型, x.商品名, x.売却先, x.シリアル].join(' ')).indexOf(q) >= 0; });
+  var so = S.bsort || 'new';
+  L.sort(function (a, b) { if (so === 'profit') return bookProfit(b) - bookProfit(a); if (so === 'low') return bookProfit(a) - bookProfit(b); return String(b.売却日 || '').localeCompare(String(a.売却日 || '')); });
+  var h = '<label class="rk-search">' + ico('search', 20) + '<input data-bq placeholder="ブランド・モデル・管理番号で絞る（決定で反映）" value="' + esc(S.bq || '') + '" aria-label="絞り込み"></label>';
+  h += '<div class="rk-chips">' + [['new', '新しい順'], ['profit', '利益が多い順'], ['low', '利益が少ない順']].map(function (x) { return '<button class="rk-chip' + (so === x[0] ? ' on' : '') + '" data-act="bookSort" data-v="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>';
+  var g = {}; L.forEach(function (x) { var k = (bookRankBefore(x) || '?') + ' → ' + (bookRankAfter(x) || '未入力'); (g[k] = g[k] || []).push(x); });
+  var tot = L.reduce(function (a, x) { return a + bookProfit(x); }, 0);
+  h += '<div class="rk-bsum"><b>' + L.length + '件・残った利益 合計 ' + yen(tot) + '（1件あたり ' + yen(L.length ? Math.round(tot / L.length) : 0) + '）</b>'
+    + '<table><tr><th>状態の変化</th><th>件数</th><th>平均の売値</th><th>平均の利益</th></tr>' + Object.keys(g).sort().map(function (k) {
+      var a = g[k], s = a.reduce(function (t, x) { return t + n0(x.売却額); }, 0), p = a.reduce(function (t, x) { return t + bookProfit(x); }, 0);
+      return '<tr><td>' + esc(k) + '</td><td>' + a.length + '</td><td>' + yen(Math.round(s / a.length)) + '</td><td>' + yen(Math.round(p / a.length)) + '</td></tr>';
+    }).join('') + '</table><small style="color:var(--sub)">仕入れ時の状態はエコオクのランク（なければ登録した時の状態）。直したあとの状態は各商品の下で選びます</small></div>';
+  h += L.length ? L.map(bookCard).join('') : '<div class="rk-empty">売れた商品がありません</div>';
+  $('#rk-main').innerHTML = h;
 }
 function renderEco() {
   topBar('エコオクの仕入れ', true, '');
@@ -1460,7 +1528,7 @@ function ovDel(o) {
   h += '<button class="rk-btn d big w" data-act="delOk"' + (o.reason ? '' : ' disabled') + '>削除する</button>';
   return sheetWrap(h);
 }
-function ovViewPhoto(o) { return '<div class="rk-ov" data-act="closeOv" style="background:#000;display:flex;align-items:center;justify-content:center"><button class="rk-btn" data-act="closeOv" style="position:fixed;top:14px;right:14px;z-index:2;height:40px;background:rgba(255,255,255,.92)">' + ico('x', 18) + '閉じる</button><img src="' + thumb(o.id, 1600) + '" style="max-width:100%;max-height:100%" alt=""></div>'; }
+function ovViewPhoto(o) { return '<div class="rk-ov" data-act="closeOv" style="background:#000;display:flex;align-items:center;justify-content:center"><button class="rk-btn" data-act="closeOv" style="position:fixed;top:14px;right:14px;z-index:2;height:40px;background:rgba(255,255,255,.92)">' + ico('x', 18) + '閉じる</button><img src="' + (o.url || thumb(o.id, 1600)) + '" style="max-width:100%;max-height:100%" alt=""></div>'; }
 function ovImport(o) { return window.RK_IMPORT ? window.RK_IMPORT.render(o, S) : ''; }
 
 /* ========== カメラ（前の写真を薄く重ねる） ========== */
@@ -1669,6 +1737,7 @@ var H = {
     if (S.view === 'item') { navPop('item'); itemBack(); return; }
     if (S.view === 'new') { S.draft = null; S.view = S._prevNew || 'home'; render(); return; }
     if (S.view === 'eco') { S.view = 'home'; render(); return; }
+    if (S.view === 'book') { S.view = 'home'; render(); return; }
     S.view = 'home'; render();
   },
   filter: function (d) { S.filter = d.v; S.view = 'list'; render(); },
@@ -1710,6 +1779,10 @@ var H = {
     if (!n) { toast('空いている枠がありません'); return; }
     busy(true); save({ ID: it.ID, 写真前: L }, function () { busy(false); toast(n + 'つの枠に入れました。違う写真は、枠を選んで入れ直せます'); });
   },
+  openBook: function () { if (S.ov) { S.ov = null; renderOv(); } navReset(); S.view = 'book'; S.stack = []; S.cur = null; window.scrollTo(0, 0); render(); },
+  bookSort: function (d) { S.bsort = d.v; render(); },
+  bookPhoto: function (d) { openOv({ type: 'viewPhoto', id: d.id || '', url: d.u || '' }); },
+  bookOpen: function (d) { H.openItem({ v: d.v }); },
   openEco: function () { if (S.ov) { S.ov = null; renderOv(); } navReset(); S.eco = null; S.ecoPick = {}; S.view = 'eco'; S.stack = []; S.cur = null; render(); },
   ecoToggle: function (d) { S.ecoPick[d.v] = S.ecoPick[d.v] === 'skip' ? 'own' : 'skip'; S._keepScroll = window.scrollY; render(); },
   ecoBack: function (d) { busy(true); call('ecoSkip', [d.v, S.me, true], function () { busy(false); S.eco = null; render(); }, function (e) { busy(false); toast(e.message, true); }); },
@@ -2077,6 +2150,12 @@ function onChange(e) {
     if (val === 'add') { var nm = prompt('だれの商品ですか？（名前）'); nm = nm === null ? '' : String(nm).trim(); if (!nm) { render(); return; } val = 'o:' + nm; }
     if (k) S.ecoPick[k] = val;
     S._keepScroll = window.scrollY; render(); return;
+  }
+  if (t.getAttribute('data-bq') !== null && t.hasAttribute('data-bq')) { S.bq = t.value; S._keepScroll = 0; render(); return; }
+  if ((k = t.getAttribute('data-book'))) {
+    var bid = t.getAttribute('data-id'), bp = { ID: bid }; bp[k] = String(t.value).trim();
+    call('saveItem', [bp, S.me], function (it) { putItem(it); toast('保存しました'); if (S.view === 'book') softRender(); }, function (e) { toast('保存できなかった：' + e.message, true); });
+    return;
   }
   if (t.getAttribute('data-eco-buyer')) { S.ecoBuyer = t.value; return; }
   if (t.getAttribute('data-eco-owner')) {
