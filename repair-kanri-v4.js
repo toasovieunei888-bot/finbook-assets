@@ -208,6 +208,9 @@ function typeOf(brand, name) {
   return null;
 }
 function slotsOf(it) { var t = typeOf(it.ブランド, it.型); return (t && t.枠 && t.枠.length) ? t.枠 : BEFORE; }
+/* 必須ではないけど入れられる枠（数には入れない） */
+var OPT_SLOTS = ['底面'];
+function allSlots(it) { var s = slotsOf(it).slice(); OPT_SLOTS.forEach(function (x) { if (s.indexOf(x) < 0) s.push(x); }); return s; }
 function photo(list_, slot) { for (var i = 0; i < (list_ || []).length; i++) if (list_[i].s === slot) return list_[i]; return null; }
 function filledCount(list_, slots) { return slots.filter(function (s) { return photo(list_, s); }).length; }
 function marksOf(it) { return Array.isArray(it.丸) ? it.丸 : []; }
@@ -239,10 +242,10 @@ function moneyEdit(it, k) {
 }
 /* エコオクから取り込んだ写真（枠の名前が「エコ1」「エコ2」…） */
 function ecoOf(it) { return (it.写真前 || []).filter(function (p) { return /^エコ\d+$/.test(p.s); }); }
-function ecoCur(it, L) { var slots = slotsOf(it); return (S.ecoSlot && slots.indexOf(S.ecoSlot) >= 0) ? S.ecoSlot : (slots.filter(function (s) { return !photo(L, s); })[0] || slots[0]); }
+function ecoCur(it, L) { var slots = allSlots(it); return (S.ecoSlot && slots.indexOf(S.ecoSlot) >= 0) ? S.ecoSlot : (slots.filter(function (s) { return !photo(L, s); })[0] || slots[0]); }
 function ecoBox(it, put) {
   var E = ecoOf(it); if (!E.length) return '';
-  var slots = slotsOf(it), L = it.写真前 || [], cur = ecoCur(it, L);
+  var slots = allSlots(it), L = it.写真前 || [], cur = ecoCur(it, L);
   var h = '<div class="rk-card"><b style="font-size:14px">エコリングの写真（' + E.length + '枚）</b>';
   if (put) h += '<small style="color:var(--sub)">入れたい枠を選んでから写真を押すと、その枠に入ります。</small><div class="rk-chips">' + slots.map(function (s) {
     return '<button class="rk-chip' + (s === cur ? ' on' : '') + '" data-act="ecoSlot" data-v="' + esc(s) + '">' + (photo(L, s) ? '✓ ' : '') + esc(s) + '</button>';
@@ -843,12 +846,12 @@ function photoCard(it, def, noCmp) {
     + (nb && na && !noCmp ? '<button class="rk-btn o w" data-act="openCompare">ビフォーアフターを並べて見る</button>' : '') + '</div>';
 }
 function slotGrid(it, g, ro) {
-  var slots = slotsOf(it), L = g === 'B' ? it.写真前 : it.写真後;
+  var slots = allSlots(it), L = g === 'B' ? it.写真前 : it.写真後;
   return '<div class="rk-grid">' + slots.map(function (s, i) {
     var p = photo(L, s);
     var inner = p ? '<img class="ph" loading="lazy" src="' + thumb(p.id, 300) + '" alt="' + esc(s) + '">' : '<span class="ph"></span>';
     var tag = (s.indexOf('シリアル') >= 0 && it.シリアル && g === 'B') ? '<span class="tag">' + esc(it.シリアル) + '</span>' : '';
-    return '<button class="rk-slot" ' + (ro ? 'data-act="viewPhoto"' : 'data-act="slot"') + ' data-g="' + g + '" data-v="' + esc(s) + '">' + inner + tag + '<span>' + (i + 1) + '. ' + esc(s) + '</span></button>';
+    return '<button class="rk-slot" ' + (ro ? 'data-act="viewPhoto"' : 'data-act="slot"') + ' data-g="' + g + '" data-v="' + esc(s) + '">' + inner + tag + '<span>' + (i + 1) + '. ' + esc(s) + (OPT_SLOTS.indexOf(s) >= 0 ? '（あれば）' : '') + '</span></button>';
   }).join('') + '</div>';
 }
 function serialLine(it) {
@@ -1257,7 +1260,7 @@ function renderOv() {
   var box = $('#rk-ov');
   var o = S.ov;
   if (!o) { box.innerHTML = ''; return; }
-  var f = { rename: ovRename, photoCheck: ovPhotoCheck, marks: ovMarks, fixed: ovFixed, compare: ovCompare, model: ovModel, sold: ovSold, pause: ovPause, reject: ovReject, viewPhoto: ovViewPhoto, imp: ovImport, clean: ovClean, del: ovDel, assign: ovAssign }[o.type];
+  var f = { slotMenu: ovSlotMenu, rename: ovRename, photoCheck: ovPhotoCheck, marks: ovMarks, fixed: ovFixed, compare: ovCompare, model: ovModel, sold: ovSold, pause: ovPause, reject: ovReject, viewPhoto: ovViewPhoto, imp: ovImport, clean: ovClean, del: ovDel, assign: ovAssign }[o.type];
   box.innerHTML = f ? f(o) : '';
 }
 function ovHead(title, right) {
@@ -1275,6 +1278,14 @@ function renCands(it, brand, cur) {
     if (k.length >= 2 && (nn.indexOf(k) >= 0 || (cur && k.indexOf(norm(cur)) === 0 && k !== norm(cur)))) add(t.型名);
   });
   return out.slice(0, 12);
+}
+function ovSlotMenu(o) {
+  var it = S.cur, p = photo(o.g === 'B' ? it.写真前 : it.写真後, o.s);
+  var h = '<div class="rk-next"><small>' + esc(it.ID) + '・' + (o.g === 'B' ? '直す前' : '直したあと') + '</small><h2>' + esc(o.s) + '</h2></div>';
+  if (p) h += '<img src="' + thumb(p.id, 800) + '" style="width:100%;max-height:46vh;object-fit:contain;border-radius:12px;background:#F3F4F6" alt="">';
+  h += '<button class="rk-btn p big w" data-act="slotShoot" data-g="' + o.g + '" data-s="' + esc(o.s) + '">' + ico('cam', 18) + '撮り直す・入れ替える</button>';
+  h += '<button class="rk-btn d w" data-act="slotDel">' + ico('x', 16) + 'この写真を削除する</button>';
+  return sheetWrap(h);
 }
 function ovRename(o) {
   var it = S.cur, c = renCands(it, o.ブランド, o.型);
@@ -1294,7 +1305,7 @@ function ovPhotoCheck(o) {
   h += '<div class="rk-grid">' + o.slots.map(function (s, i) {
     var f = o.files[i];
     var inner = f ? '<img class="ph" src="' + f.url + '" alt="">' : '<span class="ph"></span>';
-    return '<button class="rk-slot' + (o.sel === i ? ' sel' : '') + '" data-act="swap" data-v="' + i + '">' + inner + '<span>' + (i + 1) + '. ' + esc(s) + '</span></button>';
+    return '<button class="rk-slot' + (o.sel === i ? ' sel' : '') + '" data-act="swap" data-v="' + i + '">' + inner + '<span>' + (i + 1) + '. ' + esc(s) + (OPT_SLOTS.indexOf(s) >= 0 ? '（あれば）' : '') + '</span></button>';
   }).join('') + '</div>';
   if (o.sel !== null && o.sel !== undefined) h += '<div class="rk-info t-amber"><b>' + (o.sel + 1) + '. ' + esc(o.slots[o.sel]) + ' を選んでいます：</b>入れ替える写真をもう1枚押す</div>';
   if (o.extra) h += '<div class="rk-info t-red">枠より多い' + o.extra + '枚は入れていません</div>';
@@ -1304,7 +1315,7 @@ function ovPhotoCheck(o) {
 
 /* --- 丸を付ける --- */
 function ovMarks(o) {
-  var it = S.cur, slots = slotsOf(it).filter(function (s) { return photo(it.写真前, s); });
+  var it = S.cur, slots = allSlots(it).filter(function (s) { return photo(it.写真前, s); });
   if (!o.slot || slots.indexOf(o.slot) < 0) o.slot = slots[0];
   var p = photo(it.写真前, o.slot);
   var mk = o.marks;
@@ -1389,7 +1400,7 @@ function makeSummary(fx, mk) {
 
 /* --- ビフォーアフター --- */
 function ovCompare(o) {
-  var it = S.cur, slots = slotsOf(it).filter(function (s) { return photo(it.写真前, s) && photo(it.写真後, s); });
+  var it = S.cur, slots = allSlots(it).filter(function (s) { return photo(it.写真前, s) && photo(it.写真後, s); });
   if (!slots.length) return '<div class="rk-ov">' + ovHead('ビフォーアフター') + '<div class="rk-empty">前と後の両方がそろった写真がまだありません</div></div>';
   if (!o.slot || slots.indexOf(o.slot) < 0) {
     var withMark = slots.filter(function (s) { return marksOf(it).some(function (m) { return m.s === s; }); });
@@ -1581,7 +1592,7 @@ function ovImport(o) { return window.RK_IMPORT ? window.RK_IMPORT.render(o, S) :
 /* ========== カメラ（前の写真を薄く重ねる） ========== */
 var CAM = null;
 function openCamera(startSlot) {
-  var it = S.cur, slots = slotsOf(it);
+  var it = S.cur, slots = allSlots(it);
   var i = startSlot ? slots.indexOf(startSlot) : slots.findIndex(function (s) { return !photo(it.写真後, s); });
   if (i < 0) i = 0;
   CAM = { i: i, slots: slots, alpha: 30, stream: null };
@@ -1683,7 +1694,7 @@ function onFiles(e) {
   if (!files.length || !MANY) return;
   var g = MANY.g; MANY = null;
   files.sort(function (a, b) { return (a.lastModified || 0) - (b.lastModified || 0); });   /* 撮った順 */
-  var slots = slotsOf(S.cur);
+  var slots = allSlots(S.cur);
   var extra = Math.max(0, files.length - slots.length);
   files = files.slice(0, slots.length);
   openOv({ type: 'photoCheck', g: g, slots: slots, sel: null, extra: extra,
@@ -1825,14 +1836,14 @@ var H = {
     var it = S.cur, L = (it.写真前 || []).slice(), e = photo(L, d.v); if (!e) return;
     var cur = ecoCur(it, L);
     L = L.filter(function (p) { return p.s !== cur; }); L.push({ s: cur, id: e.id });
-    S.ecoSlot = slotsOf(it).filter(function (s) { return !photo(L, s); })[0] || cur;
+    S.ecoSlot = allSlots(it).filter(function (s) { return !photo(L, s); })[0] || cur;
     busy(true); save({ ID: it.ID, 写真前: L }, function () { busy(false); toast(cur + ' に入れました'); });
   },
   ecoAuto: function () {
     var it = S.cur, L = (it.写真前 || []).slice(), used = {}, n = 0;
-    slotsOf(it).forEach(function (s) { var p = photo(L, s); if (p) used[p.id] = 1; });
+    allSlots(it).forEach(function (s) { var p = photo(L, s); if (p) used[p.id] = 1; });
     var E = ecoOf(it).filter(function (p) { return !used[p.id]; });
-    slotsOf(it).forEach(function (s) { if (photo(L, s) || !E.length) return; L.push({ s: s, id: E.shift().id }); n++; });
+    allSlots(it).forEach(function (s) { if (photo(L, s) || !E.length) return; L.push({ s: s, id: E.shift().id }); n++; });
     if (!n) { toast('空いている枠がありません'); return; }
     busy(true); save({ ID: it.ID, 写真前: L }, function () { busy(false); toast(n + 'つの枠に入れました。違う写真は、枠を選んで入れ直せます'); });
   },
@@ -1886,14 +1897,25 @@ var H = {
   setStatus: function (d) { busy(true); save({ ID: S.cur.ID, ステータス: d.v }, function () { busy(false); }); },
   slot: function (d) {
     var it = S.cur, L = d.g === 'B' ? it.写真前 : it.写真後;
-    if (d.g === 'A' && CAM === null && navigator.mediaDevices && photo(it.写真前, d.v)) { openCamera(d.v); return; }
-    if (!photo(L, d.v)) { pickOne(d.g, d.v); return; }
-    ask(d.v + ' を撮り直しますか？', function () {
-    pickOne(d.g, d.v);
-    });
+    if (photo(L, d.v)) { openOv({ type: 'slotMenu', g: d.g, s: d.v }); return; }
+    H.slotShoot(d);
+  },
+  slotShoot: function (d) {
+    var it = S.cur, g = d.g, s = d.v || d.s;
+    if (S.ov && S.ov.type === 'slotMenu') closeOv();
+    if (g === 'A' && CAM === null && navigator.mediaDevices && photo(it.写真前, s)) { openCamera(s); return; }
+    pickOne(g, s);
+  },
+  slotDel: function () {
+    var o = S.ov, it = S.cur, key = o.g === 'B' ? '写真前' : '写真後', s = o.s;
+    ask('「' + s + '」の写真（' + (o.g === 'B' ? '直す前' : '直したあと') + '）を削除しますか？', function () {
+      closeOv(); busy(true, '削除しています');
+      var patch = { ID: it.ID }; patch[key] = (it[key] || []).filter(function (p) { return p.s !== s; });
+      save(patch, function () { busy(false); toast('「' + s + '」の写真を削除しました'); });
+    }, { ok: '削除する', danger: true });
   },
   viewPhoto: function (d) { var it = S.cur, p = photo(d.g === 'B' ? it.写真前 : it.写真後, d.v); if (p) openOv({ type: 'viewPhoto', id: p.id }); },
-  shootOne: function (d) { var it = S.cur, slots = slotsOf(it), L = d.v === 'B' ? it.写真前 : it.写真後; var s = slots.filter(function (x) { return !photo(L, x); })[0] || slots[0]; pickOne(d.v, s); },
+  shootOne: function (d) { var it = S.cur, slots = allSlots(it), L = d.v === 'B' ? it.写真前 : it.写真後; var s = slots.filter(function (x) { return !photo(L, x); })[0] || slots[0]; pickOne(d.v, s); },
   pickMany: function (d) { pickMany(d.v); },
   camera: function () { openCamera(''); },
   camClose: closeCamera,
