@@ -42,6 +42,19 @@ var root;
 
 /* ========== 小さな道具 ========== */
 function $(s, el) { return (el || document).querySelector(s); }
+/* 確認・入力の小窓（スマホのアプリ内ブラウザでも必ず出るように、ブラウザ標準の確認窓は使わない） */
+var DLG = null;
+function dlgShow(o) {
+  DLG = o; var el = $('#rk-dlg');
+  if (!el) { el = document.createElement('div'); el.id = 'rk-dlg'; (document.getElementById('rk-root') || document.body).appendChild(el); }
+  el.innerHTML = '<div class="rk-dlgbg"><div class="rk-dlgbox" role="dialog" aria-modal="true"><p>' + esc(o.msg).replace(/\n/g, '<br>') + '</p>'
+    + (o.input ? '<input id="rk-dlgin" value="' + esc(o.def || '') + '"' + (o.ph ? ' placeholder="' + esc(o.ph) + '"' : '') + '>' : '')
+    + '<div class="rk-two"><button class="rk-btn w" data-act="dlgNo">やめる</button><button class="rk-btn ' + (o.danger ? 'd' : 'p') + ' w" data-act="dlgOk">' + esc(o.ok || 'はい') + '</button></div></div></div>';
+  if (o.input) setTimeout(function () { var i = $('#rk-dlgin'); if (i) { i.focus(); try { i.select(); } catch (x) {} } }, 30);
+}
+function dlgClose() { var el = $('#rk-dlg'); if (el) el.innerHTML = ''; var d = DLG; DLG = null; return d; }
+function ask(msg, cb, o) { o = o || {}; dlgShow({ msg: msg, cb: cb, ok: o.ok, danger: o.danger, no: o.no }); }
+function askText(msg, def, cb, o) { o = o || {}; dlgShow({ msg: msg, def: def, cb: cb, input: true, ok: o.ok || '決定', ph: o.ph, no: o.no }); }
 function esc(s) { return String(s === undefined || s === null ? '' : s).replace(/[&<>"']/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
 function toN(v) {
   if (v === 0) return 0;
@@ -84,6 +97,7 @@ function uid() { return Date.now().toString(36) + Math.random().toString(36).sli
 function ico(name, size) {
   var P = {
     home: '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+    edit: '<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
     list: '<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
     plus: '<path d="M12 5v14M5 12h14"/>',
     chart: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
@@ -399,6 +413,10 @@ var CSS = [
 '.rk-nm{position:relative;display:flex;flex-direction:column;gap:4px}.rk-nm>.rk-btn{width:100%}',
 '.rk-nx{position:absolute;top:-6px;right:-6px;width:26px;height:26px;border-radius:50%;border:none;background:var(--red);color:#fff!important;font-size:16px;font-weight:900;line-height:26px;padding:0;cursor:pointer}',
 '.rk-nk{border:none;background:none;color:var(--red)!important;font-size:12px;text-decoration:underline;cursor:pointer;padding:0}',
+'.rk-dlgbg{position:fixed;inset:0;z-index:85;background:rgba(17,24,39,.55);display:flex;align-items:center;justify-content:center;padding:20px}',
+'.rk-dlgbox{background:#fff;border-radius:16px;padding:18px;width:100%;max-width:420px;display:flex;flex-direction:column;gap:14px;box-shadow:0 10px 30px rgba(0,0,0,.25)}',
+'.rk-dlgbox p{margin:0;font-size:15px;line-height:1.6;color:#111827;white-space:normal}.rk-dlgbox input{height:48px;border:1px solid #D1D5DB;border-radius:10px;padding:0 12px;font-size:16px;width:100%;box-sizing:border-box}',
+'.rk-btn[aria-disabled="true"]{background:#E5E7EB!important;border-color:#E5E7EB!important;color:#6B7280!important}',
 '.rk-busy{position:fixed;inset:0;z-index:90;background:rgba(243,244,246,.7);display:none;align-items:center;justify-content:center}',
 '.rk-busy.on{display:flex}.rk-busy div{background:#fff;border-radius:12px;padding:14px 20px;font-size:14px;color:var(--sub);box-shadow:0 4px 16px rgba(0,0,0,.12)}',
 '.rk-toast{position:fixed;left:16px;right:16px;bottom:100px;z-index:95;background:#111827;color:#fff;border-radius:12px;padding:12px 14px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;text-align:center}',
@@ -426,6 +444,9 @@ function shell() {
   root.addEventListener('compositionend', function (e) { S._ime = false; var t = e.target; setTimeout(function () { onInput({ target: t }); }, 0); });
   root.addEventListener('focusout', function () { setTimeout(function () { if (S._pend && !S._ime && !isField(document.activeElement)) { S._keepScroll = window.scrollY; render(); } }, 400); });
   root.addEventListener('change', onChange);
+  root.addEventListener('keydown', function (e) { if (e.target && e.target.id === 'rk-dlgin' && e.key === 'Enter' && !e.isComposing && !S._ime) { e.preventDefault(); H.dlgOk(); } });
+  /* 押せないボタンをなくす：灰色のボタンも押せるようにして、押したら「あと何が要るか」を出す */
+  try { new MutationObserver(function () { undisable(); }).observe(root, { childList: true, subtree: true, attributes: true, attributeFilter: ['disabled'] }); } catch (x) {}
   $('#rk-file').addEventListener('change', onFile);
   $('#rk-files').addEventListener('change', onFiles);
 }
@@ -671,6 +692,9 @@ function renderItem() {
   if (!it) { S.view = 'list'; return render(); }
   topBar(esc(it.型 || it.商品名 || '商品'), true, '<span class="sub">' + esc(it.ID) + '</span>');
   var h = stepsBar(it);
+  h += '<div class="rk-card" style="flex-direction:row;align-items:center;gap:10px"><div style="flex:1;min-width:0"><small style="color:var(--sub)">ブランド・モデル</small><div style="font-weight:900;font-size:16px">' + esc([it.ブランド, it.型].filter(String).join(' ') || '未入力') + '</div>'
+    + (it.商品名 && norm(it.商品名) !== norm(it.型) ? '<small style="color:var(--sub);display:block;line-height:1.4">元の名前：' + esc(it.商品名) + '</small>' : '') + '</div>'
+    + '<button class="rk-btn o" style="flex:none" data-act="openRename">' + ico('edit', 16) + '名前を変える</button></div>';
   var P = itemPanel(it);
   h += P.html;
   if (stageOf(it.ステータス) >= 2) h += ecoBox(it, false);
@@ -679,6 +703,7 @@ function renderItem() {
     var rp = String(it.リペア参加者 || it.リペア担当 || '').split(',').map(function (x) { return x.trim(); }).filter(String);
     h += '<div class="rk-card" style="flex-direction:row;align-items:center;justify-content:space-between;gap:10px"><div><small style="color:var(--sub)">リペアした人</small><div style="font-weight:900;font-size:15px">' + (rp.length ? esc(rp.join('・')) : 'まだいない') + '</div></div><button class="rk-btn o" data-act="openAssign">変える</button></div>';
   }
+  if (S.canDelete && !S.more) h += '<button class="rk-btn d w" data-act="delItem">' + ico('x', 16) + 'この商品を削除する（二重に登録した・仕入れていない）</button>';
   h += '<button class="rk-btn w" data-act="toggleMore" style="background:none;border:none;color:var(--blue);justify-content:flex-start;padding:0">' + (S.more ? 'くわしい項目を閉じる' : 'くわしく見る（全部の項目・記録）') + '</button>';
   if (S.more) h += moreForm(it);
   $('#rk-main').innerHTML = h;
@@ -1232,11 +1257,33 @@ function renderOv() {
   var box = $('#rk-ov');
   var o = S.ov;
   if (!o) { box.innerHTML = ''; return; }
-  var f = { photoCheck: ovPhotoCheck, marks: ovMarks, fixed: ovFixed, compare: ovCompare, model: ovModel, sold: ovSold, pause: ovPause, reject: ovReject, viewPhoto: ovViewPhoto, imp: ovImport, clean: ovClean, del: ovDel, assign: ovAssign }[o.type];
+  var f = { rename: ovRename, photoCheck: ovPhotoCheck, marks: ovMarks, fixed: ovFixed, compare: ovCompare, model: ovModel, sold: ovSold, pause: ovPause, reject: ovReject, viewPhoto: ovViewPhoto, imp: ovImport, clean: ovClean, del: ovDel, assign: ovAssign }[o.type];
   box.innerHTML = f ? f(o) : '';
 }
 function ovHead(title, right) {
   return '<header class="rk-top"><button class="rk-icon" data-act="closeOv" aria-label="閉じる">' + ico('back', 24) + '</button><h1>' + title + '</h1>' + (right || '') + '</header>';
+}
+/* 名前を変える（エコオクで「アルマ」とだけ入った商品を「アルマPM」などに直す） */
+function renCands(it, brand, cur) {
+  var src = String(it.商品名 || ''), nn = norm(src), out = [];
+  function add(v) { v = String(v || '').trim(); if (v && out.indexOf(v) < 0 && v !== cur) out.push(v); }
+  var SZ = /^[\s　]*(PPM|PM|MM|GM|GMM|BB|NM|MINI|ミニ|ナノ|NANO|\d{2})(?![A-Za-z0-9])/i;
+  [cur, it.型].forEach(function (b) { if (!b) return; var i = src.indexOf(b); if (i >= 0) { var m = src.slice(i + b.length).match(SZ); if (m) add(b + m[1].toUpperCase()); } });
+  (S.types || []).forEach(function (t) {
+    if (norm(t.ブランド) !== norm(brand)) return;
+    var k = norm(t.型名);
+    if (k.length >= 2 && (nn.indexOf(k) >= 0 || (cur && k.indexOf(norm(cur)) === 0 && k !== norm(cur)))) add(t.型名);
+  });
+  return out.slice(0, 12);
+}
+function ovRename(o) {
+  var it = S.cur, c = renCands(it, o.ブランド, o.型);
+  var h = '<div class="rk-next"><small>' + esc(it.ID) + '</small><h2>名前を変える</h2>' + (it.商品名 ? '<p>元の名前：' + esc(it.商品名) + '</p>' : '') + '</div>';
+  h += '<label class="rk-f"><span>ブランド</span><select data-ren="ブランド">' + opts([''].concat(S.masters.ブランド || []), o.ブランド) + '</select></label>';
+  h += '<label class="rk-f"><span>モデル名（サイズまで入れる。例：アルマPM、スピーディ30）</span><input id="rk-renin" data-ren="型" value="' + esc(o.型) + '"></label>';
+  if (c.length) h += '<div class="rk-f"><span>候補（押すと入ります）</span><div style="display:flex;flex-wrap:wrap;gap:6px">' + c.map(function (v) { return '<button class="rk-chip" data-act="renPick" data-v="' + esc(v) + '">' + esc(v) + '</button>'; }).join('') + '</div></div>';
+  h += '<button class="rk-btn p big w" data-act="renOk">この名前にする</button>';
+  return sheetWrap(h);
 }
 function sheetWrap(inner) { return '<div class="rk-sheet-bg" data-act="closeOv"></div><div class="rk-sheet"><button class="rk-icon rk-x" data-act="closeOv" aria-label="閉じる">' + ico('x', 22) + '</button><div class="grab"></div>' + inner + '</div>'; }
 
@@ -1692,6 +1739,8 @@ function findItem(id) { return S.items.filter(function (x) { return x.ID === id;
 
 /* ========== 操作 ========== */
 var H = {
+  dlgOk: function () { var inp = $('#rk-dlgin'), v = inp ? inp.value : ''; var d = dlgClose(); if (d && d.cb) d.cb(d.input ? String(v).trim() : true); },
+  dlgNo: function () { var d = dlgClose(); if (d && d.no) d.no(); },
   pw: function () {
     var v = ($('#rk-pw').value || '').trim();
     if (v !== PASSWORD) { $('#rk-pwng').style.display = 'block'; return; }
@@ -1699,29 +1748,37 @@ var H = {
   },
   pickMe: function (d) { navPop('who'); S.me = d.v; store('actor', d.v); S.view = 'home'; $('#rk-gate').innerHTML = ''; load(); },
   rmName: function (d) {
-    if (!confirm('「' + d.v + '」を名前の一覧から消しますか？\n（商品の記録に残っている名前はそのままです）')) return;
+    ask('「' + d.v + '」を名前の一覧から消しますか？\n（商品の記録に残っている名前はそのままです）', function () {
     busy(true, '消しています');
     call('removePerson', [d.v, S.me], function (m) { busy(false); S.masters = m; render(); toast('「' + d.v + '」を消しました'); }, function (e) { busy(false); toast(e.message, true); });
+    });
   },
   renName: function (d) {
-    var nv = prompt('「' + d.v + '」の新しい名前を入れてください。\nすでにある名前（例：ほーりー）を入れると、その人にまとめます。', d.v);
-    if (nv === null) return; nv = String(nv).trim(); if (!nv || nv === d.v) return;
-    var same = (S.masters.担当 || []).indexOf(nv) >= 0;
-    if (same && !confirm('「' + d.v + '」を「' + nv + '」にまとめます。\n「' + d.v + '」の商品・リペアの記録は全部「' + nv + '」になります。よいですか？')) return;
-    busy(true, '書き換えています');
-    call('renamePerson', [d.v, nv, S.me], function (m) { busy(false); S.masters = m; render(); toast(same ? '「' + nv + '」にまとめました' : '「' + nv + '」に変えました'); }, function (e) { busy(false); toast(e.message, true); });
+    askText('「' + d.v + '」の新しい名前を入れてください。\nすでにある名前（例：ほーりー）を入れると、その人にまとめます。', d.v, function (nv) {
+      if (!nv || nv === d.v) return;
+      var same = (S.masters.担当 || []).indexOf(nv) >= 0;
+      var go = function () {
+        busy(true, '書き換えています');
+        call('renamePerson', [d.v, nv, S.me], function (m) { busy(false); S.masters = m; render(); toast(same ? '「' + nv + '」にまとめました' : '「' + nv + '」に変えました'); }, function (e) { busy(false); toast(e.message, true); });
+      };
+      if (same) ask('「' + d.v + '」を「' + nv + '」にまとめます。\n「' + d.v + '」の商品・リペアの記録は全部「' + nv + '」になります。よいですか？', go); else go();
+    });
   },
   rmPin: function (d) {
-    if (!confirm(d.v + ' のパスワードを消しますか？\n次に ' + d.v + ' を選んだ人が、新しいパスワードを決めます。')) return;
+    ask(d.v + ' のパスワードを消しますか？\n次に ' + d.v + ' を選んだ人が、新しいパスワードを決めます。', function () {
     busy(true, '消しています');
     call('resetOwnerPin', [d.v, S.me], function () { busy(false); toast(d.v + ' のパスワードを消しました'); }, function (e) { busy(false); toast(e.message, true); });
+    });
   },
   addMe: function () {
-    var v = (prompt('あなたの名前を入れる（名簿と同じ書き方で）', '') || '').trim(); if (!v) return;
-    var a = (prompt('どちらの仕事をしますか？\n1 = 仕入れ\n2 = リペア\n3 = 両方', '2') || '2').trim();
-    var job = a === '1' ? '仕入れ' : (a === '3' ? '両方' : 'リペア');
-    busy(true, '追加中');
-    call('addMaster', ['担当', v, job], function () { busy(false); H.pickMe({ v: v }); }, function (e) { busy(false); toast(e.message, true); });
+    askText('あなたの名前を入れる（名簿と同じ書き方で）', '', function (v) {
+      if (!v) return;
+      askText('どちらの仕事をしますか？\n1 = 仕入れ\n2 = リペア\n3 = 両方', '2', function (a) {
+        var job = a === '1' ? '仕入れ' : (a === '3' ? '両方' : 'リペア');
+        busy(true, '追加中');
+        call('addMaster', ['担当', v, job], function () { busy(false); H.pickMe({ v: v }); }, function (e) { busy(false); toast(e.message, true); });
+      });
+    });
   },
   pinGo: function () {
     var v = ($('#rk-pin').value || '').trim(); if (v.length < 4) { toast('4文字以上で入れてください', true); return; }
@@ -1788,7 +1845,7 @@ var H = {
   ecoBack: function (d) { busy(true); call('ecoSkip', [d.v, S.me, true], function () { busy(false); S.eco = null; render(); }, function (e) { busy(false); toast(e.message, true); }); },
   ecoGo: function () {
     var list = S.eco.wait.slice(), buyer = S.ecoBuyer || S.me, i = 0, ok = 0, ng = [];
-    if (!confirm(list.length + '件を取り込みます。1件10〜20秒かかるので、終わるまでこの画面を開いたままにしてください。')) return;
+    ask(list.length + '件を取り込みます。1件10〜20秒かかるので、終わるまでこの画面を開いたままにしてください。', function () {
     (function next() {
       if (i >= list.length) {
         busy(false);
@@ -1802,6 +1859,7 @@ var H = {
       else if (v.indexOf('l:') === 0) call('ecoAccept', [x.落札番号, '', v.slice(2), buyer, S.me], done, fail);
       else call('ecoAccept', [x.落札番号, v.indexOf('o:') === 0 ? v.slice(2) : '', '', buyer, S.me], done, fail);
     })();
+    });
   },
   ecoPick: function (d) { S.ecoSel = S.ecoSel === d.v ? '' : d.v; S.ecoOwner = ''; S._keepScroll = window.scrollY; render(); },
   ecoReg: function () {
@@ -1817,8 +1875,9 @@ var H = {
   },
   stepBack: function () {
     var it = S.cur, p = PREV[it.ステータス]; if (!p) return;
-    if (!confirm('「' + it.ステータス + '」から「' + p + '」に戻しますか？')) return;
+    ask('「' + it.ステータス + '」から「' + p + '」に戻しますか？', function () {
     busy(true); save({ ID: it.ID, ステータス: p }, function () { busy(false); toast(p + ' に戻しました'); });
+    });
   },
   setChannel: function (d) {
     var c = CHANNELS.filter(function (x) { return x[0] === d.v; })[0]; if (!c) return;
@@ -1828,8 +1887,10 @@ var H = {
   slot: function (d) {
     var it = S.cur, L = d.g === 'B' ? it.写真前 : it.写真後;
     if (d.g === 'A' && CAM === null && navigator.mediaDevices && photo(it.写真前, d.v)) { openCamera(d.v); return; }
-    if (photo(L, d.v) && !confirm(d.v + ' を撮り直しますか？')) return;
+    if (!photo(L, d.v)) { pickOne(d.g, d.v); return; }
+    ask(d.v + ' を撮り直しますか？', function () {
     pickOne(d.g, d.v);
+    });
   },
   viewPhoto: function (d) { var it = S.cur, p = photo(d.g === 'B' ? it.写真前 : it.写真後, d.v); if (p) openOv({ type: 'viewPhoto', id: p.id }); },
   shootOne: function (d) { var it = S.cur, slots = slotsOf(it), L = d.v === 'B' ? it.写真前 : it.写真後; var s = slots.filter(function (x) { return !photo(L, x); })[0] || slots[0]; pickOne(d.v, s); },
@@ -1862,12 +1923,13 @@ var H = {
     if (d.case) { f.cases = f.cases || []; var j = f.cases.indexOf(d.case); if (i >= 0 && j >= 0) f.cases.splice(j, 1); else if (i < 0 && j < 0) f.cases.push(d.case); }
     if (!S.ov.sumEdited) S.ov.sum = ''; renderOv();
   },
-  fxAddDid: function (d) { var v = (prompt('やったことを入れる', '') || '').trim(); if (!v) return; H.fxDid({ n: d.n, v: v }); },
+  fxAddDid: function (d) { askText('やったことを入れる', '', function (v) { if (v) H.fxDid({ n: d.n, v: v }); }); },
   fxRes: function (d) { var f = S.ov.fx.filter(function (x) { return String(x.n) === String(d.n) && !x.extra; })[0]; f.result = d.v; f.redo = false; if (!S.ov.sumEdited) S.ov.sum = ''; renderOv(); },
   fxExtra: function () {
-    var part = (prompt('どこを直しましたか？（例　ファスナー）', '') || '').trim(); if (!part) return;
-    var did = (prompt('やったことは？（例　金具磨き）', '') || '').trim();
-    S.ov.fx.push({ extra: true, part: part, did: did ? [did] : [], result: '直った' }); renderOv();
+    askText('どこを直しましたか？（例　ファスナー）', '', function (part) {
+      if (!part) return;
+      askText('やったことは？（例　金具磨き）', '', function (did) { S.ov.fx.push({ extra: true, part: part, did: did ? [did] : [], result: '直った' }); renderOv(); });
+    });
   },
   fxDelExtra: function (d) { var ex = S.ov.fx.filter(function (x) { return x.extra; }); var t = ex[Number(d.v)]; S.ov.fx = S.ov.fx.filter(function (x) { return x !== t; }); renderOv(); },
   fixedOk: function () {
@@ -1894,12 +1956,13 @@ var H = {
     var o = S.ov, name = (o.q || '').trim();
     if (!name) { toast('モデル名を打ってください', true); return; }
     if (!o.brand) { toast('先にブランドを選んでください', true); return; }
-    if (!confirm('「' + o.brand + '」に「' + name + '」を新しく登録します。\n名前に間違いはないですか？（予測変換で別の言葉になっていないか確認）')) return;
+    ask('「' + o.brand + '」に「' + name + '」を新しく登録します。\n名前に間違いはないですか？（予測変換で別の言葉になっていないか確認）', function () {
     busy(true, '登録中');
     call('addType', [{ ブランド: o.brand, 型名: name }, S.me], function (r) {
       busy(false); S.types = r.types; S.requests = S.requests.filter(function (x) { return norm(x.name) !== norm(name); });
       H.modelPick({ b: o.brand, v: r.name });
     }, function (e) { busy(false); toast(e.message, true); });
+    });
   },
   modelReq: function () {
     var o = S.ov, name = (o.q || '').trim();
@@ -1908,9 +1971,10 @@ var H = {
   },
   draftBrand: function (d) { S.draft.ブランド = d.v; S.draft.型 = ''; S._keepScroll = window.scrollY; render(); },
   addBrand: function () {
-    var nv = prompt('足すブランドの名前を入れてください（例：グッチ）'); if (nv === null) return; nv = String(nv).trim(); if (!nv) return;
+    askText('足すブランドの名前を入れてください（例：グッチ）', '', function (nv) { if (!nv) return;
     busy(true, '足しています');
     call('addMaster', ['ブランド', nv, '', S.me], function (m) { busy(false); S.masters = m; var hit = (m.ブランド || []).filter(function (b) { return norm(b) === norm(nv); })[0] || nv; S.draft.ブランド = hit; S.draft.型 = ''; S._keepScroll = window.scrollY; render(); toast('「' + hit + '」を足しました'); }, function (e) { busy(false); toast(e.message, true); });
+    });
   },
   newMore: function () { S._newMore = !S._newMore; S._keepScroll = window.scrollY; render(); },
   createItem: function () {
@@ -1956,13 +2020,13 @@ var H = {
     if (sh.fund) p.資金精算済 = sh.fund;
     busy(true); save(p, function () { busy(false); toast('精算済みにしました'); });
   },
-  cancel: function () { if (!confirm('この商品を一覧から外しますか？（データは残ります）')) return; busy(true); call('cancelItem', [S.cur.ID, S.me], function () { busy(false); S.items = S.items.filter(function (x) { return x.ID !== S.cur.ID; }); S.cur = null; S.view = 'list'; render(); }, function (e) { busy(false); toast(e.message, true); }); },
+  cancel: function () { ask('この商品を一覧から外しますか？（データは残ります）', function () { busy(true); call('cancelItem', [S.cur.ID, S.me], function () { busy(false); S.items = S.items.filter(function (x) { return x.ID !== S.cur.ID; }); S.cur = null; S.view = 'list'; render(); }, function (e) { busy(false); toast(e.message, true); }); }); },
   addNote: function () {
     var v = ($('#rk-note').value || '').trim(); if (!v) return;
     call('addNote', [S.cur.ID, S.cur.商品名, S.me, v], function () { loadHist(S.cur.ID); }, function (e) { toast(e.message, true); });
   },
   readSerial: function () { var p = photo(S.cur.写真前, slotsOf(S.cur).filter(function (s) { return s.indexOf('シリアル') >= 0; })[0]); if (p) { toast('読み取り中'); readSerial(p.id); } },
-  editSerial: function () { var v = prompt('シリアル番号', S.cur.シリアル || ''); if (v === null) return; save({ ID: S.cur.ID, シリアル: v.trim().toUpperCase() }); },
+  editSerial: function () { askText('シリアル番号', S.cur.シリアル || '', function (v) { save({ ID: S.cur.ID, シリアル: v.toUpperCase() }); }); },
   month: function (d) {
     var p = S.ym.split('-'), dt = new Date(Number(p[0]), Number(p[1]) - 1 + Number(d.v), 1);
     S.ym = dt.getFullYear() + '-' + ('0' + (dt.getMonth() + 1)).slice(-2); render();
@@ -1974,7 +2038,16 @@ var H = {
   openImport: function () { openOv({ type: 'imp' }); },
   openClean: function () { openOv({ type: 'clean', kind: similarGroups().length ? similarGroups()[0].kind : 'モデル', q: '' }); },
   cleanKind: function (d) { S.ov.kind = d.v; S.ov.q = ''; renderOv(); },
-  delItem: function () { openOv({ type: 'del', reason: '' }); },
+  openRename: function () { var it = S.cur; openOv({ type: 'rename', ブランド: it.ブランド || '', 型: it.型 || '' }); setTimeout(function () { var i = $('#rk-renin'); if (i) i.focus(); }, 60); },
+  renPick: function (d) { S.ov.型 = d.v; renderOv(); },
+  renBrand: function (d) { S.ov.ブランド = d.v; renderOv(); },
+  renOk: function () {
+    var o = S.ov, it = S.cur, inp = $('#rk-renin'), name = String((inp ? inp.value : o.型) || '').trim();
+    if (!name) { toast('モデル名を入れてください', true); return; }
+    closeOv(); busy(true, '名前を変えています');
+    save({ ID: it.ID, ブランド: o.ブランド || it.ブランド, 型: name }, function () { busy(false); toast('「' + name + '」に変えました'); });
+  },
+  delItem: function () { openOv({ type: 'del', reason: DEL_REASONS[0] }); },
   openAssign: function () {
     var it = S.cur; openOv({ type: 'assign', names: String(it.リペア参加者 || it.リペア担当 || '').split(',').map(function (x) { return x.trim(); }).filter(String) });
   },
@@ -1986,12 +2059,13 @@ var H = {
   },
   undoCreate: function (d) {
     var it = findItem(d.v); if (!it) return;
-    if (!confirm(it.ID + '（' + (it.型 || '') + '）の登録を取り消しますか？')) return;
+    ask(it.ID + '（' + (it.型 || '') + '）の登録を取り消しますか？', function () {
     busy(true, '取り消し中');
     call('undoCreate', [d.v, S.me], function () {
       busy(false); S.items = S.items.filter(function (x) { return x.ID !== d.v; });
       navPop('item'); S.cur = null; S.view = 'home'; S.stack = []; toast(d.v + ' の登録を取り消しました'); render();
     }, function (e) { busy(false); toast(e.message, true); });
+    });
   },
   delReason: function (d) { S.ov.reason = d.v; renderOv(); },
   delOk: function () {
@@ -2010,26 +2084,28 @@ var H = {
   },
   cleanDel: function (d) {
     if (Number(d.n) > 0) { toast('「' + d.v + '」は ' + d.n + '件で使われています。「まとめる」で正しい名前に寄せてください', true); return; }
-    if (!confirm('「' + d.v + '」を削除しますか？')) return;
+    ask('「' + d.v + '」を削除しますか？', function () {
     cleanCall(d.k, d.v, '', d.b);
+    });
   },
   cleanMerge: function (d) {
     var names = d.k === 'モデル' ? S.types.filter(function (t) { return norm(t.ブランド) === norm(d.b) && t.型名 !== d.v; }).map(function (t) { return t.型名; })
       : (S.masters[d.k] || []).filter(function (n) { return n !== d.v; });
-    var to = prompt('「' + d.v + '」をどれにまとめますか？（残す方の名前をそのまま入れる）\n\n候補：' + names.slice(0, 30).join('、'), '');
-    if (to === null) return; to = to.trim();
-    if (names.indexOf(to) < 0) { toast('「' + to + '」は一覧にありません。候補の名前をそのまま入れてください', true); return; }
-    if (!confirm('「' + d.v + '」を使っている商品をすべて「' + to + '」に書き換えて、「' + d.v + '」を消します。よいですか？')) return;
-    cleanCall(d.k, d.v, to, d.b);
+    askText('「' + d.v + '」をどれにまとめますか？（残す方の名前をそのまま入れる）\n\n候補：' + names.slice(0, 30).join('、'), '', function (to) {
+      if (!to) return;
+      if (names.indexOf(to) < 0) { toast('「' + to + '」は一覧にありません。候補の名前をそのまま入れてください', true); return; }
+      ask('「' + d.v + '」を使っている商品をすべて「' + to + '」に書き換えて、「' + d.v + '」を消します。よいですか？', function () { cleanCall(d.k, d.v, to, d.b); });
+    });
   },
   cleanMergeInto: function (d) {
     var from = String(d.from || '').split('||').filter(String);
-    if (!confirm('「' + from.join('」「') + '」を「' + d.v + '」にまとめます。使っている商品もすべて書き換えます。よいですか？')) return;
+    ask('「' + from.join('」「') + '」を「' + d.v + '」にまとめます。使っている商品もすべて書き換えます。よいですか？', function () {
     var i = 0;
     (function next() {
       if (i >= from.length) return;
       cleanCall(d.k, from[i++], d.v, d.b, next);
     })();
+    });
   },
   closeOv: function () { closeOv(); }
 };
@@ -2086,10 +2162,28 @@ function saveCompareImage() {
 }
 
 /* クリック */
+var WHY = {
+  soldOk: 'どこに売れたかと、売れた金額を入れてから押してください',
+  pauseOk: '「終わったところ」と「残りの作業」を書いてから押してください',
+  rejectOk: 'やり直しの理由を選んでから押してください',
+  delOk: '削除する理由を選んでから押してください',
+  openMarks: '先に、直す前の写真を入れてください'
+};
+function undisable() {
+  var L = root.querySelectorAll('.rk-btn[disabled], .rk-pill[disabled], .rk-chip[disabled]');
+  for (var i = 0; i < L.length; i++) { L[i].removeAttribute('disabled'); L[i].setAttribute('aria-disabled', 'true'); }
+}
+function setOk(b, ok) { if (b) { b.removeAttribute('disabled'); b.setAttribute('aria-disabled', ok ? 'false' : 'true'); } }
 function onClick(e) {
   var a = e.target.closest('[data-act]');
   if (!a || !root.contains(a)) return;
   var name = a.getAttribute('data-act');
+  if (a.getAttribute('aria-disabled') === 'true') {
+    e.preventDefault();
+    var need = root.querySelector('.need');
+    toast(WHY[name] || (need ? need.textContent.replace(/^あと：/, 'まだ足りないもの：') : '必要なところを入れてから押してください'), true);
+    return;
+  }
   if (name === 'markTap') { markTap(e, a); return; }
   var f = H[name];
   if (f) { e.preventDefault(); f(a.dataset, e); }
@@ -2128,9 +2222,10 @@ function onInput(e) {
     if (k === 'sum') { S.ov.sum = t.value; S.ov.sumEdited = true; return; }
     if (k === 'cmpPos') { S.ov.pos = Number(t.value); $('#rk-cmp-bf').style.clipPath = 'inset(0 ' + (100 - S.ov.pos) + '% 0 0)'; $('#rk-cmp-line').style.left = S.ov.pos + '%'; return; }
   }
-  if ((k = t.getAttribute('data-sold'))) { S.ov.d[k] = t.value; var x = {}; Object.keys(S.cur).forEach(function (kk) { x[kk] = S.cur[kk]; }); Object.keys(S.ov.d).forEach(function (kk) { x[kk] = S.ov.d[kk]; }); $('#rk-soldcalc').innerHTML = soldCalc(shares(x), x); var b = root.querySelector('[data-act="soldOk"]'); if (b) b.disabled = !(S.ov.d.売却先 && toN(S.ov.d.売却額) !== ''); return; }
-  if ((k = t.getAttribute('data-pause'))) { S.ov[k] = t.value; var pb = root.querySelector('[data-act="pauseOk"]'); if (pb) pb.disabled = !(String(S.ov.done).trim() && String(S.ov.left).trim()); return; }
+  if ((k = t.getAttribute('data-sold'))) { S.ov.d[k] = t.value; var x = {}; Object.keys(S.cur).forEach(function (kk) { x[kk] = S.cur[kk]; }); Object.keys(S.ov.d).forEach(function (kk) { x[kk] = S.ov.d[kk]; }); $('#rk-soldcalc').innerHTML = soldCalc(shares(x), x); setOk(root.querySelector('[data-act="soldOk"]'), !!(S.ov.d.売却先 && toN(S.ov.d.売却額) !== '')); return; }
+  if ((k = t.getAttribute('data-pause'))) { S.ov[k] = t.value; setOk(root.querySelector('[data-act="pauseOk"]'), !!(String(S.ov.done || '').trim() && String(S.ov.left || '').trim())); return; }
   if ((k = t.getAttribute('data-rej'))) { S.ov[k] = t.value; return; }
+  if ((k = t.getAttribute('data-ren'))) { S.ov[k] = t.value; if (k === 'ブランド') renderOv(); return; }
   if ((k = t.getAttribute('data-draft'))) { S.draft[k] = t.value; if (S.view === 'new') newFootLight(); return; }
 }
 function sel() { var o = S.ov; return o.marks.filter(function (m) { return m.n === o.selN; })[0] || {}; }
@@ -2138,16 +2233,17 @@ function onChange(e) {
   var t = e.target, k;
   if ((k = t.getAttribute('data-field'))) {
     if (k === '持ち主' && t.value === '__add') {
-      var on = prompt('だれの商品ですか？（名前）'); on = on === null ? '' : String(on).trim();
-      if (!on) { t.value = S.cur.持ち主 || ''; return; }
-      save({ ID: S.cur.ID, 持ち主: on }); return;
+      t.value = S.cur.持ち主 || '';
+      askText('だれの商品ですか？（名前）', '', function (on) { if (on) save({ ID: S.cur.ID, 持ち主: on }); });
+      return;
     }
     var p = { ID: S.cur.ID }; p[k] = ['仕入値', '想定売値', '査定額', '売却額', '手数料', '送料', '材料費', 'リペア精算済', '仕入れ精算済', '資金精算済', '代行料'].indexOf(k) >= 0 ? toN(t.value) : t.value;
     save(p); return;
   }
   if ((k = t.getAttribute('data-eco')) || t.getAttribute('data-eco-all')) {
     var val = t.value;
-    if (val === 'add') { var nm = prompt('だれの商品ですか？（名前）'); nm = nm === null ? '' : String(nm).trim(); if (!nm) { render(); return; } val = 'o:' + nm; }
+    var kk = k;
+    if (val === 'add') { render(); askText('だれの商品ですか？（名前）', '', function (nm) { if (!nm) return; if (kk) S.ecoPick[kk] = 'o:' + nm; S._keepScroll = window.scrollY; render(); }); return; }
     if (k) S.ecoPick[k] = val;
     S._keepScroll = window.scrollY; render(); return;
   }
@@ -2160,7 +2256,7 @@ function onChange(e) {
   if (t.getAttribute('data-eco-buyer')) { S.ecoBuyer = t.value; return; }
   if (t.getAttribute('data-eco-owner')) {
     var ow = t.value;
-    if (ow === '__add') { ow = prompt('だれの商品ですか？（名前）'); ow = ow === null ? '' : String(ow).trim(); }
+    if (ow === '__add') { render(); askText('だれの商品ですか？（名前）', '', function (nm) { S.ecoOwner = nm || ''; S._keepScroll = window.scrollY; render(); }); return; }
     S.ecoOwner = ow; S._keepScroll = window.scrollY; render(); return;
   }
   if (t.getAttribute('data-act-change') === 'status') { save({ ID: S.cur.ID, ステータス: t.value }); return; }
@@ -2169,14 +2265,15 @@ function onChange(e) {
   if (t.getAttribute('data-in') === 'markR' || t.getAttribute('data-in') === 'markText') { renderOv(); return; }
   if ((k = t.getAttribute('data-draft'))) {
     if (k === '持ち主' && t.value === '__add') {
-      var dn = prompt('だれの商品ですか？（名前）'); dn = dn === null ? '' : String(dn).trim();
-      S.draft.持ち主 = dn; S._keepScroll = window.scrollY; render(); return;
+      t.value = S.draft.持ち主 || '';
+      askText('だれの商品ですか？（名前）', '', function (dn) { S.draft.持ち主 = dn; S._keepScroll = window.scrollY; render(); });
+      return;
     }
     if (k === '仕入先' && t.value === '__add') {
-      var nv = prompt('どこで買いましたか？（例：エコリング、メルカリ）'); nv = nv === null ? '' : String(nv).trim();
-      if (!nv) { t.value = S.draft.仕入先 || ''; return; }
+      t.value = S.draft.仕入先 || '';
+      askText('どこで買いましたか？（例：エコリング、メルカリ）', '', function (nv) { if (!nv) return;
       busy(true, '足しています');
-      call('addMaster', ['仕入先', nv, '', S.me], function (m) { busy(false); S.masters = m; var hit = (m.仕入先 || []).filter(function (b) { return norm(b) === norm(nv); })[0] || nv; S.draft.仕入先 = hit; S._keepScroll = window.scrollY; render(); toast('「' + hit + '」を足しました'); }, function (e) { busy(false); toast(e.message, true); });
+      call('addMaster', ['仕入先', nv, '', S.me], function (m) { busy(false); S.masters = m; var hit = (m.仕入先 || []).filter(function (b) { return norm(b) === norm(nv); })[0] || nv; S.draft.仕入先 = hit; S._keepScroll = window.scrollY; render(); toast('「' + hit + '」を足しました'); }, function (e) { busy(false); toast(e.message, true); }); });
       return;
     }
     S.draft[k] = t.value; if (isTyping(t)) { S._pend = true; newFootLight(); return; } S._keepScroll = window.scrollY; render(); return;
