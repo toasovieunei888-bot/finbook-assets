@@ -39,6 +39,20 @@ var DK="pk3-done",D={};try{D=JSON.parse(localStorage.getItem(DK)||"{}")||{}}catc
 var FIL="all",Q="",PLAN=null; /* PLAN: true=全部見られる / false=¥888 / null=確認中 */
 var FXN="";try{FXN=localStorage.getItem("pk-fxname")||""}catch(e){}
 var MEM={};
+function stOf(id){var v=D[id];if(!v)return 0;if(v===1)return 1;return v.s||0}
+function atOf(id){var v=D[id];return v&&v.at?v.at:0}
+function setSt(id,n){if(!n){delete D[id];return}var v=D[id];D[id]={s:n,at:(v&&v.at)||Date.now()}}
+/* 期限がある案件（申し込んだ日から） */
+var DL={"U-NEXT 無料お試し":{d:31,t:"やめる"},"定額レンタル8 無料お試し":{d:30,t:"やめる"},"TikTok Lite":{d:1,t:"「報酬を受け取る」を押す"},
+ "CoinTrade":{d:7,t:"20,000円分買う"},"Amazon Prime Video":{d:7,t:"動画を10分見る"},"SAISON CARD Digital":{m:1,t:"5,000円使う"}};
+function dueOf(it){var x=DL[it.o],at=atOf(it.id);if(!x||!at)return null;var d=new Date(at);
+  if(x.m){d=new Date(d.getFullYear(),d.getMonth()+2,0)}else d=new Date(at+x.d*864e5);
+  var left=Math.ceil((d-new Date())/864e5);return {date:(d.getMonth()+1)+"月"+d.getDate()+"日",left:left,t:x.t}}
+var SN=["","申し込んだ","待っている","もらえた！"];
+/* 質問の答えと、今の1件 */
+var QA={};try{QA=JSON.parse(localStorage.getItem("pk3-qa")||"{}")||{}}catch(e){QA={}}
+var QSKIP=[],QSTEP=0,QDO=false;try{QSKIP=JSON.parse(localStorage.getItem("pk3-qskip")||"[]")||[]}catch(e){}
+function saveQ(){try{localStorage.setItem("pk3-qa",JSON.stringify(QA));localStorage.setItem("pk3-qskip",JSON.stringify(QSKIP))}catch(e){}}
 function save(){try{localStorage.setItem(DK,JSON.stringify(D))}catch(e){}}
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function yen(n){return Number(n).toLocaleString("ja-JP")}
@@ -188,6 +202,38 @@ var CSS=[
 "#pk3 .pc.lk .lkbox{margin-top:10px;padding:9px 12px}#pk3 .lkbox i{margin-left:auto;font-style:normal;font-weight:800;color:var(--bur)}",
 "#pk3 .lkbox .lki{width:30px;height:30px;font-size:14px}",
 "#pk3 .sec{gap:12px}",
+"#pk3 #pk3-pick{scroll-margin-top:130px}",
+"#pk3 .pk-q,#pk3 .pk-one{background:#fff;border-radius:22px;padding:16px;box-shadow:0 6px 20px rgba(30,90,170,.12);border:2px solid #FFC94D}",
+"#pk3 .pq-top,#pk3 .po-top{display:flex;align-items:center;justify-content:space-between}",
+"#pk3 .pq-ey{font:800 11.5px var(--fd);color:#fff;background:linear-gradient(90deg,#FF8FAB,#FFB547);border-radius:99px;padding:3px 10px}",
+"#pk3 .pq-dots{display:flex;gap:5px}#pk3 .pq-dots i{width:8px;height:8px;border-radius:50%;background:var(--line)}#pk3 .pq-dots i.on{background:var(--bur)}",
+"#pk3 .pk-q h2{font:800 20px/1.4 var(--fd);margin:12px 0 4px}#pk3 .pk-q p{margin:0 0 4px;font-size:13px;color:var(--ink2)}",
+"#pk3 .pq-o{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}#pk3 .pq-o.g4{grid-template-columns:1fr 1fr}",
+"#pk3 .pq-o button{border:2px solid var(--line);background:var(--creams);border-radius:16px;padding:16px 8px;font:800 16px var(--fd);color:var(--ink);cursor:pointer}",
+"#pk3 .pq-o button:active{background:var(--bur);color:#fff}",
+"#pk3 .pq-skip{display:block;margin:10px auto 0;background:none;border:0;color:var(--ink2);font:700 12px 'Noto Sans JP',sans-serif;cursor:pointer;text-decoration:underline}",
+"#pk3 .po-re{background:none;border:0;color:var(--ink2);font-size:12px;font-weight:700;text-decoration:underline;cursor:pointer}",
+"#pk3 .po-h{display:flex;align-items:center;gap:12px;margin-top:12px}#pk3 .po-h .ic{flex:0 0 auto;width:54px;height:54px;border-radius:16px;background:var(--cs);display:grid;place-items:center;font-size:28px}",
+"#pk3 .po-h h2{margin:0;font:800 19px/1.35 var(--fd)}#pk3 .po-h small{font-size:12px;color:var(--ink2)}",
+"#pk3 .po-amt{margin-top:12px;background:var(--cs);border-radius:16px;padding:12px;text-align:center}#pk3 .po-amt small{display:block;font-size:12px;font-weight:700;color:var(--ink2)}#pk3 .po-amt b{font:800 28px/1.2 var(--fd);color:var(--c)}",
+"#pk3 .pk-one .kc{justify-content:center}",
+"#pk3 .po-b{display:grid;grid-template-columns:1fr;gap:8px;margin-top:12px}",
+"#pk3 .b-big{background:linear-gradient(180deg,#FF8FAB,#F06292);color:#fff;font-size:17px;padding:15px;box-shadow:0 4px 0 #C94477}",
+"#pk3 .po-b .b-go,#pk3 .po-b .b-mp,#pk3 .po-b .b-line{font-size:16px;padding:14px}",
+"#pk3 .po-left{text-align:center;font-size:12px;color:var(--ink2);margin:8px 0 0}",
+"#pk3 .mine2{background:#fff;border-radius:18px;padding:14px;box-shadow:0 2px 10px rgba(30,90,170,.08)}",
+"#pk3 .mh{display:flex;flex-direction:column;gap:2px}#pk3 .mh b{font:800 15px var(--fd)}#pk3 .mh span{font-size:12px;color:var(--ink2)}#pk3 .mh em{font-style:normal;font-weight:800;color:var(--ok)}",
+"#pk3 .due{margin-top:8px;background:#FFE9EF;color:#B0244E;border-radius:12px;padding:8px 12px;font-size:12.5px;font-weight:700}#pk3 .due em{font-style:normal;margin-left:4px;background:#F06292;color:#fff;border-radius:99px;padding:0 8px}",
+"#pk3 .trk{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}",
+"#pk3 .trk li{border:1px solid var(--line);border-radius:14px;padding:10px 12px}#pk3 .tn b{display:block;font:800 14px var(--fd)}#pk3 .tn small{font-size:11.5px;color:var(--ink2)}",
+"#pk3 .stp{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:8px}",
+"#pk3 .stp button{border:0;background:#EEF2F7;color:var(--ink2);border-radius:99px;padding:6px 0;font:800 12px var(--fd);cursor:pointer}",
+"#pk3 .stp button.on{background:var(--bur);color:#fff}#pk3 .stp button.on:last-child{background:var(--ok)}",
+"#pk3 .mhint{margin:8px 0 0;font-size:11px;color:var(--ink2);text-align:center}",
+"#pk3 details.why{background:#fff;border-radius:16px;padding:10px 14px;border:1px solid var(--line)}#pk3 details.why summary{cursor:pointer;font:800 13.5px var(--fd);color:var(--bur)}",
+"#pk3 .wf{display:flex;align-items:center;justify-content:space-between;gap:2px;margin:12px 0 8px}#pk3 .wf div{flex:1;text-align:center;background:var(--creams);border-radius:12px;padding:8px 2px}",
+"#pk3 .wf span{display:block;font-size:22px}#pk3 .wf b{display:block;font:800 11.5px var(--fd)}#pk3 .wf small{font-size:10px;color:var(--ink2)}#pk3 .wf i{font-style:normal;font-size:9.5px;font-weight:700;color:var(--bur);writing-mode:horizontal-tb;max-width:3.6em;text-align:center;line-height:1.3}",
+"#pk3 details.why p{margin:0;font-size:12.5px;color:var(--ink2)}",
 "#pk3 .yl{margin:12px 0 6px;font:800 13px var(--fd);color:var(--c)}",
 "#pk3 ol.sp{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}",
 "#pk3 ol.sp li{display:flex;align-items:center;gap:10px;background:var(--cs);border-radius:12px;padding:9px 12px;font-size:14px;font-weight:700;line-height:1.45}",
@@ -218,7 +264,7 @@ function goBtn(it){
   return '<a class="btn '+cls+'" href="'+esc(it.u)+'" target="_blank" rel="noopener">'+lb+'</a>';
 }
 function card(it){
-  var dn=!!D[it.id],C=catOf(it),op=!!OPEN[it.id],lk=isLocked(it);
+  var dn=stOf(it.id)>0,C=catOf(it),op=!!OPEN[it.id],lk=isLocked(it);
   var st=' style="--c:'+C.c+';--cs:'+C.cs+'"';
   var chips='<div class="kc"><span>⏱ '+esc(EZ[it.e]||"")+'</span>'+(it.m==="0円"?'<span class="fr">💰 お金いらない</span>':'<span class="py">💴 '+esc(it.m)+'</span>')+'<span>📅 '+esc(it.w)+'</span></div>';
   var head='<div class="ph"><span class="ic">'+C.ic+'</span><div class="nm"><div class="tl">'+(it.mo?'<em class="mo">毎月</em>':'')+(it.hot?'<em class="hot">'+esc(it.hot)+'</em>':'')+(newOf(it)?'<em class="nw">NEW</em>':'')+(it.mp?'<em class="mp">モッピー</em>':'')+'</div><h4>'+esc(hd(it))+'</h4><div class="of">'+esc(sub(it))+'</div></div></div>'+
@@ -232,9 +278,9 @@ function card(it){
   var gd=it.g?'<details class="gd"><summary>もっとくわしく</summary><ol>'+it.g.map(function(x){return "<li>"+esc(x)+"</li>"}).join("")+'</ol></details>':"";
   var go=goBtn(it);
   var body=op?'<div class="more"><p class="yl">やること</p>'+steps+note+gd+(it.fx?fxFlow():"")+(it.links?go:"")+
-    '<div class="sub2"><button type="button" class="btn b-ok" data-done="'+it.id+'" aria-pressed="'+dn+'">'+(dn?"✓ できた":"できたら押す")+'</button><button type="button" class="btn b-sh" data-share="'+it.id+'">友だちにシェア</button></div></div>':"";
+    '<div class="sub2"><button type="button" class="btn b-ok" data-done="'+it.id+'" aria-pressed="'+dn+'">'+(dn?"✓ "+SN[stOf(it.id)]:"申し込んだら押す")+'</button><button type="button" class="btn b-sh" data-share="'+it.id+'">友だちにシェア</button></div></div>':"";
   var main=(it.links||it.fx)?"":go;
-  return '<article class="pc'+(dn?" done":"")+(op?" op":"")+'" id="pk3-'+it.id+'"'+st+'>'+(dn?'<span class="dk">✓ できた</span>':'')+head+chips+
+  return '<article class="pc'+(dn?" done":"")+(op?" op":"")+'" id="pk3-'+it.id+'"'+st+'>'+(dn?'<span class="dk">✓ '+SN[stOf(it.id)]+'</span>':'')+head+chips+
     '<div class="btns'+(main?"":" one")+'"><button type="button" class="btn b-more" data-open="'+it.id+'" aria-expanded="'+op+'">'+(op?"とじる ▲":"くわしく見る ▼")+'</button>'+main+'</div>'+body+'</article>';
 }
 function fxFlow(){
@@ -295,10 +341,17 @@ function renderChips(){
   document.getElementById("pk3-chips").innerHTML=h;
 }
 function renderMine(){
-  var n=0,m=0,o=0;Object.keys(D).forEach(function(id){var it=byId(id);if(!it)return;n++;if(it.mo)m+=it.v;else o+=it.v});
-  var p=Math.min(100,Math.round(n/ITEMS.length*100));
-  document.getElementById("pk3-mine").innerHTML='<div class="rg" style="background:conic-gradient(var(--gold) '+p*3.6+'deg,var(--creams) 0)"><span style="background:#fff;width:42px;height:42px;border-radius:50%;display:grid;place-items:center">'+n+'件</span></div>'+
-    '<div><b>'+(n?"できた案件 "+n+"件":"まだ0件。まずは「毎月もらえる」から")+'</b><span>'+(n?"受け取る予定："+(m?"毎月 約"+yen(m)+"円":"")+(m&&o?" ＋ ":"")+(o?"1回 約"+yen(o)+"円":"")+"（目安）":"「できたら押す」を押すと、ここに受け取る予定が貯まります")+'</span></div>';
+  var el=document.getElementById("pk3-mine"),ids=Object.keys(D).filter(function(id){return byId(id)});
+  if(!ids.length){el.innerHTML="";el.style.display="none";return}
+  el.style.display="";
+  var got=0,wait=0;ids.forEach(function(id){var it=byId(id);if(stOf(id)===3)got+=it.v;else wait+=it.v});
+  ids.sort(function(a,b){return stOf(a)-stOf(b)});
+  var warn=ids.map(function(id){var it=byId(id),d=stOf(id)<3?dueOf(it):null;return d&&d.left<=5?'<div class="due">⏰ <b>'+esc(d.date)+'</b>までに「'+esc(d.t)+'」（'+esc(hd(it))+'）'+(d.left<=0?'<em>今日まで！</em>':'<em>あと'+d.left+'日</em>')+'</div>':""}).join("");
+  el.innerHTML='<div class="mh"><b>あなたの進み具合</b><span>もらえた <em>'+yen(got)+'円</em> ・ 待っている '+yen(wait)+'円</span></div>'+warn+
+   '<ul class="trk">'+ids.map(function(id){var it=byId(id),n=stOf(id),d=n<3?dueOf(it):null;
+     return '<li><div class="tn"><b>'+esc(hd(it))+'</b><small>'+esc(it.a)+(d?' ・ '+esc(d.date)+'までに'+esc(d.t):'')+'</small></div><div class="stp">'+
+       [1,2,3].map(function(k){return '<button type="button" data-st="'+id+'" data-n="'+k+'" class="'+(n>=k?"on":"")+'">'+["","申込","待ち","もらえた"][k]+'</button>'}).join("")+'</div></li>'}).join("")+'</ul>'+
+   '<p class="mhint">「待ち」「もらえた」は、押すと進みます</p>';
 }
 function renderNew(){
   var a=newsList(),el=document.getElementById("pk3-new");
@@ -320,6 +373,41 @@ function renderList(){
   if(!hit)h='<div class="empty">「'+esc(Q)+'」に合う案件はありません。<br>ことばを変えて探してみてください</div>';
   document.getElementById("pk3-list").innerHTML=h;
 }
+var QS=[{k:"money",q:"最初に、お金を少し入れられる？",s:"入れたお金は、ほとんど戻ってきます",o:[["yes","入れられる"],["no","入れたくない"]]},
+ {k:"out",q:"外に出かけられる？",s:"展示場の見学やお店に行く案件があります",o:[["yes","出かけられる"],["no","家でやりたい"]]},
+ {k:"time",q:"今日、使える時間は？",s:"",o:[["1","5分"],["2","30分"],["3","1時間"],["4","半日"]]}];
+function fits(it){
+  if(QA.money==="no"&&it.m!=="0円")return false;
+  if(QA.out==="no"&&it.e===4)return false;
+  if(QA.time&&it.e>Number(QA.time))return false;
+  return true}
+function pickList(){
+  var a=ITEMS.filter(function(it){return !stOf(it.id)&&fits(it)&&!isLocked(it)});
+  a.sort(function(x,y){return (y.mo||0)-(x.mo||0)||(x.hot?-1:0)-(y.hot?-1:0)||y.v-x.v});
+  return a}
+function renderPick(){
+  var el=document.getElementById("pk3-pick");if(!el)return;
+  var done=QA.money&&QA.out&&QA.time;
+  if(!done){var i=QA.money?(QA.out?2:1):0,q=QS[i];
+    el.innerHTML='<div class="pk-q"><div class="pq-top"><span class="pq-ey">あなたにぴったりの1件を出します</span><span class="pq-dots">'+QS.map(function(_,j){return '<i class="'+(j<=i?"on":"")+'"></i>'}).join("")+'</span></div>'+
+      '<h2>'+esc(q.q)+'</h2>'+(q.s?'<p>'+esc(q.s)+'</p>':'')+'<div class="pq-o'+(q.o.length>2?" g4":"")+'">'+q.o.map(function(o){return '<button type="button" data-qa="'+q.k+'" data-v="'+o[0]+'">'+esc(o[1])+'</button>'}).join("")+'</div>'+
+      '<button type="button" class="pq-skip" data-f="all">質問をとばして、一覧を見る</button></div>';return}
+  var L=pickList().filter(function(x){return QSKIP.indexOf(x.id)<0});
+  if(!L.length&&QSKIP.length){QSKIP=[];saveQ();L=pickList()}
+  var anyDone=ITEMS.some(function(it){return stOf(it.id)&&fits(it)&&!isLocked(it)});var lockedFit=ITEMS.filter(function(it){return !stOf(it.id)&&fits(it)&&isLocked(it)}).length;
+  if(!L.length){el.innerHTML='<div class="pk-q"><span class="pq-ey">あなたの1件</span><h2>'+(anyDone?'今の答えに合う案件は、ぜんぶやりました':'今の答えに合う案件がありません')+'</h2><p>'+(lockedFit?'コンプリートにすると、合う案件が'+lockedFit+'件あります':'時間を長くすると、ほかの案件も出てきます')+'</p><div class="pq-o">'+(lockedFit?'<button type="button" data-up="1">プランを見る</button>':'')+'<button type="button" data-qreset="1">答えなおす</button></div></div>';return}
+  var it=L[0],C=catOf(it);
+  var steps='<ol class="sp">'+(it.ss||[]).map(function(x,j){return '<li><b>'+(j+1)+'</b><span>'+esc(x)+'</span></li>'}).join("")+'</ol>';
+  el.innerHTML='<div class="pk-one" style="--c:'+C.c+';--cs:'+C.cs+'"><div class="po-top"><span class="pq-ey">あなたの1件</span><button type="button" class="po-re" data-qreset="1">答えなおす</button></div>'+
+    '<div class="po-h"><span class="ic">'+C.ic+'</span><div><h2>'+esc(hd(it))+'</h2><small>'+esc(sub(it))+'</small></div></div>'+
+    '<div class="po-amt"><small>もらえる額</small><b>'+esc(it.a)+'</b></div>'+
+    '<div class="kc"><span>⏱ '+esc(EZ[it.e]||"")+'</span>'+(it.m==="0円"?'<span class="fr">💰 お金いらない</span>':'<span class="py">💴 '+esc(it.m)+'</span>')+'<span>📅 '+esc(it.w)+'</span></div>'+
+    (QDO?'<p class="yl">やること</p>'+steps+(it.nt?'<div class="nt2">⚠️ '+esc(it.nt)+'</div>':'')+(it.fx?fxFlow():'')+
+      '<div class="po-b">'+(it.fx||it.links?'':goBtn(it))+'<button type="button" class="btn b-big" data-applied="'+it.id+'">✓ 申し込んだ！</button></div>'+(it.links?goBtn(it):'')+
+      '<button type="button" class="pq-skip" data-qback="1">‹ もどる</button>'
+     :'<div class="po-b"><button type="button" class="btn b-big" data-qdo="1">これをやる</button><button type="button" class="btn b-more" data-qnext="'+it.id+'">ほかのにする</button></div>'+
+      (QSKIP.length>=3?'<button type="button" class="pq-skip" data-f="all">一覧から自分で選ぶ ›</button>':'<p class="po-left">あなたに合う案件：あと'+(L.length-1)+'件</p>'))+'</div>';
+}
 function renderTiles(){
   var el=document.getElementById("pk3-tiles");if(!el)return;
   el.innerHTML='<h2 class="th">カテゴリから選ぶ</h2><div class="tg2">'+CATS.map(function(k){
@@ -327,7 +415,7 @@ function renderTiles(){
     L.forEach(function(x){if(x.v>mx)mx=x.v});
     return '<button type="button" class="tile" data-f="'+k.k+'" style="--c:'+k.c+';--cs:'+k.cs+'"><span class="ti">'+k.ic+'</span><b>'+esc(k.ts||k.t)+'</b><small>'+L.length+'件'+(PLAN===false?(ok?' ・ '+ok+'件使える':' ・ 🔒'):'')+'</small><em>最大 '+yen(mx)+'円</em></button>'}).join("")+'</div>';
 }
-function render(){renderTiles();renderChips();renderMine();renderNew();renderList();}
+function render(){renderPick();renderTiles();renderChips();renderMine();renderNew();renderList();}
 
 /* ===== アップグレード案内（¥888の人だけ） ===== */
 function openUp(){
@@ -370,10 +458,13 @@ var HTML='<div class="hero"><div class="ey">POIKATSU LIST</div><h1>ポイ活 <sp
  '<div class="stats" id="pk3-stats"></div>'+
  '<div class="bar"><label class="srch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="pk3-q" type="search" placeholder="案件名・カード・銀行・モニターで探す" aria-label="案件をさがす"></label><div class="chips" id="pk3-chips" role="group" aria-label="カテゴリ"></div></div>'+
  '<div class="wrap">'+
- '<div class="how"><div><b>1</b>カテゴリを選ぶ</div><i>›</i><div><b>2</b>くわしく見る</div><i>›</i><div><b>3</b>申し込む</div></div>'+
+ '<section id="pk3-pick"></section>'+
+ '<div class="mine2" id="pk3-mine"></div>'+
+ 
  '<div class="tiles" id="pk3-tiles"></div>'+
+ '<details class="why"><summary>🤔 なんでタダでお金がもらえるの？</summary><div class="wf"><div><span>🏢</span><b>会社</b><small>お客さんがほしい</small></div><i>広告のお金 ›</i><div><span>📱</span><b>ポイントサイト</b><small>お客さんを紹介</small></div><i>一部を ›</i><div><span>🙋</span><b>あなた</b><small>登録するだけ</small></div></div><p>会社は「新しいお客さん」を増やすために広告のお金を払っています。その一部が、登録した人にもどってくる仕組みです。</p></details>'+
  '<details class="notice"><summary>⚠️ はじめに読んでください（4つだけ）</summary><ul><li>金額は'+ASOF+'時点の目安です。今の金額は申込先で確認してください（期間限定の額は下がることがあります）</li><li>招待コード・紹介コードは、あとから入れられません</li><li>すでに持っている口座・カードの案件は対象外です</li><li>申し込みはご自身のスマホから。わからないときは公式LINEで相談できます</li></ul></details>'+
- '<div class="mine" id="pk3-mine"></div>'+
+ 
  '<section class="sec" id="pk3-new"></section>'+
  '<div id="pk3-list" style="display:flex;flex-direction:column;gap:18px;scroll-margin-top:118px"></div>'+
  '<div class="card2"><h3>🎁 受け取れたら報告で100コイン</h3><p>入金の画面のスクショを公式LINEに送ってくれたら、1つの案件につき100コインをプレゼントします。案件ごとに報告すれば、そのたびにもらえます。</p>'+
@@ -412,10 +503,17 @@ function bind(root){
       if(FIL!=="all"&&!match(it)){FIL="all";Q="";qi.value="";render()}
       var c=document.getElementById("pk3-"+t.dataset.jump);if(c){c.scrollIntoView({behavior:"smooth",block:"center"});c.style.transition="box-shadow .3s";c.style.boxShadow="0 0 0 3px #FFC94D";setTimeout(function(){c.style.boxShadow=""},1600)}return}
     if((t=e.target.closest("[data-open]"))){var oid=t.dataset.open;OPEN[oid]=!OPEN[oid];var oc=document.getElementById("pk3-"+oid);if(oc)oc.outerHTML=cardFor(oid);return}
+    if((t=e.target.closest("[data-qa]"))){QA[t.dataset.qa]=t.dataset.v;saveQ();renderPick();return}
+    if(e.target.closest("[data-qreset]")){QA={};QSKIP=[];QDO=false;saveQ();renderPick();document.getElementById("pk3-pick").scrollIntoView({behavior:"smooth",block:"start"});return}
+    if((t=e.target.closest("[data-qnext]"))){QSKIP.push(t.dataset.qnext);QDO=false;saveQ();renderPick();return}
+    if(e.target.closest("[data-qdo]")){QDO=true;renderPick();return}
+    if(e.target.closest("[data-qback]")){QDO=false;renderPick();return}
+    if((t=e.target.closest("[data-applied]"))){var aid=t.dataset.applied,ax=byId(aid);setSt(aid,1);QDO=false;save();toast("申し込みおつかれさま！次の1件を出しました");renderPick();renderMine();var ac=document.getElementById("pk3-"+aid);if(ac)ac.outerHTML=cardFor(aid);return}
+    if((t=e.target.closest("[data-st]"))){var sid=t.dataset.st,sn=Number(t.dataset.n);setSt(sid,stOf(sid)===sn&&sn>1?sn-1:sn);save();if(sn===3&&stOf(sid)===3)toast("🎉 もらえた！公式LINEで報告すると100コイン");renderMine();var sc=document.getElementById("pk3-"+sid);if(sc)sc.outerHTML=cardFor(sid);return}
     if((t=e.target.closest("[data-done]"))){
       var id=t.dataset.done,x=byId(id);
-      if(D[id])delete D[id];else{D[id]=1;toast((x.mo?"毎月 ＋"+yen(x.v)+"円":"＋"+yen(x.v)+"円")+" 受け取る予定に入りました")}
-      save();var card=document.getElementById("pk3-"+id);if(card)card.outerHTML=cardFor(id);renderMine();return}
+      if(stOf(id))setSt(id,0);else{setSt(id,1);toast("申し込んだ！上の「進み具合」に入りました")}
+      save();var card=document.getElementById("pk3-"+id);if(card)card.outerHTML=cardFor(id);renderMine();renderPick();return}
     if((t=e.target.closest("[data-share]"))){
       var s=byId(t.dataset.share),txt=shareText(s);
       if(navigator.share){navigator.share({text:txt}).catch(function(){})}
