@@ -202,6 +202,11 @@ var CSS=[
 "#pk3 .pc.lk .lkbox{margin-top:10px;padding:9px 12px}#pk3 .lkbox i{margin-left:auto;font-style:normal;font-weight:800;color:var(--bur)}",
 "#pk3 .lkbox .lki{width:30px;height:30px;font-size:14px}",
 "#pk3 .sec{gap:12px}",
+"#pk3 .lnc{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;align-items:center;background:#fff;border:1.5px solid #BFE9CF;border-radius:16px;padding:10px 12px}",
+"#pk3 .lnc .lb{width:34px;height:34px;border-radius:50%;background:#E6F8EE;display:grid;place-items:center;font-size:17px}",
+"#pk3 .lnc b{display:block;font:800 13.5px/1.35 var(--fd)}#pk3 .lnc small{display:block;font-size:11.5px;color:var(--ink2);line-height:1.4}",
+"#pk3 .lnc .btn{grid-column:1/-1;padding:10px;font-size:14px}",
+"#pk3 .lnc.big{background:linear-gradient(180deg,#F1FBF5,#fff);border-width:2px}#pk3 .lnc.big b{font-size:15px}",
 "#pk3 #pk3-pick{scroll-margin-top:130px}",
 "#pk3 .pk-q,#pk3 .pk-one{background:#fff;border-radius:22px;padding:16px;box-shadow:0 6px 20px rgba(30,90,170,.12);border:2px solid #CFE2F8}",
 "#pk3 .pq-top,#pk3 .po-top{display:flex;align-items:center;justify-content:space-between}",
@@ -353,11 +358,16 @@ function renderMine(){
        [1,2,3].map(function(k){return '<button type="button" data-st="'+id+'" data-n="'+k+'" class="'+(n>=k?"on":"")+'">'+["","申込","待ち","もらえた"][k]+'</button>'}).join("")+'</div></li>'}).join("")+'</ul>'+
    '<p class="mhint">「待ち」「もらえた」は、押すと進みます</p>';
 }
+function lineCard(big){
+  var on=false;try{on=localStorage.getItem("pk3-lineadd")==="1"}catch(e){}
+  return '<div class="lnc'+(big?" big":"")+'"><span class="lb">🔔</span><div><b>'+(on?"新しい案件は、LINEに届きます":"新しい案件が入ったら、LINEで受け取る")+'</b><small>'+(on?"まだ追加していなければ、下のボタンから":"公式LINEを追加すると、入ってきた案件をすぐお知らせします")+'</small></div>'+
+   '<a class="btn b-line" href="'+LN_OFFICIAL+'" target="_blank" rel="noopener" data-lineadd="1">'+(on?"LINEを開く":"LINEを追加して受け取る")+'</a></div>';
+}
 function renderNew(){
   var a=newsList(),el=document.getElementById("pk3-new");
   if(!a.length){el.innerHTML="";return}
   el.innerHTML='<div class="sec-h"><div><h2>★ 新着・注目の案件</h2><p>新しく入った案件と、今だけ金額が高い案件。オープンチャットやLINEで友だちにも送れます</p></div><span class="cnt">'+a.length+'件</span></div>'+
-    '<div class="newr">'+a.map(function(it){var nw=newOf(it);return '<button type="button" class="nc" data-jump="'+it.id+'"><span class="nt">'+(nw?'<i>NEW</i>'+esc(nw.d)+(nw.note?" "+esc(nw.note):""):'<i>'+esc(it.hot)+'</i>今が高い')+(isLocked(it)?" ・🔒":"")+'</span><b>'+esc(hd(it))+'</b><span class="na">'+esc(it.a)+'</span><small>'+esc(EZ[it.e])+" ・ 最初に "+esc(it.m)+'</small></button>'}).join("")+'</div>'+
+    lineCard(true)+'<div class="newr">'+a.map(function(it){var nw=newOf(it);return '<button type="button" class="nc" data-jump="'+it.id+'"><span class="nt">'+(nw?'<i>NEW</i>'+esc(nw.d)+(nw.note?" "+esc(nw.note):""):'<i>'+esc(it.hot)+'</i>今が高い')+(isLocked(it)?" ・🔒":"")+'</span><b>'+esc(hd(it))+'</b><span class="na">'+esc(it.a)+'</span><small>'+esc(EZ[it.e])+" ・ 最初に "+esc(it.m)+'</small></button>'}).join("")+'</div>'+
     '<div class="shareall"><a class="btn b-line" href="'+lineShare(shareAllText())+'" target="_blank" rel="noopener">LINEで送る</a><button type="button" class="btn b-sh" data-shareall="1">まとめてコピー</button></div><span class="okm" id="pk3-allok" aria-live="polite"></span>';
 }
 function renderList(){
@@ -415,7 +425,7 @@ function renderTiles(){
     L.forEach(function(x){if(x.v>mx)mx=x.v});
     return '<button type="button" class="tile" data-f="'+k.k+'" style="--c:'+k.c+';--cs:'+k.cs+'"><span class="ti">'+k.ic+'</span><b>'+esc(k.ts||k.t)+'</b><small>'+L.length+'件'+(PLAN===false?(ok?' ・ '+ok+'件使える':' ・ 🔒'):'')+'</small><em>最大 '+yen(mx)+'円</em></button>'}).join("")+'</div>';
 }
-function render(){renderPick();renderTiles();renderChips();renderMine();renderNew();renderList();}
+function render(){var l2=document.getElementById('pk3-ln2');if(l2)l2.innerHTML=newsList().length?'':lineCard(true);var l1=document.getElementById('pk3-ln1');if(l1)l1.innerHTML=lineCard(false);renderPick();renderTiles();renderChips();renderMine();renderNew();renderList();}
 
 /* ===== アップグレード案内（¥888の人だけ） ===== */
 function openUp(){
@@ -459,6 +469,7 @@ var HTML='<div class="hero"><div class="ey">POIKATSU LIST</div><h1>ポイ活 <sp
  '<div class="bar"><label class="srch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="pk3-q" type="search" placeholder="案件名・カード・銀行・モニターで探す" aria-label="案件をさがす"></label><div class="chips" id="pk3-chips" role="group" aria-label="カテゴリ"></div></div>'+
  '<div class="wrap">'+
  '<section id="pk3-pick"></section>'+
+ '<div id="pk3-ln1"></div>'+
  '<div class="mine2" id="pk3-mine"></div>'+
  
  '<div class="tiles" id="pk3-tiles"></div>'+
@@ -466,6 +477,7 @@ var HTML='<div class="hero"><div class="ey">POIKATSU LIST</div><h1>ポイ活 <sp
  '<details class="notice"><summary>⚠️ はじめに読んでください（4つだけ）</summary><ul><li>金額は'+ASOF+'時点の目安です。今の金額は申込先で確認してください（期間限定の額は下がることがあります）</li><li>招待コード・紹介コードは、あとから入れられません</li><li>すでに持っている口座・カードの案件は対象外です</li><li>申し込みはご自身のスマホから。わからないときは公式LINEで相談できます</li></ul></details>'+
  
  '<section class="sec" id="pk3-new"></section>'+
+ '<div id="pk3-ln2"></div>'+
  '<div id="pk3-list" style="display:flex;flex-direction:column;gap:18px;scroll-margin-top:118px"></div>'+
  '<div class="card2"><h3>🎁 受け取れたら報告で100コイン</h3><p>入金の画面のスクショを公式LINEに送ってくれたら、1つの案件につき100コインをプレゼントします。案件ごとに報告すれば、そのたびにもらえます。</p>'+
  '<div class="msg" id="pk3-rep">報告です！\n案件：\n受け取った金額：\n一言：\n載せてOK（名前を出してOK・名前なしでOK・載せないで のどれか）</div>'+
@@ -503,6 +515,7 @@ function bind(root){
       if(FIL!=="all"&&!match(it)){FIL="all";Q="";qi.value="";render()}
       var c=document.getElementById("pk3-"+t.dataset.jump);if(c){c.scrollIntoView({behavior:"smooth",block:"center"});c.style.transition="box-shadow .3s";c.style.boxShadow="0 0 0 3px #FFC94D";setTimeout(function(){c.style.boxShadow=""},1600)}return}
     if((t=e.target.closest("[data-open]"))){var oid=t.dataset.open;OPEN[oid]=!OPEN[oid];var oc=document.getElementById("pk3-"+oid);if(oc)oc.outerHTML=cardFor(oid);return}
+    if(e.target.closest("[data-lineadd]")){try{localStorage.setItem("pk3-lineadd","1")}catch(_){}setTimeout(function(){var l1=document.getElementById("pk3-ln1");if(l1)l1.innerHTML=lineCard(false);renderNew()},800)}
     if((t=e.target.closest("[data-qa]"))){QA[t.dataset.qa]=t.dataset.v;saveQ();renderPick();return}
     if(e.target.closest("[data-qreset]")){QA={};QSKIP=[];QDO=false;saveQ();renderPick();document.getElementById("pk3-pick").scrollIntoView({behavior:"smooth",block:"start"});return}
     if((t=e.target.closest("[data-qnext]"))){QSKIP.push(t.dataset.qnext);QDO=false;saveQ();renderPick();return}
