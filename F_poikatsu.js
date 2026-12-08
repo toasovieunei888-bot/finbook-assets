@@ -23,15 +23,15 @@ var CB="https://cdn.prod.website-files.com/69bcd664c814f802dfc1f9bc/";
 var CH_KUMA=CB+"6a70266aa1ff6f59ec812945_3.png", CH_TORA=CB+"6a70266ae5f12c26d2a3d285_1.png";
 var EZ={1:"5分くらい",2:"10〜30分",3:"1時間くらい",4:"半日・外出あり"};
 var CATS=[
- {k:"monthly",t:"毎月もらえる",s:"一度始めると、毎月入ってくる案件",ic:"🗓"},
- {k:"quick",t:"入れて、すぐ戻す",s:"少し入金して1回売り買い→出金。入れたお金は戻ります",ic:"🔁"},
- {k:"reg",t:"登録・口座開設だけ",s:"アプリに登録するだけ。招待コードはあとから入れられません",ic:"📱"},
- {k:"bank",t:"銀行・証券",s:"口座を作る・100円買うだけ。モッピー（無料）から申し込みます",ic:"🏦",mp:1},
- {k:"card",t:"クレジットカード",s:"年会費0円のカードだけ。1か月に2枚まで。半年以内にローンを組む予定の人は飛ばす",ic:"💳",mp:1},
- {k:"trial",t:"無料お試し・登録",s:"登録するだけ。お試しは期限内に解約するまでが作業",ic:"🎬",mp:1},
- {k:"home",t:"家でできるモニター",s:"資料を取り寄せる・登録するだけ",ic:"🏠"},
- {k:"talk",t:"人と話すモニター",s:"面談・電話・調査。時間はかかるけど、1回の額が大きい",ic:"💬"},
- {k:"go",t:"見に行く・持ち家がある人",s:"住宅展示場の見学や、家・土地の査定",ic:"🚶"}
+ {k:"monthly",t:"毎月もらえる",s:"一度始めると、毎月入ってくる案件",ic:"🗓",c:"#2F7BD6",cs:"#E3EFFC"},
+ {k:"quick",t:"入れて、すぐ戻す",s:"少し入金して1回売り買い→出金。入れたお金は戻ります",ic:"🔁",c:"#7C5CE0",cs:"#EEE9FD"},
+ {k:"reg",t:"登録・口座開設だけ",ts:"登録するだけ",s:"アプリに登録するだけ。招待コードはあとから入れられません",ic:"📱",c:"#0EA5A0",cs:"#DDF5F3"},
+ {k:"bank",t:"銀行・証券",s:"口座を作る・100円買うだけ。モッピー（無料）から申し込みます",ic:"🏦",mp:1,c:"#3B6FE0",cs:"#E4ECFC"},
+ {k:"card",t:"クレジットカード",s:"年会費0円のカードだけ。1か月に2枚まで。半年以内にローンを組む予定の人は飛ばす",ic:"💳",mp:1,c:"#F06292",cs:"#FDE7EF"},
+ {k:"trial",t:"無料お試し・登録",s:"登録するだけ。お試しは期限内に解約するまでが作業",ic:"🎬",mp:1,c:"#F08A24",cs:"#FEEEDD"},
+ {k:"home",t:"家でできるモニター",ts:"家でできるモニター",s:"資料を取り寄せる・登録するだけ",ic:"🏠",c:"#2E9E5B",cs:"#E1F4E8"},
+ {k:"talk",t:"人と話すモニター",ts:"人と話すモニター",s:"面談・電話・調査。時間はかかるけど、1回の額が大きい",ic:"💬",c:"#D9822B",cs:"#FCEBDA"},
+ {k:"go",t:"見に行く・持ち家がある人",ts:"見に行く・持ち家",s:"住宅展示場の見学や、家・土地の査定",ic:"🚶",c:"#5B8DEF",cs:"#E6EEFD"}
 ];
 
 /* ===== 状態 ===== */
@@ -44,6 +44,8 @@ function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return
 function yen(n){return Number(n).toLocaleString("ja-JP")}
 function br(t){return esc(t).replace(/\n/g,"<br>")}
 function byId(id){for(var i=0;i<ITEMS.length;i++)if(ITEMS[i].id===id)return ITEMS[i];return null}
+function catOf(it){for(var i=0;i<CATS.length;i++)if(CATS[i].k===it.cat)return CATS[i];return CATS[0]}
+var OPEN={};
 function isLocked(it){return PLAN!==true&&!it.free}
 var BRAND={bank:1,card:1,reg:1,quick:1,trial:1};
 function hd(it){return it.cb?it.title:(BRAND[it.cat]&&!it.g&&!it.links?it.o:it.n)}
@@ -154,6 +156,38 @@ var CSS=[
 "#pk3m .no{display:block;width:100%;background:transparent;border:0;color:#56677A;font-size:12.5px;font-weight:700;padding:6px;cursor:pointer;font-family:inherit}",
 "#pk3m .x{position:absolute;right:12px;top:10px;width:30px;height:30px;border-radius:50%;border:0;background:rgba(255,255,255,.15);color:#fff;font-size:16px;cursor:pointer}",
 "@keyframes pk3f{from{opacity:0}}@keyframes pk3u{from{transform:translateY(40px);opacity:.4}}@keyframes pk3b{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}",
+"#pk3 .hero{padding:22px 18px 46px}#pk3 .hero h1{font-size:26px}",
+"#pk3 .stats{max-width:612px;margin:-34px 14px 0;position:relative;z-index:1;background:#fff;border-radius:18px;box-shadow:0 6px 18px rgba(30,90,170,.12);padding:4px;gap:0}",
+"#pk3 .stats .st{border:0;border-radius:0;padding:10px 4px}#pk3 .stats .st+.st{border-left:1px solid var(--line)}#pk3 .stats .st span{font-size:10.5px}",
+"#pk3 .how{display:flex;align-items:center;justify-content:space-between;gap:4px;background:#fff;border-radius:14px;padding:8px 10px;border:1px solid var(--line)}",
+"#pk3 .how div{flex:1;text-align:center;font-size:11.5px;font-weight:700;line-height:1.35}#pk3 .how b{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--bur);color:#fff;font:800 11px var(--fd);margin-right:3px}#pk3 .how i{font-style:normal;color:var(--ink2)}",
+"#pk3 .th{font:800 16px var(--fd);margin:2px 2px 8px}",
+"#pk3 .tg2{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}",
+"#pk3 .tile{display:flex;flex-direction:column;align-items:center;gap:2px;border:0;border-radius:16px;background:var(--cs);padding:12px 4px 10px;cursor:pointer;font-family:inherit;color:var(--ink);box-shadow:inset 0 -3px 0 rgba(0,0,0,.05)}",
+"#pk3 .tile .ti{width:40px;height:40px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:21px;box-shadow:0 2px 0 rgba(0,0,0,.06);margin-bottom:3px}",
+"#pk3 .tile b{font:800 11.5px/1.3 var(--fd);word-break:keep-all;color:var(--c);text-align:center;min-height:2.6em;display:flex;align-items:center}",
+"#pk3 .tile small{font-size:10.5px;font-weight:700;color:var(--ink2)}#pk3 .tile em{font-style:normal;font:800 11px var(--fd);color:#fff;background:var(--c);border-radius:99px;padding:1px 8px;margin-top:3px}",
+"#pk3 details.notice{padding:10px 14px}#pk3 details.notice summary{cursor:pointer;font:800 13px var(--fd);color:var(--goldd)}#pk3 details.notice ul{margin-top:8px}",
+"#pk3 .band{display:flex;align-items:center;gap:10px;background:var(--c);color:#fff;border-radius:18px;padding:12px 14px;box-shadow:0 4px 0 rgba(0,0,0,.08)}",
+"#pk3 .band .bi{color:var(--c);flex:0 0 auto;width:42px;height:42px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:22px}",
+"#pk3 .band div{flex:1;min-width:0}#pk3 .band h2{margin:0;font:800 17px/1.3 var(--fd);color:#fff}#pk3 .band p{margin:2px 0 0;font-size:11.5px;line-height:1.45;color:rgba(255,255,255,.92)}",
+"#pk3 .band .bc{flex:0 0 auto;text-align:center;background:rgba(255,255,255,.2);border-radius:12px;padding:4px 8px;font-size:11px;font-weight:700;line-height:1.25}#pk3 .band .bc b{font:800 18px var(--fd)}#pk3 .band .bc small{display:block;font-size:10px}",
+"#pk3 .pc{border:0;border-left:5px solid var(--c);border-radius:16px;padding:12px 12px 12px 12px;box-shadow:0 2px 10px rgba(30,90,170,.08)}",
+"#pk3 .pc .ph{align-items:center}#pk3 .pc .ic{flex:0 0 auto;width:40px;height:40px;border-radius:12px;background:var(--cs);display:grid;place-items:center;font-size:20px}",
+"#pk3 .pc .nm{flex:1;min-width:0}#pk3 .pc h4{font-size:15px}#pk3 .pc .of{font-size:11px}",
+"#pk3 .tl{display:flex;flex-wrap:wrap;gap:4px}#pk3 .tl:empty{display:none}#pk3 .tl em{font-style:normal;font-size:10px;font-weight:800;border-radius:5px;padding:0 6px;line-height:1.7;margin-bottom:2px}",
+"#pk3 .tl .mo{background:var(--bur);color:#fff}#pk3 .tl .hot{background:#FF5C8A;color:#fff}#pk3 .tl .nw{background:var(--goldd);color:#fff}#pk3 .tl .mp{background:#FFEADB;color:#B4470F}",
+"#pk3 .money{margin-top:10px;display:flex;align-items:baseline;justify-content:space-between;gap:8px;background:var(--cs);border-radius:12px;padding:8px 12px}",
+"#pk3 .money small{font-size:11px;font-weight:700;color:var(--ink2);flex:0 0 auto}#pk3 .money b{font:800 20px/1.25 var(--fd);color:var(--c);text-align:right}",
+"#pk3 .kc{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}#pk3 .kc span{font-size:11px;font-weight:700;background:#F2F5F9;border-radius:99px;padding:3px 9px;color:var(--ink)}",
+"#pk3 .kc .fr{background:var(--oks);color:var(--ok)}#pk3 .kc .py{background:#FDECEA;color:#A23A2E}",
+"#pk3 .btns{grid-template-columns:1fr 1fr;margin-top:10px}#pk3 .btns.one{grid-template-columns:1fr}",
+"#pk3 .b-more{background:#fff;border:1.5px solid var(--c);color:var(--c);font-size:13px}#pk3 .pc .b-go{background:var(--c)}",
+"#pk3 .more{margin-top:4px}#pk3 .sub2{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}",
+"#pk3 .pc .dk{position:absolute;right:10px;top:-8px;background:var(--ok);color:#fff;font-size:10.5px;font-weight:800;border-radius:99px;padding:1px 9px}",
+"#pk3 .pc.lk .lkbox{margin-top:10px;padding:9px 12px}#pk3 .lkbox i{margin-left:auto;font-style:normal;font-weight:800;color:var(--bur)}",
+"#pk3 .lkbox .lki{width:30px;height:30px;font-size:14px}",
+"#pk3 .sec{gap:12px}",
 "@media (prefers-reduced-motion:reduce){#pk3m,#pk3m .sh,#pk3m .top img{animation:none}}"
 ].join("\n");
 
@@ -174,15 +208,18 @@ function goBtn(it){
   if(it.links)return '<div class="links">'+it.links.map(function(l){return '<a href="'+esc(l[1])+'" target="_blank" rel="noopener">'+esc(l[0])+' ›</a>'}).join("")+'</div>';
   if(it.fx)return "";
   var cls=it.mp?"b-mp":(it.r==="line"||it.r==="kc")?"b-line":"b-go";
-  var lb=it.mp?"モッピーで申し込む":it.r==="kc"?"LINEで相談する":it.r==="line"?"LINEから申し込む":"申し込む";
+  var lb=it.mp?"モッピーで申込":it.r==="kc"?"LINEで相談":it.r==="line"?"LINEで申込":"申し込む";
   return '<a class="btn '+cls+'" href="'+esc(it.u)+'" target="_blank" rel="noopener">'+lb+'</a>';
 }
 function card(it){
-  var dn=!!D[it.id];
-  var head='<div class="ph"><div><h4>'+esc(hd(it))+'</h4><div class="of">'+esc(sub(it))+'</div></div><div class="amt"><small>もらえる額</small><b>'+esc(it.a)+'</b></div></div>';
-  if(isLocked(it)){
-    return '<article class="pc lk" id="pk3-'+it.id+'">'+tags(it)+head+
-      '<div class="lkbox" data-up="1" role="button" tabindex="0"><span class="lki">🔒</span><div><b>コンプリートで見られる案件です</b><span>やること・条件・申込先は、プランを上げると開きます</span></div></div></article>';
+  var dn=!!D[it.id],C=catOf(it),op=!!OPEN[it.id],lk=isLocked(it);
+  var st=' style="--c:'+C.c+';--cs:'+C.cs+'"';
+  var chips='<div class="kc"><span>⏱ '+esc(EZ[it.e]||"")+'</span>'+(it.m==="0円"?'<span class="fr">💰 お金いらない</span>':'<span class="py">💴 最初に '+esc(it.m)+'</span>')+'<span>📅 '+esc(it.w)+'</span></div>';
+  var head='<div class="ph"><span class="ic">'+C.ic+'</span><div class="nm"><div class="tl">'+(it.mo?'<em class="mo">毎月</em>':'')+(it.hot?'<em class="hot">'+esc(it.hot)+'</em>':'')+(newOf(it)?'<em class="nw">NEW</em>':'')+(it.mp?'<em class="mp">モッピー</em>':'')+'</div><h4>'+esc(hd(it))+'</h4><div class="of">'+esc(sub(it))+'</div></div></div>'+
+    '<div class="money"><small>もらえる額</small><b>'+esc(it.a)+'</b></div>';
+  if(lk){
+    return '<article class="pc lk" id="pk3-'+it.id+'"'+st+'>'+head+
+      '<div class="lkbox" data-up="1" role="button" tabindex="0"><span class="lki">🔒</span><div><b>コンプリートで見られます</b><span>やること・条件・申込先が開きます</span></div><i>›</i></div></article>';
   }
   var rows='<div><dt>やること</dt><dd>'+esc(it.d)+'</dd></div>'+
     '<div><dt>最初のお金</dt><dd>'+esc(it.m)+'</dd></div>'+
@@ -190,13 +227,13 @@ function card(it){
     '<div><dt>かかる時間</dt><dd>'+esc(EZ[it.e]||"")+'</dd></div>'+
     (it.c?'<div class="wn"><dt>条件・注意</dt><dd>'+esc(it.c)+'</dd></div>':"")+
     (it.who?'<div class="wh"><dt>対象</dt><dd>'+it.who.map(function(w){return "<span>"+esc(w)+"</span>"}).join("")+'</dd></div>':"");
-  var gd=it.g?'<details class="gd"><summary>くわしいやり方を見る（'+it.g.length+'ステップ）</summary><ol>'+it.g.map(function(x){return "<li>"+esc(x)+"</li>"}).join("")+'</ol></details>':"";
-  var go=goBtn(it),links=it.links?go:"";
-  if(it.links)go="";
-  return '<article class="pc'+(dn?" done":"")+'" id="pk3-'+it.id+'">'+tags(it)+head+'<dl class="rows">'+rows+'</dl>'+gd+(it.fx?fxFlow():"")+links+
-    '<div class="btns'+(go?"":" ng")+'"'+(go?"":' style="grid-template-columns:1fr auto"')+'>'+go+
-    '<button type="button" class="btn b-ok" data-done="'+it.id+'" aria-pressed="'+dn+'">'+(dn?"✓ できた":"できたら押す")+'</button>'+
-    '<button type="button" class="btn b-sh" data-share="'+it.id+'">シェア</button></div></article>';
+  var gd=it.g?'<details class="gd" open><summary>やり方（'+it.g.length+'ステップ）</summary><ol>'+it.g.map(function(x){return "<li>"+esc(x)+"</li>"}).join("")+'</ol></details>':"";
+  var go=goBtn(it);
+  var body=op?'<div class="more"><dl class="rows">'+rows+'</dl>'+gd+(it.fx?fxFlow():"")+(it.links?go:"")+
+    '<div class="sub2"><button type="button" class="btn b-ok" data-done="'+it.id+'" aria-pressed="'+dn+'">'+(dn?"✓ できた":"できたら押す")+'</button><button type="button" class="btn b-sh" data-share="'+it.id+'">友だちにシェア</button></div></div>':"";
+  var main=(it.links||it.fx)?"":go;
+  return '<article class="pc'+(dn?" done":"")+(op?" op":"")+'" id="pk3-'+it.id+'"'+st+'>'+(dn?'<span class="dk">✓ できた</span>':'')+head+chips+
+    '<div class="btns'+(main?"":" one")+'"><button type="button" class="btn b-more" data-open="'+it.id+'" aria-expanded="'+op+'">'+(op?"とじる ▲":"くわしく見る ▼")+'</button>'+main+'</div>'+body+'</article>';
 }
 function fxFlow(){
   return '<div class="fxf"><span class="fl"><b>1</b>フルネームを入れる</span><input class="fxname" type="text" autocomplete="name" placeholder="例：山田 花子（名字と名前）" value="'+esc(FXN)+'" aria-label="フルネーム">'+
@@ -274,14 +311,21 @@ function renderList(){
     var list=ITEMS.filter(function(it){return it.cat===k.k&&match(it)});
     if(!list.length)return;hit+=list.length;
     var tot=list.reduce(function(a,x){return a+(x.mo?0:x.v)},0);
-    h+='<section class="sec" id="pk3s-'+k.k+'"><div class="sec-h"><div><h2>'+k.ic+" "+esc(k.t)+'</h2><p>'+esc(k.s)+(tot?"（"+list.length+"件で 約"+yen(tot)+"円）":"")+'</p></div><span class="cnt">'+list.length+'件</span></div>';
+    h+='<section class="sec" id="pk3s-'+k.k+'" style="--c:'+k.c+';--cs:'+k.cs+'"><div class="band"><span class="bi">'+k.ic+'</span><div><h2>'+esc(k.t)+'</h2><p>'+esc(k.s)+'</p></div><span class="bc"><b>'+list.length+'</b>件'+(tot?'<small>約'+yen(Math.round(tot/1000)*1000)+'円</small>':'')+'</span></div>';
     if(k.mp&&PLAN!==false)h+='<a class="mpjoin" href="'+MOPPY_JOIN+'" target="_blank" rel="noopener"><div><b>最初にモッピーに無料登録（3分）</b><span>ここの案件は、モッピーから申し込みます</span></div><em>›</em></a>';
     h+=list.map(card).join("")+'</section>';
   });
   if(!hit)h='<div class="empty">「'+esc(Q)+'」に合う案件はありません。<br>ことばを変えて探してみてください</div>';
   document.getElementById("pk3-list").innerHTML=h;
 }
-function render(){renderChips();renderMine();renderNew();renderList();}
+function renderTiles(){
+  var el=document.getElementById("pk3-tiles");if(!el)return;
+  el.innerHTML='<h2 class="th">カテゴリから選ぶ</h2><div class="tg2">'+CATS.map(function(k){
+    var L=ITEMS.filter(function(x){return x.cat===k.k}),ok=L.filter(function(x){return !isLocked(x)}).length,mx=0;
+    L.forEach(function(x){if(x.v>mx)mx=x.v});
+    return '<button type="button" class="tile" data-f="'+k.k+'" style="--c:'+k.c+';--cs:'+k.cs+'"><span class="ti">'+k.ic+'</span><b>'+esc(k.ts||k.t)+'</b><small>'+L.length+'件'+(PLAN===false?(ok?' ・ '+ok+'件使える':' ・ 🔒'):'')+'</small><em>最大 '+yen(mx)+'円</em></button>'}).join("")+'</div>';
+}
+function render(){renderTiles();renderChips();renderMine();renderNew();renderList();}
 
 /* ===== アップグレード案内（¥888の人だけ） ===== */
 function openUp(){
@@ -320,12 +364,13 @@ function checkPlan(){
 
 /* ===== 組み込み ===== */
 var HTML='<div class="hero"><div class="ey">POIKATSU LIST</div><h1>ポイ活 <span>案件一覧</span></h1>'+
- '<p>もらえる額・やること・条件・受け取り時期を、1件ずつまとめました。気になるものから開いてください</p><span class="asof">'+ASOF+'時点の目安</span><img src="'+CH_TORA+'" alt="" onerror="this.remove()"></div>'+
+ '<p>スマホで登録したり、届いた物を送るだけでもらえる案件を、カテゴリごとにまとめました</p><span class="asof">'+ASOF+'時点の目安</span><img src="'+CH_TORA+'" alt="" onerror="this.remove()"></div>'+
+ '<div class="stats" id="pk3-stats"></div>'+
  '<div class="bar"><label class="srch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="pk3-q" type="search" placeholder="案件名・カード・銀行・モニターで探す" aria-label="案件をさがす"></label><div class="chips" id="pk3-chips" role="group" aria-label="カテゴリ"></div></div>'+
  '<div class="wrap">'+
- '<div class="about"><h2>このページについて</h2><p>スマホで登録したり、届いた物を送ったりするだけで、お金やポイントがもらえる案件の一覧です。カテゴリごとに分けて、条件までくわしく書いています。</p><ol class="how"><li><b>1</b>案件を開く</li><li><b>2</b>申し込む</li><li><b>3</b>「できた」を押す</li></ol></div>'+
- '<div class="stats" id="pk3-stats"></div>'+
- '<div class="notice"><h3>ご案内</h3><ul><li>金額は'+ASOF+'時点の目安です。今の金額は申込先で確認してください（期間限定の額は下がることがあります）</li><li>招待コード・紹介コードは、あとから入れられません</li><li>すでに持っている口座・カードの案件は対象外です</li><li>申し込みはご自身のスマホから。わからないときは公式LINEで相談できます</li></ul></div>'+
+ '<div class="how"><div><b>1</b>カテゴリを選ぶ</div><i>›</i><div><b>2</b>くわしく見る</div><i>›</i><div><b>3</b>申し込む</div></div>'+
+ '<div class="tiles" id="pk3-tiles"></div>'+
+ '<details class="notice"><summary>⚠️ はじめに読んでください（4つだけ）</summary><ul><li>金額は'+ASOF+'時点の目安です。今の金額は申込先で確認してください（期間限定の額は下がることがあります）</li><li>招待コード・紹介コードは、あとから入れられません</li><li>すでに持っている口座・カードの案件は対象外です</li><li>申し込みはご自身のスマホから。わからないときは公式LINEで相談できます</li></ul></details>'+
  '<div class="mine" id="pk3-mine"></div>'+
  '<section class="sec" id="pk3-new"></section>'+
  '<div id="pk3-list" style="display:flex;flex-direction:column;gap:18px;scroll-margin-top:118px"></div>'+
@@ -339,9 +384,9 @@ var HTML='<div class="hero"><div class="ey">POIKATSU LIST</div><h1>ポイ活 <sp
 function stats(){
   var t=totals();
   document.getElementById("pk3-stats").innerHTML=
-   '<div class="st"><b>'+t.n+'<small>件</small></b><span>掲載している<br>案件</span></div>'+
-   '<div class="st"><b>約'+Math.floor(t.one/10000)+'<small>万円</small></b><span>1回もらえる分を<br>全部やると（目安）</span></div>'+
-   '<div class="st"><b>1.5〜2<small>万円</small></b><span>毎月もらえる分<br>（目安）</span></div>';
+   '<div class="st"><b>'+t.n+'<small>件</small></b><span>のってる案件</span></div>'+
+   '<div class="st"><b>約'+Math.floor(t.one/10000)+'<small>万円</small></b><span>全部やると（目安）</span></div>'+
+   '<div class="st"><b>1.5〜2<small>万円</small></b><span>毎月もらえる（目安）</span></div>';
 }
 
 var toastT=null;
@@ -364,6 +409,7 @@ function bind(root){
       var it=byId(t.dataset.jump);if(it&&isLocked(it)){openUp();return}
       if(FIL!=="all"&&!match(it)){FIL="all";Q="";qi.value="";render()}
       var c=document.getElementById("pk3-"+t.dataset.jump);if(c){c.scrollIntoView({behavior:"smooth",block:"center"});c.style.transition="box-shadow .3s";c.style.boxShadow="0 0 0 3px #FFC94D";setTimeout(function(){c.style.boxShadow=""},1600)}return}
+    if((t=e.target.closest("[data-open]"))){var oid=t.dataset.open;OPEN[oid]=!OPEN[oid];var oc=document.getElementById("pk3-"+oid);if(oc)oc.outerHTML=cardFor(oid);return}
     if((t=e.target.closest("[data-done]"))){
       var id=t.dataset.done,x=byId(id);
       if(D[id])delete D[id];else{D[id]=1;toast((x.mo?"毎月 ＋"+yen(x.v)+"円":"＋"+yen(x.v)+"円")+" 受け取る予定に入りました")}
