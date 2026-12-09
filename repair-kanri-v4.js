@@ -842,12 +842,14 @@ function buyFields(it) {
     + '<div class="rk-two"><label class="rk-f"><span>仕入れた人</span><select data-field="仕入れ担当">' + opts([''].concat(S.masters.仕入れる人 || []), it.仕入れ担当) + '</select></label>'
     + '<label class="rk-f"><span>だれのお金？</span><select data-field="資金">' + opts([''].concat(FUNDERS), it.資金) + '</select></label></div></div>';
 }
+/* 確認・販売中・戻ってきた商品も、写真を差し替えられる（売れた商品は はち だけ） */
+function photoEditable(it) { return it.ステータス !== '売却済' || !!S.boss; }
 function photoCard(it, def, noCmp) {
   var sl = slotsOf(it), nb = filledCount(it.写真前, sl), na = filledCount(it.写真後, sl);
   var g = (S.phFor === it.ID && S.phTab) ? S.phTab : (def || (na ? 'A' : 'B'));
   return '<div class="rk-card"><div class="rk-chips"><button class="rk-chip' + (g === 'B' ? ' on' : '') + '" data-act="phTab" data-v="B">直す前（' + nb + '枚）</button>'
     + '<button class="rk-chip' + (g === 'A' ? ' on' : '') + '" data-act="phTab" data-v="A">直したあと（' + na + '枚）</button></div>'
-    + slotGrid(it, g, true) + '<small style="color:var(--sub)">写真を押すと大きく見られます</small>'
+    + slotGrid(it, g, !photoEditable(it)) + '<small style="color:var(--sub)">' + (photoEditable(it) ? '写真を押すと、大きく見る・撮り直す・選ぶ・入れ替える・消すができます' : '写真を押すと大きく見られます') + '</small>'
     + (nb && na && !noCmp ? '<button class="rk-btn o w" data-act="openCompare">ビフォーアフターを並べて見る</button>' : '') + '</div>';
 }
 function slotGrid(it, g, ro) {
@@ -1301,6 +1303,7 @@ function ovSlotMenu(o) {
     if (o.g === 'A' && navigator.mediaDevices && photo(it.写真前, o.s)) h += '<button class="rk-btn o w" data-act="slotShoot" data-g="A" data-s="' + esc(o.s) + '">' + ico('cam', 16) + '直す前の写真に重ねて撮る</button>';
     return sheetWrap(h);
   }
+  h += '<button class="rk-btn o w" data-act="slotBig">' + ico('img', 16) + '大きく見る</button>';
   h += '<div class="rk-two"><button class="rk-btn p big w" data-act="slotCam">' + ico('cam', 18) + '撮り直す</button>'
     + '<button class="rk-btn p big w" data-act="slotAlbum">' + ico('img', 18) + '写真を選ぶ</button></div>';
   if (o.g === 'A' && navigator.mediaDevices && photo(it.写真前, o.s)) h += '<button class="rk-btn o w" data-act="slotShoot" data-g="A" data-s="' + esc(o.s) + '">' + ico('cam', 16) + '直す前の写真に重ねて撮る</button>';
@@ -1932,6 +1935,7 @@ var H = {
     /* 写真を選ぶ窓は、押したその場で開く（先に画面を戻すと、スマホでは選ぶ窓が開かなくなる）。窓は写真を選んだあとに閉じる */
     pickOne(g, s);
   },
+  slotBig: function () { var o = S.ov, p = photo(o.g === 'B' ? S.cur.写真前 : S.cur.写真後, o.s); if (p) { S.ov = { type: 'viewPhoto', id: p.id }; renderOv(); } },
   slotCam: function () { var o = S.ov; pickCam(o.g, o.s); },
   slotAlbum: function () { var o = S.ov; pickOne(o.g, o.s); },
   slotSwap: function () { S.ov.swap = !S.ov.swap; renderOv(); },
