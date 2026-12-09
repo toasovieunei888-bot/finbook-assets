@@ -456,7 +456,7 @@ function checkPlan(){
       var act=(m.planConnections||[]).filter(function(p){return !p.status||/ACTIVE|TRIAL/i.test(p.status)||p.active===true});
       var s=JSON.stringify(act);
       var amt=act.some(function(p){var a=p.payment&&Number(p.payment.amount);return a>=2999});
-      PLAN=/92a40drq|dz6o0vm7/.test(s)||amt;
+      PLAN=/92a40drq|dz6o0vm7|pln_--8o3v0sfm|pln_--y200g9e|pln_--hw6y0c9e/.test(s)||amt;
       render();
     }).catch(function(){PLAN=false;render()});
   })();
