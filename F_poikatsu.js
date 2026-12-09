@@ -70,143 +70,143 @@ var CSS=[
 "#pk3{--bg:#F2F8FE;--card:#fff;--ink:#1B2733;--ink2:#56677A;--line:#D6E6F5;--bur:#2F7BD6;--burd:#1D5BAF;--gold:#FFC94D;--goldd:#D98A00;--cream:#FFE58A;--creams:#E8F2FD;--ok:#2E7D4F;--oks:#E3F2E8;--line-g:#06C755;--fd:'M PLUS Rounded 1c','Noto Sans JP',sans-serif;",
 "background:var(--bg);color:var(--ink);font-family:'Noto Sans JP',sans-serif;font-size:14px;line-height:1.6;margin:0;padding:0 0 40px;-webkit-font-smoothing:antialiased}",
 "#pk3 *{box-sizing:border-box}#pk3 a{color:inherit}",
-"#pk3 .hero{position:relative;overflow:hidden;background:radial-gradient(120% 90% at 100% 0%,#7CC0FA 0%,var(--bur) 50%,var(--burd) 100%);color:#fff;padding:26px 18px 22px}",
-"#pk3 .hero:after{content:'';position:absolute;right:-40px;top:-40px;width:180px;height:180px;border-radius:50%;border:1px solid rgba(255,255,255,.3)}",
-"#pk3 .ey{font:700 10.5px var(--fd);letter-spacing:.22em;color:var(--gold)}",
-"#pk3 .hero h1{font:800 25px/1.3 var(--fd);margin:6px 0 6px;letter-spacing:.02em}#pk3 .hero h1 span{color:var(--cream)}",
-"#pk3 .hero p{margin:0;font-size:12.5px;color:rgba(255,255,255,.82);max-width:30em}",
-"#pk3 .hero .asof{display:inline-block;margin-top:10px;font-size:11px;font-weight:700;border:1px solid rgba(255,229,138,.8);color:var(--cream);border-radius:99px;padding:2px 10px}",
-"#pk3 .hero img{position:absolute;right:8px;bottom:-6px;width:84px;height:auto;opacity:.95}",
-"#pk3 .bar{max-width:640px;margin:0 auto;position:sticky;top:0;z-index:5;background:rgba(242,248,254,.96);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);padding:10px 14px 8px;border-bottom:1px solid var(--line)}",
-"#pk3 .srch{display:flex;align-items:center;gap:8px;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:8px 12px}",
-"#pk3 .srch svg{width:17px;height:17px;flex:0 0 auto;color:var(--ink2)}#pk3 .srch input{border:0;outline:0;flex:1;min-width:0;font:500 16px 'Noto Sans JP',sans-serif;background:transparent;color:var(--ink);padding:0}",
-"#pk3 .chips{display:flex;gap:6px;overflow-x:auto;margin:8px -14px 0;padding:0 14px 2px;scrollbar-width:none}#pk3 .chips::-webkit-scrollbar{display:none}",
-"#pk3 .chip{flex:0 0 auto;border:1.5px solid var(--line);background:#fff;color:var(--ink);border-radius:99px;padding:6px 12px;font:700 12.5px var(--fd);cursor:pointer;white-space:nowrap}",
-"#pk3 .chip i{font-style:normal;color:var(--ink2);font-weight:700;margin-left:3px}",
-"#pk3 .chip[aria-pressed=true]{background:var(--bur);border-color:var(--bur);color:#fff}#pk3 .chip[aria-pressed=true] i{color:var(--cream)}",
-"#pk3 .chip.new{border-color:#CFE2F8;color:var(--bur)}#pk3 .chip.new[aria-pressed=true]{background:var(--goldd);border-color:var(--goldd);color:#fff}",
-"#pk3 .wrap{max-width:640px;margin:0 auto;padding:14px 14px 0;display:flex;flex-direction:column;gap:14px}",
-"#pk3 .about{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px}",
-"#pk3 .about h2,#pk3 .sec-h h2{font:800 16px var(--fd);margin:0;color:var(--ink)}",
-"#pk3 .about p{margin:6px 0 10px;font-size:13px;color:var(--ink2)}",
-"#pk3 .how{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:0;padding:0;list-style:none}",
-"#pk3 .how li{background:var(--creams);border-radius:10px;padding:8px 6px;text-align:center;font-size:11.5px;font-weight:700;line-height:1.4}",
-"#pk3 .how b{display:block;font:800 15px var(--fd);color:var(--bur)}",
-"#pk3 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}",
-"#pk3 .st{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 6px 10px;text-align:center}",
-"#pk3 .st b{display:block;font:800 19px/1.2 var(--fd);color:var(--bur);font-variant-numeric:tabular-nums}#pk3 .st b small{font-size:11px;margin-left:1px}",
-"#pk3 .st span{display:block;font-size:10.5px;font-weight:700;color:var(--ink2);margin-top:3px;line-height:1.35}",
-"#pk3 .notice{border:1px solid var(--line);background:#fff;border-radius:16px;padding:12px 14px}",
-"#pk3 .notice h3{margin:0 0 6px;font:800 13.5px var(--fd);color:var(--goldd)}#pk3 .notice ul{margin:0;padding-left:1.1em;font-size:12.5px;color:var(--ink)}#pk3 .notice li{margin:2px 0}",
-"#pk3 .mine{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px 14px;display:flex;align-items:center;gap:12px}",
-"#pk3 .mine .rg{flex:0 0 auto;width:54px;height:54px;border-radius:50%;display:grid;place-items:center;font:800 13px var(--fd);color:var(--bur)}",
-"#pk3 .mine b{display:block;font:800 14px var(--fd)}#pk3 .mine span{font-size:12px;color:var(--ink2)}",
-"#pk3 .sec{display:flex;flex-direction:column;gap:10px;scroll-margin-top:118px}#pk3-new:empty{display:none}",
+"#pk3 .k3hero{position:relative;overflow:hidden;background:radial-gradient(120% 90% at 100% 0%,#7CC0FA 0%,var(--bur) 50%,var(--burd) 100%);color:#fff;padding:26px 18px 22px}",
+"#pk3 .k3hero:after{content:'';position:absolute;right:-40px;top:-40px;width:180px;height:180px;border-radius:50%;border:1px solid rgba(255,255,255,.3)}",
+"#pk3 .k3ey{font:700 10.5px var(--fd);letter-spacing:.22em;color:var(--gold)}",
+"#pk3 .k3hero h1{font:800 25px/1.3 var(--fd);margin:6px 0 6px;letter-spacing:.02em}#pk3 .k3hero h1 span{color:var(--cream)}",
+"#pk3 .k3hero p{margin:0;font-size:12.5px;color:rgba(255,255,255,.82);max-width:30em}",
+"#pk3 .k3hero .asof{display:inline-block;margin-top:10px;font-size:11px;font-weight:700;border:1px solid rgba(255,229,138,.8);color:var(--cream);border-radius:99px;padding:2px 10px}",
+"#pk3 .k3hero img{position:absolute;right:8px;bottom:-6px;width:84px;height:auto;opacity:.95}",
+"#pk3 .k3bar{max-width:640px;margin:0 auto;position:sticky;top:0;z-index:5;background:rgba(242,248,254,.96);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);padding:10px 14px 8px;border-bottom:1px solid var(--line)}",
+"#pk3 .k3srch{display:flex;align-items:center;gap:8px;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:8px 12px}",
+"#pk3 .k3srch svg{width:17px;height:17px;flex:0 0 auto;color:var(--ink2)}#pk3 .k3srch input{border:0;outline:0;flex:1;min-width:0;font:500 16px 'Noto Sans JP',sans-serif;background:transparent;color:var(--ink);padding:0}",
+"#pk3 .k3chips{display:flex;gap:6px;overflow-x:auto;margin:8px -14px 0;padding:0 14px 2px;scrollbar-width:none}#pk3 .k3chips::-webkit-scrollbar{display:none}",
+"#pk3 .k3chip{flex:0 0 auto;border:1.5px solid var(--line);background:#fff;color:var(--ink);border-radius:99px;padding:6px 12px;font:700 12.5px var(--fd);cursor:pointer;white-space:nowrap}",
+"#pk3 .k3chip i{font-style:normal;color:var(--ink2);font-weight:700;margin-left:3px}",
+"#pk3 .k3chip[aria-pressed=true]{background:var(--bur);border-color:var(--bur);color:#fff}#pk3 .k3chip[aria-pressed=true] i{color:var(--cream)}",
+"#pk3 .k3chip.k3new{border-color:#CFE2F8;color:var(--bur)}#pk3 .k3chip.k3new[aria-pressed=true]{background:var(--goldd);border-color:var(--goldd);color:#fff}",
+"#pk3 .k3wrap{max-width:640px;margin:0 auto;padding:14px 14px 0;display:flex;flex-direction:column;gap:14px}",
+"#pk3 .k3about{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px}",
+"#pk3 .k3about h2,#pk3 .sec-h h2{font:800 16px var(--fd);margin:0;color:var(--ink)}",
+"#pk3 .k3about p{margin:6px 0 10px;font-size:13px;color:var(--ink2)}",
+"#pk3 .k3how{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:0;padding:0;list-style:none}",
+"#pk3 .k3how li{background:var(--creams);border-radius:10px;padding:8px 6px;text-align:center;font-size:11.5px;font-weight:700;line-height:1.4}",
+"#pk3 .k3how b{display:block;font:800 15px var(--fd);color:var(--bur)}",
+"#pk3 .k3stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}",
+"#pk3 .k3st{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 6px 10px;text-align:center}",
+"#pk3 .k3st b{display:block;font:800 19px/1.2 var(--fd);color:var(--bur);font-variant-numeric:tabular-nums}#pk3 .k3st b small{font-size:11px;margin-left:1px}",
+"#pk3 .k3st span{display:block;font-size:10.5px;font-weight:700;color:var(--ink2);margin-top:3px;line-height:1.35}",
+"#pk3 .k3notice{border:1px solid var(--line);background:#fff;border-radius:16px;padding:12px 14px}",
+"#pk3 .k3notice h3{margin:0 0 6px;font:800 13.5px var(--fd);color:var(--goldd)}#pk3 .k3notice ul{margin:0;padding-left:1.1em;font-size:12.5px;color:var(--ink)}#pk3 .k3notice li{margin:2px 0}",
+"#pk3 .k3mine{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px 14px;display:flex;align-items:center;gap:12px}",
+"#pk3 .k3mine .rg{flex:0 0 auto;width:54px;height:54px;border-radius:50%;display:grid;place-items:center;font:800 13px var(--fd);color:var(--bur)}",
+"#pk3 .k3mine b{display:block;font:800 14px var(--fd)}#pk3 .k3mine span{font-size:12px;color:var(--ink2)}",
+"#pk3 .k3sec{display:flex;flex-direction:column;gap:10px;scroll-margin-top:118px}#pk3-new:empty{display:none}",
 "#pk3 .sec-h{display:flex;align-items:flex-start;gap:10px;padding:4px 2px 0}",
 "#pk3 .sec-h:before{content:'';flex:0 0 auto;width:5px;align-self:stretch;border-radius:3px;background:var(--gold)}",
 "#pk3 .sec-h div{flex:1;min-width:0}#pk3 .sec-h p{margin:2px 0 0;font-size:12px;color:var(--ink2);line-height:1.5}",
-"#pk3 .sec-h .cnt{flex:0 0 auto;font:800 11.5px var(--fd);color:var(--bur);background:var(--creams);border-radius:99px;padding:3px 10px;margin-top:1px}",
+"#pk3 .sec-h .k3cnt{flex:0 0 auto;font:800 11.5px var(--fd);color:var(--bur);background:var(--creams);border-radius:99px;padding:3px 10px;margin-top:1px}",
 "#pk3 .mpjoin{display:flex;align-items:center;gap:10px;text-decoration:none;background:#FFF1E6;border:1.5px dashed #E0824A;border-radius:14px;padding:10px 12px}",
 "#pk3 .mpjoin b{display:block;font:800 13.5px var(--fd);color:#B4470F}#pk3 .mpjoin span{font-size:11.5px;color:var(--ink2)}#pk3 .mpjoin em{margin-left:auto;font-style:normal;font-weight:800;color:#B4470F}",
 "#pk3 .pc{position:relative;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 14px 12px;box-shadow:0 1px 0 rgba(30,90,170,.06)}",
 "#pk3 .pc.done{border-color:#B9DCC6;background:linear-gradient(180deg,#F6FBF8,#fff 60%)}",
-"#pk3 .tags{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px}",
-"#pk3 .tg{font-size:10.5px;font-weight:700;border-radius:6px;padding:2px 7px;background:#EEF4FA;color:var(--ink2);line-height:1.5}",
-"#pk3 .tg.mo{background:var(--bur);color:#fff}#pk3 .tg.one{background:var(--creams);color:var(--goldd)}",
-"#pk3 .tg.free{background:var(--oks);color:var(--ok)}#pk3 .tg.pay{background:#FDECEA;color:#A23A2E}",
-"#pk3 .tg.mp{background:#FFEADB;color:#B4470F}#pk3 .tg.hot{background:#FF8A00;color:#fff}#pk3 .tg.nw{background:var(--goldd);color:#fff}",
-"#pk3 .ph{display:flex;align-items:flex-start;gap:10px}#pk3 .ph div{flex:1;min-width:0}",
-"#pk3 .pc h4{margin:0;font:800 15.5px/1.4 var(--fd)}#pk3 .pc .of{font-size:11.5px;color:var(--ink2);margin-top:1px}",
-"#pk3 .amt{flex:0 0 auto;text-align:right;max-width:46%}#pk3 .amt small{display:block;font-size:10px;font-weight:700;color:var(--ink2)}",
-"#pk3 .amt b{display:block;font:800 17px/1.25 var(--fd);color:var(--bur)}",
-"#pk3 .rows{margin:10px 0 0;border-top:1px solid var(--line)}",
-"#pk3 .rows>div{display:grid;grid-template-columns:6.6em 1fr;gap:8px;padding:7px 0;border-bottom:1px dashed var(--line);font-size:12.5px}",
-"#pk3 .rows dt{font-weight:700;color:var(--ink2);font-size:11.5px}#pk3 .rows dd{margin:0}",
-"#pk3 .rows .wn dd{color:#C0561B}#pk3 .rows .wh dd{display:flex;flex-wrap:wrap;gap:4px}",
-"#pk3 .rows .wh dd span{font-size:11px;font-weight:700;background:#EEF4FA;border-radius:99px;padding:1px 8px}",
-"#pk3 details.gd{margin-top:8px;background:var(--creams);border-radius:12px;padding:8px 12px}",
-"#pk3 details.gd summary{cursor:pointer;font:800 12.5px var(--fd);color:var(--bur)}#pk3 details.gd ol{margin:8px 0 2px;padding-left:1.3em;font-size:12.5px}#pk3 details.gd li{margin:3px 0}",
-"#pk3 .links{display:flex;flex-direction:column;gap:6px;margin-top:10px}#pk3 .links a{display:block;text-decoration:none;font-size:12.5px;font-weight:700;border:1.5px solid #E0824A;color:#B4470F;border-radius:10px;padding:8px 10px}",
+"#pk3 .k3tags{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px}",
+"#pk3 .k3tg{font-size:10.5px;font-weight:700;border-radius:6px;padding:2px 7px;background:#EEF4FA;color:var(--ink2);line-height:1.5}",
+"#pk3 .k3tg.k3mo{background:var(--bur);color:#fff}#pk3 .k3tg.k3one{background:var(--creams);color:var(--goldd)}",
+"#pk3 .k3tg.k3free{background:var(--oks);color:var(--ok)}#pk3 .k3tg.k3pay{background:#FDECEA;color:#A23A2E}",
+"#pk3 .k3tg.k3mp{background:#FFEADB;color:#B4470F}#pk3 .k3tg.k3hot{background:#FF8A00;color:#fff}#pk3 .k3tg.k3nw{background:var(--goldd);color:#fff}",
+"#pk3 .k3ph{display:flex;align-items:flex-start;gap:10px}#pk3 .k3ph div{flex:1;min-width:0}",
+"#pk3 .pc h4{margin:0;font:800 15.5px/1.4 var(--fd)}#pk3 .pc .k3of{font-size:11.5px;color:var(--ink2);margin-top:1px}",
+"#pk3 .k3amt{flex:0 0 auto;text-align:right;max-width:46%}#pk3 .k3amt small{display:block;font-size:10px;font-weight:700;color:var(--ink2)}",
+"#pk3 .k3amt b{display:block;font:800 17px/1.25 var(--fd);color:var(--bur)}",
+"#pk3 .k3rows{margin:10px 0 0;border-top:1px solid var(--line)}",
+"#pk3 .k3rows>div{display:grid;grid-template-columns:6.6em 1fr;gap:8px;padding:7px 0;border-bottom:1px dashed var(--line);font-size:12.5px}",
+"#pk3 .k3rows dt{font-weight:700;color:var(--ink2);font-size:11.5px}#pk3 .k3rows dd{margin:0}",
+"#pk3 .k3rows .wn dd{color:#C0561B}#pk3 .k3rows .wh dd{display:flex;flex-wrap:wrap;gap:4px}",
+"#pk3 .k3rows .wh dd span{font-size:11px;font-weight:700;background:#EEF4FA;border-radius:99px;padding:1px 8px}",
+"#pk3 details.k3gd{margin-top:8px;background:var(--creams);border-radius:12px;padding:8px 12px}",
+"#pk3 details.k3gd summary{cursor:pointer;font:800 12.5px var(--fd);color:var(--bur)}#pk3 details.k3gd ol{margin:8px 0 2px;padding-left:1.3em;font-size:12.5px}#pk3 details.k3gd li{margin:3px 0}",
+"#pk3 .k3links{display:flex;flex-direction:column;gap:6px;margin-top:10px}#pk3 .k3links a{display:block;text-decoration:none;font-size:12.5px;font-weight:700;border:1.5px solid #E0824A;color:#B4470F;border-radius:10px;padding:8px 10px}",
 "#pk3 .btns{display:grid;grid-template-columns:1fr auto auto;gap:6px;margin-top:10px}",
-"#pk3 .btn{display:flex;align-items:center;justify-content:center;gap:4px;text-decoration:none;border:0;border-radius:12px;padding:11px 12px;font:800 13.5px var(--fd);cursor:pointer;text-align:center;line-height:1.3}",
+"#pk3 .k3btn{display:flex;align-items:center;justify-content:center;gap:4px;text-decoration:none;border:0;border-radius:12px;padding:11px 12px;font:800 13.5px var(--fd);cursor:pointer;text-align:center;line-height:1.3}",
 "#pk3 .b-go{background:var(--bur);color:#fff}#pk3 .b-mp{background:#D9541A;color:#fff}#pk3 .b-line{background:var(--line-g);color:#fff}",
 "#pk3 .b-ok{background:#fff;border:1.5px solid var(--line);color:var(--ink);font-size:12px;padding:10px}",
 "#pk3 .b-ok[aria-pressed=true]{background:var(--ok);border-color:var(--ok);color:#fff}",
 "#pk3 .b-sh{background:#fff;border:1.5px solid var(--line);color:var(--ink);font-size:12px;padding:10px}",
-"#pk3 .pc.lk .lkbox{margin-top:10px;border-radius:12px;background:repeating-linear-gradient(135deg,#F0F6FD,#F0F6FD 8px,#E5EFFA 8px,#E5EFFA 16px);padding:12px;display:flex;align-items:center;gap:10px;cursor:pointer;border:1.5px dashed var(--gold)}",
+"#pk3 .pc.k3lk .lkbox{margin-top:10px;border-radius:12px;background:repeating-linear-gradient(135deg,#F0F6FD,#F0F6FD 8px,#E5EFFA 8px,#E5EFFA 16px);padding:12px;display:flex;align-items:center;gap:10px;cursor:pointer;border:1.5px dashed var(--gold)}",
 "#pk3 .lkbox .lki{flex:0 0 auto;width:34px;height:34px;border-radius:50%;background:var(--bur);color:var(--cream);display:grid;place-items:center;font-size:16px}",
 "#pk3 .lkbox b{display:block;font:800 13px var(--fd);color:var(--bur)}#pk3 .lkbox span{font-size:11.5px;color:var(--ink2)}",
 "#pk3 .newr{display:flex;gap:10px;overflow-x:auto;margin:0 -14px;padding:2px 14px 4px;scroll-snap-type:x mandatory;scrollbar-width:none}#pk3 .newr::-webkit-scrollbar{display:none}",
 "#pk3 .nc{flex:0 0 78%;max-width:300px;scroll-snap-align:start;background:linear-gradient(160deg,var(--bur),var(--burd));color:#fff;border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;cursor:pointer;border:0;text-align:left;font-family:inherit}",
-"#pk3 .nc .nt{display:flex;gap:5px;align-items:center;font-size:10.5px;font-weight:800;color:var(--cream)}",
-"#pk3 .nc .nt i{font-style:normal;background:var(--gold);color:var(--burd);border-radius:5px;padding:1px 6px}",
-"#pk3 .nc b{font:800 14px/1.4 var(--fd)}#pk3 .nc .na{font:800 18px var(--fd);color:var(--cream)}#pk3 .nc small{font-size:11px;color:rgba(255,255,255,.75)}",
+"#pk3 .nc .k3nt{display:flex;gap:5px;align-items:center;font-size:10.5px;font-weight:800;color:var(--cream)}",
+"#pk3 .nc .k3nt i{font-style:normal;background:var(--gold);color:var(--burd);border-radius:5px;padding:1px 6px}",
+"#pk3 .nc b{font:800 14px/1.4 var(--fd)}#pk3 .nc .k3na{font:800 18px var(--fd);color:var(--cream)}#pk3 .nc small{font-size:11px;color:rgba(255,255,255,.75)}",
 "#pk3 .shareall{display:grid;grid-template-columns:1fr 1fr;gap:8px}",
 "#pk3 .card2{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}",
 "#pk3 .card2 h3{margin:0;font:800 15px var(--fd)}#pk3 .card2 p{margin:0;font-size:12.5px;color:var(--ink2)}",
-"#pk3 .msg{white-space:pre-wrap;background:var(--creams);border-radius:10px;padding:10px 12px;font-size:12.5px;user-select:all;-webkit-user-select:all}",
+"#pk3 .k3msg{white-space:pre-wrap;background:var(--creams);border-radius:10px;padding:10px 12px;font-size:12.5px;user-select:all;-webkit-user-select:all}",
 "#pk3 .okm{font-size:12px;font-weight:700;color:var(--ok);min-height:1em}",
-"#pk3 .empty{text-align:center;color:var(--ink2);font-size:13px;padding:28px 0}",
+"#pk3 .k3empty{text-align:center;color:var(--ink2);font-size:13px;padding:28px 0}",
 "#pk3 .fxf{display:flex;flex-direction:column;gap:6px;margin-top:10px;background:#F3FBF6;border:1px solid #CDE9D7;border-radius:12px;padding:10px 12px}",
-"#pk3 .fxf .fl{font:800 12.5px var(--fd)}#pk3 .fxf .fl b{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--ok);color:#fff;font-size:11px;margin-right:5px}",
+"#pk3 .fxf .k3fl{font:800 12.5px var(--fd)}#pk3 .fxf .k3fl b{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--ok);color:#fff;font-size:11px;margin-right:5px}",
 "#pk3 .fxf input{font:500 16px 'Noto Sans JP',sans-serif;border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;width:100%;background:#fff}",
-"#pk3 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:9999;background:var(--ink);color:#fff;font-size:13px;font-weight:700;border-radius:99px;padding:10px 16px;box-shadow:0 6px 20px rgba(0,0,0,.2);max-width:90vw;text-align:center}",
+"#pk3 .k3toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:9999;background:var(--ink);color:#fff;font-size:13px;font-weight:700;border-radius:99px;padding:10px 16px;box-shadow:0 6px 20px rgba(0,0,0,.2);max-width:90vw;text-align:center}",
 "#pk3m{position:fixed;inset:0;z-index:10000;background:rgba(20,40,70,.5);display:flex;align-items:flex-end;justify-content:center;font-family:'Noto Sans JP',sans-serif;animation:pk3f .2s ease}",
-"#pk3m .sh{position:relative;width:100%;max-width:440px;background:#F2F8FE;border-radius:24px 24px 0 0;padding:0 0 18px;overflow:hidden;animation:pk3u .28s cubic-bezier(.2,.8,.2,1);max-height:92vh;overflow-y:auto}",
-"#pk3m .top{background:radial-gradient(120% 100% at 50% 0%,#6BB4F5,#1D5BAF);color:#fff;text-align:center;padding:22px 18px 16px;position:relative}",
-"#pk3m .top img{width:84px;height:auto;display:block;margin:0 auto 4px;animation:pk3b 2.4s ease-in-out infinite}",
-"#pk3m .ey{font:700 10.5px 'M PLUS Rounded 1c',sans-serif;letter-spacing:.2em;color:#FFC94D}",
-"#pk3m h3{margin:4px 0 4px;font:800 19px/1.4 'M PLUS Rounded 1c',sans-serif}#pk3m .top p{margin:0;font-size:12.5px;color:rgba(255,255,255,.85)}",
-"#pk3m .big{margin:12px auto 0;display:inline-block;background:rgba(255,255,255,.08);border:1px solid rgba(255,229,138,.8);border-radius:14px;padding:8px 16px}",
-"#pk3m .big small{display:block;font-size:11px;color:#FFE58A}#pk3m .big b{font:800 26px 'M PLUS Rounded 1c',sans-serif;color:#fff}#pk3m .big b span{font-size:13px}",
-"#pk3m .bd{padding:14px 18px 0;display:flex;flex-direction:column;gap:10px;color:#1B2733}",
+"#pk3m .k3sh{position:relative;width:100%;max-width:440px;background:#F2F8FE;border-radius:24px 24px 0 0;padding:0 0 18px;overflow:hidden;animation:pk3u .28s cubic-bezier(.2,.8,.2,1);max-height:92vh;overflow-y:auto}",
+"#pk3m .k3top{background:radial-gradient(120% 100% at 50% 0%,#6BB4F5,#1D5BAF);color:#fff;text-align:center;padding:22px 18px 16px;position:relative}",
+"#pk3m .k3top img{width:84px;height:auto;display:block;margin:0 auto 4px;animation:pk3b 2.4s ease-in-out infinite}",
+"#pk3m .k3ey{font:700 10.5px 'M PLUS Rounded 1c',sans-serif;letter-spacing:.2em;color:#FFC94D}",
+"#pk3m h3{margin:4px 0 4px;font:800 19px/1.4 'M PLUS Rounded 1c',sans-serif}#pk3m .k3top p{margin:0;font-size:12.5px;color:rgba(255,255,255,.85)}",
+"#pk3m .k3big{margin:12px auto 0;display:inline-block;background:rgba(255,255,255,.08);border:1px solid rgba(255,229,138,.8);border-radius:14px;padding:8px 16px}",
+"#pk3m .k3big small{display:block;font-size:11px;color:#FFE58A}#pk3m .k3big b{font:800 26px 'M PLUS Rounded 1c',sans-serif;color:#fff}#pk3m .k3big b span{font-size:13px}",
+"#pk3m .k3bd{padding:14px 18px 0;display:flex;flex-direction:column;gap:10px;color:#1B2733}",
 "#pk3m ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}",
 "#pk3m li{display:flex;gap:8px;align-items:flex-start;background:#fff;border:1px solid #D6E6F5;border-radius:12px;padding:9px 12px;font-size:13px;font-weight:700}",
 "#pk3m li i{font-style:normal;flex:0 0 auto}",
 "#pk3m .cmp{display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:12px}#pk3m .cmp div{border-radius:12px;padding:8px 10px;text-align:center;background:#fff;border:1px solid #D6E6F5}",
-"#pk3m .cmp div.c{border:2px solid #FFC94D;background:#FFFCEB}#pk3m .cmp b{display:block;font:800 15px 'M PLUS Rounded 1c',sans-serif;color:#2F7BD6}",
-"#pk3m .nt{font-size:11px;color:#56677A;margin:0;text-align:center}",
-"#pk3m .go{display:block;text-align:center;text-decoration:none;background:linear-gradient(180deg,#4A93E6,#2F7BD6);color:#fff;border-radius:14px;padding:14px;font:800 15px 'M PLUS Rounded 1c',sans-serif;box-shadow:0 4px 0 #1D5BAF}",
-"#pk3m .no{display:block;width:100%;background:transparent;border:0;color:#56677A;font-size:12.5px;font-weight:700;padding:6px;cursor:pointer;font-family:inherit}",
-"#pk3m .x{position:absolute;right:12px;top:10px;width:30px;height:30px;border-radius:50%;border:0;background:rgba(255,255,255,.15);color:#fff;font-size:16px;cursor:pointer}",
+"#pk3m .cmp div.k3c{border:2px solid #FFC94D;background:#FFFCEB}#pk3m .cmp b{display:block;font:800 15px 'M PLUS Rounded 1c',sans-serif;color:#2F7BD6}",
+"#pk3m .k3nt{font-size:11px;color:#56677A;margin:0;text-align:center}",
+"#pk3m .k3go{display:block;text-align:center;text-decoration:none;background:linear-gradient(180deg,#4A93E6,#2F7BD6);color:#fff;border-radius:14px;padding:14px;font:800 15px 'M PLUS Rounded 1c',sans-serif;box-shadow:0 4px 0 #1D5BAF}",
+"#pk3m .k3no{display:block;width:100%;background:transparent;border:0;color:#56677A;font-size:12.5px;font-weight:700;padding:6px;cursor:pointer;font-family:inherit}",
+"#pk3m .k3x{position:absolute;right:12px;top:10px;width:30px;height:30px;border-radius:50%;border:0;background:rgba(255,255,255,.15);color:#fff;font-size:16px;cursor:pointer}",
 "@keyframes pk3f{from{opacity:0}}@keyframes pk3u{from{transform:translateY(40px);opacity:.4}}@keyframes pk3b{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}",
-"#pk3 .hero{padding:22px 18px 46px}#pk3 .hero h1{font-size:26px}",
-"#pk3 .stats{max-width:612px;margin:-34px 14px 0;position:relative;z-index:1;background:#fff;border-radius:18px;box-shadow:0 6px 18px rgba(30,90,170,.12);padding:4px;gap:0}",
-"#pk3 .stats .st{border:0;border-radius:0;padding:10px 4px}#pk3 .stats .st+.st{border-left:1px solid var(--line)}#pk3 .stats .st span{font-size:10.5px}",
-"#pk3 .how{display:flex;align-items:center;justify-content:space-between;gap:4px;background:#fff;border-radius:14px;padding:8px 10px;border:1px solid var(--line)}",
-"#pk3 .how div{flex:1;text-align:center;font-size:11.5px;font-weight:700;line-height:1.35}#pk3 .how b{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--bur);color:#fff;font:800 11px var(--fd);margin-right:3px}#pk3 .how i{font-style:normal;color:var(--ink2)}",
-"#pk3 .th{font:800 16px var(--fd);margin:2px 2px 8px}",
+"#pk3 .k3hero{padding:22px 18px 46px}#pk3 .k3hero h1{font-size:26px}",
+"#pk3 .k3stats{max-width:612px;margin:-34px 14px 0;position:relative;z-index:1;background:#fff;border-radius:18px;box-shadow:0 6px 18px rgba(30,90,170,.12);padding:4px;gap:0}",
+"#pk3 .k3stats .k3st{border:0;border-radius:0;padding:10px 4px}#pk3 .k3stats .k3st+.k3st{border-left:1px solid var(--line)}#pk3 .k3stats .k3st span{font-size:10.5px}",
+"#pk3 .k3how{display:flex;align-items:center;justify-content:space-between;gap:4px;background:#fff;border-radius:14px;padding:8px 10px;border:1px solid var(--line)}",
+"#pk3 .k3how div{flex:1;text-align:center;font-size:11.5px;font-weight:700;line-height:1.35}#pk3 .k3how b{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--bur);color:#fff;font:800 11px var(--fd);margin-right:3px}#pk3 .k3how i{font-style:normal;color:var(--ink2)}",
+"#pk3 .k3th{font:800 16px var(--fd);margin:2px 2px 8px}",
 "#pk3 .tg2{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}",
-"#pk3 .tile{display:flex;flex-direction:column;align-items:center;gap:2px;border:0;border-radius:16px;background:var(--cs);padding:12px 4px 10px;cursor:pointer;font-family:inherit;color:var(--ink);box-shadow:inset 0 -3px 0 rgba(0,0,0,.05)}",
-"#pk3 .tile .ti{width:40px;height:40px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:21px;box-shadow:0 2px 0 rgba(0,0,0,.06);margin-bottom:3px}",
-"#pk3 .tile b{font:800 11.5px/1.3 var(--fd);word-break:keep-all;color:var(--c);text-align:center;min-height:2.6em;display:flex;align-items:center}",
-"#pk3 .tile small{font-size:10.5px;font-weight:700;color:var(--ink2)}#pk3 .tile em{font-style:normal;font:800 11px var(--fd);color:#fff;background:var(--c);border-radius:99px;padding:1px 8px;margin-top:3px}",
-"#pk3 details.notice{padding:10px 14px}#pk3 details.notice summary{cursor:pointer;font:800 13px var(--fd);color:var(--ink)}#pk3 details.notice ul{margin-top:8px}",
-"#pk3 .band{display:flex;align-items:center;gap:10px;background:#fff;color:var(--ink);border:1.5px solid #CFE2F8;border-radius:18px;padding:12px 14px;box-shadow:none}",
-"#pk3 .band .bi{color:var(--c);flex:0 0 auto;width:42px;height:42px;border-radius:50%;background:var(--cs);display:grid;place-items:center;font-size:22px}",
-"#pk3 .band div{flex:1;min-width:0}#pk3 .band h2{margin:0;font:800 17px/1.3 var(--fd);color:var(--c)}#pk3 .band p{margin:2px 0 0;font-size:11.5px;line-height:1.45;color:var(--ink2)}",
-"#pk3 .band .bc{flex:0 0 auto;text-align:center;color:var(--c);background:var(--cs);border-radius:12px;padding:4px 8px;font-size:11px;font-weight:700;line-height:1.25}#pk3 .band .bc b{font:800 18px var(--fd)}#pk3 .band .bc small{display:block;font-size:10px}",
+"#pk3 .k3tile{display:flex;flex-direction:column;align-items:center;gap:2px;border:0;border-radius:16px;background:var(--cs);padding:12px 4px 10px;cursor:pointer;font-family:inherit;color:var(--ink);box-shadow:inset 0 -3px 0 rgba(0,0,0,.05)}",
+"#pk3 .k3tile .k3ti{width:40px;height:40px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:21px;box-shadow:0 2px 0 rgba(0,0,0,.06);margin-bottom:3px}",
+"#pk3 .k3tile b{font:800 11.5px/1.3 var(--fd);word-break:keep-all;color:var(--c);text-align:center;min-height:2.6em;display:flex;align-items:center}",
+"#pk3 .k3tile small{font-size:10.5px;font-weight:700;color:var(--ink2)}#pk3 .k3tile em{font-style:normal;font:800 11px var(--fd);color:#fff;background:var(--c);border-radius:99px;padding:1px 8px;margin-top:3px}",
+"#pk3 details.k3notice{padding:10px 14px}#pk3 details.k3notice summary{cursor:pointer;font:800 13px var(--fd);color:var(--ink)}#pk3 details.k3notice ul{margin-top:8px}",
+"#pk3 .k3band{display:flex;align-items:center;gap:10px;background:#fff;color:var(--ink);border:1.5px solid #CFE2F8;border-radius:18px;padding:12px 14px;box-shadow:none}",
+"#pk3 .k3band .k3bi{color:var(--c);flex:0 0 auto;width:42px;height:42px;border-radius:50%;background:var(--cs);display:grid;place-items:center;font-size:22px}",
+"#pk3 .k3band div{flex:1;min-width:0}#pk3 .k3band h2{margin:0;font:800 17px/1.3 var(--fd);color:var(--c)}#pk3 .k3band p{margin:2px 0 0;font-size:11.5px;line-height:1.45;color:var(--ink2)}",
+"#pk3 .k3band .k3bc{flex:0 0 auto;text-align:center;color:var(--c);background:var(--cs);border-radius:12px;padding:4px 8px;font-size:11px;font-weight:700;line-height:1.25}#pk3 .k3band .k3bc b{font:800 18px var(--fd)}#pk3 .k3band .k3bc small{display:block;font-size:10px}",
 "#pk3 .pc{border:0;border-left:5px solid var(--c);border-radius:16px;padding:12px 12px 12px 12px;box-shadow:0 2px 10px rgba(30,90,170,.08)}",
-"#pk3 .pc .ph{align-items:center}#pk3 .pc .ic{flex:0 0 auto;width:40px;height:40px;border-radius:12px;background:var(--cs);display:grid;place-items:center;font-size:20px}",
-"#pk3 .pc .nm{flex:1;min-width:0}#pk3 .pc h4{font-size:15px}#pk3 .pc .of{font-size:11px}",
-"#pk3 .tl{display:flex;flex-wrap:wrap;gap:4px}#pk3 .tl:empty{display:none}#pk3 .tl em{font-style:normal;font-size:10px;font-weight:800;border-radius:5px;padding:0 6px;line-height:1.7;margin-bottom:2px}",
-"#pk3 .tl .mo{background:var(--bur);color:#fff}#pk3 .tl .hot{background:#FF8A00;color:#fff}#pk3 .tl .nw{background:var(--goldd);color:#fff}#pk3 .tl .mp{background:#FFEADB;color:#B4470F}",
-"#pk3 .money{margin-top:10px;display:flex;align-items:baseline;justify-content:space-between;gap:8px;background:var(--cs);border-radius:12px;padding:8px 12px}",
-"#pk3 .money small{font-size:11px;font-weight:700;color:var(--ink2);flex:0 0 auto}#pk3 .money b{font:800 20px/1.25 var(--fd);color:var(--c);text-align:right}",
-"#pk3 .kc{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}#pk3 .kc span{font-size:11px;font-weight:700;background:#F2F5F9;border-radius:99px;padding:3px 9px;color:var(--ink)}",
-"#pk3 .kc .fr{background:var(--oks);color:var(--ok)}#pk3 .kc .py{background:#FDECEA;color:#A23A2E}",
-"#pk3 .btns{grid-template-columns:1fr 1fr;margin-top:10px}#pk3 .btns.one{grid-template-columns:1fr}",
+"#pk3 .pc .k3ph{align-items:center}#pk3 .pc .k3ic{flex:0 0 auto;width:40px;height:40px;border-radius:12px;background:var(--cs);display:grid;place-items:center;font-size:20px}",
+"#pk3 .pc .k3nm{flex:1;min-width:0}#pk3 .pc h4{font-size:15px}#pk3 .pc .k3of{font-size:11px}",
+"#pk3 .k3tl{display:flex;flex-wrap:wrap;gap:4px}#pk3 .k3tl:empty{display:none}#pk3 .k3tl em{font-style:normal;font-size:10px;font-weight:800;border-radius:5px;padding:0 6px;line-height:1.7;margin-bottom:2px}",
+"#pk3 .k3tl .k3mo{background:var(--bur);color:#fff}#pk3 .k3tl .k3hot{background:#FF8A00;color:#fff}#pk3 .k3tl .k3nw{background:var(--goldd);color:#fff}#pk3 .k3tl .k3mp{background:#FFEADB;color:#B4470F}",
+"#pk3 .k3money{margin-top:10px;display:flex;align-items:baseline;justify-content:space-between;gap:8px;background:var(--cs);border-radius:12px;padding:8px 12px}",
+"#pk3 .k3money small{font-size:11px;font-weight:700;color:var(--ink2);flex:0 0 auto}#pk3 .k3money b{font:800 20px/1.25 var(--fd);color:var(--c);text-align:right}",
+"#pk3 .k3kc{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}#pk3 .k3kc span{font-size:11px;font-weight:700;background:#F2F5F9;border-radius:99px;padding:3px 9px;color:var(--ink)}",
+"#pk3 .k3kc .k3fr{background:var(--oks);color:var(--ok)}#pk3 .k3kc .k3py{background:#FDECEA;color:#A23A2E}",
+"#pk3 .btns{grid-template-columns:1fr 1fr;margin-top:10px}#pk3 .btns.k3one{grid-template-columns:1fr}",
 "#pk3 .b-more{background:#fff;border:1.5px solid var(--c);color:var(--c);font-size:13px}#pk3 .pc .b-go{background:var(--c)}",
-"#pk3 .more{margin-top:4px}#pk3 .sub2{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}",
-"#pk3 .pc .dk{position:absolute;right:10px;top:-8px;background:var(--ok);color:#fff;font-size:10.5px;font-weight:800;border-radius:99px;padding:1px 9px}",
-"#pk3 .pc.lk .lkbox{margin-top:10px;padding:9px 12px}#pk3 .lkbox i{margin-left:auto;font-style:normal;font-weight:800;color:var(--bur)}",
+"#pk3 .k3more{margin-top:4px}#pk3 .sub2{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}",
+"#pk3 .pc .k3dk{position:absolute;right:10px;top:-8px;background:var(--ok);color:#fff;font-size:10.5px;font-weight:800;border-radius:99px;padding:1px 9px}",
+"#pk3 .pc.k3lk .lkbox{margin-top:10px;padding:9px 12px}#pk3 .lkbox i{margin-left:auto;font-style:normal;font-weight:800;color:var(--bur)}",
 "#pk3 .lkbox .lki{width:30px;height:30px;font-size:14px}",
-"#pk3 .sec{gap:12px}",
-"#pk3 .lnc{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;align-items:center;background:#fff;border:1.5px solid #BFE9CF;border-radius:16px;padding:10px 12px}",
-"#pk3 .lnc .lb{width:34px;height:34px;border-radius:50%;background:#E6F8EE;display:grid;place-items:center;font-size:17px}",
-"#pk3 .lnc b{display:block;font:800 13.5px/1.35 var(--fd)}#pk3 .lnc small{display:block;font-size:11.5px;color:var(--ink2);line-height:1.4}",
-"#pk3 .lnc .btn{grid-column:1/-1;padding:10px;font-size:14px}",
-"#pk3 .lnc.big{background:linear-gradient(180deg,#F1FBF5,#fff);border-width:2px}#pk3 .lnc.big b{font-size:15px}",
+"#pk3 .k3sec{gap:12px}",
+"#pk3 .k3lnc{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;align-items:center;background:#fff;border:1.5px solid #BFE9CF;border-radius:16px;padding:10px 12px}",
+"#pk3 .k3lnc .k3lb{width:34px;height:34px;border-radius:50%;background:#E6F8EE;display:grid;place-items:center;font-size:17px}",
+"#pk3 .k3lnc b{display:block;font:800 13.5px/1.35 var(--fd)}#pk3 .k3lnc small{display:block;font-size:11.5px;color:var(--ink2);line-height:1.4}",
+"#pk3 .k3lnc .k3btn{grid-column:1/-1;padding:10px;font-size:14px}",
+"#pk3 .k3lnc.k3big{background:linear-gradient(180deg,#F1FBF5,#fff);border-width:2px}#pk3 .k3lnc.k3big b{font-size:15px}",
 "#pk3 #pk3-pick{scroll-margin-top:130px}",
 "#pk3 .pk-q,#pk3 .pk-one{background:#fff;border-radius:22px;padding:16px;box-shadow:0 6px 20px rgba(30,90,170,.12);border:2px solid #CFE2F8}",
 "#pk3 .pq-top,#pk3 .po-top{display:flex;align-items:center;justify-content:space-between}",
@@ -218,81 +218,81 @@ var CSS=[
 "#pk3 .pq-o button:active{background:var(--bur);color:#fff}",
 "#pk3 .pq-skip{display:block;margin:10px auto 0;background:none;border:0;color:var(--ink2);font:700 12px 'Noto Sans JP',sans-serif;cursor:pointer;text-decoration:underline}",
 "#pk3 .po-re{background:none;border:0;color:var(--ink2);font-size:12px;font-weight:700;text-decoration:underline;cursor:pointer}",
-"#pk3 .po-h{display:flex;align-items:center;gap:12px;margin-top:12px}#pk3 .po-h .ic{flex:0 0 auto;width:54px;height:54px;border-radius:16px;background:var(--cs);display:grid;place-items:center;font-size:28px}",
+"#pk3 .po-h{display:flex;align-items:center;gap:12px;margin-top:12px}#pk3 .po-h .k3ic{flex:0 0 auto;width:54px;height:54px;border-radius:16px;background:var(--cs);display:grid;place-items:center;font-size:28px}",
 "#pk3 .po-h h2{margin:0;font:800 19px/1.35 var(--fd)}#pk3 .po-h small{font-size:12px;color:var(--ink2)}",
 "#pk3 .po-amt{margin-top:12px;background:var(--cs);border-radius:16px;padding:12px;text-align:center}#pk3 .po-amt small{display:block;font-size:12px;font-weight:700;color:var(--ink2)}#pk3 .po-amt b{font:800 28px/1.2 var(--fd);color:var(--c)}",
-"#pk3 .pk-one .kc{justify-content:center}",
+"#pk3 .pk-one .k3kc{justify-content:center}",
 "#pk3 .po-b{display:grid;grid-template-columns:1fr;gap:8px;margin-top:12px}",
 "#pk3 .b-big{background:linear-gradient(180deg,#FFB347,#FF8A00);color:#fff;font-size:17px;padding:15px;box-shadow:0 4px 0 #D96F00}",
 "#pk3 .po-b .b-go,#pk3 .po-b .b-mp,#pk3 .po-b .b-line{font-size:16px;padding:14px}",
 "#pk3 .po-left{text-align:center;font-size:12px;color:var(--ink2);margin:8px 0 0}",
 "#pk3 .mine2{background:#fff;border-radius:18px;padding:14px;box-shadow:0 2px 10px rgba(30,90,170,.08)}",
-"#pk3 .mh{display:flex;flex-direction:column;gap:2px}#pk3 .mh b{font:800 15px var(--fd)}#pk3 .mh span{font-size:12px;color:var(--ink2)}#pk3 .mh em{font-style:normal;font-weight:800;color:var(--ok)}",
-"#pk3 .due{margin-top:8px;background:#FFE9EF;color:#B0244E;border-radius:12px;padding:8px 12px;font-size:12.5px;font-weight:700}#pk3 .due em{font-style:normal;margin-left:4px;background:#E0456B;color:#fff;border-radius:99px;padding:0 8px}",
-"#pk3 .trk{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}",
-"#pk3 .trk li{border:1px solid var(--line);border-radius:14px;padding:10px 12px}#pk3 .tn b{display:block;font:800 14px var(--fd)}#pk3 .tn small{font-size:11.5px;color:var(--ink2)}",
-"#pk3 .stp{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:8px}",
-"#pk3 .stp button{border:0;background:#EEF2F7;color:var(--ink2);border-radius:99px;padding:6px 0;font:800 12px var(--fd);cursor:pointer}",
-"#pk3 .stp button.on{background:var(--bur);color:#fff}#pk3 .stp button.on:last-child{background:var(--ok)}",
+"#pk3 .k3mh{display:flex;flex-direction:column;gap:2px}#pk3 .k3mh b{font:800 15px var(--fd)}#pk3 .k3mh span{font-size:12px;color:var(--ink2)}#pk3 .k3mh em{font-style:normal;font-weight:800;color:var(--ok)}",
+"#pk3 .k3due{margin-top:8px;background:#FFE9EF;color:#B0244E;border-radius:12px;padding:8px 12px;font-size:12.5px;font-weight:700}#pk3 .k3due em{font-style:normal;margin-left:4px;background:#E0456B;color:#fff;border-radius:99px;padding:0 8px}",
+"#pk3 .k3trk{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}",
+"#pk3 .k3trk li{border:1px solid var(--line);border-radius:14px;padding:10px 12px}#pk3 .k3tn b{display:block;font:800 14px var(--fd)}#pk3 .k3tn small{font-size:11.5px;color:var(--ink2)}",
+"#pk3 .k3stp{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:8px}",
+"#pk3 .k3stp button{border:0;background:#EEF2F7;color:var(--ink2);border-radius:99px;padding:6px 0;font:800 12px var(--fd);cursor:pointer}",
+"#pk3 .k3stp button.on{background:var(--bur);color:#fff}#pk3 .k3stp button.on:last-child{background:var(--ok)}",
 "#pk3 .mhint{margin:8px 0 0;font-size:11px;color:var(--ink2);text-align:center}",
-"#pk3 details.why{background:#fff;border-radius:16px;padding:10px 14px;border:1px solid var(--line)}#pk3 details.why summary{cursor:pointer;font:800 13.5px var(--fd);color:var(--bur)}",
-"#pk3 .wf{display:flex;align-items:center;justify-content:space-between;gap:2px;margin:12px 0 8px}#pk3 .wf div{flex:1;text-align:center;background:var(--creams);border-radius:12px;padding:8px 2px}",
-"#pk3 .wf span{display:block;font-size:22px}#pk3 .wf b{display:block;font:800 11.5px var(--fd)}#pk3 .wf small{font-size:10px;color:var(--ink2)}#pk3 .wf i{font-style:normal;font-size:9.5px;font-weight:700;color:var(--bur);writing-mode:horizontal-tb;max-width:3.6em;text-align:center;line-height:1.3}",
-"#pk3 details.why p{margin:0;font-size:12.5px;color:var(--ink2)}",
-"#pk3 .yl{margin:12px 0 6px;font:800 13px var(--fd);color:var(--c)}",
-"#pk3 ol.sp{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}",
-"#pk3 ol.sp li{display:flex;align-items:center;gap:10px;background:var(--cs);border-radius:12px;padding:9px 12px;font-size:14px;font-weight:700;line-height:1.45}",
-"#pk3 ol.sp b{flex:0 0 auto;width:24px;height:24px;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;font:800 12px var(--fd)}",
+"#pk3 details.k3why{background:#fff;border-radius:16px;padding:10px 14px;border:1px solid var(--line)}#pk3 details.k3why summary{cursor:pointer;font:800 13.5px var(--fd);color:var(--bur)}",
+"#pk3 .k3wf{display:flex;align-items:center;justify-content:space-between;gap:2px;margin:12px 0 8px}#pk3 .k3wf div{flex:1;text-align:center;background:var(--creams);border-radius:12px;padding:8px 2px}",
+"#pk3 .k3wf span{display:block;font-size:22px}#pk3 .k3wf b{display:block;font:800 11.5px var(--fd)}#pk3 .k3wf small{font-size:10px;color:var(--ink2)}#pk3 .k3wf i{font-style:normal;font-size:9.5px;font-weight:700;color:var(--bur);writing-mode:horizontal-tb;max-width:3.6em;text-align:center;line-height:1.3}",
+"#pk3 details.k3why p{margin:0;font-size:12.5px;color:var(--ink2)}",
+"#pk3 .k3yl{margin:12px 0 6px;font:800 13px var(--fd);color:var(--c)}",
+"#pk3 ol.k3sp{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}",
+"#pk3 ol.k3sp li{display:flex;align-items:center;gap:10px;background:var(--cs);border-radius:12px;padding:9px 12px;font-size:14px;font-weight:700;line-height:1.45}",
+"#pk3 ol.k3sp b{flex:0 0 auto;width:24px;height:24px;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;font:800 12px var(--fd)}",
 "#pk3 .nt2{margin-top:8px;background:#FFF7D6;border-radius:12px;padding:9px 12px;font-size:13px;font-weight:700;color:#8A5A00;line-height:1.5}",
-"#pk3 details.gd{background:transparent;padding:4px 2px}#pk3 details.gd summary{font-size:12px;color:var(--ink2)}",
-"@media (prefers-reduced-motion:reduce){#pk3m,#pk3m .sh,#pk3m .top img{animation:none}}"
+"#pk3 details.k3gd{background:transparent;padding:4px 2px}#pk3 details.k3gd summary{font-size:12px;color:var(--ink2)}",
+"@media (prefers-reduced-motion:reduce){#pk3m,#pk3m .k3sh,#pk3m .k3top img{animation:none}}"
 ].join("\n");
 
 /* ===== 表示用の部品 ===== */
 var MONTHLY_TXT="15,000〜20,000";
 function tags(it){
   var t=[];
-  if(it.mo)t.push('<span class="tg mo">毎月</span>');else t.push('<span class="tg one">1回</span>');
-  if(it.hot)t.push('<span class="tg hot">'+esc(it.hot)+'</span>');
-  if(newOf(it))t.push('<span class="tg nw">NEW '+esc(newOf(it).d)+'</span>');
-  if(it.mp)t.push('<span class="tg mp">モッピー経由</span>');else if(it.r==="of")t.push('<span class="tg">招待コード・公式</span>');else if(it.r==="ts")t.push('<span class="tg">専用フォーム</span>');else if(it.r==="line"||it.r==="kc")t.push('<span class="tg">公式LINEから</span>');
-  t.push(it.m==="0円"?'<span class="tg free">お金いらない</span>':'<span class="tg pay">最初に '+esc(it.m)+'</span>');
-  if(it.e===4)t.push('<span class="tg">外出あり</span>');
-  return '<div class="tags">'+t.join("")+'</div>';
+  if(it.mo)t.push('<span class="k3tg k3mo">毎月</span>');else t.push('<span class="k3tg k3one">1回</span>');
+  if(it.hot)t.push('<span class="k3tg k3hot">'+esc(it.hot)+'</span>');
+  if(newOf(it))t.push('<span class="k3tg k3nw">NEW '+esc(newOf(it).d)+'</span>');
+  if(it.mp)t.push('<span class="k3tg k3mp">モッピー経由</span>');else if(it.r==="of")t.push('<span class="k3tg">招待コード・公式</span>');else if(it.r==="ts")t.push('<span class="k3tg">専用フォーム</span>');else if(it.r==="line"||it.r==="kc")t.push('<span class="k3tg">公式LINEから</span>');
+  t.push(it.m==="0円"?'<span class="k3tg k3free">お金いらない</span>':'<span class="k3tg k3pay">最初に '+esc(it.m)+'</span>');
+  if(it.e===4)t.push('<span class="k3tg">外出あり</span>');
+  return '<div class="k3tags">'+t.join("")+'</div>';
 }
 function newOf(it){for(var i=0;i<NEWS.length;i++)if(NEWS[i].id===it.id)return NEWS[i];return null}
 function goBtn(it){
-  if(it.links)return '<div class="links">'+it.links.map(function(l){return '<a href="'+esc(l[1])+'" target="_blank" rel="noopener">'+esc(l[0])+' ›</a>'}).join("")+'</div>';
+  if(it.links)return '<div class="k3links">'+it.links.map(function(l){return '<a href="'+esc(l[1])+'" target="_blank" rel="noopener">'+esc(l[0])+' ›</a>'}).join("")+'</div>';
   if(it.fx)return "";
   var cls=it.mp?"b-mp":(it.r==="line"||it.r==="kc")?"b-line":"b-go";
   var lb=it.mp?"モッピーで申込":it.r==="kc"?"LINEで相談":it.r==="line"?"LINEで申込":"申し込む";
-  return '<a class="btn '+cls+'" href="'+esc(it.u)+'" target="_blank" rel="noopener">'+lb+'</a>';
+  return '<a class="k3btn '+cls+'" href="'+esc(it.u)+'" target="_blank" rel="noopener">'+lb+'</a>';
 }
 function card(it){
   var dn=stOf(it.id)>0,C=catOf(it),op=!!OPEN[it.id],lk=isLocked(it);
   var st=' style="--c:'+C.c+';--cs:'+C.cs+'"';
-  var chips='<div class="kc"><span>⏱ '+esc(EZ[it.e]||"")+'</span>'+(it.m==="0円"?'<span class="fr">💰 お金いらない</span>':'<span class="py">💴 '+esc(it.m)+'</span>')+'<span>📅 '+esc(it.w)+'</span></div>';
-  var head='<div class="ph"><span class="ic">'+C.ic+'</span><div class="nm"><div class="tl">'+(it.mo?'<em class="mo">毎月</em>':'')+(it.hot?'<em class="hot">'+esc(it.hot)+'</em>':'')+(newOf(it)?'<em class="nw">NEW</em>':'')+(it.mp?'<em class="mp">モッピー</em>':'')+'</div><h4>'+esc(hd(it))+'</h4><div class="of">'+esc(sub(it))+'</div></div></div>'+
-    '<div class="money"><small>もらえる額</small><b>'+esc(it.a)+'</b></div>';
+  var chips='<div class="k3kc"><span>⏱ '+esc(EZ[it.e]||"")+'</span>'+(it.m==="0円"?'<span class="k3fr">💰 お金いらない</span>':'<span class="k3py">💴 '+esc(it.m)+'</span>')+'<span>📅 '+esc(it.w)+'</span></div>';
+  var head='<div class="k3ph"><span class="k3ic">'+C.ic+'</span><div class="k3nm"><div class="k3tl">'+(it.mo?'<em class="k3mo">毎月</em>':'')+(it.hot?'<em class="k3hot">'+esc(it.hot)+'</em>':'')+(newOf(it)?'<em class="k3nw">NEW</em>':'')+(it.mp?'<em class="k3mp">モッピー</em>':'')+'</div><h4>'+esc(hd(it))+'</h4><div class="k3of">'+esc(sub(it))+'</div></div></div>'+
+    '<div class="k3money"><small>もらえる額</small><b>'+esc(it.a)+'</b></div>';
   if(lk){
-    return '<article class="pc lk" id="pk3-'+it.id+'"'+st+'>'+head+
+    return '<article class="pc k3lk" id="pk3-'+it.id+'"'+st+'>'+head+
       '<div class="lkbox" data-up="1" role="button" tabindex="0"><span class="lki">🔒</span><div><b>コンプリートで見られます</b><span>やること・条件・申込先が開きます</span></div><i>›</i></div></article>';
   }
-  var steps='<ol class="sp">'+(it.ss||[]).map(function(x,j){return '<li><b>'+(j+1)+'</b><span>'+esc(x)+'</span></li>'}).join("")+'</ol>';
+  var steps='<ol class="k3sp">'+(it.ss||[]).map(function(x,j){return '<li><b>'+(j+1)+'</b><span>'+esc(x)+'</span></li>'}).join("")+'</ol>';
   var note=it.nt?'<div class="nt2">⚠️ '+esc(it.nt)+'</div>':"";
-  var gd=it.g?'<details class="gd"><summary>もっとくわしく</summary><ol>'+it.g.map(function(x){return "<li>"+esc(x)+"</li>"}).join("")+'</ol></details>':"";
+  var gd=it.g?'<details class="k3gd"><summary>もっとくわしく</summary><ol>'+it.g.map(function(x){return "<li>"+esc(x)+"</li>"}).join("")+'</ol></details>':"";
   var go=goBtn(it);
-  var body=op?'<div class="more"><p class="yl">やること</p>'+steps+note+gd+(it.fx?fxFlow():"")+(it.links?go:"")+
-    '<div class="sub2"><button type="button" class="btn b-ok" data-done="'+it.id+'" aria-pressed="'+dn+'">'+(dn?"✓ "+SN[stOf(it.id)]:"申し込んだら押す")+'</button><button type="button" class="btn b-sh" data-share="'+it.id+'">友だちにシェア</button></div></div>':"";
+  var body=op?'<div class="k3more"><p class="k3yl">やること</p>'+steps+note+gd+(it.fx?fxFlow():"")+(it.links?go:"")+
+    '<div class="sub2"><button type="button" class="k3btn b-ok" data-done="'+it.id+'" aria-pressed="'+dn+'">'+(dn?"✓ "+SN[stOf(it.id)]:"申し込んだら押す")+'</button><button type="button" class="k3btn b-sh" data-share="'+it.id+'">友だちにシェア</button></div></div>':"";
   var main=(it.links||it.fx)?"":go;
-  return '<article class="pc'+(dn?" done":"")+(op?" op":"")+'" id="pk3-'+it.id+'"'+st+'>'+(dn?'<span class="dk">✓ '+SN[stOf(it.id)]+'</span>':'')+head+chips+
-    '<div class="btns'+(main?"":" one")+'"><button type="button" class="btn b-more" data-open="'+it.id+'" aria-expanded="'+op+'">'+(op?"とじる ▲":"くわしく見る ▼")+'</button>'+main+'</div>'+body+'</article>';
+  return '<article class="pc'+(dn?" done":"")+(op?" op":"")+'" id="pk3-'+it.id+'"'+st+'>'+(dn?'<span class="k3dk">✓ '+SN[stOf(it.id)]+'</span>':'')+head+chips+
+    '<div class="btns'+(main?"":" k3one")+'"><button type="button" class="k3btn b-more" data-open="'+it.id+'" aria-expanded="'+op+'">'+(op?"とじる ▲":"くわしく見る ▼")+'</button>'+main+'</div>'+body+'</article>';
 }
 function fxFlow(){
-  return '<div class="fxf"><span class="fl"><b>1</b>フルネームを入れる</span><input class="fxname" type="text" autocomplete="name" placeholder="例：山田 花子（名字と名前）" value="'+esc(FXN)+'" aria-label="フルネーム">'+
-  '<span class="fl"><b>2</b>このメッセージをコピー</span><div class="msg fxmsg">'+br(fxTpl())+'</div>'+
-  '<button type="button" class="btn b-go" data-fxcopy="1">メッセージをコピーする</button><span class="okm fxok" aria-live="polite"></span>'+
-  '<span class="fl"><b>3</b>LINEを追加して、貼り付けて送る</span><a class="btn b-line" href="'+FX_LINE+'" target="_blank" rel="noopener" data-fxgo="1">LINEを追加する</a></div>';
+  return '<div class="fxf"><span class="k3fl"><b>1</b>フルネームを入れる</span><input class="fxname" type="text" autocomplete="name" placeholder="例：山田 花子（名字と名前）" value="'+esc(FXN)+'" aria-label="フルネーム">'+
+  '<span class="k3fl"><b>2</b>このメッセージをコピー</span><div class="k3msg fxmsg">'+br(fxTpl())+'</div>'+
+  '<button type="button" class="k3btn b-go" data-fxcopy="1">メッセージをコピーする</button><span class="okm fxok" aria-live="polite"></span>'+
+  '<span class="k3fl"><b>3</b>LINEを追加して、貼り付けて送る</span><a class="k3btn b-line" href="'+FX_LINE+'" target="_blank" rel="noopener" data-fxgo="1">LINEを追加する</a></div>';
 }
 function fxTpl(){return "初めまして！\n"+(FXN||"◯◯")+"です！\nおかねの図書館のサイトからFXの件でご連絡しました！\n\n宜しくお願い致します🙇"}
 
@@ -339,10 +339,10 @@ function match(it){
 }
 function renderChips(){
   var c=counts(),nl=newsList().length,h='';
-  h+='<button type="button" class="chip" data-f="all" aria-pressed="'+(FIL==="all")+'">すべて<i>'+ITEMS.length+'</i></button>';
-  if(nl)h+='<button type="button" class="chip new" data-f="new" aria-pressed="'+(FIL==="new")+'">★ 新着・注目<i>'+nl+'</i></button>';
-  if(PLAN===false){var ok=ITEMS.filter(function(x){return x.free}).length;h+='<button type="button" class="chip" data-f="ok" aria-pressed="'+(FIL==="ok")+'">今のプランで使える<i>'+ok+'</i></button>';}
-  CATS.forEach(function(k){h+='<button type="button" class="chip" data-f="'+k.k+'" aria-pressed="'+(FIL===k.k)+'">'+k.ic+' '+esc(k.t)+'<i>'+c[k.k]+'</i></button>'});
+  h+='<button type="button" class="k3chip" data-f="all" aria-pressed="'+(FIL==="all")+'">すべて<i>'+ITEMS.length+'</i></button>';
+  if(nl)h+='<button type="button" class="k3chip k3new" data-f="new" aria-pressed="'+(FIL==="new")+'">★ 新着・注目<i>'+nl+'</i></button>';
+  if(PLAN===false){var ok=ITEMS.filter(function(x){return x.free}).length;h+='<button type="button" class="k3chip" data-f="ok" aria-pressed="'+(FIL==="ok")+'">今のプランで使える<i>'+ok+'</i></button>';}
+  CATS.forEach(function(k){h+='<button type="button" class="k3chip" data-f="'+k.k+'" aria-pressed="'+(FIL===k.k)+'">'+k.ic+' '+esc(k.t)+'<i>'+c[k.k]+'</i></button>'});
   document.getElementById("pk3-chips").innerHTML=h;
 }
 function renderMine(){
@@ -351,24 +351,24 @@ function renderMine(){
   el.style.display="";
   var got=0,wait=0;ids.forEach(function(id){var it=byId(id);if(stOf(id)===3)got+=it.v;else wait+=it.v});
   ids.sort(function(a,b){return stOf(a)-stOf(b)});
-  var warn=ids.map(function(id){var it=byId(id),d=stOf(id)<3?dueOf(it):null;return d&&d.left<=5?'<div class="due">⏰ <b>'+esc(d.date)+'</b>までに「'+esc(d.t)+'」（'+esc(hd(it))+'）'+(d.left<=0?'<em>今日まで！</em>':'<em>あと'+d.left+'日</em>')+'</div>':""}).join("");
-  el.innerHTML='<div class="mh"><b>あなたの進み具合</b><span>もらえた <em>'+yen(got)+'円</em> ・ 待っている '+yen(wait)+'円</span></div>'+warn+
-   '<ul class="trk">'+ids.map(function(id){var it=byId(id),n=stOf(id),d=n<3?dueOf(it):null;
-     return '<li><div class="tn"><b>'+esc(hd(it))+'</b><small>'+esc(it.a)+(d?' ・ '+esc(d.date)+'までに'+esc(d.t):'')+'</small></div><div class="stp">'+
+  var warn=ids.map(function(id){var it=byId(id),d=stOf(id)<3?dueOf(it):null;return d&&d.left<=5?'<div class="k3due">⏰ <b>'+esc(d.date)+'</b>までに「'+esc(d.t)+'」（'+esc(hd(it))+'）'+(d.left<=0?'<em>今日まで！</em>':'<em>あと'+d.left+'日</em>')+'</div>':""}).join("");
+  el.innerHTML='<div class="k3mh"><b>あなたの進み具合</b><span>もらえた <em>'+yen(got)+'円</em> ・ 待っている '+yen(wait)+'円</span></div>'+warn+
+   '<ul class="k3trk">'+ids.map(function(id){var it=byId(id),n=stOf(id),d=n<3?dueOf(it):null;
+     return '<li><div class="k3tn"><b>'+esc(hd(it))+'</b><small>'+esc(it.a)+(d?' ・ '+esc(d.date)+'までに'+esc(d.t):'')+'</small></div><div class="k3stp">'+
        [1,2,3].map(function(k){return '<button type="button" data-st="'+id+'" data-n="'+k+'" class="'+(n>=k?"on":"")+'">'+["","申込","待ち","もらえた"][k]+'</button>'}).join("")+'</div></li>'}).join("")+'</ul>'+
    '<p class="mhint">「待ち」「もらえた」は、押すと進みます</p>';
 }
 function lineCard(big){
   var on=false;try{on=localStorage.getItem("pk3-lineadd")==="1"}catch(e){}
-  return '<div class="lnc'+(big?" big":"")+'"><span class="lb">🔔</span><div><b>'+(on?"新しい案件は、LINEに届きます":"新しい案件が入ったら、LINEで受け取る")+'</b><small>'+(on?"まだ追加していなければ、下のボタンから":"公式LINEを追加すると、入ってきた案件をすぐお知らせします")+'</small></div>'+
-   '<a class="btn b-line" href="'+LN_OFFICIAL+'" target="_blank" rel="noopener" data-lineadd="1">'+(on?"LINEを開く":"LINEを追加して受け取る")+'</a></div>';
+  return '<div class="k3lnc'+(big?" k3big":"")+'"><span class="k3lb">🔔</span><div><b>'+(on?"新しい案件は、LINEに届きます":"新しい案件が入ったら、LINEで受け取る")+'</b><small>'+(on?"まだ追加していなければ、下のボタンから":"公式LINEを追加すると、入ってきた案件をすぐお知らせします")+'</small></div>'+
+   '<a class="k3btn b-line" href="'+LN_OFFICIAL+'" target="_blank" rel="noopener" data-lineadd="1">'+(on?"LINEを開く":"LINEを追加して受け取る")+'</a></div>';
 }
 function renderNew(){
   var a=newsList(),el=document.getElementById("pk3-new");
   if(!a.length){el.innerHTML="";return}
-  el.innerHTML='<div class="sec-h"><div><h2>★ 新着・注目の案件</h2><p>新しく入った案件と、今だけ金額が高い案件。オープンチャットやLINEで友だちにも送れます</p></div><span class="cnt">'+a.length+'件</span></div>'+
-    lineCard(true)+'<div class="newr">'+a.map(function(it){var nw=newOf(it);return '<button type="button" class="nc" data-jump="'+it.id+'"><span class="nt">'+(nw?'<i>NEW</i>'+esc(nw.d)+(nw.note?" "+esc(nw.note):""):'<i>'+esc(it.hot)+'</i>今が高い')+(isLocked(it)?" ・🔒":"")+'</span><b>'+esc(hd(it))+'</b><span class="na">'+esc(it.a)+'</span><small>'+esc(EZ[it.e])+" ・ 最初に "+esc(it.m)+'</small></button>'}).join("")+'</div>'+
-    '<div class="shareall"><a class="btn b-line" href="'+lineShare(shareAllText())+'" target="_blank" rel="noopener">LINEで送る</a><button type="button" class="btn b-sh" data-shareall="1">まとめてコピー</button></div><span class="okm" id="pk3-allok" aria-live="polite"></span>';
+  el.innerHTML='<div class="sec-h"><div><h2>★ 新着・注目の案件</h2><p>新しく入った案件と、今だけ金額が高い案件。オープンチャットやLINEで友だちにも送れます</p></div><span class="k3cnt">'+a.length+'件</span></div>'+
+    lineCard(true)+'<div class="newr">'+a.map(function(it){var nw=newOf(it);return '<button type="button" class="nc" data-jump="'+it.id+'"><span class="k3nt">'+(nw?'<i>NEW</i>'+esc(nw.d)+(nw.note?" "+esc(nw.note):""):'<i>'+esc(it.hot)+'</i>今が高い')+(isLocked(it)?" ・🔒":"")+'</span><b>'+esc(hd(it))+'</b><span class="k3na">'+esc(it.a)+'</span><small>'+esc(EZ[it.e])+" ・ 最初に "+esc(it.m)+'</small></button>'}).join("")+'</div>'+
+    '<div class="shareall"><a class="k3btn b-line" href="'+lineShare(shareAllText())+'" target="_blank" rel="noopener">LINEで送る</a><button type="button" class="k3btn b-sh" data-shareall="1">まとめてコピー</button></div><span class="okm" id="pk3-allok" aria-live="polite"></span>';
 }
 function renderList(){
   var h="",hit=0;
@@ -376,11 +376,11 @@ function renderList(){
     var list=ITEMS.filter(function(it){return it.cat===k.k&&match(it)});
     if(!list.length)return;hit+=list.length;
     var tot=list.reduce(function(a,x){return a+(x.mo?0:x.v)},0);
-    h+='<section class="sec" id="pk3s-'+k.k+'" style="--c:'+k.c+';--cs:'+k.cs+'"><div class="band"><span class="bi">'+k.ic+'</span><div><h2>'+esc(k.t)+'</h2><p>'+esc(k.s)+'</p></div><span class="bc"><b>'+list.length+'</b>件'+(tot?'<small>約'+yen(Math.round(tot/1000)*1000)+'円</small>':'')+'</span></div>';
+    h+='<section class="k3sec" id="pk3s-'+k.k+'" style="--c:'+k.c+';--cs:'+k.cs+'"><div class="k3band"><span class="k3bi">'+k.ic+'</span><div><h2>'+esc(k.t)+'</h2><p>'+esc(k.s)+'</p></div><span class="k3bc"><b>'+list.length+'</b>件'+(tot?'<small>約'+yen(Math.round(tot/1000)*1000)+'円</small>':'')+'</span></div>';
     if(k.mp&&PLAN!==false)h+='<a class="mpjoin" href="'+MOPPY_JOIN+'" target="_blank" rel="noopener"><div><b>最初にモッピーに無料登録（3分）</b><span>ここの案件は、モッピーから申し込みます</span></div><em>›</em></a>';
     h+=list.map(card).join("")+'</section>';
   });
-  if(!hit)h='<div class="empty">「'+esc(Q)+'」に合う案件はありません。<br>ことばを変えて探してみてください</div>';
+  if(!hit)h='<div class="k3empty">「'+esc(Q)+'」に合う案件はありません。<br>ことばを変えて探してみてください</div>';
   document.getElementById("pk3-list").innerHTML=h;
 }
 var QS=[{k:"money",q:"最初に、お金を少し入れられる？",s:"入れたお金は、ほとんど戻ってきます",o:[["yes","入れられる"],["no","入れたくない"]]},
@@ -407,23 +407,23 @@ function renderPick(){
   var anyDone=ITEMS.some(function(it){return stOf(it.id)&&fits(it)&&!isLocked(it)});var lockedFit=ITEMS.filter(function(it){return !stOf(it.id)&&fits(it)&&isLocked(it)}).length;
   if(!L.length){el.innerHTML='<div class="pk-q"><span class="pq-ey">あなたの1件</span><h2>'+(anyDone?'今の答えに合う案件は、ぜんぶやりました':'今の答えに合う案件がありません')+'</h2><p>'+(lockedFit?'コンプリートにすると、合う案件が'+lockedFit+'件あります':'時間を長くすると、ほかの案件も出てきます')+'</p><div class="pq-o">'+(lockedFit?'<button type="button" data-up="1">プランを見る</button>':'')+'<button type="button" data-qreset="1">答えなおす</button></div></div>';return}
   var it=L[0],C=catOf(it);
-  var steps='<ol class="sp">'+(it.ss||[]).map(function(x,j){return '<li><b>'+(j+1)+'</b><span>'+esc(x)+'</span></li>'}).join("")+'</ol>';
+  var steps='<ol class="k3sp">'+(it.ss||[]).map(function(x,j){return '<li><b>'+(j+1)+'</b><span>'+esc(x)+'</span></li>'}).join("")+'</ol>';
   el.innerHTML='<div class="pk-one" style="--c:'+C.c+';--cs:'+C.cs+'"><div class="po-top"><span class="pq-ey">あなたの1件</span><button type="button" class="po-re" data-qreset="1">答えなおす</button></div>'+
-    '<div class="po-h"><span class="ic">'+C.ic+'</span><div><h2>'+esc(hd(it))+'</h2><small>'+esc(sub(it))+'</small></div></div>'+
+    '<div class="po-h"><span class="k3ic">'+C.ic+'</span><div><h2>'+esc(hd(it))+'</h2><small>'+esc(sub(it))+'</small></div></div>'+
     '<div class="po-amt"><small>もらえる額</small><b>'+esc(it.a)+'</b></div>'+
-    '<div class="kc"><span>⏱ '+esc(EZ[it.e]||"")+'</span>'+(it.m==="0円"?'<span class="fr">💰 お金いらない</span>':'<span class="py">💴 '+esc(it.m)+'</span>')+'<span>📅 '+esc(it.w)+'</span></div>'+
-    (QDO?'<p class="yl">やること</p>'+steps+(it.nt?'<div class="nt2">⚠️ '+esc(it.nt)+'</div>':'')+(it.fx?fxFlow():'')+
-      '<div class="po-b">'+(it.fx||it.links?'':goBtn(it))+'<button type="button" class="btn b-big" data-applied="'+it.id+'">✓ 申し込んだ！</button></div>'+(it.links?goBtn(it):'')+
+    '<div class="k3kc"><span>⏱ '+esc(EZ[it.e]||"")+'</span>'+(it.m==="0円"?'<span class="k3fr">💰 お金いらない</span>':'<span class="k3py">💴 '+esc(it.m)+'</span>')+'<span>📅 '+esc(it.w)+'</span></div>'+
+    (QDO?'<p class="k3yl">やること</p>'+steps+(it.nt?'<div class="nt2">⚠️ '+esc(it.nt)+'</div>':'')+(it.fx?fxFlow():'')+
+      '<div class="po-b">'+(it.fx||it.links?'':goBtn(it))+'<button type="button" class="k3btn b-big" data-applied="'+it.id+'">✓ 申し込んだ！</button></div>'+(it.links?goBtn(it):'')+
       '<button type="button" class="pq-skip" data-qback="1">‹ もどる</button>'
-     :'<div class="po-b"><button type="button" class="btn b-big" data-qdo="1">これをやる</button><button type="button" class="btn b-more" data-qnext="'+it.id+'">ほかのにする</button></div>'+
+     :'<div class="po-b"><button type="button" class="k3btn b-big" data-qdo="1">これをやる</button><button type="button" class="k3btn b-more" data-qnext="'+it.id+'">ほかのにする</button></div>'+
       (QSKIP.length>=3?'<button type="button" class="pq-skip" data-f="all">一覧から自分で選ぶ ›</button>':'<p class="po-left">あなたに合う案件：あと'+(L.length-1)+'件</p>'))+'</div>';
 }
 function renderTiles(){
   var el=document.getElementById("pk3-tiles");if(!el)return;
-  el.innerHTML='<h2 class="th">カテゴリから選ぶ</h2><div class="tg2">'+CATS.map(function(k){
+  el.innerHTML='<h2 class="k3th">カテゴリから選ぶ</h2><div class="tg2">'+CATS.map(function(k){
     var L=ITEMS.filter(function(x){return x.cat===k.k}),ok=L.filter(function(x){return !isLocked(x)}).length,mx=0;
     L.forEach(function(x){if(x.v>mx)mx=x.v});
-    return '<button type="button" class="tile" data-f="'+k.k+'" style="--c:'+k.c+';--cs:'+k.cs+'"><span class="ti">'+k.ic+'</span><b>'+esc(k.ts||k.t)+'</b><small>'+L.length+'件'+(PLAN===false?(ok?' ・ '+ok+'件使える':' ・ 🔒'):'')+'</small><em>最大 '+yen(mx)+'円</em></button>'}).join("")+'</div>';
+    return '<button type="button" class="k3tile" data-f="'+k.k+'" style="--c:'+k.c+';--cs:'+k.cs+'"><span class="k3ti">'+k.ic+'</span><b>'+esc(k.ts||k.t)+'</b><small>'+L.length+'件'+(PLAN===false?(ok?' ・ '+ok+'件使える':' ・ 🔒'):'')+'</small><em>最大 '+yen(mx)+'円</em></button>'}).join("")+'</div>';
 }
 function render(){var l2=document.getElementById('pk3-ln2');if(l2)l2.innerHTML=newsList().length?'':lineCard(true);var l1=document.getElementById('pk3-ln1');if(l1)l1.innerHTML=lineCard(false);renderPick();renderTiles();renderChips();renderMine();renderNew();renderList();}
 
@@ -433,13 +433,13 @@ function openUp(){
   var lk=ITEMS.filter(function(x){return !x.free}),sum=lk.reduce(function(a,x){return a+x.v},0);
   var man=Math.floor(sum/10000);
   var m=document.createElement("div");m.id="pk3m";
-  m.innerHTML='<div class="sh" role="dialog" aria-modal="true" aria-label="プランのご案内"><div class="top"><button type="button" class="x" data-x="1" aria-label="とじる">✕</button><img src="'+CH_KUMA+'" alt="" onerror="this.remove()">'+
-   '<div class="ey">COMPLETE PLAN</div><h3>コンプリートにすると<br>ポイ活の案件が全部ひらきます</h3><p>今のプランで見られるのは4件。残りの'+lk.length+'件も、やり方と申込先まで見られます</p>'+
-   '<div class="big"><small>ひらく案件を全部やると（目安）</small><b>約'+man+'万<span>円</span></b></div></div>'+
-   '<div class="bd"><ul><li><i>🎁</i>ポイ活の案件が全部見られる（銀行・カード・モニターなど'+lk.length+'件）</li><li><i>📦</i>物販で、全部の商品を扱える</li><li><i>👜</i>リペアの作業ができる</li></ul>'+
-   '<div class="cmp"><div>スタンダード<b>¥888</b>ポイ活 4件</div><div class="c">コンプリート<b>¥2,999</b>ポイ活 全'+ITEMS.length+'件</div></div>'+
-   '<p class="nt">月の差額2,111円は、ポイ活の案件1〜2件で取り戻せる可能性があります。金額はすべて目安で、もらえる額は人によって変わります</p>'+
-   '<a class="go" href="'+UPGRADE+'">コンプリートを見てみる</a><button type="button" class="no" data-x="1">今はこのまま使う</button></div></div>';
+  m.innerHTML='<div class="k3sh" role="dialog" aria-modal="true" aria-label="プランのご案内"><div class="k3top"><button type="button" class="k3x" data-x="1" aria-label="とじる">✕</button><img src="'+CH_KUMA+'" alt="" onerror="this.remove()">'+
+   '<div class="k3ey">COMPLETE PLAN</div><h3>コンプリートにすると<br>ポイ活の案件が全部ひらきます</h3><p>今のプランで見られるのは4件。残りの'+lk.length+'件も、やり方と申込先まで見られます</p>'+
+   '<div class="k3big"><small>ひらく案件を全部やると（目安）</small><b>約'+man+'万<span>円</span></b></div></div>'+
+   '<div class="k3bd"><ul><li><i>🎁</i>ポイ活の案件が全部見られる（銀行・カード・モニターなど'+lk.length+'件）</li><li><i>📦</i>物販で、全部の商品を扱える</li><li><i>👜</i>リペアの作業ができる</li></ul>'+
+   '<div class="cmp"><div>スタンダード<b>¥888</b>ポイ活 4件</div><div class="k3c">コンプリート<b>¥2,999</b>ポイ活 全'+ITEMS.length+'件</div></div>'+
+   '<p class="k3nt">月の差額2,111円は、ポイ活の案件1〜2件で取り戻せる可能性があります。金額はすべて目安で、もらえる額は人によって変わります</p>'+
+   '<a class="k3go" href="'+UPGRADE+'">コンプリートを見てみる</a><button type="button" class="k3no" data-x="1">今はこのまま使う</button></div></div>';
   document.body.appendChild(m);document.documentElement.style.overflow="hidden";
   m.addEventListener("click",function(e){if(e.target===m||e.target.closest("[data-x]")){m.remove();document.documentElement.style.overflow=""}});
 }
@@ -463,39 +463,39 @@ function checkPlan(){
 }
 
 /* ===== 組み込み ===== */
-var HTML='<div class="hero"><div class="ey">POIKATSU LIST</div><h1>ポイ活 <span>案件一覧</span></h1>'+
+var HTML='<div class="k3hero"><div class="k3ey">POIKATSU LIST</div><h1>ポイ活 <span>案件一覧</span></h1>'+
  '<p>スマホで登録したり、届いた物を送るだけでもらえる案件を、カテゴリごとにまとめました</p><span class="asof">'+ASOF+'時点の目安</span><img src="'+CH_TORA+'" alt="" onerror="this.remove()"></div>'+
- '<div class="stats" id="pk3-stats"></div>'+
- '<div class="bar"><label class="srch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="pk3-q" type="search" placeholder="案件名・カード・銀行・モニターで探す" aria-label="案件をさがす"></label><div class="chips" id="pk3-chips" role="group" aria-label="カテゴリ"></div></div>'+
- '<div class="wrap">'+
+ '<div class="k3stats" id="pk3-stats"></div>'+
+ '<div class="k3bar"><label class="k3srch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="pk3-q" type="search" placeholder="案件名・カード・銀行・モニターで探す" aria-label="案件をさがす"></label><div class="k3chips" id="pk3-chips" role="group" aria-label="カテゴリ"></div></div>'+
+ '<div class="k3wrap">'+
  '<section id="pk3-pick"></section>'+
  '<div id="pk3-ln1"></div>'+
  '<div class="mine2" id="pk3-mine"></div>'+
  
  '<div class="tiles" id="pk3-tiles"></div>'+
- '<details class="why"><summary>🤔 なんでタダでお金がもらえるの？</summary><div class="wf"><div><span>🏢</span><b>会社</b><small>お客さんがほしい</small></div><i>広告のお金 ›</i><div><span>📱</span><b>ポイントサイト</b><small>お客さんを紹介</small></div><i>一部を ›</i><div><span>🙋</span><b>あなた</b><small>登録するだけ</small></div></div><p>会社は「新しいお客さん」を増やすために広告のお金を払っています。その一部が、登録した人にもどってくる仕組みです。</p></details>'+
- '<details class="notice"><summary>⚠️ はじめに読んでください（4つだけ）</summary><ul><li>金額は'+ASOF+'時点の目安です。今の金額は申込先で確認してください（期間限定の額は下がることがあります）</li><li>招待コード・紹介コードは、あとから入れられません</li><li>すでに持っている口座・カードの案件は対象外です</li><li>申し込みはご自身のスマホから。わからないときは公式LINEで相談できます</li></ul></details>'+
+ '<details class="k3why"><summary>🤔 なんでタダでお金がもらえるの？</summary><div class="k3wf"><div><span>🏢</span><b>会社</b><small>お客さんがほしい</small></div><i>広告のお金 ›</i><div><span>📱</span><b>ポイントサイト</b><small>お客さんを紹介</small></div><i>一部を ›</i><div><span>🙋</span><b>あなた</b><small>登録するだけ</small></div></div><p>会社は「新しいお客さん」を増やすために広告のお金を払っています。その一部が、登録した人にもどってくる仕組みです。</p></details>'+
+ '<details class="k3notice"><summary>⚠️ はじめに読んでください（4つだけ）</summary><ul><li>金額は'+ASOF+'時点の目安です。今の金額は申込先で確認してください（期間限定の額は下がることがあります）</li><li>招待コード・紹介コードは、あとから入れられません</li><li>すでに持っている口座・カードの案件は対象外です</li><li>申し込みはご自身のスマホから。わからないときは公式LINEで相談できます</li></ul></details>'+
  
- '<section class="sec" id="pk3-new"></section>'+
+ '<section class="k3sec" id="pk3-new"></section>'+
  '<div id="pk3-ln2"></div>'+
  '<div id="pk3-list" style="display:flex;flex-direction:column;gap:18px;scroll-margin-top:118px"></div>'+
  '<div class="card2"><h3>🎁 受け取れたら報告で100コイン</h3><p>入金の画面のスクショを公式LINEに送ってくれたら、1つの案件につき100コインをプレゼントします。案件ごとに報告すれば、そのたびにもらえます。</p>'+
- '<div class="msg" id="pk3-rep">報告です！\n案件：\n受け取った金額：\n一言：\n載せてOK（名前を出してOK・名前なしでOK・載せないで のどれか）</div>'+
- '<button type="button" class="btn b-sh" data-repcopy="1">報告のメッセージをコピーする</button><span class="okm" id="pk3-repok" aria-live="polite"></span>'+
- '<a class="btn b-line" href="'+LN_OFFICIAL+'" target="_blank" rel="noopener">📸 公式LINEで報告する（100コイン）</a></div>'+
- '<div class="card2"><h3>一度会える人は、サポートを受けられます</h3><p>入力がめんどうな人や、やり方が分からない人は、一度会って、となりで一緒に申し込めます。当日はスマホと身分証を持ってきてください。</p><a class="btn b-line" href="'+LN_OFFICIAL+'" target="_blank" rel="noopener">LINEで相談する</a></div>'+
+ '<div class="k3msg" id="pk3-rep">報告です！\n案件：\n受け取った金額：\n一言：\n載せてOK（名前を出してOK・名前なしでOK・載せないで のどれか）</div>'+
+ '<button type="button" class="k3btn b-sh" data-repcopy="1">報告のメッセージをコピーする</button><span class="okm" id="pk3-repok" aria-live="polite"></span>'+
+ '<a class="k3btn b-line" href="'+LN_OFFICIAL+'" target="_blank" rel="noopener">📸 公式LINEで報告する（100コイン）</a></div>'+
+ '<div class="card2"><h3>一度会える人は、サポートを受けられます</h3><p>入力がめんどうな人や、やり方が分からない人は、一度会って、となりで一緒に申し込めます。当日はスマホと身分証を持ってきてください。</p><a class="k3btn b-line" href="'+LN_OFFICIAL+'" target="_blank" rel="noopener">LINEで相談する</a></div>'+
  '</div>';
 
 function stats(){
   var t=totals();
   document.getElementById("pk3-stats").innerHTML=
-   '<div class="st"><b>'+t.n+'<small>件</small></b><span>のってる案件</span></div>'+
-   '<div class="st"><b>約'+Math.floor(t.one/10000)+'<small>万円</small></b><span>全部やると（目安）</span></div>'+
-   '<div class="st"><b>1.5〜2<small>万円</small></b><span>毎月もらえる（目安）</span></div>';
+   '<div class="k3st"><b>'+t.n+'<small>件</small></b><span>のってる案件</span></div>'+
+   '<div class="k3st"><b>約'+Math.floor(t.one/10000)+'<small>万円</small></b><span>全部やると（目安）</span></div>'+
+   '<div class="k3st"><b>1.5〜2<small>万円</small></b><span>毎月もらえる（目安）</span></div>';
 }
 
 var toastT=null;
-function toast(t){var el=document.getElementById("pk3-toast");if(!el){el=document.createElement("div");el.id="pk3-toast";el.className="toast";document.getElementById("pk3").appendChild(el)}el.textContent=t;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(function(){el.hidden=true},2400)}
+function toast(t){var el=document.getElementById("pk3-toast");if(!el){el=document.createElement("div");el.id="pk3-toast";el.className="k3toast";document.getElementById("pk3").appendChild(el)}el.textContent=t;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(function(){el.hidden=true},2400)}
 
 function bind(root){
   var qi=document.getElementById("pk3-q"),qt=null;
