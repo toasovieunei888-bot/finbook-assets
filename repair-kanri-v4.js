@@ -790,7 +790,7 @@ function itemPanel(it) {
   } else if (st === '未割当') {
     h += head('リペア待ち', 'この仕事の内容', it.リペア担当 ? esc(it.リペア担当) + 'さんが指名されています' : 'リペアの人なら誰でも受けられます');
     h += workList(it);
-    h += '<div class="rk-card">' + slotGrid(it, 'B', true) + '</div>';
+    h += '<div class="rk-card"><b style="font-size:14px">直す前の写真（押すと、大きく見る・撮り直す・選ぶ・入れ替える・消す）</b>' + slotGrid(it, 'B', !photoEditable(it)) + '</div>';
     if (canRepair() && (!it.リペア担当 || isMine(it))) bar = '<button class="rk-btn p big w" data-act="claim" data-v="' + esc(it.ID) + '">この仕事を受ける</button>';
   } else if (st === '作業中') {
     var mine = isMine(it);
@@ -798,10 +798,10 @@ function itemPanel(it) {
     h += dueLine(it);
     if (it.差戻理由 && n0(it.差戻回数)) h += '<div class="rk-info t-red"><b>やり直し（' + n0(it.差戻回数) + '回目）</b><br>' + esc(it.差戻理由) + '</div>';
     h += workList(it);
-    if (filledCount(it.写真前, slots)) h += '<div class="rk-card"><b style="font-size:14px">直す前の写真（押すと大きく見られる）</b>' + slotGrid(it, 'B', true) + '</div>';
+    h += '<div class="rk-card"><b style="font-size:14px">直す前の写真（押すと、大きく見る・撮り直す・選ぶ・入れ替える・消す）</b>' + slotGrid(it, 'B', !photoEditable(it)) + '</div>';
     h += head('次にやること ①', '直したあとの写真を' + slots.length + '枚', '前の写真を薄く重ねたカメラで撮ると、同じ角度になります。');
-    h += '<div class="rk-card">' + slotGrid(it, 'A', !mine && !S.admin)
-      + (mine || S.admin ? '<div class="rk-two"><button class="rk-btn p" style="flex:1" data-act="camera" data-v="">' + ico('cam', 18) + '重ねて撮る</button><button class="rk-btn o" style="flex:1" data-act="pickMany" data-v="A">' + ico('img', 18) + 'アルバムからまとめて</button></div>' : '') + '</div>';
+    h += '<div class="rk-card">' + slotGrid(it, 'A', !photoEditable(it))
+      + (photoEditable(it) ? '<div class="rk-two"><button class="rk-btn p" style="flex:1" data-act="camera" data-v="">' + ico('cam', 18) + '重ねて撮る</button><button class="rk-btn o" style="flex:1" data-act="pickMany" data-v="A">' + ico('img', 18) + 'アルバムからまとめて</button></div>' : '') + '</div>';
     h += head('次にやること ②', '直したところ', '丸ごとに、やったことと仕上がりを選びます。');
     h += '<div class="rk-card">' + fixSummary(it) + (mine || S.admin ? '<button class="rk-btn o w" data-act="openFixed">直したところを書く</button>' : '') + '</div>';
     if (na) h += '<button class="rk-btn w" data-act="openCompare">ビフォーアフターを見る</button>';
