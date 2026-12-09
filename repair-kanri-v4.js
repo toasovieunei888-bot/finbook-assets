@@ -48,13 +48,13 @@ function dlgShow(o) {
   DLG = o; var el = $('#rk-dlg');
   if (!el) { el = document.createElement('div'); el.id = 'rk-dlg'; (document.getElementById('rk-root') || document.body).appendChild(el); }
   el.innerHTML = '<div class="rk-dlgbg"><div class="rk-dlgbox" role="dialog" aria-modal="true"><p>' + esc(o.msg).replace(/\n/g, '<br>') + '</p>'
-    + (o.input ? '<input id="rk-dlgin" value="' + esc(o.def || '') + '"' + (o.ph ? ' placeholder="' + esc(o.ph) + '"' : '') + '>' : '')
+    + (o.input ? '<input id="rk-dlgin" value="' + esc(o.def || '') + '"' + (o.ph ? ' placeholder="' + esc(o.ph) + '"' : '') + (o.num ? ' inputmode="numeric"' : '') + '>' : '')
     + '<div class="rk-two"><button class="rk-btn w" data-act="dlgNo">やめる</button><button class="rk-btn ' + (o.danger ? 'd' : 'p') + ' w" data-act="dlgOk">' + esc(o.ok || 'はい') + '</button></div></div></div>';
   if (o.input) setTimeout(function () { var i = $('#rk-dlgin'); if (i) { i.focus(); try { i.select(); } catch (x) {} } }, 30);
 }
 function dlgClose() { var el = $('#rk-dlg'); if (el) el.innerHTML = ''; var d = DLG; DLG = null; return d; }
 function ask(msg, cb, o) { o = o || {}; dlgShow({ msg: msg, cb: cb, ok: o.ok, danger: o.danger, no: o.no }); }
-function askText(msg, def, cb, o) { o = o || {}; dlgShow({ msg: msg, def: def, cb: cb, input: true, ok: o.ok || '決定', ph: o.ph, no: o.no }); }
+function askText(msg, def, cb, o) { o = o || {}; dlgShow({ msg: msg, def: def, cb: cb, input: true, ok: o.ok || '決定', ph: o.ph, no: o.no, num: o.num }); }
 function esc(s) { return String(s === undefined || s === null ? '' : s).replace(/[&<>"']/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
 function toN(v) {
   if (v === 0) return 0;
@@ -234,8 +234,10 @@ function ownerCard(it) {
 }
 /* お金の欄を変えられるか。はち だけ。登録した本人は買ったばかりの間だけ仕入れ値などを直せる */
 var MKEYS = ['仕入値', '想定売値', '査定額', '売却額', '手数料', '送料', '材料費', '仕入れ担当', '資金', 'リペア精算済', '仕入れ精算済', '資金精算済', 'リペア分け方', '持ち主', '代行料'];
+function costEdit(it) { return !!it && (S.boss || S.owner || it.仕入れ担当 === S.me || it.資金 === S.me); }
 function moneyEdit(it, k) {
   if (S.boss) return true;
+  if (k === '仕入値' && costEdit(it)) return true;
   if (k === '持ち主' && (it.ステータス === '仕入済' || it.ステータス === '購入済')) return true;
   var early = (it.ステータス === '仕入済' || it.ステータス === '購入済') && (it.仕入れ担当 === S.me || it.資金 === S.me);
   return early && ['仕入値', '想定売値', '仕入れ担当', '資金', '持ち主'].indexOf(k) >= 0;
@@ -698,6 +700,8 @@ function renderItem() {
   h += '<div class="rk-card" style="flex-direction:row;align-items:center;gap:10px"><div style="flex:1;min-width:0"><small style="color:var(--sub)">ブランド・モデル</small><div style="font-weight:900;font-size:16px">' + esc([it.ブランド, it.型].filter(String).join(' ') || '未入力') + '</div>'
     + (it.商品名 && norm(it.商品名) !== norm(it.型) ? '<small style="color:var(--sub);display:block;line-height:1.4">元の名前：' + esc(it.商品名) + '</small>' : '') + '</div>'
     + '<button class="rk-btn o" style="flex:none" data-act="openRename">' + ico('edit', 16) + '名前を変える</button></div>';
+  if (costEdit(it)) h += '<div class="rk-card" style="flex-direction:row;align-items:center;gap:10px"><div style="flex:1;min-width:0"><small style="color:var(--sub)">仕入れ値</small><div style="font-weight:900;font-size:16px">' + (toN(it.仕入値) !== '' ? yen(n0(it.仕入値)) : '未入力') + '</div></div>'
+    + '<button class="rk-btn o" style="flex:none" data-act="editCost">' + ico('edit', 16) + '仕入れ値を直す</button></div>';
   var P = itemPanel(it);
   h += P.html;
   if (stageOf(it.ステータス) >= 2) h += ecoBox(it, false);
@@ -2060,6 +2064,15 @@ var H = {
   openImport: function () { openOv({ type: 'imp' }); },
   openClean: function () { openOv({ type: 'clean', kind: similarGroups().length ? similarGroups()[0].kind : 'モデル', q: '' }); },
   cleanKind: function (d) { S.ov.kind = d.v; S.ov.q = ''; renderOv(); },
+  editCost: function () {
+    var it = S.cur;
+    askText('正しい仕入れ値（円）を入れてください', toN(it.仕入値) !== '' ? String(n0(it.仕入値)) : '', function (v) {
+      var n = toN(v);
+      if (n === '') { toast('数字で入れてください（例：45000）', true); return; }
+      busy(true, '仕入れ値を直しています');
+      save({ ID: it.ID, 仕入値: n }, function (x) { busy(false); if (n0((x || S.cur).仕入値) === n0(n)) toast('仕入れ値を ' + yen(n0(n)) + ' にしました'); else toast('仕入れ値を変えられませんでした', true); });
+    }, { ok: '直す', num: true });
+  },
   openRename: function () { var it = S.cur; openOv({ type: 'rename', ブランド: it.ブランド || '', 型: it.型 || '' }); setTimeout(function () { var i = $('#rk-renin'); if (i) i.focus(); }, 60); },
   renPick: function (d) { S.ov.型 = d.v; renderOv(); },
   renBrand: function (d) { S.ov.ブランド = d.v; renderOv(); },
