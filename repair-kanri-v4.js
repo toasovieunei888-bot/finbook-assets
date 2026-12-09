@@ -1630,7 +1630,7 @@ function ovViewPhoto(o) {
   var h = '<div class="rk-ov rk-gal" style="background:#000;padding:0;overflow:hidden;display:flex;flex-direction:column">';
   h += '<div style="display:flex;align-items:center;gap:8px;padding:12px 12px 8px;color:#fff">'
     + '<b id="rk-galcap" style="flex:1;font-size:15px">' + (list.length > 1 ? (i + 1) + ' / ' + list.length + '　' : '') + esc(list[i].label || '') + '</b>'
-    + '<button class="rk-btn" data-act="closeOv" style="height:40px;background:rgba(255,255,255,.92);flex:none">' + ico('x', 18) + '閉じる</button></div>';
+    + '<button class="rk-btn" data-act="closeOv" style="height:40px;background:#fff;color:#111827;flex:none">' + ico('x', 18) + '閉じる</button></div>';
   if (o.g && it) {
     var nb = galList(it, 'B').length, na = galList(it, 'A').length;
     if (nb && na) h += '<div style="display:flex;gap:6px;padding:0 12px 8px"><button class="rk-chip' + (o.g === 'B' ? ' on' : '') + '" data-act="galTab" data-v="B">直す前（' + nb + '）</button><button class="rk-chip' + (o.g === 'A' ? ' on' : '') + '" data-act="galTab" data-v="A">直したあと（' + na + '）</button></div>';
@@ -1640,7 +1640,7 @@ function ovViewPhoto(o) {
       return '<div style="flex:0 0 100%;width:100%;height:100%;scroll-snap-align:center;scroll-snap-stop:always;display:flex;align-items:center;justify-content:center">'
         + '<img ' + (Math.abs(k - i) <= 1 ? 'src' : 'data-src') + '="' + esc(x.url || thumb(x.id, 1600)) + '" style="max-width:100%;max-height:100%;object-fit:contain" alt="' + esc(x.label || '') + '"></div>';
     }).join('') + '</div>';
-  if (list.length > 1) h += '<div style="display:flex;gap:10px;padding:10px 12px calc(12px + env(safe-area-inset-bottom))"><button class="rk-btn w" data-act="galGo" data-v="-1" style="background:rgba(255,255,255,.92)">‹ 前の写真</button><button class="rk-btn w" data-act="galGo" data-v="1" style="background:rgba(255,255,255,.92)">次の写真 ›</button></div>';
+  if (list.length > 1) h += '<div style="display:flex;gap:10px;padding:10px 12px calc(12px + env(safe-area-inset-bottom))"><button class="rk-btn w" data-act="galGo" data-v="-1" style="background:#fff;color:#111827">‹ 前の写真</button><button class="rk-btn w" data-act="galGo" data-v="1" style="background:#fff;color:#111827">次の写真 ›</button></div>';
   setTimeout(galInit, 0);
   return h + '</div>';
 }
