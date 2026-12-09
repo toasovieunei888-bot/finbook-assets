@@ -1289,7 +1289,7 @@ function renCands(it, brand, cur) {
 function ovSlotMenu(o) {
   var it = S.cur, p = photo(o.g === 'B' ? it.写真前 : it.写真後, o.s);
   var h = '<div class="rk-next"><small>' + esc(it.ID) + '・' + (o.g === 'B' ? '直す前' : '直したあと') + '</small><h2>' + esc(o.s) + '</h2></div>';
-  if (p) h += '<img src="' + thumb(p.id, 800) + '" style="width:100%;max-height:46vh;object-fit:contain;border-radius:12px;background:#F3F4F6" alt="">';
+  if (p) h += '<button data-act="slotBig" style="border:none;padding:0;background:none;width:100%;cursor:pointer"><img src="' + thumb(p.id, 800) + '" style="width:100%;max-height:42vh;object-fit:contain;border-radius:12px;background:#F3F4F6;display:block" alt=""><small style="color:var(--sub)">写真を押すと大きくなり、左右にスライドして全部見られます</small></button>';
   if (o.swap) {
     var L = o.g === 'B' ? it.写真前 : it.写真後;
     h += '<div class="rk-f"><span>どの枠と入れ替えますか？（押すとその枠の写真と入れ替わります）</span><div style="display:flex;flex-wrap:wrap;gap:6px">'
@@ -1610,7 +1610,56 @@ function ovDel(o) {
   h += '<button class="rk-btn d big w" data-act="delOk"' + (o.reason ? '' : ' disabled') + '>削除する</button>';
   return sheetWrap(h);
 }
-function ovViewPhoto(o) { return '<div class="rk-ov" data-act="closeOv" style="background:#000;display:flex;align-items:center;justify-content:center"><button class="rk-btn" data-act="closeOv" style="position:fixed;top:14px;right:14px;z-index:2;height:40px;background:rgba(255,255,255,.92)">' + ico('x', 18) + '閉じる</button><img src="' + (o.url || thumb(o.id, 1600)) + '" style="max-width:100%;max-height:100%" alt=""></div>'; }
+/* 写真を大きく見る：左右にスライドして、前・後ろ・横…を順番に見られる */
+function galList(it, g) {
+  var L = (g === 'B' ? it.写真前 : it.写真後) || [], sl = allSlots(it), out = [];
+  sl.forEach(function (s) { var p = photo(L, s); if (p) out.push({ id: p.id, label: s }); });
+  L.forEach(function (p) { if (sl.indexOf(p.s) < 0) out.push({ id: p.id, label: p.s }); });
+  return out;
+}
+function openGallery(g, slot) {
+  var it = S.cur; if (!it) return;
+  var list = galList(it, g), i = 0;
+  list.forEach(function (x, k) { if (x.label === slot) i = k; });
+  if (!list.length) return;
+  var o = { type: 'viewPhoto', list: list, i: i, g: g };
+  if (S.ov) { S.ov = o; renderOv(); } else openOv(o);
+}
+function ovViewPhoto(o) {
+  var list = o.list || [{ id: o.id, url: o.url, label: '' }], i = Math.min(o.i || 0, list.length - 1), it = S.cur;
+  var h = '<div class="rk-ov rk-gal" style="background:#000;padding:0;overflow:hidden;display:flex;flex-direction:column">';
+  h += '<div style="display:flex;align-items:center;gap:8px;padding:12px 12px 8px;color:#fff">'
+    + '<b id="rk-galcap" style="flex:1;font-size:15px">' + (list.length > 1 ? (i + 1) + ' / ' + list.length + '　' : '') + esc(list[i].label || '') + '</b>'
+    + '<button class="rk-btn" data-act="closeOv" style="height:40px;background:rgba(255,255,255,.92);flex:none">' + ico('x', 18) + '閉じる</button></div>';
+  if (o.g && it) {
+    var nb = galList(it, 'B').length, na = galList(it, 'A').length;
+    if (nb && na) h += '<div style="display:flex;gap:6px;padding:0 12px 8px"><button class="rk-chip' + (o.g === 'B' ? ' on' : '') + '" data-act="galTab" data-v="B">直す前（' + nb + '）</button><button class="rk-chip' + (o.g === 'A' ? ' on' : '') + '" data-act="galTab" data-v="A">直したあと（' + na + '）</button></div>';
+  }
+  h += '<div id="rk-galx" style="flex:1;min-height:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none">'
+    + list.map(function (x, k) {
+      return '<div style="flex:0 0 100%;width:100%;height:100%;scroll-snap-align:center;scroll-snap-stop:always;display:flex;align-items:center;justify-content:center">'
+        + '<img ' + (Math.abs(k - i) <= 1 ? 'src' : 'data-src') + '="' + esc(x.url || thumb(x.id, 1600)) + '" style="max-width:100%;max-height:100%;object-fit:contain" alt="' + esc(x.label || '') + '"></div>';
+    }).join('') + '</div>';
+  if (list.length > 1) h += '<div style="display:flex;gap:10px;padding:10px 12px calc(12px + env(safe-area-inset-bottom))"><button class="rk-btn w" data-act="galGo" data-v="-1" style="background:rgba(255,255,255,.92)">‹ 前の写真</button><button class="rk-btn w" data-act="galGo" data-v="1" style="background:rgba(255,255,255,.92)">次の写真 ›</button></div>';
+  setTimeout(galInit, 0);
+  return h + '</div>';
+}
+function galInit() {
+  var x = $('#rk-galx'), o = S.ov; if (!x || !o || o.type !== 'viewPhoto') return;
+  var list = o.list || [];
+  x.scrollLeft = (o.i || 0) * x.clientWidth;
+  var t = null;
+  x.addEventListener('scroll', function () {
+    clearTimeout(t);
+    t = setTimeout(function () {
+      if (!S.ov || S.ov.type !== 'viewPhoto') return;
+      var k = Math.round(x.scrollLeft / Math.max(1, x.clientWidth)); k = Math.max(0, Math.min(list.length - 1, k));
+      S.ov.i = k;
+      var cap = $('#rk-galcap'); if (cap && list[k]) cap.textContent = (list.length > 1 ? (k + 1) + ' / ' + list.length + '　' : '') + (list[k].label || '');
+      [k - 1, k, k + 1].forEach(function (j) { var im = x.children[j] && x.children[j].querySelector('img[data-src]'); if (im) { im.src = im.getAttribute('data-src'); im.removeAttribute('data-src'); } });
+    }, 80);
+  }, { passive: true });
+}
 function ovImport(o) { return window.RK_IMPORT ? window.RK_IMPORT.render(o, S) : ''; }
 
 /* ========== カメラ（前の写真を薄く重ねる） ========== */
@@ -1876,7 +1925,18 @@ var H = {
   },
   openBook: function () { if (S.ov) { S.ov = null; renderOv(); } navReset(); S.view = 'book'; S.stack = []; S.cur = null; window.scrollTo(0, 0); render(); },
   bookSort: function (d) { S.bsort = d.v; render(); },
-  bookPhoto: function (d) { openOv({ type: 'viewPhoto', id: d.id || '', url: d.u || '' }); },
+  bookPhoto: function (d, e) {
+    var strip = e && e.target && e.target.closest('.strip'), list = [], i = 0;
+    if (strip) Array.prototype.forEach.call(strip.querySelectorAll('[data-act="bookPhoto"]'), function (b, k) {
+      var u = b.getAttribute('data-u'), id = b.getAttribute('data-id');
+      if ((u && u === d.u) || (id && id === d.id)) i = list.length;
+      list.push({ id: id || '', url: u || '', label: '' });
+    });
+    if (!list.length) list = [{ id: d.id || '', url: d.u || '', label: '' }];
+    openOv({ type: 'viewPhoto', list: list, i: i });
+  },
+  galGo: function (d) { var x = $('#rk-galx'); if (x) x.scrollBy({ left: Number(d.v) * x.clientWidth, behavior: 'smooth' }); },
+  galTab: function (d) { var it = S.cur; S.ov = { type: 'viewPhoto', list: galList(it, d.v), i: 0, g: d.v }; renderOv(); },
   bookOpen: function (d) { H.openItem({ v: d.v }); },
   openEco: function () { if (S.ov) { S.ov = null; renderOv(); } navReset(); S.eco = null; S.ecoPick = {}; S.view = 'eco'; S.stack = []; S.cur = null; render(); },
   ecoToggle: function (d) { S.ecoPick[d.v] = S.ecoPick[d.v] === 'skip' ? 'own' : 'skip'; S._keepScroll = window.scrollY; render(); },
@@ -1935,7 +1995,7 @@ var H = {
     /* 写真を選ぶ窓は、押したその場で開く（先に画面を戻すと、スマホでは選ぶ窓が開かなくなる）。窓は写真を選んだあとに閉じる */
     pickOne(g, s);
   },
-  slotBig: function () { var o = S.ov, p = photo(o.g === 'B' ? S.cur.写真前 : S.cur.写真後, o.s); if (p) { S.ov = { type: 'viewPhoto', id: p.id }; renderOv(); } },
+  slotBig: function () { var o = S.ov; openGallery(o.g, o.s); },
   slotCam: function () { var o = S.ov; pickCam(o.g, o.s); },
   slotAlbum: function () { var o = S.ov; pickOne(o.g, o.s); },
   slotSwap: function () { S.ov.swap = !S.ov.swap; renderOv(); },
@@ -1954,7 +2014,7 @@ var H = {
       save(patch, function () { busy(false); toast('「' + s + '」の写真を削除しました'); });
     }, { ok: '削除する', danger: true });
   },
-  viewPhoto: function (d) { var it = S.cur, p = photo(d.g === 'B' ? it.写真前 : it.写真後, d.v); if (p) openOv({ type: 'viewPhoto', id: p.id }); },
+  viewPhoto: function (d) { openGallery(d.g, d.v); },
   shootOne: function (d) { var it = S.cur, slots = allSlots(it), L = d.v === 'B' ? it.写真前 : it.写真後; var s = slots.filter(function (x) { return !photo(L, x); })[0] || slots[0]; pickOne(d.v, s); },
   pickMany: function (d) { pickMany(d.v); },
   camera: function () { openCamera(''); },
