@@ -716,9 +716,9 @@ function renderItem() {
   if (mon(it) || costEdit(it)) {
     var sp = sellPrice(it), pf = sp[0] !== '' ? sp[0] - n0(it.仕入値) - n0(it.材料費) - n0(it.手数料) - n0(it.送料) : '';
     h += '<div class="rk-card" style="gap:8px"><div style="display:flex;align-items:center;gap:10px"><div style="flex:1;display:grid;grid-template-columns:1fr 1fr;gap:8px">'
-      + '<div><small style="color:var(--sub)">仕入れ値</small><div style="font-weight:900;font-size:20px">' + (toN(it.仕入値) !== '' ? yen(n0(it.仕入値)) : '未入力') + '</div></div>'
-      + '<div><small style="color:var(--sub)">売値' + (sp[1] ? '（' + sp[1] + '）' : '') + '</small><div style="font-weight:900;font-size:20px">' + (sp[0] !== '' ? yen(sp[0]) : '未入力') + '</div></div></div>'
-      + (costEdit(it) ? '<button class="rk-btn o" style="flex:none" data-act="editCost">' + ico('edit', 16) + '仕入れ値を直す</button>' : '') + '</div>'
+      + '<div><small style="color:var(--sub)">仕入れ値</small><div style="font-weight:900;font-size:19px;white-space:nowrap">' + (toN(it.仕入値) !== '' ? yen(n0(it.仕入値)) : '未入力') + '</div></div>'
+      + '<div><small style="color:var(--sub)">売値' + (sp[1] ? '（' + sp[1] + '）' : '') + '</small><div style="font-weight:900;font-size:19px;white-space:nowrap">' + (sp[0] !== '' ? yen(sp[0]) : '未入力') + '</div></div></div>'
+      + (costEdit(it) ? '<button class="rk-btn o" style="flex:none;padding:0 10px" data-act="editCost">' + ico('edit', 16) + '直す</button>' : '') + '</div>'
       + (pf !== '' ? '<small style="color:var(--sub)">' + (it.ステータス === '売却済' ? '残った利益 ' : '残る見込み ') + '<b style="color:' + (pf >= 0 ? 'var(--green)' : 'var(--red)') + '">' + yen(pf) + '</b>（材料費・手数料・送料を引いたあと）</small>' : '')
       + '</div>';
   }
