@@ -1681,6 +1681,7 @@ function onFile(e) {
   var file = e.target.files && e.target.files[0]; e.target.value = '';
   if (!file || !PICK) return;
   var p = PICK; PICK = null;
+  if (S.ov && S.ov.type === 'slotMenu') closeOv();
   if (p.type === 'pause') {
     busy(true, '送信中');
     shrink(file, function (data, mime) {
@@ -1905,9 +1906,12 @@ var H = {
     H.slotShoot(d);
   },
   slotShoot: function (d) {
-    var it = S.cur, g = d.g, s = d.v || d.s;
-    if (S.ov && S.ov.type === 'slotMenu') closeOv();
-    if (g === 'A' && CAM === null && navigator.mediaDevices && photo(it.写真前, s)) { openCamera(s); return; }
+    var it = S.cur, g = d.g, s = d.v || d.s, inMenu = S.ov && S.ov.type === 'slotMenu';
+    if (g === 'A' && CAM === null && navigator.mediaDevices && photo(it.写真前, s)) {
+      if (inMenu) { closeOv(); setTimeout(function () { openCamera(s); }, 400); } else openCamera(s);
+      return;
+    }
+    /* 写真を選ぶ窓は、押したその場で開く（先に画面を戻すと、スマホでは選ぶ窓が開かなくなる）。窓は写真を選んだあとに閉じる */
     pickOne(g, s);
   },
   slotDel: function () {
