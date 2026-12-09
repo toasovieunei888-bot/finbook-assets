@@ -346,6 +346,7 @@ var CSS = [
 '.rk-f input,.rk-f select,.rk-f textarea{height:46px;border:1px solid #D1D5DB;border-radius:10px;padding:0 12px;background:#fff;width:100%}',
 '.rk-f textarea{height:auto;min-height:80px;padding:10px 12px;resize:vertical}',
 '.rk-two{display:flex;gap:10px}',
+'.rk-price{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:#374151;margin-top:2px}.rk-price b{font-size:16px;color:#111827;font-weight:900}.rk-price small{color:var(--sub);font-size:11px}',
 '.rk-bk{background:#fff;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px}',
 '.rk-bk .ttl{display:flex;gap:8px;align-items:flex-start}.rk-bk .ttl b{font-size:16px;flex:1;line-height:1.35}.rk-bk .ttl small{color:var(--sub);font-size:12px}',
 '.rk-bk .flow{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13px}',
@@ -551,7 +552,7 @@ function tasks() {
   var it = S.items, me = S.me, T = [];
   function add(key, tone, label, arr, sub) { if (arr.length) T.push({ key: key, tone: tone, label: label, n: arr.length, sub: sub }); }
   var over = it.filter(function (x) { return overdue(x) && (S.admin || isMine(x)); });
-  add('over', 'red', '期限すぎ', over, over.slice(0, 2).map(function (x) { return x.ID + ' ' + (x.型 || x.商品名); }).join('、'));
+  add('over', 'red', '期限すぎ', over, over.slice(0, 2).map(function (x) { return x.ID + ' ' + (x.型 || x.商品名) + (mon(x) ? '（仕入れ ' + yen(x.仕入値) + '）' : ''); }).join('、'));
   var cont = it.filter(function (x) { return handoff(x); });
   if (canRepair()) add('cont', 'amber', '続きの仕事', cont, '途中まで終わった仕事。先に受けた人が続きをやる');
   if (S.canCheck) add('insp', 'blue', '仕上がりの確認待ち', it.filter(function (x) { return x.ステータス === '要検品' && (S.boss || !iDid(x)); }), 'OKか、やり直しかを決める（自分が直した商品はほかの人が確認）');
@@ -663,14 +664,25 @@ function primaryAction(x) {
   if (stageOf(st) === 5 && S.boss) return ['sold', '売れた', 'g'];
   return null;
 }
+/* 売値：売れた値段 → 買取の査定額 → 予想の売値 の順に出す */
+function sellPrice(x) {
+  if (x.ステータス === '売却済' && toN(x.売却額) !== '') return [n0(x.売却額), '売れた'];
+  if (toN(x.査定額) !== '') return [n0(x.査定額), '査定'];
+  if (toN(x.想定売値) !== '') return [n0(x.想定売値), '予想'];
+  return ['', ''];
+}
+function priceLine(x) {
+  var sp = sellPrice(x);
+  return '<div class="rk-price"><span>仕入れ <b>' + (toN(x.仕入値) !== '' ? yen(n0(x.仕入値)) : '未入力') + '</b></span><span>売値 <b>' + (sp[0] !== '' ? yen(sp[0]) : '未入力') + '</b>' + (sp[1] ? '<small>（' + sp[1] + '）</small>' : '') + '</span></div>';
+}
 function itemCard(x) {
   var ph = (x.写真後 && x.写真後[0]) || (x.写真前 && x.写真前[0]);
   var img = ph ? '<img class="rk-th" loading="lazy" src="' + thumb(ph.id, 200) + '" alt="">' : '<span class="rk-th">写真なし</span>';
   var ho = handoff(x);
   var st = ho ? '<span class="rk-st t-amber">続きの仕事</span>' : '<span class="rk-st t-' + (TONE[x.ステータス] || 'gray') + '">' + lb(x.ステータス) + '</span>';
   var money = '';
-  if (mon(x) && x.ステータス === '売却済') money = '売値 ' + yen(x.売却額) + '・利益 ' + yen(x.利益);
-  else if (mon(x)) money = '仕入れ ' + yen(x.仕入値) + (n0(x.想定売値) ? '・予想利益 ' + yen(n0(x.想定売値) - n0(x.仕入値) - n0(x.材料費)) : '');
+  if (mon(x) && x.ステータス === '売却済') money = '利益 ' + yen(x.利益);
+  else if (mon(x) && sellPrice(x)[0] !== '') money = '予想利益 ' + yen(sellPrice(x)[0] - n0(x.仕入値) - n0(x.材料費));
   if (x.リペア担当 && stageOf(x.ステータス) >= 2) money += (money ? '・' : '') + '担当 ' + esc(x.リペア担当);
   if (stageOf(x.ステータス) === 5 && channelOf(x)) money += (money ? '・' : '') + '販売 ' + esc(channelOf(x) === '買取業者' && x.査定先 ? x.査定先 : channelOf(x));
   var warn = '';
@@ -682,7 +694,7 @@ function itemCard(x) {
   return '<div class="rk-item" style="border-left-color:var(--' + tone + ')"><div class="row" data-act="openItem" data-v="' + esc(x.ID) + '">' + img
     + '<div class="meta"><div class="top"><span>' + esc(x.ブランド) + '・' + esc(x.ID) + '</span>' + st + '</div>'
     + '<div class="name">' + esc(x.型 || x.商品名 || '（モデル未設定）') + (x.持ち主 ? ' <span class="rk-st t-plum">' + esc(x.持ち主) + 'さんの商品</span>' : '') + '</div>'
-    + '<div class="money">' + money + '</div>' + (warn ? '<div class="rk-warn">' + warn + '</div>' : '') + '</div></div>'
+    + (mon(x) ? priceLine(x) : '') + (money ? '<div class="money">' + money + '</div>' : '') + (warn ? '<div class="rk-warn">' + warn + '</div>' : '') + '</div></div>'
     + (a ? '<button class="rk-btn ' + a[2] + ' w" data-act="' + a[0] + '" data-v="' + esc(x.ID) + '">' + a[1] + '</button>' : '') + '</div>';
 }
 
@@ -701,8 +713,15 @@ function renderItem() {
   h += '<div class="rk-card" style="flex-direction:row;align-items:center;gap:10px"><div style="flex:1;min-width:0"><small style="color:var(--sub)">ブランド・モデル</small><div style="font-weight:900;font-size:16px">' + esc([it.ブランド, it.型].filter(String).join(' ') || '未入力') + '</div>'
     + (it.商品名 && norm(it.商品名) !== norm(it.型) ? '<small style="color:var(--sub);display:block;line-height:1.4">元の名前：' + esc(it.商品名) + '</small>' : '') + '</div>'
     + '<button class="rk-btn o" style="flex:none" data-act="openRename">' + ico('edit', 16) + '名前を変える</button></div>';
-  if (costEdit(it)) h += '<div class="rk-card" style="flex-direction:row;align-items:center;gap:10px"><div style="flex:1;min-width:0"><small style="color:var(--sub)">仕入れ値</small><div style="font-weight:900;font-size:16px">' + (toN(it.仕入値) !== '' ? yen(n0(it.仕入値)) : '未入力') + '</div></div>'
-    + '<button class="rk-btn o" style="flex:none" data-act="editCost">' + ico('edit', 16) + '仕入れ値を直す</button></div>';
+  if (mon(it) || costEdit(it)) {
+    var sp = sellPrice(it), pf = sp[0] !== '' ? sp[0] - n0(it.仕入値) - n0(it.材料費) - n0(it.手数料) - n0(it.送料) : '';
+    h += '<div class="rk-card" style="gap:8px"><div style="display:flex;align-items:center;gap:10px"><div style="flex:1;display:grid;grid-template-columns:1fr 1fr;gap:8px">'
+      + '<div><small style="color:var(--sub)">仕入れ値</small><div style="font-weight:900;font-size:20px">' + (toN(it.仕入値) !== '' ? yen(n0(it.仕入値)) : '未入力') + '</div></div>'
+      + '<div><small style="color:var(--sub)">売値' + (sp[1] ? '（' + sp[1] + '）' : '') + '</small><div style="font-weight:900;font-size:20px">' + (sp[0] !== '' ? yen(sp[0]) : '未入力') + '</div></div></div>'
+      + (costEdit(it) ? '<button class="rk-btn o" style="flex:none" data-act="editCost">' + ico('edit', 16) + '仕入れ値を直す</button>' : '') + '</div>'
+      + (pf !== '' ? '<small style="color:var(--sub)">' + (it.ステータス === '売却済' ? '残った利益 ' : '残る見込み ') + '<b style="color:' + (pf >= 0 ? 'var(--green)' : 'var(--red)') + '">' + yen(pf) + '</b>（材料費・手数料・送料を引いたあと）</small>' : '')
+      + '</div>';
+  }
   var P = itemPanel(it);
   h += P.html;
   if (stageOf(it.ステータス) >= 2) h += ecoBox(it, false);
