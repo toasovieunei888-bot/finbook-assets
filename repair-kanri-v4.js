@@ -114,6 +114,7 @@ function ico(name, size) {
     inbox: '<path d="M3 13l3-8h12l3 8v6H3z"/><path d="M3 13h5l1 3h6l1-3h5"/>',
     tag: '<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/>',
     broom: '<path d="M19 3l-7 7"/><path d="M12 10l-6 2-3 9 9-3 2-6z"/>',
+    swap: '<path d="M7 4v16M7 20l-3-3M7 20l3-3M17 20V4M17 4l-3 3M17 4l3 3"/>',
     img: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 17l-5-5-9 8"/>'
   };
   var s = size || 22;
@@ -440,7 +441,7 @@ function shell() {
   if (!root) { root = document.createElement('div'); root.id = 'rk-root'; document.body.appendChild(root); }
   root.innerHTML = '<div id="rk-top"></div><main id="rk-main" class="rk-main"></main><div id="rk-bottom"></div>'
     + '<div id="rk-ov"></div><div id="rk-cam"></div><div id="rk-gate"></div>'
-    + '<input type="file" id="rk-file" accept="image/*" style="display:none">'
+    + '<input type="file" id="rk-file" accept="image/*" style="position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0">'
     + '<input type="file" id="rk-files" accept="image/*" multiple style="display:none">'
     + '<div id="rk-busy" class="rk-busy"><div id="rk-busy-t">通信中</div></div><div id="rk-toast" class="rk-toast"></div>';
   root.addEventListener('click', onClick);
@@ -1287,8 +1288,24 @@ function ovSlotMenu(o) {
   var it = S.cur, p = photo(o.g === 'B' ? it.写真前 : it.写真後, o.s);
   var h = '<div class="rk-next"><small>' + esc(it.ID) + '・' + (o.g === 'B' ? '直す前' : '直したあと') + '</small><h2>' + esc(o.s) + '</h2></div>';
   if (p) h += '<img src="' + thumb(p.id, 800) + '" style="width:100%;max-height:46vh;object-fit:contain;border-radius:12px;background:#F3F4F6" alt="">';
-  h += '<button class="rk-btn p big w" data-act="slotShoot" data-g="' + o.g + '" data-s="' + esc(o.s) + '">' + ico('cam', 18) + '撮り直す・入れ替える</button>';
-  h += '<button class="rk-btn d w" data-act="slotDel">' + ico('x', 16) + 'この写真を削除する</button>';
+  if (o.swap) {
+    var L = o.g === 'B' ? it.写真前 : it.写真後;
+    h += '<div class="rk-f"><span>どの枠と入れ替えますか？（押すとその枠の写真と入れ替わります）</span><div style="display:flex;flex-wrap:wrap;gap:6px">'
+      + allSlots(it).filter(function (x) { return x !== o.s; }).map(function (x) { return '<button class="rk-chip" data-act="slotSwapTo" data-v="' + esc(x) + '">' + esc(x) + (photo(L, x) ? '' : '（空き）') + '</button>'; }).join('') + '</div></div>';
+    h += '<button class="rk-btn w" data-act="slotSwap">やめる</button>';
+    return sheetWrap(h);
+  }
+  if (!p) {
+    h += '<div class="rk-two"><button class="rk-btn p big w" data-act="slotCam">' + ico('cam', 18) + '撮る</button>'
+      + '<button class="rk-btn p big w" data-act="slotAlbum">' + ico('img', 18) + '写真を選ぶ</button></div>';
+    if (o.g === 'A' && navigator.mediaDevices && photo(it.写真前, o.s)) h += '<button class="rk-btn o w" data-act="slotShoot" data-g="A" data-s="' + esc(o.s) + '">' + ico('cam', 16) + '直す前の写真に重ねて撮る</button>';
+    return sheetWrap(h);
+  }
+  h += '<div class="rk-two"><button class="rk-btn p big w" data-act="slotCam">' + ico('cam', 18) + '撮り直す</button>'
+    + '<button class="rk-btn p big w" data-act="slotAlbum">' + ico('img', 18) + '写真を選ぶ</button></div>';
+  if (o.g === 'A' && navigator.mediaDevices && photo(it.写真前, o.s)) h += '<button class="rk-btn o w" data-act="slotShoot" data-g="A" data-s="' + esc(o.s) + '">' + ico('cam', 16) + '直す前の写真に重ねて撮る</button>';
+  h += '<button class="rk-btn o w" data-act="slotSwap">' + ico('swap', 16) + '別の枠と入れ替える</button>';
+  h += '<button class="rk-btn d w" data-act="slotDel">' + ico('x', 16) + 'この写真を消す</button>';
   return sheetWrap(h);
 }
 function ovRename(o) {
@@ -1676,7 +1693,9 @@ function readSerial(fid) {
   }, function () {});
 }
 var PICK = null;
-function pickOne(g, slot) { PICK = { g: g, slot: slot }; var f = $('#rk-file'); f.removeAttribute('capture'); f.click(); }   /* カメラかアルバムかを選べる */
+function pickOne(g, slot) { PICK = { g: g, slot: slot }; var f = $('#rk-file'); f.removeAttribute('capture'); f.click(); }
+/* カメラをすぐ開く（iPhone・Android どちらも） */
+function pickCam(g, slot) { PICK = { g: g, slot: slot }; var f = $('#rk-file'); f.setAttribute('capture', 'environment'); f.click(); }   /* カメラかアルバムかを選べる */
 function onFile(e) {
   var file = e.target.files && e.target.files[0]; e.target.value = '';
   if (!file || !PICK) return;
@@ -1902,8 +1921,7 @@ var H = {
   setStatus: function (d) { busy(true); save({ ID: S.cur.ID, ステータス: d.v }, function () { busy(false); }); },
   slot: function (d) {
     var it = S.cur, L = d.g === 'B' ? it.写真前 : it.写真後;
-    if (photo(L, d.v)) { openOv({ type: 'slotMenu', g: d.g, s: d.v }); return; }
-    H.slotShoot(d);
+    openOv({ type: 'slotMenu', g: d.g, s: d.v });
   },
   slotShoot: function (d) {
     var it = S.cur, g = d.g, s = d.v || d.s, inMenu = S.ov && S.ov.type === 'slotMenu';
@@ -1913,6 +1931,16 @@ var H = {
     }
     /* 写真を選ぶ窓は、押したその場で開く（先に画面を戻すと、スマホでは選ぶ窓が開かなくなる）。窓は写真を選んだあとに閉じる */
     pickOne(g, s);
+  },
+  slotCam: function () { var o = S.ov; pickCam(o.g, o.s); },
+  slotAlbum: function () { var o = S.ov; pickOne(o.g, o.s); },
+  slotSwap: function () { S.ov.swap = !S.ov.swap; renderOv(); },
+  slotSwapTo: function (d) {
+    var o = S.ov, it = S.cur, key = o.g === 'B' ? '写真前' : '写真後', a = o.s, b = d.v;
+    var L = (it[key] || []).map(function (p) { return { s: p.s === a ? b : (p.s === b ? a : p.s), id: p.id }; });
+    closeOv(); busy(true, '入れ替えています');
+    var patch = { ID: it.ID }; patch[key] = L;
+    save(patch, function () { busy(false); toast('「' + a + '」と「' + b + '」を入れ替えました'); });
   },
   slotDel: function () {
     var o = S.ov, it = S.cur, key = o.g === 'B' ? '写真前' : '写真後', s = o.s;
