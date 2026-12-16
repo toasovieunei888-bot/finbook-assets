@@ -12,7 +12,7 @@ var SHEET_ALL='https://docs.google.com/spreadsheets/d/1L7tDjhDwKfcKLzs7OhHnTPOeu
 var SHEET_GADGET='https://docs.google.com/spreadsheets/d/1V-4OvNurFtYXpG7V_3IU9Z0j-B7iumgQQW6iZ6BJ_FY/edit';
 var DADA_SHOP='https://nsb88.shop-pro.jp/', DADA_SIGNUP='https://nsb88.shop-pro.jp/customer/signup/new';
 var UPGRADE='https://finbook888moneyplan.webflow.io/upgradeplan';
-var IMG='https://cdn.jsdelivr.net/gh/toasovieunei888-bot/finbook-assets@__REV__/buppan/';
+var IMG='https://zaiko-zero.pages.dev/bp/';
 var TANUKI='https://cdn.prod.website-files.com/69bcd664c814f802dfc1f9bc/6a1da965de04d84a9377b7db_03_%E9%9D%92%E3%82%BF%E3%83%8C%E3%82%AD.jpg';
 var WEBHOOK_URL='https://hook.us2.make.com/mslt2unqq9yvwd45oqhcx60val94mp3x'; /* 物販の章ページと同じ（動画ポイント） */
 var MAX_RATE=1.5;
@@ -355,7 +355,7 @@ function open(){
   TAB='top';VIEW=null;SHOW_STEPS=false;render();window.scrollTo({top:0});fetchLink();
 }
 document.addEventListener('click',function(e){
-  var t=e.target.closest&&e.target.closest('a[href*="/soushuhen"],[data-a="go"][data-id="buppan"],[data-bp-open]');
+  var t=e.target.closest&&e.target.closest('a[href*="/soushuhen"],[data-a="go"][data-id="buppan"],[data-a="open"][data-id="buppan"],[data-bp-open]');
   if(!t||!document.getElementById('scr-buppan'))return;
   if(!t.closest('#fbapp')&&!t.closest('.km-ov'))return;
   e.preventDefault();e.stopImmediatePropagation();open();
