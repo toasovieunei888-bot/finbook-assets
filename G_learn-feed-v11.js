@@ -712,3 +712,6 @@
     setTimeout(function () { nvInit(); nvLoad(NV.els[0], ITEMS[0]); }, 1200);
   }
 })();
+
+/* ▼ 物販の画面（I_buppan.js）を読み込む */
+(function(){if(window.__bpLoaded)return;window.__bpLoaded=1;var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/gh/toasovieunei888-bot/finbook-assets@99b9553/I_buppan.js';s.defer=true;document.head.appendChild(s)})();
