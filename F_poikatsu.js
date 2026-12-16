@@ -268,6 +268,8 @@ var CSS=[
 "#pk3cov .tsk2{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));right:16px;min-height:42px;padding:0 16px;border:2px solid var(--sky);border-radius:999px;background:#fff;color:var(--sky);font:800 14px var(--fd);cursor:pointer}@media (prefers-reduced-motion:reduce){#pk3cov *{animation:none!important}}",
 "@media (max-width:380px),(max-height:660px){#pk3cov{padding-top:calc(60px + env(safe-area-inset-top,0px))}#pk3cov #pk3cov-in{padding:16px 14px 8px;gap:10px}#pk3cov .tch img{height:72px}#pk3cov .tch.big img{height:96px}#pk3cov .th{font-size:21px}#pk3cov .tn b{font-size:29px}#pk3cov .tr li{padding:8px 10px;font-size:12.5px}#pk3cov .tr b{font-size:12.5px}#pk3cov .tl li{padding:8px 10px;font-size:14px}#pk3cov p{line-height:1.6}}",
 "#pk3 .k3mon .k3ms b{white-space:nowrap}@media (max-width:380px){#pk3 .k3mon .k3ms b{font-size:22px}}",
+"#pk3cov .tgl{display:flex;align-items:center;justify-content:center;background:#06C755;box-shadow:0 4px 0 #04A044;text-decoration:none}",
+"#pk3 .k3owl{background:#fff;border:2px solid var(--bur);border-radius:22px;padding:16px;box-shadow:0 6px 20px rgba(30,90,170,.12)}#pk3 .k3owl .ow{display:flex;align-items:center;gap:12px}#pk3 .k3owl .ow img{width:84px;height:auto;flex:none}#pk3 .k3owl h2{font:800 20px/1.4 var(--fd);margin:10px 0 0}#pk3 .k3owl p{margin:10px 0 0;font-size:13.5px;line-height:1.7;color:var(--ink2)}#pk3 .k3owl.ok{display:flex;justify-content:space-between;align-items:center;border-width:1.5px;border-color:var(--line);box-shadow:none;padding:10px 16px;font-size:13.5px}#pk3 .k3owl.ok b{color:var(--ok)}#pk3 .k3owl.ok a{color:var(--bur);font-weight:700;min-height:40px;display:flex;align-items:center}",
 "#pk3 .k3mx{list-style:none;margin:8px 0 0;padding:0}#pk3 .k3mx li{margin:0;padding:11px 0;border-bottom:1px dashed var(--line)}#pk3 .k3mx li div{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font:800 14px/1.45 var(--fd)}#pk3 .k3mx b{flex:0 0 auto;color:var(--bur);font-size:13px}#pk3 .k3mx p{margin:3px 0 0;font-size:13px;line-height:1.6}#pk3 .k3mx small{display:block;margin-top:2px;font-size:12px;color:var(--ink2)}",
 "#pk3 .k3mon .k3mn{margin:10px 0 0;font-size:12px;line-height:1.7;color:var(--ink2)}#pk3 .k3tour{display:block;width:100%;margin-top:12px;min-height:48px;border-radius:14px;border:2px solid var(--bur);background:#fff;color:var(--bur);font:800 15px var(--fd);cursor:pointer}",
 "#pk3 .mhint{margin:8px 0 0;font-size:11px;color:var(--ink2);text-align:center}",
@@ -461,19 +463,26 @@ function renderTiles(){
     L.forEach(function(x){if(x.v>mx)mx=x.v});
     return '<button type="button" class="k3tile" data-f="'+k.k+'" style="--c:'+k.c+';--cs:'+k.cs+'"><span class="k3ti">'+k.ic+'</span><b>'+esc(k.ts||k.t)+'</b><small>'+L.length+'件'+(PLAN===false?(ok?' ・ '+ok+'件使える':' ・ 🔒'):'')+'</small><em>最大 '+yen(mx)+'円</em></button>'}).join("")+'</div>';
 }
+function owlOn(){try{return localStorage.getItem("pk3-lineadd")==="1"}catch(e){return false}}
+function renderOwl(){
+  var el=document.getElementById("pk3-owl");if(!el)return;
+  el.innerHTML=owlOn()
+   ?'<div class="k3owl ok"><b>✓ フクロウ館長のLINE</b><a href="'+LN_OFFICIAL+'" target="_blank" rel="noopener">開く ›</a></div>'
+   :'<div class="k3owl"><div class="ow"><img src="'+CB+TCH.zen+'" alt="" onerror="this.remove()"><div><span class="pq-ey">① 最初にこれだけ</span><h2>フクロウ館長の<br>LINEを追加</h2></div></div><p>新しい案件のお知らせが届きます。<br>わからないことも、ここで聞けます</p><a class="k3btn b-line k3mb" href="'+LN_OFFICIAL+'" target="_blank" rel="noopener" data-lineadd="1">フクロウ館長のLINEを追加する</a></div>';
+}
 function renderMon(){
   var el=document.getElementById("pk3-mon");if(!el)return;
   if(!MON_LINE){el.innerHTML="";el.style.display="none";return}
   el.style.display="";var ok=PLAN===true||MON_FREE;
-  el.innerHTML='<div class="k3mon"><span class="pq-ey">めんどくさい人は、まずここから</span><h2>LINEを追加して、Zoomで<br>まとめて申し込む</h2><p>担当の人が、あなたができる案件を選んで、申し込みまで一緒に進めます</p>'+
+  el.innerHTML='<div class="k3mon"><span class="pq-ey">② めんどくさい人は、ここから</span><h2>モニターを、Zoomで<br>まとめて申し込む</h2><p>担当の人が、あなたができる案件を選んで、申し込みまで一緒に進めます</p>'+
    '<div class="k3ms"><small>合計でもらえる額（目安）</small><b>'+esc(MON_SUM)+'</b><span>できる案件の数で変わります</span></div>'+
-   '<ol class="k3sp"><li><b>1</b><span>LINEを追加して、会員登録する</span></li><li><b>2</b><span>Zoomの日にちを決める</span></li><li><b>3</b><span>Zoomで話しながら、まとめて申し込む</span></li></ol>'+
-   (ok?'<a class="k3btn b-line k3mb" href="'+esc(MON_LINE)+'" target="_blank" rel="noopener">LINEを追加して始める</a>'
+   '<ol class="k3sp"><li><b>1</b><span>モニター担当のLINEを追加して、会員登録する</span></li><li><b>2</b><span>Zoomの日にちを決める</span></li><li><b>3</b><span>Zoomで話しながら、まとめて申し込む</span></li></ol>'+
+   (ok?'<a class="k3btn b-line k3mb" href="'+esc(MON_LINE)+'" target="_blank" rel="noopener">モニター担当のLINEを追加する</a>'
       :'<div class="lkbox" data-up="1" role="button" tabindex="0"><span class="lki">🔒</span><div><b>コンプリートで使えます</b><span>押すと、プランの案内が開きます</span></div><i>›</i></div>')+
    '<button type="button" class="k3tour" data-tour="1">▶ 説明をもう一度見る</button>'+
    '<details class="k3gd"><summary>どんな案件があるの？</summary><ul class="k3mx">'+MON_EX.map(function(x){return '<li><div><span>'+esc(x[0])+'</span><b>'+esc(x[1])+'</b></div><p>'+esc(x[2])+'</p><small>⚠️ '+esc(x[3])+'</small></li>'}).join("")+'</ul><p class="k3mn">全部やらなくてOK。やりたくないものは断れます。金額は目安で、年齢・年収・地域でできる案件が変わります</p></details></div>';
 }
-function render(){renderMon();var l2=document.getElementById('pk3-ln2');if(l2)l2.innerHTML=newsList().length?'':lineCard(true);var l1=document.getElementById('pk3-ln1');if(l1)l1.innerHTML=lineCard(false);renderPick();renderTiles();renderChips();renderMine();renderNew();renderList();}
+function render(){renderOwl();renderMon();var l2=document.getElementById('pk3-ln2');if(l2)l2.innerHTML=newsList().length?'':lineCard(true);var l1=document.getElementById('pk3-ln1');if(l1)l1.innerHTML='';renderPick();renderTiles();renderChips();renderMine();renderNew();renderList();}
 
 /* ===== アップグレード案内（¥888の人だけ） ===== */
 function openUp(){
@@ -521,10 +530,12 @@ function tourSlides(){
    {c:["inu"],k:"人と話す・見に行くだけでも",h:"もらえます",rows:[["保険の人の話を聞く","1社 5,000〜7,000円"]].concat(mon?[["家の値段を電話で聞く","1社 1,400〜4,200円"]]:[],[["住宅展示場を見に行く","5,000〜20,000円"],["お客さんとしてお店を見る","2,000〜3,000円"]]),p:"家や保険は、契約しなくて大丈夫です"},
    {c:["zen"],k:"あなたの合計見込み",num:"約"+tot,unit:"円",sub:"＋ 毎月 15,000〜20,000円",p:"全部やった場合の目安です。\nできるものだけでもOK"},
    {c:["kuma","yagi"],k:"ひとりじゃない",h:"一緒に\n進められます",p:"わからないことは、\nいつでもLINEで相談できます。\n会える人は、となりで\n一緒に申し込めます"}
-  ].concat(mon?[
-   {c:["kawauso"],k:"まずはこれからやってね",h:"モニターを、Zoomで\nまとめて申し込む",num:MON_SUM.replace("円",""),unit:"円",p:"会社のサービスを試したり、\n話を聞いたりして、お礼をもらいます。\n金額は、できる案件の数で変わります"},
-   {c:["yagi"],k:"やり方は3つだけ",list:["LINEを追加して、\n会員登録する","Zoomの日にちを決める","Zoomで話しながら、\nまとめて申し込む"],p:"あなたができる案件は、担当の人が選びます。\nやりたくないものは断れます"},
-   {c:["kuma"],k:"さあ、始めよう",h:"次の画面の\n緑のボタンを\n押すだけ",p:"迷ったら、画面の一番下の\nボタンからLINEで相談",last:1}
+  ].concat(owlOn()?[]:[
+   {c:["zen"],k:"まず最初に",h:"フクロウ館長の\nLINEを追加してね",p:"新しい案件のお知らせが届きます。\nわからないことも、ここで聞けます",owl:1}
+  ],mon?[
+   {c:["kawauso"],k:owlOn()?"まずはこれからやってね":"つぎは、これ",h:"モニターを、Zoomで\nまとめて申し込む",num:MON_SUM.replace("円",""),unit:"円",p:"会社のサービスを試したり、\n話を聞いたりして、お礼をもらいます。\n金額は、できる案件の数で変わります"},
+   {c:["yagi"],k:"やり方は3つだけ",list:["モニター担当のLINEを追加して、\n会員登録する","Zoomの日にちを決める","Zoomで話しながら、\nまとめて申し込む"],p:"あなたができる案件は、担当の人が選びます。\nやりたくないものは断れます"},
+   {c:["kuma"],k:"さあ、始めよう",h:"次の画面で\nモニター担当の\nLINEを追加しよう",p:"迷ったら、画面の一番下の\nボタンからLINEで相談",last:1}
   ]:[
    {c:["kawauso"],k:"まずはこれからやってね",h:"届いた商品を、\n送り返すだけ",chips:["申し込み5分","お金いらない","1個1,000円"]},
    {c:["yagi"],k:"やり方は3つだけ",list:["「申し込む」を押して、\n名前などを書く","届いた商品を、\n箱にまとめて送る","このページで\n「申し込んだ」を押す"],p:"最後に、商品の定期便を止める\n手続きをします"},
@@ -543,8 +554,9 @@ function tourDraw(){
    (x.list?'<ol class="tl">'+x.list.map(function(c,i){return '<li><b>'+(i+1)+'</b><span>'+br(c)+'</span></li>'}).join("")+'</ol>':'')+
    (x.p?'<p>'+br(x.p)+'</p>':'')+
    '<div class="td">'+TS.map(function(_,i){return '<i class="'+(i===TI?"on":"")+'"></i>'}).join("")+'</div>'+
-   '<button type="button" class="tg">'+(x.last?"タップして始める":"タップして次へ")+'</button>'+
-   (x.last?'':'<button type="button" class="tsk" data-tskip="1">説明をとばして、すぐ始める</button>');
+   (x.owl?'<a class="tg tgl" href="'+LN_OFFICIAL+'" target="_blank" rel="noopener" data-towl="1">LINEを追加する</a><button type="button" class="tsk">追加したら、タップして次へ</button>':
+   '<button type="button" class="tg">'+(x.last?"タップして始める":"タップして次へ")+'</button>')+
+   (x.last||x.owl?'':'<button type="button" class="tsk" data-tskip="1">説明をとばして、すぐ始める</button>');
   el.classList.remove("pop");void el.offsetWidth;el.classList.add("pop");
   el.parentNode.scrollTop=0;
 }
@@ -557,6 +569,7 @@ function tourOpen(){
   TS=tourSlides();tourDraw();
   c.addEventListener("click",function(e){
     if(e.target.closest("[data-tskip]")){tourClose();return}
+    if(e.target.closest("[data-towl]")){try{localStorage.setItem("pk3-lineadd","1")}catch(_){}renderOwl();renderNew()}
     if(TI<TS.length-1){if(TI<5)TS=tourSlides();TI++;tourDraw()}else{tourClose();window.scrollTo({top:0})}
   });
 }
@@ -572,6 +585,7 @@ var HTML='<div class="k3hero"><div class="k3ey">POIKATSU LIST</div><h1>ポイ活
  '<div class="k3stats" id="pk3-stats"></div>'+
  '<div class="k3bar"><label class="k3srch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="pk3-q" type="search" placeholder="案件名・カード・銀行・モニターで探す" aria-label="案件をさがす"></label><div class="k3chips" id="pk3-chips" role="group" aria-label="カテゴリ"></div></div>'+
  '<div class="k3wrap">'+
+ '<section id="pk3-owl"></section>'+
  '<section id="pk3-mon" style="display:none"></section>'+
  '<section id="pk3-pick"></section>'+
  '<div id="pk3-ln1"></div>'+
@@ -584,10 +598,10 @@ var HTML='<div class="k3hero"><div class="k3ey">POIKATSU LIST</div><h1>ポイ活
  '<section class="k3sec" id="pk3-new"></section>'+
  '<div id="pk3-ln2"></div>'+
  '<div id="pk3-list" style="display:flex;flex-direction:column;gap:18px;scroll-margin-top:118px"></div>'+
- '<div class="card2"><h3>🎁 受け取れたら報告で100コイン</h3><p>入金の画面のスクショを公式LINEに送ってくれたら、1つの案件につき100コインをプレゼントします。案件ごとに報告すれば、そのたびにもらえます。</p>'+
+ '<div class="card2"><h3>📣 受け取れたら、報告してください</h3><p>入金の画面のスクショを、フクロウ館長のLINEに送ってください。OKの人の分は、みんなに紹介します。</p>'+
  '<div class="k3msg" id="pk3-rep">報告です！\n案件：\n受け取った金額：\n一言：\n載せてOK（名前を出してOK・名前なしでOK・載せないで のどれか）</div>'+
  '<button type="button" class="k3btn b-sh" data-repcopy="1">報告のメッセージをコピーする</button><span class="okm" id="pk3-repok" aria-live="polite"></span>'+
- '<a class="k3btn b-line" href="'+LN_OFFICIAL+'" target="_blank" rel="noopener">📸 公式LINEで報告する（100コイン）</a></div>'+
+ '<a class="k3btn b-line" href="'+LN_OFFICIAL+'" target="_blank" rel="noopener">📸 フクロウ館長のLINEで報告する</a></div>'+
  '<div class="card2"><h3>一度会える人は、サポートを受けられます</h3><p>入力がめんどうな人や、やり方が分からない人は、一度会って、となりで一緒に申し込めます。当日はスマホと身分証を持ってきてください。</p><a class="k3btn b-line" href="'+LN_OFFICIAL+'" target="_blank" rel="noopener">LINEで相談する</a></div>'+
  '</div>';
 
@@ -621,14 +635,14 @@ function bind(root){
       if(FIL!=="all"&&!match(it)){FIL="all";Q="";qi.value="";render()}
       var c=document.getElementById("pk3-"+t.dataset.jump);if(c){c.scrollIntoView({behavior:"smooth",block:"center"});c.style.transition="box-shadow .3s";c.style.boxShadow="0 0 0 3px #FFC94D";setTimeout(function(){c.style.boxShadow=""},1600)}return}
     if((t=e.target.closest("[data-open]"))){var oid=t.dataset.open;OPEN[oid]=!OPEN[oid];var oc=document.getElementById("pk3-"+oid);if(oc)oc.outerHTML=cardFor(oid);return}
-    if(e.target.closest("[data-lineadd]")){try{localStorage.setItem("pk3-lineadd","1")}catch(_){}setTimeout(function(){var l1=document.getElementById("pk3-ln1");if(l1)l1.innerHTML=lineCard(false);renderNew()},800)}
+    if(e.target.closest("[data-lineadd]")){try{localStorage.setItem("pk3-lineadd","1")}catch(_){}setTimeout(function(){renderOwl();renderNew()},800)}
     if((t=e.target.closest("[data-qa]"))){QA[t.dataset.qa]=t.dataset.v;saveQ();renderPick();return}
     if(e.target.closest("[data-qreset]")){QA={};QSKIP=[];QDO=false;saveQ();renderPick();document.getElementById("pk3-pick").scrollIntoView({behavior:"smooth",block:"start"});return}
     if((t=e.target.closest("[data-qnext]"))){QSKIP.push(t.dataset.qnext);QDO=false;saveQ();renderPick();return}
     if(e.target.closest("[data-qdo]")){QDO=true;renderPick();return}
     if(e.target.closest("[data-qback]")){QDO=false;renderPick();return}
     if((t=e.target.closest("[data-applied]"))){var aid=t.dataset.applied,ax=byId(aid);setSt(aid,1);QDO=false;save();toast("申し込みおつかれさま！次の1件を出しました");renderPick();renderMine();var ac=document.getElementById("pk3-"+aid);if(ac)ac.outerHTML=cardFor(aid);return}
-    if((t=e.target.closest("[data-st]"))){var sid=t.dataset.st,sn=Number(t.dataset.n);setSt(sid,stOf(sid)===sn&&sn>1?sn-1:sn);save();if(sn===3&&stOf(sid)===3)toast("🎉 もらえた！公式LINEで報告すると100コイン");renderMine();var sc=document.getElementById("pk3-"+sid);if(sc)sc.outerHTML=cardFor(sid);return}
+    if((t=e.target.closest("[data-st]"))){var sid=t.dataset.st,sn=Number(t.dataset.n);setSt(sid,stOf(sid)===sn&&sn>1?sn-1:sn);save();if(sn===3&&stOf(sid)===3)toast("🎉 もらえた！フクロウ館長のLINEで報告してください");renderMine();var sc=document.getElementById("pk3-"+sid);if(sc)sc.outerHTML=cardFor(sid);return}
     if((t=e.target.closest("[data-done]"))){
       var id=t.dataset.done,x=byId(id);
       if(stOf(id))setSt(id,0);else{setSt(id,1);toast("申し込んだ！上の「進み具合」に入りました")}
