@@ -14,7 +14,17 @@ var OLD=[{"id":"p19","cat":"home","n":"パンフレットを家に取り寄せ�
    MON_LINE に使える登録リンクを入れると、ポイ活の一番上に枠が出る。空のあいだは出ない */
 var MON_LINE="https://s.lmes.jp/landing-qr/2012767897-HFFa0zFg?uLand=iJAZFB";
 var MON_FREE=false; /* true にすると ¥888 の人も使える */
-var MON_EX=[["資料請求・無料登録","1,400〜3,500円"],["銀行口座（Olive）","2,400円"],["転職サイトの電話登録","2,800円"],["クレジットカード（JCBカード S）","3,500円"],["無料カウンセリング","3,500円"],["docomoに乗りかえ（福岡・熊本）","1回線 29,400円"],["カードローン（借りて、1か月後に返す）","1社 7,000〜10,500円"]];
+/* [名前, もらえる額, やること, 条件] */
+var MON_EX=[
+ ["資料請求・無料登録","1,400〜3,500円","スマホで申し込んで、届いた資料や画面の写真を送る","案件によって年収の条件あり"],
+ ["銀行口座（Olive）","2,400円","身分証を使って、スマホで口座を作る（10分）","三井住友銀行の口座がない人だけ"],
+ ["転職サイトの電話登録","2,800円","電話で話しながら登録する（40分）","静かな場所で電話できる人"],
+ ["クレジットカード（JCBカード S）","3,500円","話しながらカードを作って、少しだけ買い物する","年会費は0円"],
+ ["家の値段を聞く","1社 1,400〜4,200円","電話で10分話す。売らなくてOK","自分か家族の家・土地がある人だけ"],
+ ["無料カウンセリング（来院）","3,500円","予約して行って、無料の相談を受ける","男性だけの案件もある"],
+ ["docomoに乗りかえ","1回線 29,400円","福岡・熊本のお店で乗りかえる","約6か月はやめられない。その間の料金がかかる"],
+ ["カードローン","1社 7,000〜10,500円","お金を借りて、1か月後に全部返す","借りた記録が残る。毎月の収入がいる"]
+];
 var MON_SUM="25,000〜150,000円";
 
 /* ===== 新着：LINEで入ってきた案件をここに足す =====
@@ -249,7 +259,16 @@ var CSS=[
 "#pk3 .k3mon{background:#fff;border:2px solid #06C755;border-radius:22px;padding:16px;box-shadow:0 6px 20px rgba(30,90,170,.12);--c:#2F7BD6;--cs:#EAF3FD}#pk3 .k3mon h2{font:800 20px/1.4 var(--fd);margin:12px 0 4px}#pk3 .k3mon>p{margin:0 0 10px;font-size:13px;color:var(--ink2)}",
 "#pk3 .k3mb{margin-top:12px;font-size:17px;padding:15px;box-shadow:0 4px 0 #04A044}#pk3 .k3mon .lkbox{margin-top:12px;border-radius:12px;background:#E8F2FD;padding:12px;display:flex;align-items:center;gap:10px;cursor:pointer;border:1.5px dashed var(--gold)}#pk3 .k3mon details.k3gd{margin-top:12px}",
 "#pk3 .k3ms{background:var(--cs);border-radius:16px;padding:12px;text-align:center;margin:0 0 10px}#pk3 .k3ms small,#pk3 .k3ms span{display:block;font-size:12px;font-weight:700;color:var(--ink2)}#pk3 .k3ms b{display:block;font:800 25px/1.35 var(--fd);color:var(--c)}",
-"#pk3 .k3mx{list-style:none;margin:8px 0 0;padding:0}#pk3 .k3mx li{display:flex;justify-content:space-between;gap:8px;margin:0;padding:6px 0;border-bottom:1px dashed var(--line);font-size:12.5px}#pk3 .k3mx b{flex:0 0 auto;color:var(--bur)}#pk3 .k3mon details p{margin:8px 0 0;font-size:11.5px;color:var(--ink2)}",
+"#pk3cov{--sky:#2F7BD6;--skyd:#1D5BAF;--ink:#1B2733;--ink2:#56677A;--fd:'M PLUS Rounded 1c','Noto Sans JP',sans-serif;position:fixed;inset:0;z-index:9999;overflow:auto;-webkit-overflow-scrolling:touch;cursor:pointer;display:flex;flex-direction:column;background:linear-gradient(180deg,#BFE3FB 0%,#F2F8FE 55%,#CFEBC4 100%);padding:calc(66px + env(safe-area-inset-top,0px)) 16px calc(24px + env(safe-area-inset-bottom,0px));box-sizing:border-box;font-family:'Noto Sans JP',sans-serif;color:var(--ink)}#pk3cov *{box-sizing:border-box}",
+"#pk3cov #pk3cov-in{width:100%;max-width:440px;margin:auto;background:#fff;border:1.5px solid #D6E6F5;border-radius:26px;padding:24px 18px 14px;display:flex;flex-direction:column;gap:15px;text-align:center;box-shadow:0 10px 30px rgba(30,90,170,.16)}#pk3cov .pop{animation:pk3pop .35s ease-out}@keyframes pk3pop{0%{transform:scale(.94);opacity:0}60%{transform:scale(1.02);opacity:1}100%{transform:scale(1)}}@keyframes pk3pulse{50%{transform:scale(1.03)}}",
+"#pk3cov .tch{display:flex;justify-content:center;align-items:flex-end;gap:4px;margin:-6px 0 -4px}#pk3cov .tch img{display:block;height:112px;width:auto;max-width:46%;object-fit:contain}#pk3cov .tch.big img{height:150px;max-width:90%}#pk3cov .tk{font:800 14px/1.5 var(--fd);color:var(--sky);letter-spacing:.04em}#pk3cov .th{font:800 24px/1.5 var(--fd)}",
+"#pk3cov .tn i{display:block;font:800 18px var(--fd);color:var(--ink2)}#pk3cov .tn b{font:800 34px/1.2 var(--fd);color:var(--sky);font-variant-numeric:tabular-nums;white-space:nowrap}#pk3cov .tn small{font-size:20px;margin-left:3px}#pk3cov .ts{font:800 18px var(--fd);margin-top:-8px}#pk3cov .tc{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}#pk3cov .tc span{background:#E8F2FD;font:700 13px var(--fd);border-radius:999px;padding:6px 12px}",
+"#pk3cov .tr,#pk3cov .tl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;text-align:left}#pk3cov .tr li{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0;background:#F2F8FE;border-radius:12px;padding:11px 12px;font-size:13px;font-weight:700;line-height:1.4}#pk3cov .tr b{flex:0 0 auto;color:var(--sky);font:800 13px var(--fd)}#pk3cov .tl li{display:flex;gap:10px;align-items:center;margin:0;background:#F2F8FE;border-radius:14px;padding:12px;font-size:15px;font-weight:700;line-height:1.5}#pk3cov .tl b{flex:none;width:28px;height:28px;border-radius:50%;background:var(--sky);color:#fff;font:800 14px/28px var(--fd);text-align:center}",
+"#pk3cov p{margin:0;font-size:14px;line-height:1.8;color:var(--ink2)}#pk3cov .td{display:flex;justify-content:center;gap:6px}#pk3cov .td i{width:8px;height:8px;border-radius:99px;background:#D6E6F5}#pk3cov .td i.on{background:var(--sky);width:20px}#pk3cov .tg{width:100%;min-height:58px;border:0;border-radius:16px;background:var(--sky);color:#fff;font:800 18px var(--fd);box-shadow:0 4px 0 var(--skyd);cursor:pointer;animation:pk3pulse 1.8s ease-in-out infinite}#pk3cov .tsk{border:0;background:none;color:var(--ink2);font-size:13.5px;font-weight:700;text-decoration:underline;min-height:44px;margin-top:-6px;cursor:pointer}",
+"#pk3cov .tsk2{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));right:16px;min-height:42px;padding:0 16px;border:2px solid var(--sky);border-radius:999px;background:#fff;color:var(--sky);font:800 14px var(--fd);cursor:pointer}@media (prefers-reduced-motion:reduce){#pk3cov *{animation:none!important}}",
+"@media (max-width:380px),(max-height:660px){#pk3cov{padding-top:calc(60px + env(safe-area-inset-top,0px))}#pk3cov #pk3cov-in{padding:16px 14px 8px;gap:10px}#pk3cov .tch img{height:72px}#pk3cov .tch.big img{height:96px}#pk3cov .th{font-size:21px}#pk3cov .tn b{font-size:29px}#pk3cov .tr li{padding:8px 10px;font-size:12.5px}#pk3cov .tr b{font-size:12.5px}#pk3cov .tl li{padding:8px 10px;font-size:14px}#pk3cov p{line-height:1.6}}",
+"#pk3 .k3mx{list-style:none;margin:8px 0 0;padding:0}#pk3 .k3mx li{margin:0;padding:11px 0;border-bottom:1px dashed var(--line)}#pk3 .k3mx li div{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font:800 14px/1.45 var(--fd)}#pk3 .k3mx b{flex:0 0 auto;color:var(--bur);font-size:13px}#pk3 .k3mx p{margin:3px 0 0;font-size:13px;line-height:1.6}#pk3 .k3mx small{display:block;margin-top:2px;font-size:12px;color:var(--ink2)}",
+"#pk3 .k3mon .k3mn{margin:10px 0 0;font-size:12px;line-height:1.7;color:var(--ink2)}#pk3 .k3tour{display:block;width:100%;margin-top:12px;min-height:48px;border-radius:14px;border:2px solid var(--bur);background:#fff;color:var(--bur);font:800 15px var(--fd);cursor:pointer}",
 "#pk3 .mhint{margin:8px 0 0;font-size:11px;color:var(--ink2);text-align:center}",
 "#pk3 details.k3why{background:#fff;border-radius:16px;padding:10px 14px;border:1px solid var(--line)}#pk3 details.k3why summary{cursor:pointer;font:800 13.5px var(--fd);color:var(--bur)}",
 "#pk3 .k3wf{display:flex;align-items:center;justify-content:space-between;gap:2px;margin:12px 0 8px}#pk3 .k3wf div{flex:1;text-align:center;background:var(--creams);border-radius:12px;padding:8px 2px}",
@@ -450,7 +469,8 @@ function renderMon(){
    '<ol class="k3sp"><li><b>1</b><span>LINEを追加して、会員登録する</span></li><li><b>2</b><span>Zoomの日にちを決める</span></li><li><b>3</b><span>Zoomで話しながら、まとめて申し込む</span></li></ol>'+
    (ok?'<a class="k3btn b-line k3mb" href="'+esc(MON_LINE)+'" target="_blank" rel="noopener">LINEを追加して始める</a>'
       :'<div class="lkbox" data-up="1" role="button" tabindex="0"><span class="lki">🔒</span><div><b>コンプリートで使えます</b><span>押すと、プランの案内が開きます</span></div><i>›</i></div>')+
-   '<details class="k3gd"><summary>どんな案件があるの？</summary><ul class="k3mx">'+MON_EX.map(function(x){return '<li><span>'+esc(x[0])+'</span><b>'+esc(x[1])+'</b></li>'}).join("")+'</ul><p>金額は目安です。年齢・年収・地域で、できる案件は変わります。お金を借りる案件もあります。やりたくないものは断ってOKです</p></details></div>';
+   '<button type="button" class="k3tour" data-tour="1">▶ 説明をもう一度見る</button>'+
+   '<details class="k3gd"><summary>どんな案件があるの？</summary><ul class="k3mx">'+MON_EX.map(function(x){return '<li><div><span>'+esc(x[0])+'</span><b>'+esc(x[1])+'</b></div><p>'+esc(x[2])+'</p><small>⚠️ '+esc(x[3])+'</small></li>'}).join("")+'</ul><p class="k3mn">全部やらなくてOK。やりたくないものは断れます。金額は目安で、年齢・年収・地域でできる案件が変わります</p></details></div>';
 }
 function render(){renderMon();var l2=document.getElementById('pk3-ln2');if(l2)l2.innerHTML=newsList().length?'':lineCard(true);var l1=document.getElementById('pk3-ln1');if(l1)l1.innerHTML=lineCard(false);renderPick();renderTiles();renderChips();renderMine();renderNew();renderList();}
 
@@ -487,6 +507,62 @@ function checkPlan(){
       render();
     }).catch(function(){PLAN=false;render()});
   })();
+}
+
+/* ===== タップで進む説明（ポイ活を開くたびに最初に出る。とばせる） ===== */
+var TCH={zen:"6a0e7f9af1db89c3a6ae9065_00001.png",inu:"6a70266ac13831cf359778e7_2.png",kuma:"6a70266aa1ff6f59ec812945_3.png",kawauso:"6a70266ad1ab382fc10978ef_4.png",yagi:"6a7026762c071c03355c8bfe_7.png",usagi:"6a70268550fc4f50233a9ecd_9.png"};
+function tourSlides(){
+  var mon=PLAN===true&&!!MON_LINE,tot=yen(Math.floor(totals().one/10000)*10000);
+  return [
+   {c:["yagi"],k:"ポイ活ってなに？",h:"スマホだけでできる\n超かんたんな\nおこづかい稼ぎ",p:"アプリに登録したり、\n届いた物を送ったりするだけで、\nお金がもらえます"},
+   {c:["kuma"],k:"もらえる見込み",pre:"毎月",num:"15,000〜20,000",unit:"円",p:"商品の受け取りとFXの\n2つをやった場合の目安です"},
+   {c:["usagi"],k:"ほかにも、こんなことで",h:"もらえるものが\nたくさんあります",rows:mon?[["資料を家に取り寄せるだけ","1,400〜3,500円"],["アプリに登録する","1,000〜5,000円"],["銀行の口座を作る","1,500〜20,000円"],["カードを作る","2,400〜15,000円"]]:[["アプリに登録する","1,000〜5,000円"],["銀行の口座を作る","1,500〜20,000円"],["カードを作る","2,400〜15,000円"]],p:"どれもスマホでできます"},
+   {c:["inu"],k:"人と話す・見に行くだけでも",h:"もらえます",rows:[["保険の人の話を聞く","1社 5,000〜7,000円"]].concat(mon?[["家の値段を電話で聞く","1社 1,400〜4,200円"]]:[],[["住宅展示場を見に行く","5,000〜20,000円"],["お客さんとしてお店を見る","2,000〜3,000円"]]),p:"家や保険は、契約しなくて大丈夫です"},
+   {c:["zen"],k:"あなたの合計見込み",num:"約"+tot,unit:"円",sub:"＋ 毎月 15,000〜20,000円",p:"全部やった場合の目安です。\nできるものだけでもOK"},
+   {c:["kuma","yagi"],k:"ひとりじゃない",h:"一緒に\n進められます",p:"わからないことは、\nいつでもLINEで相談できます。\n会える人は、となりで\n一緒に申し込めます"}
+  ].concat(mon?[
+   {c:["kawauso"],k:"まずはこれからやってね",h:"モニターを、Zoomで\nまとめて申し込む",num:MON_SUM.replace("円",""),unit:"円",p:"会社のサービスを試したり、\n話を聞いたりして、お礼をもらいます。\n金額は、できる案件の数で変わります"},
+   {c:["yagi"],k:"やり方は3つだけ",list:["LINEを追加して、\n会員登録する","Zoomの日にちを決める","Zoomで話しながら、\nまとめて申し込む"],p:"あなたができる案件は、担当の人が選びます。\nやりたくないものは断れます"},
+   {c:["kuma"],k:"さあ、始めよう",h:"次の画面の\n緑のボタンを\n押すだけ",p:"迷ったら、画面の一番下の\nボタンからLINEで相談",last:1}
+  ]:[
+   {c:["kawauso"],k:"まずはこれからやってね",h:"届いた商品を、\n送り返すだけ",chips:["申し込み5分","お金いらない","1個1,000円"]},
+   {c:["yagi"],k:"やり方は3つだけ",list:["「申し込む」を押して、\n名前などを書く","届いた商品を、\n箱にまとめて送る","このページで\n「申し込んだ」を押す"],p:"最後に、商品の定期便を止める\n手続きをします"},
+   {c:["kuma"],k:"さあ、始めよう",h:"今日の1件は\n5分で終わります",p:"迷ったら、画面の一番下の\nボタンからLINEで相談",last:1}
+  ]);
+}
+var TI=0,TS=null;
+function tourDraw(){
+  var x=TS[TI],el=document.getElementById("pk3cov-in");if(!el)return;
+  el.innerHTML='<div class="tch'+(x.c[0]==="zen"?" big":"")+'">'+x.c.map(function(k){return '<img src="'+CB+TCH[k]+'" alt="" onerror="this.remove()">'}).join("")+'</div><span class="tk">'+esc(x.k)+'</span>'+
+   (x.h?'<div class="th">'+br(x.h)+'</div>':'')+
+   (x.num?'<div class="tn">'+(x.pre?'<i>'+esc(x.pre)+'</i>':'')+'<b>'+esc(x.num)+'<small>'+esc(x.unit)+'</small></b></div>':'')+
+   (x.sub?'<div class="ts">'+esc(x.sub)+'</div>':'')+
+   (x.chips?'<div class="tc">'+x.chips.map(function(c){return '<span>'+esc(c)+'</span>'}).join("")+'</div>':'')+
+   (x.rows?'<ul class="tr">'+x.rows.map(function(r){return '<li><span>'+esc(r[0])+'</span><b>'+esc(r[1])+'</b></li>'}).join("")+'</ul>':'')+
+   (x.list?'<ol class="tl">'+x.list.map(function(c,i){return '<li><b>'+(i+1)+'</b><span>'+br(c)+'</span></li>'}).join("")+'</ol>':'')+
+   (x.p?'<p>'+br(x.p)+'</p>':'')+
+   '<div class="td">'+TS.map(function(_,i){return '<i class="'+(i===TI?"on":"")+'"></i>'}).join("")+'</div>'+
+   '<button type="button" class="tg">'+(x.last?"タップして始める":"タップして次へ")+'</button>'+
+   (x.last?'':'<button type="button" class="tsk" data-tskip="1">説明をとばして、すぐ始める</button>');
+  el.classList.remove("pop");void el.offsetWidth;el.classList.add("pop");
+  el.parentNode.scrollTop=0;
+}
+function tourClose(){var c=document.getElementById("pk3cov");if(!c)return;c.remove();document.documentElement.style.overflow=""}
+function tourOpen(){
+  tourClose();TI=0;TS=null;
+  var c=document.createElement("div");c.id="pk3cov";c.setAttribute("role","dialog");c.setAttribute("aria-label","ポイ活の説明");
+  c.innerHTML='<button type="button" class="tsk2" data-tskip="1">説明をとばす ›</button><div id="pk3cov-in"></div>';
+  document.body.appendChild(c);document.documentElement.style.overflow="hidden";
+  TS=tourSlides();tourDraw();
+  c.addEventListener("click",function(e){
+    if(e.target.closest("[data-tskip]")){tourClose();return}
+    if(TI<TS.length-1){if(TI<5)TS=tourSlides();TI++;tourDraw()}else{tourClose();window.scrollTo({top:0})}
+  });
+}
+/* ポイ活の画面が開いたら出す。別の画面に移ったら消す */
+function tourWatch(scr){
+  var was=scr.classList.contains("on");if(was)tourOpen();
+  new MutationObserver(function(){var on=scr.classList.contains("on");if(on&&!was)tourOpen();if(!on&&was)tourClose();was=on}).observe(scr,{attributes:true,attributeFilter:["class"]});
 }
 
 /* ===== 組み込み ===== */
@@ -537,6 +613,7 @@ function bind(root){
   root.addEventListener("click",function(e){
     var t;
     if((t=e.target.closest("[data-f]"))){FIL=t.dataset.f;render();var L=document.getElementById(FIL==="new"?"pk3-new":"pk3-list");if(L)L.scrollIntoView({behavior:"smooth",block:"start"});return}
+    if(e.target.closest("[data-tour]")){tourOpen();return}
     if(e.target.closest("[data-up]")){openUp();return}
     if((t=e.target.closest("[data-jump]"))){
       var it=byId(t.dataset.jump);if(it&&isLocked(it)){openUp();return}
@@ -593,7 +670,7 @@ function boot(){
   }
   sec.innerHTML='<div class="rp-head"><button type="button" class="rp-back" id="pk3Back">‹ もどる</button><span class="t">ポイ活</span></div><div id="pk3">'+HTML+'</div>';
   document.getElementById("pk3Back").addEventListener("click",function(){if(history.state&&history.state.fb&&history.state.i>0)history.back();else if(typeof window.showScr==="function")window.showScr(back)});
-  stats();render();bind(document.getElementById("pk3"));checkPlan();
+  stats();render();bind(document.getElementById("pk3"));checkPlan();tourWatch(document.getElementById("scr-poi"));
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
 })();
