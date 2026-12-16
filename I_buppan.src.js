@@ -16,6 +16,7 @@ var IMG='https://zaiko-zero.pages.dev/bp/';
 var TANUKI='https://cdn.prod.website-files.com/69bcd664c814f802dfc1f9bc/6a1da965de04d84a9377b7db_03_%E9%9D%92%E3%82%BF%E3%83%8C%E3%82%AD.jpg';
 var WEBHOOK_URL='https://hook.us2.make.com/mslt2unqq9yvwd45oqhcx60val94mp3x'; /* 物販の章ページと同じ（動画ポイント） */
 var MAX_RATE=1.5;
+var BPV='3';
 
 /* ===== 保存 ===== */
 var LS='bp-v1',S={};
@@ -354,7 +355,7 @@ function open(){
   if(typeof window.showScr==='function')window.showScr('buppan');
   TAB='top';VIEW=null;SHOW_STEPS=false;render();window.scrollTo({top:0});fetchLink();
 }
-document.addEventListener('click',function(e){
+window.addEventListener('click',function(e){
   var t=e.target.closest&&e.target.closest('a[href*="/soushuhen"],[data-a="go"][data-id="buppan"],[data-a="open"][data-id="buppan"],[data-bp-open]');
   if(!t||!document.getElementById('scr-buppan'))return;
   if(!t.closest('#fbapp')&&!t.closest('.km-ov'))return;
@@ -366,10 +367,11 @@ var tries=0;
 function boot(){
   var app=document.getElementById('fbapp');
   if(!app){if(++tries<60)return setTimeout(boot,250);return}
-  if(document.getElementById('scr-buppan'))return;
+  var old=document.getElementById('scr-buppan');
+  if(old){if(old.getAttribute('data-bpv')===BPV)return;old.remove();var op=document.getElementById('bp-pl');if(op)op.remove();var oc=document.getElementById('bp-css');if(oc)oc.remove()}
   if(!document.getElementById('pk2-font')){var l=document.createElement('link');l.id='pk2-font';l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap';document.head.appendChild(l)}
   var st=document.createElement('style');st.id='bp-css';st.textContent=CSS;document.head.appendChild(st);
-  var sec=document.createElement('section');sec.className='screen';sec.id='scr-buppan';
+  var sec=document.createElement('section');sec.className='screen';sec.id='scr-buppan';sec.setAttribute('data-bpv',BPV);
   var ref=document.getElementById('scr-poi')||document.getElementById('scr-learn');
   if(ref&&ref.parentNode===app)app.insertBefore(sec,ref.nextSibling);else app.appendChild(sec);
   sec.innerHTML='<div id="bp"><div class="bp-top"><button type="button" class="bp-back" data-a="home">‹ 🏠 ホーム</button><span class="bp-ttl">📦 物販</span><span style="width:76px"></span></div>'+
