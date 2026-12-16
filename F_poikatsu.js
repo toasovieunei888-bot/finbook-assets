@@ -13,7 +13,7 @@ var OLD=[{"id":"p19","cat":"home","n":"パンフレットを家に取り寄せ�
 /* ===== まとめて申し込む（モニター会社の公式LINE → Zoom） =====
    MON_LINE に使える登録リンクを入れると、ポイ活の一番上に枠が出る。空のあいだは出ない */
 var MON_LINE="https://s.lmes.jp/landing-qr/2012767897-HFFa0zFg?uLand=iJAZFB";
-var MON_FREE=false; /* true にすると ¥888 の人も使える */
+var MON_FREE=true; /* true＝全プランで使える／false＝¥2,999以上だけ */
 /* [名前, もらえる額, やること, 条件] */
 var MON_EX=[
  ["資料請求・無料登録","1,400〜3,500円","スマホで申し込んで、届いた資料や画面の写真を送る","案件によって年収の条件あり"],
@@ -267,6 +267,7 @@ var CSS=[
 "#pk3cov p{margin:0;font-size:14px;line-height:1.8;color:var(--ink2)}#pk3cov .td{display:flex;justify-content:center;gap:6px}#pk3cov .td i{width:8px;height:8px;border-radius:99px;background:#D6E6F5}#pk3cov .td i.on{background:var(--sky);width:20px}#pk3cov .tg{width:100%;min-height:58px;border:0;border-radius:16px;background:var(--sky);color:#fff;font:800 18px var(--fd);box-shadow:0 4px 0 var(--skyd);cursor:pointer;animation:pk3pulse 1.8s ease-in-out infinite}#pk3cov .tsk{border:0;background:none;color:var(--ink2);font-size:13.5px;font-weight:700;text-decoration:underline;min-height:44px;margin-top:-6px;cursor:pointer}",
 "#pk3cov .tsk2{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));right:16px;min-height:42px;padding:0 16px;border:2px solid var(--sky);border-radius:999px;background:#fff;color:var(--sky);font:800 14px var(--fd);cursor:pointer}@media (prefers-reduced-motion:reduce){#pk3cov *{animation:none!important}}",
 "@media (max-width:380px),(max-height:660px){#pk3cov{padding-top:calc(60px + env(safe-area-inset-top,0px))}#pk3cov #pk3cov-in{padding:16px 14px 8px;gap:10px}#pk3cov .tch img{height:72px}#pk3cov .tch.big img{height:96px}#pk3cov .th{font-size:21px}#pk3cov .tn b{font-size:29px}#pk3cov .tr li{padding:8px 10px;font-size:12.5px}#pk3cov .tr b{font-size:12.5px}#pk3cov .tl li{padding:8px 10px;font-size:14px}#pk3cov p{line-height:1.6}}",
+"#pk3 .k3mon .k3ms b{white-space:nowrap}@media (max-width:380px){#pk3 .k3mon .k3ms b{font-size:22px}}",
 "#pk3 .k3mx{list-style:none;margin:8px 0 0;padding:0}#pk3 .k3mx li{margin:0;padding:11px 0;border-bottom:1px dashed var(--line)}#pk3 .k3mx li div{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font:800 14px/1.45 var(--fd)}#pk3 .k3mx b{flex:0 0 auto;color:var(--bur);font-size:13px}#pk3 .k3mx p{margin:3px 0 0;font-size:13px;line-height:1.6}#pk3 .k3mx small{display:block;margin-top:2px;font-size:12px;color:var(--ink2)}",
 "#pk3 .k3mon .k3mn{margin:10px 0 0;font-size:12px;line-height:1.7;color:var(--ink2)}#pk3 .k3tour{display:block;width:100%;margin-top:12px;min-height:48px;border-radius:14px;border:2px solid var(--bur);background:#fff;color:var(--bur);font:800 15px var(--fd);cursor:pointer}",
 "#pk3 .mhint{margin:8px 0 0;font-size:11px;color:var(--ink2);text-align:center}",
@@ -512,7 +513,7 @@ function checkPlan(){
 /* ===== タップで進む説明（ポイ活を開くたびに最初に出る。とばせる） ===== */
 var TCH={zen:"6a0e7f9af1db89c3a6ae9065_00001.png",inu:"6a70266ac13831cf359778e7_2.png",kuma:"6a70266aa1ff6f59ec812945_3.png",kawauso:"6a70266ad1ab382fc10978ef_4.png",yagi:"6a7026762c071c03355c8bfe_7.png",usagi:"6a70268550fc4f50233a9ecd_9.png"};
 function tourSlides(){
-  var mon=PLAN===true&&!!MON_LINE,tot=yen(Math.floor(totals().one/10000)*10000);
+  var mon=(PLAN===true||MON_FREE)&&!!MON_LINE,tot=yen(Math.floor(totals().one/10000)*10000);
   return [
    {c:["yagi"],k:"ポイ活ってなに？",h:"スマホだけでできる\n超かんたんな\nおこづかい稼ぎ",p:"アプリに登録したり、\n届いた物を送ったりするだけで、\nお金がもらえます"},
    {c:["kuma"],k:"もらえる見込み",pre:"毎月",num:"15,000〜20,000",unit:"円",p:"商品の受け取りとFXの\n2つをやった場合の目安です"},
