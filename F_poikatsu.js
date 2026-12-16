@@ -14,7 +14,8 @@ var OLD=[{"id":"p19","cat":"home","n":"パンフレットを家に取り寄せ�
    MON_LINE に使える登録リンクを入れると、ポイ活の一番上に枠が出る。空のあいだは出ない */
 var MON_LINE="";
 var MON_FREE=false; /* true にすると ¥888 の人も使える */
-var MON_EX=[["資料請求・無料登録","1,400〜3,500円"],["銀行口座（Olive）","2,400円"],["転職サイトの電話登録","2,800円"],["保険の相談","1回 3,500〜5,600円"],["クレジットカード（JCBカード S）","3,500円"],["docomoに乗りかえ（福岡・熊本）","29,400円"]];
+var MON_EX=[["資料請求・無料登録","1,400〜3,500円"],["銀行口座（Olive）","2,400円"],["転職サイトの電話登録","2,800円"],["クレジットカード（JCBカード S）","3,500円"],["無料カウンセリング","3,500円"],["docomoに乗りかえ（福岡・熊本）","1回線 29,400円"],["カードローン（借りて、1か月後に返す）","1社 7,000〜10,500円"]];
+var MON_SUM="25,000〜150,000円";
 
 /* ===== 新着：LINEで入ってきた案件をここに足す =====
    {id:"案件のid", d:"12/8", note:"ひとこと"} を上に足すと「新着」に出ます。
@@ -247,6 +248,7 @@ var CSS=[
 "#pk3 .k3stp button.on{background:var(--bur);color:#fff}#pk3 .k3stp button.on:last-child{background:var(--ok)}",
 "#pk3 .k3mon{background:#fff;border:2px solid #06C755;border-radius:22px;padding:16px;box-shadow:0 6px 20px rgba(30,90,170,.12);--c:#2F7BD6;--cs:#EAF3FD}#pk3 .k3mon h2{font:800 20px/1.4 var(--fd);margin:12px 0 4px}#pk3 .k3mon>p{margin:0 0 10px;font-size:13px;color:var(--ink2)}",
 "#pk3 .k3mb{margin-top:12px;font-size:17px;padding:15px;box-shadow:0 4px 0 #04A044}#pk3 .k3mon .lkbox{margin-top:12px;border-radius:12px;background:#E8F2FD;padding:12px;display:flex;align-items:center;gap:10px;cursor:pointer;border:1.5px dashed var(--gold)}#pk3 .k3mon details.k3gd{margin-top:12px}",
+"#pk3 .k3ms{background:var(--cs);border-radius:16px;padding:12px;text-align:center;margin:0 0 10px}#pk3 .k3ms small,#pk3 .k3ms span{display:block;font-size:12px;font-weight:700;color:var(--ink2)}#pk3 .k3ms b{display:block;font:800 25px/1.35 var(--fd);color:var(--c)}",
 "#pk3 .k3mx{list-style:none;margin:8px 0 0;padding:0}#pk3 .k3mx li{display:flex;justify-content:space-between;gap:8px;margin:0;padding:6px 0;border-bottom:1px dashed var(--line);font-size:12.5px}#pk3 .k3mx b{flex:0 0 auto;color:var(--bur)}#pk3 .k3mon details p{margin:8px 0 0;font-size:11.5px;color:var(--ink2)}",
 "#pk3 .mhint{margin:8px 0 0;font-size:11px;color:var(--ink2);text-align:center}",
 "#pk3 details.k3why{background:#fff;border-radius:16px;padding:10px 14px;border:1px solid var(--line)}#pk3 details.k3why summary{cursor:pointer;font:800 13.5px var(--fd);color:var(--bur)}",
@@ -444,6 +446,7 @@ function renderMon(){
   if(!MON_LINE){el.innerHTML="";el.style.display="none";return}
   el.style.display="";var ok=PLAN===true||MON_FREE;
   el.innerHTML='<div class="k3mon"><span class="pq-ey">めんどくさい人は、まずここから</span><h2>LINEを追加して、Zoomで<br>まとめて申し込む</h2><p>担当の人が、あなたができる案件を選んで、申し込みまで一緒に進めます</p>'+
+   '<div class="k3ms"><small>合計でもらえる額（目安）</small><b>'+esc(MON_SUM)+'</b><span>できる案件の数で変わります</span></div>'+
    '<ol class="k3sp"><li><b>1</b><span>LINEを追加して、会員登録する</span></li><li><b>2</b><span>Zoomの日にちを決める</span></li><li><b>3</b><span>Zoomで話しながら、まとめて申し込む</span></li></ol>'+
    (ok?'<a class="k3btn b-line k3mb" href="'+esc(MON_LINE)+'" target="_blank" rel="noopener">LINEを追加して始める</a>'
       :'<div class="lkbox" data-up="1" role="button" tabindex="0"><span class="lki">🔒</span><div><b>コンプリートで使えます</b><span>押すと、プランの案内が開きます</span></div><i>›</i></div>')+
