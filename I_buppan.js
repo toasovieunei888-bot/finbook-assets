@@ -16,7 +16,7 @@ var IMG='https://zaiko-zero.pages.dev/bp/';
 var TANUKI='https://cdn.prod.website-files.com/69bcd664c814f802dfc1f9bc/6a1da965de04d84a9377b7db_03_%E9%9D%92%E3%82%BF%E3%83%8C%E3%82%AD.jpg';
 var WEBHOOK_URL='https://hook.us2.make.com/mslt2unqq9yvwd45oqhcx60val94mp3x'; /* 物販の章ページと同じ（動画ポイント） */
 var MAX_RATE=1.5;
-var BPV='3';
+var BPV='4';
 
 /* ===== 保存 ===== */
 var LS='bp-v1',S={};
@@ -39,10 +39,13 @@ var CSS=
 '#bp .bp-top{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;background:rgba(255,253,244,.96);border-bottom:2px solid #EFE4C9;backdrop-filter:blur(6px)}'+
 '#bp .bp-back{background:#fff;border:2px solid #EFE4C9;border-radius:999px;padding:7px 14px 7px 10px;font-size:13px;font-weight:800;color:#5A4632}'+
 '#bp .bp-ttl{font-weight:800;font-size:15px;color:#5A4632}'+
-'#bp .bp-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:10px 12px 4px}'+
-'#bp .bp-tabs button{border:2px solid #EFE4C9;background:#FFFDF4;border-radius:14px;padding:8px 2px 7px;font-size:11.5px;font-weight:800;color:#8A7558;display:flex;flex-direction:column;align-items:center;gap:2px}'+
-'#bp .bp-tabs button b{font-size:18px;line-height:1}'+
-'#bp .bp-tabs button.on{background:#2F7DD6;border-color:#2F7DD6;color:#fff;box-shadow:0 3px 0 #1F5CA6}'+
+'#bp .bp-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin:10px 12px 0;background:#EADFC4;border-radius:18px;padding:5px;box-shadow:inset 0 2px 0 rgba(120,100,60,.12)}'+
+'#bp .bp-tabs button{border:0;background:none;border-radius:14px;padding:9px 2px 8px;font-size:12.5px;font-weight:800;color:#6B5A44;display:flex;flex-direction:column;align-items:center;gap:3px;position:relative}'+
+'#bp .bp-tabs button b{font-size:21px;line-height:1}'+
+'#bp .bp-tabs button.on{background:#fff;color:#2F6CA8;box-shadow:0 3px 0 rgba(47,108,168,.25)}'+
+'#bp .bp-tabs button.on:after{content:"";position:absolute;left:28%;right:28%;bottom:3px;height:3px;border-radius:3px;background:#2F7DD6}'+
+'#bp .bp-cap{margin:8px 14px 0;font-size:12.5px;font-weight:800;color:#8A7558;display:flex;align-items:center;gap:6px}'+
+'#bp .bp-cap b{color:#2F6CA8}'+
 '#bp .bp-pane{display:none;padding:8px 12px 0;flex-direction:column;gap:14px}#bp .bp-pane.on{display:flex}'+
 '#bp .hero{background:linear-gradient(180deg,#7CC2F0 0%,#A9DDF6 62%,#9ED58A 63%,#7CC36A 100%);border:2.5px solid #fff;border-radius:22px;padding:16px 16px 18px;color:#fff;box-shadow:0 5px 0 rgba(60,90,110,.18);position:relative;overflow:hidden}'+
 '#bp .hero .hi{font-size:13px;opacity:.95;font-weight:700}#bp .hero .nm{font-size:21px;font-weight:800;text-shadow:0 2px 0 rgba(40,90,140,.25)}'+
@@ -77,6 +80,13 @@ var CSS=
 '#bp .sum .pl span{width:64px;height:64px;border-radius:50%;background:rgba(255,255,255,.95);display:flex;align-items:center;justify-content:center;color:#2F7DD6;font-size:26px;padding-left:5px}'+
 '#bp .sum .tag{position:absolute;left:10px;top:10px;background:#FFE07A;color:#5A3B00;border-radius:999px;padding:4px 11px;font-size:12px;font-weight:800}'+
 '#bp .sum .du{position:absolute;right:10px;bottom:10px;background:rgba(0,0,0,.7);color:#fff;border-radius:8px;padding:3px 8px;font-size:12px;font-weight:800}'+
+'#bp .dev{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:6px}'+
+'#bp .dev button{border:2.5px solid #EFE4C9;background:#fff;border-radius:16px;padding:12px 8px;display:flex;flex-direction:column;align-items:center;gap:4px;font-family:inherit;color:#6B5A44;position:relative}'+
+'#bp .dev button i{font-style:normal;font-size:30px;line-height:1}'+
+'#bp .dev button b{font-size:14.5px;font-weight:800}'+
+'#bp .dev button small{font-size:11px;font-weight:700;color:#9A876A;line-height:1.45}'+
+'#bp .dev button.on{border-color:#2F7DD6;background:#EEF6FD;color:#2F6CA8;box-shadow:0 3px 0 rgba(47,108,168,.25)}'+
+'#bp .dev button.on:before{content:"✓ 選択中";position:absolute;top:-10px;left:50%;transform:translateX(-50%);background:#2F7DD6;color:#fff;border-radius:999px;padding:2px 9px;font-size:10.5px;font-weight:800;white-space:nowrap}'+
 '#bp .seg{display:grid;grid-template-columns:1fr 1fr;background:#F3EBD6;border-radius:14px;padding:4px;gap:4px}#bp .seg button{border:0;border-radius:11px;padding:9px;font-size:13px;font-weight:800;background:none;color:#8A7558}#bp .seg button.on{background:#fff;color:#2F6CA8;box-shadow:0 2px 0 rgba(120,100,60,.15)}'+
 '#bp .ch{display:flex;gap:11px;align-items:center;background:#fff;border:2px solid #F0E8D2;border-radius:16px;padding:9px;text-align:left;width:100%}'+
 '#bp .ch img{width:104px;height:59px;border-radius:10px;object-fit:cover;flex-shrink:0;background:#F4EFE2}'+
@@ -95,6 +105,12 @@ var CSS=
 '#bp .lg{display:grid;grid-template-columns:1fr auto;gap:5px 10px;font-size:13px;font-weight:700}#bp .lg span:nth-child(even){text-align:right;font-weight:800}'+
 '#bp .num{counter-reset:n;display:flex;flex-direction:column;gap:10px}#bp .num li{list-style:none;display:flex;gap:10px;font-size:13.5px;line-height:1.7;font-weight:700}'+
 '#bp .num li:before{counter-increment:n;content:counter(n);width:26px;height:26px;border-radius:50%;background:#2F7DD6;color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;margin-top:1px}'+
+'#bp .shots{display:grid;grid-template-columns:1fr 1fr;gap:8px}'+
+'#bp .shot{position:relative;border:2.5px dashed #E3D5B4;border-radius:14px;background:#fff;min-height:120px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;padding:8px;cursor:pointer;overflow:hidden}'+
+'#bp .shot input{position:absolute;inset:0;opacity:0;cursor:pointer}'+
+'#bp .shot i{font-style:normal;font-size:24px}#bp .shot b{font-size:12.5px;font-weight:800}#bp .shot small{font-size:10.5px;color:#9A876A;font-weight:700}'+
+'#bp .shot.ok{border-style:solid;border-color:#6FC868;background:#F6FFF3}#bp .shot img{width:100%;height:84px;object-fit:cover;border-radius:9px;display:block}'+
+'#bp .stepT{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:800;color:#5A4632}#bp .stepT em{font-style:normal;width:24px;height:24px;border-radius:50%;background:#2F7DD6;color:#fff;display:flex;align-items:center;justify-content:center;font-size:12.5px;flex-shrink:0}'+
 '#bp textarea.msg{width:100%;min-height:116px;border-radius:14px;border:2px solid #EFE4C9;background:#fff;padding:12px;font-size:14px;line-height:1.7;font-family:inherit;color:#4A3A28;resize:none}'+
 '#bp .note{font-size:12px;color:#9A876A;line-height:1.7;font-weight:700}'+
 '#bp .ok-b{background:#E3F5DD;color:#3E8E3A;border-radius:12px;padding:10px 12px;font-size:13px;font-weight:800;line-height:1.6}'+
@@ -180,8 +196,9 @@ function learnHTML(){
   }).join('');
   return ''+
   '<div class="card"><div class="row"><img class="face" src="'+TANUKI+'" alt=""><div class="say" style="flex:1">迷ったら、まずは総集編から。気になる章だけ見るのも大丈夫です。</div></div>'+
-   '<div class="seg"><button data-a="dev" data-d="sp" class="'+(sp?'on':'')+'">📱 スマホで進める</button><button data-a="dev" data-d="pc" class="'+(sp?'':'on')+'">💻 パソコンで進める</button></div></div>'+
-  '<button class="sum" data-a="play" data-u="'+esc(sp?D.summary.sp:D.summary.pc)+'"><img src="'+esc(sp?D.summary.sp_thumb:D.summary.pc_thumb)+'" alt=""><span class="tag">迷ったらまずここから</span><span class="pl"><span>▶</span></span><span class="du">'+esc(sp?D.summary.sp_dur:D.summary.pc_dur)+'</span></button>'+
+   '<div style="font-size:13.5px;font-weight:800;color:#5A4632;margin-top:2px">どっちで出品しますか？（あとから変えられます）</div>'+
+   '<div class="dev"><button data-a="dev" data-d="sp" class="'+(sp?'on':'')+'"><i>📱</i><b>スマホだけ</b><small>メルカリのアプリで<br>1つずつ出品する</small></button><button data-a="dev" data-d="pc" class="'+(sp?'':'on')+'"><i>💻</i><b>パソコンも使う</b><small>フリマアシストで<br>まとめて速く出品する</small></button></div></div>'+
+  '<button class="sum" data-a="play" data-u="'+esc(sp?D.summary.sp:D.summary.pc)+'"><img src="'+esc(sp?D.summary.sp_thumb:D.summary.pc_thumb)+'" alt=""><span class="tag">迷ったらまずここから（'+(sp?'📱スマホ版':'💻パソコン版')+'）</span><span class="pl"><span>▶</span></span><span class="du">'+esc(sp?D.summary.sp_dur:D.summary.pc_dur)+'</span></button>'+
   '<details id="bp-gaiyo"><summary>概要（公式LINE・DADA・フリマアシスト・手数料）</summary><div class="kv">'+
    '<div><b>▼発送連絡・ご質問は青たぬきLINEで</b><br><a href="'+LINE_ADD+'" target="_blank" rel="noopener" style="color:#2F6CA8;font-weight:800;text-decoration:underline">青たぬきLINEを開く</a></div>'+
    '<div><b>▼DADAサイト（商品サイト）</b><br><a href="'+DADA_SIGNUP+'" target="_blank" rel="noopener" style="color:#2F6CA8;font-weight:800;word-break:break-all;text-decoration:underline">'+DADA_SIGNUP+'</a></div>'+
@@ -189,7 +206,7 @@ function learnHTML(){
     '<div class="code" style="margin-top:6px">シークレットコード<b>'+esc(D.assist.secret)+'</b><button data-a="copy" data-v="'+esc(D.assist.secret)+'">コピー</button></div>'+
     '<div class="code" style="margin-top:6px">メルマガコード<b>'+esc(D.assist.mail)+'</b><button data-a="copy" data-v="'+esc(D.assist.mail)+'">コピー</button></div></div>'+
    '<div><b>▼手数料</b><br>メルカリの販売手数料 '+D.fees.rate+'%＋送料＋配送手続き手数料（ガジェット系 '+D.fees.gadget+'円／その他 '+D.fees.other+'円）</div></div></details>'+
-  '<div class="row" style="justify-content:space-between;padding:0 2px"><h3 style="margin:0;font-size:16px;font-weight:800">章ごとの動画</h3><span class="note">見た '+seen+' / '+list.length+'本</span></div>'+
+  '<div class="row" style="justify-content:space-between;padding:0 2px"><h3 style="margin:0;font-size:16px;font-weight:800">'+(sp?'📱 スマホの人向け':'💻 パソコンの人向け')+'　章ごとの動画</h3><span class="note">見た '+seen+' / '+list.length+'本</span></div>'+
   cards;
 }
 
@@ -217,17 +234,37 @@ function calcRes(){
 /* ===== 売れたら ===== */
 var RP={order:'',code:'',ship:'ゆうパケットポスト'};
 function repText(){return '売れました！\n受注番号：'+(RP.order||'')+'\n管理番号：'+(RP.code||'')+'\n発送方法：'+RP.ship}
+var SHOTS={};
 function repHTML(){
   var ships=['ゆうパケットポストmini','ゆうパケットポスト','ゆうパケットプラス','ゆうパック'];
+  var slot=function(k,ic,t,sub){return '<label class="shot'+(SHOTS[k]?' ok':'')+'" data-k="'+k+'"><input type="file" accept="image/*" data-shot="'+k+'">'+(SHOTS[k]?'<img src="'+SHOTS[k].url+'" alt=""><b>✓ '+t+'</b><small>タップで変更</small>':'<i>'+ic+'</i><b>'+t+'</b><small>'+sub+'</small>')+'</label>'};
   return '<div class="card"><h3>📦 売れたら、青たぬきLINEに報告</h3>'+
-   '<ol class="num" style="margin:0;padding:0"><li>DADAサイトで、売れた商品を注文する（受注番号が出ます）</li><li>下に「受注番号」と「管理番号」を入れて、発送方法を選ぶ</li><li>「青たぬきLINEで送る」を押して、そのまま送信</li><li>同じトークに、メルカリの「売れた」画面のスクショも送る</li><li>原価＋手数料の請求（PayPay）が届くので、支払ったら「支払い完了」と送る</li></ol></div>'+
-   '<div class="card"><label class="f">受注番号（DADAで注文したときの番号）<input class="i" inputmode="numeric" data-r="order" value="'+esc(RP.order)+'" placeholder="例）12345678"></label>'+
+   '<ol class="num" style="margin:0;padding:0"><li>DADAサイトで、売れた商品を注文する（受注番号が出ます）</li><li>下で番号を入れて、写真を選ぶ</li><li>①の文と、②の写真を青たぬきLINEに送る</li><li>原価＋手数料の請求（PayPay）が届くので、支払ったら「支払い完了」と送る</li></ol></div>'+
+   '<div class="card"><div class="stepT"><em>1</em>番号と発送方法</div>'+
+   '<label class="f">受注番号（DADAで注文したときの番号）<input class="i" inputmode="numeric" data-r="order" value="'+esc(RP.order)+'" placeholder="例）12345678"></label>'+
    '<label class="f">管理番号（商品名の最後にある番号）<input class="i" data-r="code" value="'+esc(RP.code)+'" placeholder="例）NB966"></label>'+
-   '<div class="f" style="font-size:13px;font-weight:800;color:#6B5A44">発送方法</div><div class="pill">'+ships.map(function(s){return '<button data-a="rs" data-v="'+s+'" class="'+(RP.ship===s?'on':'')+'">'+s+'</button>'}).join('')+'</div>'+
+   '<div class="f" style="font-size:13px;font-weight:800;color:#6B5A44">発送方法</div><div class="pill">'+ships.map(function(x){return '<button data-a="rs" data-v="'+x+'" class="'+(RP.ship===x?'on':'')+'">'+x+'</button>'}).join('')+'</div></div>'+
+   '<div class="card"><div class="stepT"><em>2</em>写真を選ぶ</div><div class="note">スクショを撮っておいて、ここで選んでください</div>'+
+   '<div class="shots">'+slot('mercari','📱','メルカリの売れた画面','「売れました」が出ている画面')+slot('order','🧾','DADAの注文完了画面','受注番号が出ている画面')+'</div></div>'+
+   '<div class="card"><div class="stepT"><em>3</em>青たぬきLINEに送る</div>'+
    '<textarea class="msg" id="bp-msg" readonly>'+esc(repText())+'</textarea>'+
-   '<a class="btn line" id="bp-send" href="'+oa(repText())+'" target="_blank" rel="noopener">💬 青たぬきLINEで送る</a>'+
+   '<a class="btn line" id="bp-send" href="'+oa(repText())+'" target="_blank" rel="noopener">① 文をLINEで送る</a>'+
+   '<button class="btn g" data-a="shareimg">② 写真をLINEで送る</button>'+
+   '<div class="note">②を押すと共有の画面が出ます。「LINE」→「青たぬき（物販）」を選んで送ってください。うまく出ないときは、LINEのトークで＋ボタンから写真を送ってください。</div>'+
    '<button class="btn w" data-a="copy" data-msg="1">文をコピーする</button>'+
    '<div class="note">ゆうパックのときは、QRコードはこちらで用意して青たぬきLINEに送ります。ポスト・miniなどは、届いたQRを各フリマアプリで読み取って発送通知までお願いします。</div></div>';
+}
+function setShot(k,file){
+  if(!file)return;var rd=new FileReader();
+  rd.onload=function(){var im=new Image();im.onload=function(){var mx=1600,w=im.width,h=im.height,sc=Math.min(1,mx/Math.max(w,h));var cv=document.createElement('canvas');cv.width=Math.round(w*sc);cv.height=Math.round(h*sc);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);
+    cv.toBlob(function(bl){SHOTS[k]={url:URL.createObjectURL(bl),file:new File([bl],(k==='mercari'?'mercari':'dada')+'.jpg',{type:'image/jpeg'})};var p=document.getElementById('bp-rep');var y=window.scrollY;p.innerHTML=repHTML();window.scrollTo(0,y)},'image/jpeg',0.85)};im.src=rd.result};
+  rd.readAsDataURL(file);
+}
+function shareImgs(){
+  var fs=['mercari','order'].filter(function(k){return SHOTS[k]}).map(function(k){return SHOTS[k].file});
+  if(!fs.length){toast('先に写真を選んでください');var sh=document.querySelector('#bp .shots');if(sh)sh.scrollIntoView({behavior:'smooth',block:'center'});return}
+  if(navigator.canShare&&navigator.canShare({files:fs})){navigator.share({files:fs}).catch(function(){})}
+  else{toast('この端末では写真をまとめて送れません。LINEのトークで＋から送ってください');window.open(LINE_ADD,'_blank','noopener')}
 }
 
 /* ===== 画面 ===== */
@@ -236,6 +273,8 @@ function render(){
   var r=document.getElementById('bp');if(!r)return;
   ['top','learn','calc','rep'].forEach(function(t){var p=document.getElementById('bp-'+t);if(p)p.classList.toggle('on',t===TAB)});
   r.querySelectorAll('.bp-tabs button').forEach(function(b){b.classList.toggle('on',b.dataset.t===TAB)});
+  var CAP={top:['物販トップ','やることの順番と、今日のチェック'],learn:['動画','総集編と、章ごとのやり方の動画'],calc:['利益計算','1個売れたらいくら残るか'],rep:['売れたら','青たぬきLINEへの報告（文と写真）']};
+  var cp=document.getElementById('bp-cap');if(cp)cp.innerHTML='👇 いま見ているのは <b>'+CAP[TAB][0]+'</b>：'+CAP[TAB][1];
   var p=document.getElementById('bp-'+TAB);
   if(TAB==='top'){p.innerHTML=topHTML();loadNew()}
   else if(TAB==='learn')p.innerHTML=learnHTML();
@@ -338,6 +377,7 @@ function bind(root){
     if(a==='copy'){copy(b.dataset.msg?repText():b.dataset.v);return}
     if(a==='cp'){CL.price=+b.dataset.v;var ip=root.querySelector('[data-c="price"]');if(ip)ip.value=CL.price;calcRes();return}
     if(a==='ck'){CL.kind=b.dataset.v;root.querySelectorAll('[data-a="ck"]').forEach(function(x){x.classList.toggle('on',x===b)});calcRes();return}
+    if(a==='shareimg'){shareImgs();return}
     if(a==='rs'){RP.ship=b.dataset.v;root.querySelectorAll('[data-a="rs"]').forEach(function(x){x.classList.toggle('on',x===b)});repSync();return}
   });
   root.addEventListener('input',function(e){
@@ -345,7 +385,7 @@ function bind(root){
     if(c){CL[c]=c==='ship'?+e.target.value:+(String(e.target.value).replace(/[^\d]/g,''))||0;calcRes()}
     if(r){RP[r]=String(e.target.value).trim();repSync()}
   });
-  root.addEventListener('change',function(e){if(e.target.dataset.c==='ship'){CL.ship=+e.target.value;calcRes()}});
+  root.addEventListener('change',function(e){if(e.target.dataset.c==='ship'){CL.ship=+e.target.value;calcRes()}if(e.target.dataset.shot){setShot(e.target.dataset.shot,e.target.files&&e.target.files[0])}});
 }
 function repSync(){var m=document.getElementById('bp-msg'),s=document.getElementById('bp-send');if(m)m.value=repText();if(s)s.href=oa(repText())}
 
@@ -376,6 +416,7 @@ function boot(){
   if(ref&&ref.parentNode===app)app.insertBefore(sec,ref.nextSibling);else app.appendChild(sec);
   sec.innerHTML='<div id="bp"><div class="bp-top"><button type="button" class="bp-back" data-a="home">‹ 🏠 ホーム</button><span class="bp-ttl">📦 物販</span><span style="width:76px"></span></div>'+
    '<div class="bp-tabs"><button data-a="tab" data-t="top" class="on"><b>🏠</b>物販トップ</button><button data-a="tab" data-t="learn"><b>🎬</b>動画</button><button data-a="tab" data-t="calc"><b>🧮</b>利益計算</button><button data-a="tab" data-t="rep"><b>📦</b>売れたら</button></div>'+
+   '<div class="bp-cap" id="bp-cap"></div>'+
    '<div class="bp-pane on" id="bp-top"></div><div class="bp-pane" id="bp-learn"></div><div class="bp-pane" id="bp-calc"></div><div class="bp-pane" id="bp-rep"></div></div>';
   var pl=document.createElement('div');pl.id='bp-pl';pl.innerHTML='<div class="fr"></div><div class="ms"></div><button class="x" type="button">✕ とじる</button>';document.body.appendChild(pl);
   pl.querySelector('.x').addEventListener('click',closePlay);pl.addEventListener('click',function(e){if(e.target===pl)closePlay()});
