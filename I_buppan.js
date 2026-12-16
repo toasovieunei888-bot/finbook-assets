@@ -175,7 +175,7 @@ function learnHTML(){
     if(c.calc)sub.push('<button data-a="tab" data-t="calc">🧮 利益計算</button>');
     if(c.sheet)sub.push('<a href="'+sheet()+'" target="_blank" rel="noopener">📋 商品リスト</a>');
     if(c.assist)sub.push('<button data-a="assist">🔑 フリマアシストのコード</button>');
-    return '<div id="bp-c'+c.no+'" style="display:flex;flex-direction:column;gap:6px"><button class="ch'+(ok?' ok':'')+'" data-a="play" data-u="'+esc(c.url)+'"><img src="'+img+'" alt="" loading="lazy"><div><div class="t">'+(c.no==='0-0'?'第0章':'第'+c.no.replace('-','章')+'　')+esc(c.no==='0-0'?'まずはここから':c.title)+'</div><div class="m">'+(c.dur?'⏱ '+esc(c.dur)+'　':'')+esc(c.desc||'')+'</div></div><span class="ck">'+(ok?'✅':'▶')+'</span></button>'+(sub.length?'<div class="sub">'+sub.join('')+'</div>':'')+'</div>';
+    return '<div id="bp-c'+c.no+'" style="display:flex;flex-direction:column;gap:6px"><button class="ch'+(ok?' ok':'')+'" data-a="play" data-u="'+esc(c.url)+'"><img src="'+img+'" alt="" loading="lazy"><div><div class="t">'+(c.no==='0-0'?'第0章　':'第'+c.no.replace('-','章')+'　')+esc(c.no==='0-0'?'まずはここから':c.title)+'</div><div class="m">'+(c.dur?'⏱ '+esc(c.dur)+'　':'')+esc(c.desc||'')+'</div></div><span class="ck">'+(ok?'✅':'▶')+'</span></button>'+(sub.length?'<div class="sub">'+sub.join('')+'</div>':'')+'</div>';
   }).join('');
   return ''+
   '<div class="card"><div class="row"><img class="face" src="'+TANUKI+'" alt=""><div class="say" style="flex:1">迷ったら、まずは総集編から。気になる章だけ見るのも大丈夫です。</div></div>'+
