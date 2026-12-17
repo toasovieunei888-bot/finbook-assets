@@ -61,6 +61,16 @@ button:focus-visible,input:focus-visible{outline:4px solid #1c62b8;outline-offse
 .st li{counter-increment:a;display:flex;gap:12px;align-items:center;background:#fff;border-radius:16px;padding:12px 14px;font-weight:800;font-size:17px;line-height:1.4}
 .st li::before{content:counter(a);width:32px;height:32px;flex:none;border-radius:50%;background:var(--gold);display:grid;place-items:center;font-weight:900}
 .st small{display:block;font-weight:500;font-size:14px;color:var(--sub)}.st span{flex:1}.st svg{width:28px;height:28px;flex:none}
+/* 入会した日の2つ */
+.two{display:grid;gap:10px;margin:16px 0 4px;text-align:start}
+.two>div{background:#fff;border-radius:20px;padding:13px 16px;display:flex;align-items:center;gap:12px}
+.two i{font-style:normal;width:38px;height:38px;flex:none;border-radius:50%;background:var(--gold);display:grid;place-items:center;font-weight:900;font-size:18px}
+.two .ok i{background:var(--leaf);color:#fff}
+.two div div{flex:1}.two b{display:block;font-weight:900;font-size:16px;line-height:1.35}
+.two strong{display:block;font-weight:900;font-size:22px;line-height:1.3;color:var(--or)}
+.two small{font-size:14px;color:var(--sub);line-height:1.4;display:block}
+.pr{display:flex;gap:6px;justify-content:center;margin:0 0 6px}.pr span{height:7px;width:52px;border-radius:9px;background:#e3cfa8}.pr .f{background:var(--or)}
+.big{font-weight:900;font-size:26px;line-height:1.3;color:var(--or)!important}
 /* iPhoneの「許可」が出ている間 */
 #wait{position:fixed;inset:0;z-index:6;background:var(--cream);text-align:center;padding:calc(34px + env(safe-area-inset-top)) 20px}
 #wait h2{font-weight:900;font-size:32px;line-height:1.3}#wait img{height:120px}
@@ -74,7 +84,7 @@ button:focus-visible,input:focus-visible{outline:4px solid #1c62b8;outline-offse
 #demo button{flex:none;min-height:44px;border-radius:99px;padding:6px 14px;font-size:14px;background:#ffffff24;color:#fff}#demo [aria-current=true]{background:var(--gold);color:var(--ink)}
 #ptr{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 8px);width:44px;height:44px;margin-left:-22px;border-radius:50%;background:#fff;color:var(--leaf);display:grid;place-items:center;opacity:0;pointer-events:none;z-index:8;box-shadow:0 2px 8px #33241a38}
 #ptr svg{width:24px;height:24px}#ptr.go svg{animation:sp .7s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
-@media (max-width:350px),(max-height:640px){.bx h2{font-size:27px}.bx>img{height:104px;margin-top:-62px}#wait{padding-top:calc(16px + env(safe-area-inset-top))}#wait img{height:84px}#wait h2{font-size:25px}.st{gap:7px;margin-top:10px}.st li{padding:8px 12px;font-size:16px}.hero b{font-size:21px}.hero span{font-size:14px}}
+@media (max-width:350px),(max-height:640px){.bx h2{font-size:27px}.bx>img{height:104px;margin-top:-62px}#wait{padding-top:calc(16px + env(safe-area-inset-top))}#wait img{height:84px}#wait h2{font-size:25px}.st{gap:7px;margin-top:10px}.st li{padding:8px 12px;font-size:16px}.two{gap:7px;margin-top:8px}.two>div{padding:8px 12px}.two strong{font-size:19px}.bx p{margin-top:3px}.big{font-size:21px}.y,.l{min-height:50px;margin-top:8px;padding:9px 16px}.st{gap:6px;margin-top:7px}.st li{padding:6px 12px}.bx .in{max-height:calc(94dvh - 118px)}.hero b{font-size:21px}.hero span{font-size:14px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -101,7 +111,7 @@ function ic(n){return '<svg aria-hidden="true"><use href="#'+n+'"/></svg>';}
 function nf(){return '<div class="nf"><img src="/icon180.png" alt=""><div><b>フクロウ館長</b><span>ポイ活、1つだけ進めてみませんか？</span></div><small>見本</small></div>';}
 function home(){
   $('home').innerHTML='<div class="hh"><span>おかねの図書館</span><button class="bell'+(S.on?'':' off')+'" data-go="set" aria-label="お知らせの設定（今は'+(S.on?'オン':'オフ')+'）">'+ic(S.on?'b1':'b0')+'</button></div>'+
-  '<section class="gc"><span class="k">今週やること</span><h2>ポイ活を1件申し込む</h2><button data-go="'+(S.on?'set':'ask')+'">'+ic(S.on?'b1':'b0')+'<span>'+(S.on?'館長が声かけ中':'声かけはオフ')+'</span></button></section>'+
+  '<section class="gc"><span class="k">今日やること</span><h2>2つだけ終わらせる</h2><button data-go="'+(S.on?'set':'ask')+'">'+ic(S.on?'b1':'b0')+'<span>'+(S.on?'館長が声かけ中':'声かけはオフ')+'</span></button></section>'+
   '<div class="mp">'+[['11','ポイ活'],['3','固定費削減'],['5','物販'],['15','リペア']].map(function(x){return '<div><img src="https://cdn.jsdelivr.net/gh/toasovieunei888-bot/finbook-assets@main/push-test/img/'+x[0]+'.jpg" alt="">'+x[1]+'</div>';}).join('')+'</div>';
 }
 function sw(k,l,s,d){return '<label class="rw'+(d?' dim':'')+'"><span>'+l+(s?'<small>'+s+'</small>':'')+'</span><input type="checkbox" role="switch" class="sw" data-k="'+k+'"'+(S[k]?' checked':'')+(d?' disabled':'')+'></label>';}
@@ -113,7 +123,19 @@ function setv(){
   (o?'<button class="l" data-go="test">ためしに10秒後に送る</button><p id="msg" style="text-align:center;margin-top:10px" aria-live="polite"></p>':'');
 }
 function sheet(h){$('sheet').innerHTML='<div class="bx"><img src="/owl.webp" alt=""><div class="in">'+h+'</div></div>';$('sheet').hidden=false;}
+var A1={n:'モニターをまとめて',y:'2.5万〜15万円',t:'LINE追加と日時えらび・2分',w:'Zoomで話したあと、順番に入る'},A2={n:'商品を受け取って返す',y:'毎月1万〜1.5万円',t:'申し込みだけ・5分',w:'最初は来月15日'};
+function pr(n){return '<div class="pr" role="img" aria-label="2つのうち'+n+'つ目"><span class="f"></span><span class="'+(n>1?'f':'')+'"></span></div>';}
+function card(a,k,done,w){return '<div class="'+(done?'ok':'')+'"><i>'+(done?'✓':k)+'</i><div><b>'+a.n+'</b><strong>'+a.y+'</strong><small>'+(w?a.w:a.t)+'</small></div></div>';}
 var V={
+ join:function(){sheet('<h2>今日、2つだけ<br>終わらせませんか？</h2><div class="two">'+card(A1,1)+card(A2,2)+'</div><p style="font-size:14px">金額は目安です</p><button class="y" data-go="m1">はじめる</button><button class="l" data-go="home">あとで</button>');},
+ m1:function(){sheet(pr(1)+'<h2>LINEを追加して<br>日時を決めよう</h2><p class="big">目安 2.5万〜15万円</p><ol class="st"><li><span>LINEを追加する</span></li><li><span>Zoomの日時を送る<small>平日の夜や土日もOKか聞けます</small></span></li></ol><button class="y" data-go="m1b">LINEを追加する</button><button class="l" data-go="m2">先に2つ目をやる</button>');},
+ m1b:function(){sheet(pr(1)+'<h2>日時、<br>決まった？</h2><p>当日は、担当の人と一緒に申し込むだけ</p><button class="y" data-go="m2">決まった！</button><button class="l" data-go="stop">まだ…</button>');},
+ stop:function(){sheet('<h2>どこで<br>止まった？</h2><button class="l" data-go="m1">LINEが開かない</button><button class="l" data-go="m1b">返事を待ってる</button><button class="l" data-go="why">何をするのか不安</button><button class="y" data-go="m2">先に2つ目をやる</button>');},
+ why:function(){sheet('<h2>聞くだけで<br>大丈夫</h2><ol class="st"><li><span>相談は無料</span></li><li><span>やるものは自分で選べます<small>合わないものは断ってOK</small></span></li><li><span>分からないことはその場で聞けます</span></li></ol><button class="y" data-go="m1">LINEを追加する</button><button class="l" data-go="m2">先に2つ目をやる</button>');},
+ m2:function(){sheet(pr(2)+'<h2>届いた商品を<br>送り返すだけ</h2><p class="big">目安 毎月1万〜1.5万円</p><ol class="st"><li><span>申し込む<small>名前とメールだけ・5分</small></span></li><li><span>届いたら、使わず送り返す<small>送料0円・1個1,000円</small></span></li><li><span>最後に、定期便を止める<small>大事。やり方は案内が届く</small></span></li></ol><button class="y" data-go="m2b">申し込む</button>');},
+ m2b:function(){sheet(pr(2)+'<h2>申し込み、<br>できた？</h2><p>届いた案内のとおりに進めるだけ</p><button class="y" data-go="fin">できた！</button><button class="l" data-go="m2">まだ…</button>');},
+ fin:function(){sheet('<h2>2つとも<br>終わったよ！</h2><div class="two">'+card(A1,1,1,1)+card(A2,2,1,1)+'</div><p style="font-size:14px">金額は目安です</p><button class="y" data-go="ask">次へ</button>');},
+ next:function(){sheet('<h2>昨日の続き、<br>あと2分です</h2><p>LINEを追加して、日時を送るだけ</p><button class="y" data-go="m1">続きをやる</button><button class="l" data-go="stop">止まってるところがある</button>');},
  home:function(){},
  ask:function(){sheet('<h2>ときどき<br>声かけていい？</h2><p>多くても週2回。いつでも止められるよ</p>'+nf()+'<button class="y" data-go="allow">うん、声かけて</button><button class="l" data-go="home">今はいい</button>');},
  wait:function(){$('wait').innerHTML='<img src="/owl.webp" alt=""><h2>「許可」を押してね</h2><div class="dlg"><b>“館長テスト”は通知を送信します。よろしいですか？</b><p>（iPhoneが出す画面の見本です）</p><div><button data-go="home">許可しない</button><button class="ok" data-go="ok">許可</button></div></div>';$('wait').hidden=false;},
@@ -125,7 +147,7 @@ var V={
  good:function(){sheet('<h2>いいね！</h2><p>次の1つ、決めようか</p><button class="y" data-go="ask">決める</button><button class="l" data-go="home">また今度</button>');},
  small:function(){sheet('<h2>じゃあ、<br>5分だけ</h2><p>どんな案件があるか見るだけでOK</p><button class="y" data-go="home">それならできる</button><button class="l" data-go="home">今週はお休み</button>');}
 };
-var tabs=[['ask','聞かれる画面'],['wait','許可'],['ok','約束'],['home','ホーム'],['set','オン・オフの設定'],['push','通知を押したあと'],['add','入れ直しの案内'],['no','止まっているとき']];
+var tabs=[['join','入会した日'],['m1','1つ目'],['stop','止まったとき'],['m2','2つ目'],['fin','終わったとき'],['next','次の日の声かけ'],['ask','聞かれる画面'],['wait','許可'],['ok','約束'],['home','ホーム'],['set','オン・オフの設定'],['push','通知を押したあと'],['add','入れ直しの案内'],['no','止まっているとき']];
 var cur='home';
 function go(n){
   if(n==='allow')return allow();
@@ -173,7 +195,7 @@ document.addEventListener('change',function(e){
   S[k]=e.target.checked;save();if(k==='on'){setv();$('set').querySelector('[data-k=on]').focus();}
 });
 if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',function(e){if(e.data==='from-push')go('push');});
-go(/from=push/.test(location.search)?'push':'ask');history.replaceState(null,'','/');
+go(/from=push/.test(location.search)?'push':'join');history.replaceState(null,'','/');
 if(alone){
   var p=$('ptr'),y0=null,x0=0,d=0,busy=false;
   addEventListener('touchstart',function(e){y0=(!busy&&e.touches.length===1&&scrollY<=0&&$('sheet').hidden&&$('wait').hidden&&!e.target.closest('#demo'))?e.touches[0].clientY:null;x0=e.touches[0].clientX;d=0;},{passive:true});
