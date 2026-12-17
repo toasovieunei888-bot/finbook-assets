@@ -23,7 +23,7 @@ label.h{display:flex;gap:10px;align-items:center;min-height:48px;margin-top:8px;
 <ol><li>Safariで好きなページを開き、共有 →「ブックマークを追加」</li><li>名前を「図書館から出品」にして保存</li><li>ブックマークの一覧で、それを長押し →「編集」</li><li>アドレスを全部消して、貼り付けて保存</li></ol>
 <p><b>毎回</b></p><button class="b" id="no">管理番号をコピー</button>
 <ol><li>Safariでメルカリの出品画面を開く</li><li>ブックマークの「図書館から出品」を押す</li><li>番号を貼って「入れる」</li><li>中身を見て、自分で出品する</li></ol></details></section>
-</main><script src="data.js"></script><script>
+</main><script src="/push/sell/data.js"></script><script>
 var K='TB7',F={},$=function(i){return document.getElementById(i)};
 function cp(t,b){var l=b.dataset.l||(b.dataset.l=b.textContent);navigator.clipboard.writeText(t).then(function(){b.textContent='コピーしました ✓';b.classList.add('ok');setTimeout(function(){b.textContent=l;b.classList.remove('ok')},2500)},function(){b.textContent='もう一度押してください'})}
 function load(k){if(F[k])return;F[k]='w';NSB_FILES(k).then(function(f){F[k]=f;draw()}).catch(function(){F[k]=null;$('ph').textContent='読み込めません。押すとやり直し'})}

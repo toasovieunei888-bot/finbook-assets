@@ -32,6 +32,13 @@ async function go(){
     text(x);
     P.textContent='入りました（写真'+fs.length+'枚）。カテゴリー・状態・配送方法（'+x.s+'）を選んで、内容を見てから自分で出品してください';
     G.style.display='none';I.style.display='none';
+    /* メルカリのAIが文章を書き換えるので、写真とカテゴリーの小窓が閉じたら図書館の文章に1回だけ戻す */
+    var t0=Date.now(),gone=0,iv=setInterval(function(){
+      if(Date.now()-t0>3e5)return clearInterval(iv);
+      var open=document.querySelector('[role=dialog],dialog[open],[aria-modal=true]');
+      gone=open?0:gone+1;
+      if(gone>=3){clearInterval(iv);text(x);if(document.body.contains(B))P.textContent='図書館の商品名・説明文・価格が入っています。状態と配送方法（'+x.s+'）を選び、内容を見てから自分で出品してください'}
+    },500);
   }catch(e){P.textContent='うまく入りませんでした。もう一度押してください';G.disabled=false}
 }
 G.onclick=go;I.onkeydown=function(e){if(e.key==='Enter')go()};
