@@ -16,7 +16,7 @@ var IMG='https://zaiko-zero.pages.dev/bp/';
 var TANUKI='https://cdn.prod.website-files.com/69bcd664c814f802dfc1f9bc/6a1da965de04d84a9377b7db_03_%E9%9D%92%E3%82%BF%E3%83%8C%E3%82%AD.jpg';
 var WEBHOOK_URL='https://hook.us2.make.com/mslt2unqq9yvwd45oqhcx60val94mp3x'; /* 物販の章ページと同じ（動画ポイント） */
 var MAX_RATE=1.5;
-var BPV='5';
+var BPV='6';
 
 /* ===== 保存 ===== */
 var LS='bp-v1',S={};
@@ -414,6 +414,12 @@ window.addEventListener('click',function(e){
 },true);
 document.addEventListener('visibilitychange',function(){if(!document.hidden&&!LINK.linked&&document.getElementById('scr-buppan')&&document.getElementById('scr-buppan').classList.contains('on'))fetchLink()});
 
+/* 館長カード（J_kancho.js）から使う入口 */
+window.fbBuppan={
+  open:function(t,a){open();if(t&&t!=='top')goTab(t,a)},
+  state:function(){return{st:S.st||{},linked:!!LINK.linked,code:LINK.code||''}},
+  mark:function(n){S.st=S.st||{};if(n>=1)S.st.s1=S.st.s1||1;if(n>=2)S.st.s3=1;if(n>=3)S.st.s4=1;if(n>=4)S.st.s5=1;sv()}
+};
 var tries=0;
 function boot(){
   var app=document.getElementById('fbapp');

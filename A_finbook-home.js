@@ -237,7 +237,7 @@ function autoStamp(){
    端末の中だけにあった記録を、会員データ（Member JSON）の fbs に写す。ほかの項目には触らない */
 (function(){
   if(window.__fbsync)return;window.__fbsync=1;
-  var KEYS=['km_v1','pk3-done','pk3-qa','pk3-qskip','pk3-lineadd','jk_done','jk_skip','jk_st','lf-store','bp-v1','rd_done','mb6:fav','mb6:log','mb6:col','mb6:tut','mb6:img','rmb_mode','rmb_history','rmb_tutorial_done'];
+  var KEYS=['km_v1','kc_v1','pk3-done','pk3-qa','pk3-qskip','pk3-lineadd','jk_done','jk_skip','jk_st','lf-store','bp-v1','rd_done','mb6:fav','mb6:log','mb6:col','mb6:tut','mb6:img','rmb_mode','rmb_history','rmb_tutorial_done'];
   var LK='fbs_last',MAX=15000,busy=false,last=null,id=null;
   function g(k){try{return localStorage.getItem(k);}catch(e){return null;}}
   function s(k,v){try{localStorage.setItem(k,v);return true;}catch(e){return false;}}

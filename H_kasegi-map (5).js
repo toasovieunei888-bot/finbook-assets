@@ -321,7 +321,7 @@ render();
    calm=0;return;
   }
   if(!shown&&now-t0<8000)return;
-  if(!want){clearInterval(tm);return}
+  if(!want||window.__kc){clearInterval(tm);return} /* 館長カード（J_kancho.js）があるときは自動で出さない */
   if(busy()){calm=0;return}
   calm+=400;if(calm>=1000){clearInterval(tm);S.shownDay=dk;sv();if(S.route)openWelcome();else openQuiz()}
  },400);
