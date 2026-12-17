@@ -98,7 +98,7 @@ function put(k,v){try{localStorage.setItem(k,v);}catch(e){}}
 var S={on:false};try{Object.assign(S,JSON.parse(get('ds')||'{}'));}catch(e){}
 function save(){put('ds',JSON.stringify(S));}
 function ic(n){return '<svg aria-hidden="true"><use href="#'+n+'"/></svg>';}
-function nf(){return '<div class="nf"><img src="/icon180.png" alt=""><div><b>フクロウ館長</b><span>ポイ活の申し込み、できた？</span></div><small>見本</small></div>';}
+function nf(){return '<div class="nf"><img src="/icon180.png" alt=""><div><b>フクロウ館長</b><span>ポイ活、1つだけ進めてみませんか？</span></div><small>見本</small></div>';}
 function home(){
   $('home').innerHTML='<div class="hh"><span>おかねの図書館</span><button class="bell'+(S.on?'':' off')+'" data-go="set" aria-label="お知らせの設定（今は'+(S.on?'オン':'オフ')+'）">'+ic(S.on?'b1':'b0')+'</button></div>'+
   '<section class="gc"><span class="k">今週やること</span><h2>ポイ活を1件申し込む</h2><button data-go="'+(S.on?'set':'ask')+'">'+ic(S.on?'b1':'b0')+'<span>'+(S.on?'館長が声かけ中':'声かけはオフ')+'</span></button></section>'+
@@ -121,9 +121,9 @@ var V={
  set:function(){$('home').hidden=true;$('set').hidden=false;setv();},
  add:function(){sheet('<h2>入れ直すと<br>声かけが届くよ</h2><ol class="st"><li><span>共有ボタンを押す<small>見えないときは「…」の中</small></span>'+ic('sh')+'</li><li><span>ホーム画面に追加<small>何も変えずに「追加」</small></span>'+ic('pl')+'</li><li><span>新しいアイコンから開く<small>最初に1回だけログイン</small></span><img src="/icon180.png" alt="" width="34" height="34" style="border-radius:9px"></li></ol><button class="l" data-go="home">あとで</button>');},
  no:function(){sheet('<h2>iPhone側で<br>止まってるよ</h2><ol class="st"><li><span>iPhoneの「設定」を開く</span></li><li><span>「アプリ」→「おかねの図書館」</span></li><li><span>「通知」をオンにする</span></li></ol><button class="y" data-go="home">わかった</button>');},
- push:function(){sheet('<h2>ポイ活の申し込み<br>できた？</h2><p>今週やること</p><button class="y" data-go="good">できた！</button><button class="l" data-go="small">まだ…</button>');},
+ push:function(){sheet('<h2>ポイ活、1つだけ<br>進めてみませんか？</h2><p>最初の登録は3分で終わります</p><button class="y" data-go="home">やってみる</button><button class="l" data-go="good">もうやった</button><button class="l" data-go="small">今はむずかしい</button>');},
  good:function(){sheet('<h2>いいね！</h2><p>次の1つ、決めようか</p><button class="y" data-go="ask">決める</button><button class="l" data-go="home">また今度</button>');},
- small:function(){sheet('<h2>じゃあ、<br>5分だけ</h2><p>まず案件を1つ見るだけでOK</p><button class="y" data-go="home">それならできる</button><button class="l" data-go="home">今週はお休み</button>');}
+ small:function(){sheet('<h2>じゃあ、<br>5分だけ</h2><p>どんな案件があるか見るだけでOK</p><button class="y" data-go="home">それならできる</button><button class="l" data-go="home">今週はお休み</button>');}
 };
 var tabs=[['ask','聞かれる画面'],['wait','許可'],['ok','約束'],['home','ホーム'],['set','オン・オフの設定'],['push','通知を押したあと'],['add','入れ直しの案内'],['no','止まっているとき']];
 var cur='home';
