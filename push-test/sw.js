@@ -1,7 +1,7 @@
 self.addEventListener('install',function(){self.skipWaiting();});
 self.addEventListener('activate',function(e){e.waitUntil(self.clients.claim());});
 self.addEventListener('push',function(e){
-  e.waitUntil(self.registration.showNotification('フクロウ館長',{body:'あれ、どうなった？ 今週の1つ、聞かせてね🦉',icon:'/icon512.png',badge:'/icon180.png',tag:'kancho',data:{url:'/?from=push'}}));
+  e.waitUntil(self.registration.showNotification('フクロウ館長',{body:'ポイ活の申し込み、できた？',icon:'/icon512.png',badge:'/icon180.png',tag:'kancho',data:{url:'/?from=push'}}));
 });
 self.addEventListener('notificationclick',function(e){
   e.notification.close();

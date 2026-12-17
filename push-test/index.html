@@ -44,11 +44,6 @@ button:focus-visible,input:focus-visible{outline:4px solid #1c62b8;outline-offse
 /* 届く通知の見本 */
 .nf{display:flex;gap:12px;align-items:center;text-align:start;background:#fff;border-radius:22px;padding:13px 14px;margin:16px 0 4px;box-shadow:0 3px 0 #e3cfa8}
 .nf img{width:44px;height:44px;border-radius:11px}.nf b{display:block;font-size:15px;line-height:1.35}.nf span{font-size:15px;line-height:1.4;display:block}.nf div{flex:1}.nf small{font-size:13px;color:var(--sub);align-self:flex-start}
-/* 時間えらび */
-.tm{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
-.tm button{background:#fff;border:2px solid #d9bd94;border-radius:18px;min-height:66px;padding:8px 4px;font-size:18px;font-weight:900}
-.tm small{display:block;font-size:14px;font-weight:800;color:var(--sub)}
-.tm [aria-pressed=true]{background:var(--gold);border-color:var(--woodd)}.tm [aria-pressed=true] small{color:var(--ink)}
 /* 設定 */
 #set{background:var(--cream)}
 .bar{display:flex;align-items:center;gap:6px;margin-bottom:10px}.bar button{width:48px;height:48px;display:grid;place-items:center}.bar svg{width:24px;height:24px}.bar h1{font-weight:900;font-size:22px}
@@ -100,17 +95,13 @@ var alone=matchMedia('(display-mode: standalone)').matches||navigator.standalone
 var can='Notification' in window&&'PushManager' in window&&'serviceWorker' in navigator;
 function get(k){try{return localStorage.getItem(k);}catch(e){return null;}}
 function put(k,v){try{localStorage.setItem(k,v);}catch(e){}}
-var S={on:false,t:'20',k:true,n:false,v:false};try{Object.assign(S,JSON.parse(get('ds')||'{}'));}catch(e){}
+var S={on:false};try{Object.assign(S,JSON.parse(get('ds')||'{}'));}catch(e){}
 function save(){put('ds',JSON.stringify(S));}
-var T={'8':['朝','8時'],'12':['昼','12時'],'20':['夜','8時']};
-var D=new Date(Date.now()+3*864e5),DAY='日月火水木金土'[D.getDay()]+'曜';
 function ic(n){return '<svg aria-hidden="true"><use href="#'+n+'"/></svg>';}
-function when(){return DAY+'の'+T[S.t][0]+T[S.t][1];}
-function nf(){return '<div class="nf"><img src="/icon180.png" alt=""><div><b>フクロウ館長</b><span>あれ、どうなった？</span></div><small>'+T[S.t][0]+T[S.t][1]+'</small></div>';}
-function tm(){return '<div class="tm" role="group" aria-label="届く時間">'+Object.keys(T).sort(function(a,b){return a-b;}).map(function(k){return '<button data-t="'+k+'" aria-pressed="'+(S.t===k)+'"><small>'+T[k][0]+'</small>'+T[k][1]+'</button>';}).join('')+'</div>';}
+function nf(){return '<div class="nf"><img src="/icon180.png" alt=""><div><b>フクロウ館長</b><span>ポイ活の申し込み、できた？</span></div><small>見本</small></div>';}
 function home(){
   $('home').innerHTML='<div class="hh"><span>おかねの図書館</span><button class="bell'+(S.on?'':' off')+'" data-go="set" aria-label="お知らせの設定（今は'+(S.on?'オン':'オフ')+'）">'+ic(S.on?'b1':'b0')+'</button></div>'+
-  '<section class="gc"><span class="k">今週やること</span><h2>ポイ活を1件申し込む</h2><button data-go="'+(S.on?'set':'ask')+'">'+ic(S.on?'b1':'b0')+'<span>'+(S.on&&S.k?when()+'に声かけ':'声かけはオフ')+'</span></button></section>'+
+  '<section class="gc"><span class="k">今週やること</span><h2>ポイ活を1件申し込む</h2><button data-go="'+(S.on?'set':'ask')+'">'+ic(S.on?'b1':'b0')+'<span>'+(S.on?'館長が声かけ中':'声かけはオフ')+'</span></button></section>'+
   '<div class="mp">'+[['11','ポイ活'],['3','固定費削減'],['5','物販'],['15','リペア']].map(function(x){return '<div><img src="https://cdn.jsdelivr.net/gh/toasovieunei888-bot/finbook-assets@main/push-test/img/'+x[0]+'.jpg" alt="">'+x[1]+'</div>';}).join('')+'</div>';
 }
 function sw(k,l,s,d){return '<label class="rw'+(d?' dim':'')+'"><span>'+l+(s?'<small>'+s+'</small>':'')+'</span><input type="checkbox" role="switch" class="sw" data-k="'+k+'"'+(S[k]?' checked':'')+(d?' disabled':'')+'></label>';}
@@ -118,21 +109,19 @@ function setv(){
   var o=S.on;
   $('set').innerHTML='<div class="bar"><button data-go="home" aria-label="ホームに戻る">'+ic('bk')+'</button><h1>お知らせ</h1></div>'+
   '<div class="hero'+(o?'':' off')+'"><img src="/owl.webp" alt=""><div><b>'+(o?'ちゃんと届くよ':'静かにしてるね')+'</b><span>'+(o?'いつでも止められます':'オンにすると声をかけます')+'</span></div></div>'+
-  '<div class="cd">'+sw('on','お知らせを受け取る')+'</div>'+
-  '<div class="cd">'+sw('k','館長の声かけ','決めたことの3日後に1回だけ',!o)+sw('n','大事なお知らせ','お金や登録に関わること',!o)+sw('v','新しい動画','追加した日に1回',!o)+'</div>'+
-  '<div class="cd'+(o?'':' dim')+'"'+(o?'':' inert')+'><h3>届く時間</h3>'+tm()+'</div>'+
+  '<div class="cd">'+sw('on','館長の声かけ','多くても週2回・朝9時〜夜9時')+'</div>'+
   (o?'<button class="l" data-go="test">ためしに10秒後に送る</button><p id="msg" style="text-align:center;margin-top:10px" aria-live="polite"></p>':'');
 }
 function sheet(h){$('sheet').innerHTML='<div class="bx"><img src="/owl.webp" alt=""><div class="in">'+h+'</div></div>';$('sheet').hidden=false;}
 var V={
  home:function(){},
- ask:function(){sheet('<h2>3日後に<br>声かけていい？</h2><p>届くのは、この1回だけ</p>'+nf()+'<button class="y" data-go="allow">うん、声かけて</button><button class="l" data-go="home">今はいい</button>');},
+ ask:function(){sheet('<h2>ときどき<br>声かけていい？</h2><p>多くても週2回。いつでも止められるよ</p>'+nf()+'<button class="y" data-go="allow">うん、声かけて</button><button class="l" data-go="home">今はいい</button>');},
  wait:function(){$('wait').innerHTML='<img src="/owl.webp" alt=""><h2>「許可」を押してね</h2><div class="dlg"><b>“館長テスト”は通知を送信します。よろしいですか？</b><p>（iPhoneが出す画面の見本です）</p><div><button data-go="home">許可しない</button><button class="ok" data-go="ok">許可</button></div></div>';$('wait').hidden=false;},
- ok:function(){sheet('<h2>約束したよ！</h2><p><span id="wn">'+when()+'</span>に声かけるね</p>'+tm()+'<button class="y" data-go="home">これでOK</button>');},
+ ok:function(){sheet('<h2>約束したよ！</h2><p>ちょうどいい時に声かけるね</p><button class="y" data-go="home">OK</button>');},
  set:function(){$('home').hidden=true;$('set').hidden=false;setv();},
  add:function(){sheet('<h2>入れ直すと<br>声かけが届くよ</h2><ol class="st"><li><span>共有ボタンを押す<small>見えないときは「…」の中</small></span>'+ic('sh')+'</li><li><span>ホーム画面に追加<small>何も変えずに「追加」</small></span>'+ic('pl')+'</li><li><span>新しいアイコンから開く<small>最初に1回だけログイン</small></span><img src="/icon180.png" alt="" width="34" height="34" style="border-radius:9px"></li></ol><button class="l" data-go="home">あとで</button>');},
  no:function(){sheet('<h2>iPhone側で<br>止まってるよ</h2><ol class="st"><li><span>iPhoneの「設定」を開く</span></li><li><span>「アプリ」→「おかねの図書館」</span></li><li><span>「通知」をオンにする</span></li></ol><button class="y" data-go="home">わかった</button>');},
- push:function(){sheet('<h2>あれ、<br>どうなった？</h2><p>ポイ活を1件申し込む</p><button class="y" data-go="good">できた！</button><button class="l" data-go="small">まだ…</button>');},
+ push:function(){sheet('<h2>ポイ活の申し込み<br>できた？</h2><p>今週やること</p><button class="y" data-go="good">できた！</button><button class="l" data-go="small">まだ…</button>');},
  good:function(){sheet('<h2>いいね！</h2><p>次の1つ、決めようか</p><button class="y" data-go="ask">決める</button><button class="l" data-go="home">また今度</button>');},
  small:function(){sheet('<h2>じゃあ、<br>5分だけ</h2><p>まず案件を1つ見るだけでOK</p><button class="y" data-go="home">それならできる</button><button class="l" data-go="home">今週はお休み</button>');}
 };
@@ -141,7 +130,7 @@ var cur='home';
 function go(n){
   if(n==='allow')return allow();
   if(n==='test')return test();
-  if(n==='ok'){S.on=true;S.k=true;save();}
+  if(n==='ok'){S.on=true;save();}
   cur=n;$('sheet').hidden=true;$('wait').hidden=true;
   $('set').hidden=true;$('home').hidden=false;home();scrollTo(0,0);V[n]();
   $('demo').innerHTML=tabs.map(function(t){return '<button data-go="'+t[0]+'" aria-current="'+(t[0]===n)+'">'+t[1]+'</button>';}).join('');
@@ -175,8 +164,7 @@ async function test(){
   catch(e){say('送れませんでした：'+(e&&e.message||e));}
 }
 document.addEventListener('click',function(e){
-  var t=e.target.closest('[data-t]'),g=e.target.closest('[data-go]');
-  if(t){S.t=t.dataset.t;save();t.parentNode.querySelectorAll('button').forEach(function(b){b.setAttribute('aria-pressed',b===t);});if($('wn'))$('wn').textContent=when();return;}
+  var g=e.target.closest('[data-go]');
   if(g)go(g.dataset.go);
 });
 document.addEventListener('change',function(e){
