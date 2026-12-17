@@ -22,7 +22,12 @@ button.s{background:#FFFBF0;color:#4B3826}
 button:disabled{opacity:.55}
 button:focus-visible{outline:3px solid #6B1F2C;outline-offset:3px}
 .msg{margin-top:16px;text-align:center;font-size:14px;color:#8A2433;overflow-wrap:anywhere}
-</style></head><body><main id="m" aria-live="polite"></main>
+html{overscroll-behavior-y:contain}
+#ptr{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 8px);width:44px;height:44px;margin-left:-22px;border-radius:50%;background:#FFFBF0;color:#2F7D3B;display:grid;place-items:center;opacity:0;pointer-events:none;box-shadow:0 2px 8px rgba(75,56,38,.22)}
+#ptr svg{width:24px;height:24px}
+#ptr.go svg{animation:sp .7s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+</style></head><body><div id="ptr" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.5-5.8"/><path d="M20 3v4.5h-4.5"/></svg></div><main id="m" aria-live="polite"></main>
 <script>
 (function(){
 var m=document.getElementById('m'),ua=navigator.userAgent;
@@ -83,5 +88,22 @@ async function start(){
   ask();
 }
 start();
+/* 下に引っぱって更新（ホーム画面から開いたときだけ。ブラウザには元からある） */
+if(alone){
+  var p=document.getElementById('ptr'),y0=null,x0=0,d=0,busy=false;
+  addEventListener('touchstart',function(e){y0=(!busy&&e.touches.length===1&&scrollY<=0)?e.touches[0].clientY:null;x0=e.touches[0].clientX;d=0;},{passive:true});
+  addEventListener('touchmove',function(e){
+    if(y0===null)return;
+    d=e.touches[0].clientY-y0;
+    if(d<0||Math.abs(e.touches[0].clientX-x0)>Math.abs(d)){d=0;}
+    var k=Math.min(d/90,1);p.style.opacity=k;p.style.transform='translateY('+k*40+'px) rotate('+k*270+'deg)';
+  },{passive:true});
+  function end(){
+    if(y0===null)return;y0=null;
+    if(d>=90){busy=true;p.classList.add('go');setTimeout(function(){location.reload();},350);}
+    else{p.style.opacity=0;p.style.transform='';}
+  }
+  addEventListener('touchend',end);addEventListener('touchcancel',function(){d=0;end();});
+}
 })();
 </script></body></html>
