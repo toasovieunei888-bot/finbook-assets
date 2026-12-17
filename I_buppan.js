@@ -16,7 +16,7 @@ var IMG='https://zaiko-zero.pages.dev/bp/';
 var TANUKI='https://cdn.prod.website-files.com/69bcd664c814f802dfc1f9bc/6a1da965de04d84a9377b7db_03_%E9%9D%92%E3%82%BF%E3%83%8C%E3%82%AD.jpg';
 var WEBHOOK_URL='https://hook.us2.make.com/mslt2unqq9yvwd45oqhcx60val94mp3x'; /* 物販の章ページと同じ（動画ポイント） */
 var MAX_RATE=1.5;
-var BPV='4';
+var BPV='5';
 
 /* ===== 保存 ===== */
 var LS='bp-v1',S={};
@@ -109,6 +109,11 @@ var CSS=
 '#bp .shot{position:relative;border:2.5px dashed #E3D5B4;border-radius:14px;background:#fff;min-height:120px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;padding:8px;cursor:pointer;overflow:hidden}'+
 '#bp .shot input{position:absolute;inset:0;opacity:0;cursor:pointer}'+
 '#bp .shot i{font-style:normal;font-size:24px}#bp .shot b{font-size:12.5px;font-weight:800}#bp .shot small{font-size:10.5px;color:#9A876A;font-weight:700}'+
+'#bp .shot:nth-child(3){grid-column:1/-1;min-height:92px}#bp .shot small{line-height:1.5}'+
+'#bp .two{background:#FFF6DC;border-radius:12px;padding:9px 12px;font-size:13px;line-height:1.7;font-weight:700;color:#5A4632}#bp .two b{color:#C2571F}'+
+'#bp .snd{border:2px solid #E6EEF6;border-radius:16px;background:#fff;padding:12px;display:flex;flex-direction:column;gap:10px}#bp .sh{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:800;color:#4A3A28}#bp .sh em{font-style:normal;background:#2F7DD6;color:#fff;border-radius:99px;padding:2px 11px;font-size:12.5px}'+
+'#bp .sh .dn{display:none;margin-left:auto;font-size:12.5px;color:#2E7D32}#bp .snd.ok .dn{display:block}#bp .snd.ok{border-color:#6FC868}#bp .sh .ct{margin-left:auto;font-size:12.5px;color:#9A876A}'+
+'#bp .rw{display:grid;grid-template-columns:1fr auto;gap:8px}#bp .rw .btn.w{width:auto;padding:8px 16px;white-space:nowrap}'+
 '#bp .shot.ok{border-style:solid;border-color:#6FC868;background:#F6FFF3}#bp .shot img{width:100%;height:84px;object-fit:cover;border-radius:9px;display:block}'+
 '#bp .stepT{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:800;color:#5A4632}#bp .stepT em{font-style:normal;width:24px;height:24px;border-radius:50%;background:#2F7DD6;color:#fff;display:flex;align-items:center;justify-content:center;font-size:12.5px;flex-shrink:0}'+
 '#bp textarea.msg{width:100%;min-height:116px;border-radius:14px;border:2px solid #EFE4C9;background:#fff;padding:12px;font-size:14px;line-height:1.7;font-family:inherit;color:#4A3A28;resize:none}'+
@@ -234,35 +239,39 @@ function calcRes(){
 /* ===== 売れたら ===== */
 var RP={order:'',code:'',ship:'ゆうパケットポスト'};
 function repText(){return '売れました！\n受注番号：'+(RP.order||'')+'\n管理番号：'+(RP.code||'')+'\n発送方法：'+RP.ship}
-var SHOTS={};
+var SHOTS={},SENT=0;
+function shotN(){return ['mercari','cost','order'].filter(function(k){return SHOTS[k]}).length}
 function repHTML(){
   var ships=['ゆうパケットポストmini','ゆうパケットポスト','ゆうパケットプラス','ゆうパック'];
   var slot=function(k,ic,t,sub){return '<label class="shot'+(SHOTS[k]?' ok':'')+'" data-k="'+k+'"><input type="file" accept="image/*" data-shot="'+k+'">'+(SHOTS[k]?'<img src="'+SHOTS[k].url+'" alt=""><b>✓ '+t+'</b><small>タップで変更</small>':'<i>'+ic+'</i><b>'+t+'</b><small>'+sub+'</small>')+'</label>'};
   return '<div class="card"><h3>📦 売れたら、青たぬきLINEに報告</h3>'+
-   '<ol class="num" style="margin:0;padding:0"><li>DADAサイトで、売れた商品を注文する（受注番号が出ます）</li><li>下で番号を入れて、写真を選ぶ</li><li>①の文と、②の写真を青たぬきLINEに送る</li><li>原価＋手数料の請求（PayPay）が届くので、支払ったら「支払い完了」と送る</li></ol></div>'+
+   '<ol class="num" style="margin:0;padding:0"><li>DADAサイトで、売れた商品を注文する（受注番号が出ます）</li><li>下で番号を入れて、写真を3枚選ぶ</li><li>青たぬきLINEに、文と写真を2回に分けて送る</li><li>原価＋手数料の請求（PayPay）が届くので、支払ったら「支払い完了」と送る</li></ol></div>'+
    '<div class="card"><div class="stepT"><em>1</em>番号と発送方法</div>'+
    '<label class="f">受注番号（DADAで注文したときの番号）<input class="i" inputmode="numeric" data-r="order" value="'+esc(RP.order)+'" placeholder="例）12345678"></label>'+
    '<label class="f">管理番号（商品名の最後にある番号）<input class="i" data-r="code" value="'+esc(RP.code)+'" placeholder="例）NB966"></label>'+
    '<div class="f" style="font-size:13px;font-weight:800;color:#6B5A44">発送方法</div><div class="pill">'+ships.map(function(x){return '<button data-a="rs" data-v="'+x+'" class="'+(RP.ship===x?'on':'')+'">'+x+'</button>'}).join('')+'</div></div>'+
    '<div class="card"><div class="stepT"><em>2</em>写真を選ぶ</div><div class="note">スクショを撮っておいて、ここで選んでください</div>'+
-   '<div class="shots">'+slot('mercari','📱','メルカリの売れた画面','「売れました」が出ている画面')+slot('order','🧾','DADAの注文完了画面','受注番号が出ている画面')+'</div></div>'+
+   '<div class="shots">'+slot('mercari','📱','メルカリの売れた画面','「売れました」が出ている画面')+slot('cost','💰','DADAの原価の写真','商品名と原価（値段）が映っている画面')+slot('order','🧾','DADAの注文完了画面','受注番号が出ている画面')+'</div></div>'+
    '<div class="card"><div class="stepT"><em>3</em>青たぬきLINEに送る</div>'+
+   '<div class="two">文と写真は、LINEでは一緒に送れません。<b>2回に分けて</b>送ってください。</div>'+
+   '<div class="snd'+(SENT?' ok':'')+'" id="bp-snd1"><div class="sh"><em>1回目</em>文を送る<span class="dn">✓ 開きました</span></div>'+
    '<textarea class="msg" id="bp-msg" readonly>'+esc(repText())+'</textarea>'+
-   '<a class="btn line" id="bp-send" href="'+oa(repText())+'" target="_blank" rel="noopener">① 文をLINEで送る</a>'+
-   '<button class="btn g" data-a="shareimg">② 写真をLINEで送る</button>'+
-   '<div class="note">②を押すと共有の画面が出ます。「LINE」→「青たぬき（物販）」を選んで送ってください。うまく出ないときは、LINEのトークで＋ボタンから写真を送ってください。</div>'+
-   '<button class="btn w" data-a="copy" data-msg="1">文をコピーする</button>'+
+   '<div class="rw"><a class="btn line" id="bp-send" data-a="sendtxt" href="'+oa(repText())+'" target="_blank" rel="noopener">文をLINEで送る</a><button class="btn w" data-a="copy" data-msg="1">📋 コピー</button></div>'+
+   '<div class="note">LINEが開いたら、送信を押すだけです。文が入っていないときは、「コピー」を押してLINEに貼り付けてください。</div></div>'+
+   '<div class="snd"><div class="sh"><em>2回目</em>写真を送る<span class="ct">'+shotN()+'／3枚</span></div>'+
+   '<button class="btn g" data-a="shareimg">📷 写真をLINEで送る</button>'+
+   '<div class="note">「LINE」→「青たぬき（物販）」の順に選んで送ってください。出ないときは、LINEのトークの＋ボタンから写真を送ってください。</div></div>'+
    '<div class="note">ゆうパックのときは、QRコードはこちらで用意して青たぬきLINEに送ります。ポスト・miniなどは、届いたQRを各フリマアプリで読み取って発送通知までお願いします。</div></div>';
 }
 function setShot(k,file){
   if(!file)return;var rd=new FileReader();
   rd.onload=function(){var im=new Image();im.onload=function(){var mx=1600,w=im.width,h=im.height,sc=Math.min(1,mx/Math.max(w,h));var cv=document.createElement('canvas');cv.width=Math.round(w*sc);cv.height=Math.round(h*sc);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);
-    cv.toBlob(function(bl){SHOTS[k]={url:URL.createObjectURL(bl),file:new File([bl],(k==='mercari'?'mercari':'dada')+'.jpg',{type:'image/jpeg'})};var p=document.getElementById('bp-rep');var y=window.scrollY;p.innerHTML=repHTML();window.scrollTo(0,y)},'image/jpeg',0.85)};im.src=rd.result};
+    cv.toBlob(function(bl){SHOTS[k]={url:URL.createObjectURL(bl),file:new File([bl],({mercari:'mercari',cost:'dada-genka',order:'dada-chumon'})[k]+'.jpg',{type:'image/jpeg'})};var p=document.getElementById('bp-rep');var y=window.scrollY;p.innerHTML=repHTML();window.scrollTo(0,y)},'image/jpeg',0.85)};im.src=rd.result};
   rd.readAsDataURL(file);
 }
 function shareImgs(){
-  var fs=['mercari','order'].filter(function(k){return SHOTS[k]}).map(function(k){return SHOTS[k].file});
-  if(!fs.length){toast('先に写真を選んでください');var sh=document.querySelector('#bp .shots');if(sh)sh.scrollIntoView({behavior:'smooth',block:'center'});return}
+  var fs=['mercari','cost','order'].filter(function(k){return SHOTS[k]}).map(function(k){return SHOTS[k].file});
+  if(!SHOTS.cost){toast(fs.length?'DADAの原価の写真も選んでください':'先に写真を選んでください');var sh=document.querySelector('#bp .shots');if(sh)sh.scrollIntoView({behavior:'smooth',block:'center'});return}
   if(navigator.canShare&&navigator.canShare({files:fs})){navigator.share({files:fs}).catch(function(){})}
   else{toast('この端末では写真をまとめて送れません。LINEのトークで＋から送ってください');window.open(LINE_ADD,'_blank','noopener')}
 }
@@ -378,15 +387,17 @@ function bind(root){
     if(a==='cp'){CL.price=+b.dataset.v;var ip=root.querySelector('[data-c="price"]');if(ip)ip.value=CL.price;calcRes();return}
     if(a==='ck'){CL.kind=b.dataset.v;root.querySelectorAll('[data-a="ck"]').forEach(function(x){x.classList.toggle('on',x===b)});calcRes();return}
     if(a==='shareimg'){shareImgs();return}
-    if(a==='rs'){RP.ship=b.dataset.v;root.querySelectorAll('[data-a="rs"]').forEach(function(x){x.classList.toggle('on',x===b)});repSync();return}
+    if(a==='sendtxt'){SENT=1;var sn=document.getElementById('bp-snd1');if(sn)setTimeout(function(){sn.classList.add('ok')},600);return}
+    if(a==='rs'){RP.ship=b.dataset.v;root.querySelectorAll('[data-a="rs"]').forEach(function(x){x.classList.toggle('on',x===b)});repUnsent();repSync();return}
   });
   root.addEventListener('input',function(e){
     var c=e.target.dataset.c,r=e.target.dataset.r;
     if(c){CL[c]=c==='ship'?+e.target.value:+(String(e.target.value).replace(/[^\d]/g,''))||0;calcRes()}
-    if(r){RP[r]=String(e.target.value).trim();repSync()}
+    if(r){RP[r]=String(e.target.value).trim();repUnsent();repSync()}
   });
   root.addEventListener('change',function(e){if(e.target.dataset.c==='ship'){CL.ship=+e.target.value;calcRes()}if(e.target.dataset.shot){setShot(e.target.dataset.shot,e.target.files&&e.target.files[0])}});
 }
+function repUnsent(){SENT=0;var sn=document.getElementById('bp-snd1');if(sn)sn.classList.remove('ok')}
 function repSync(){var m=document.getElementById('bp-msg'),s=document.getElementById('bp-send');if(m)m.value=repText();if(s)s.href=oa(repText())}
 
 /* ===== 「物販」を押したらこの画面を開く ===== */
