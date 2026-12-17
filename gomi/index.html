@@ -33,7 +33,16 @@ textarea,input,select{width:100%;font-size:17px;border:1.5px solid var(--k);back
 nav{position:fixed;inset:auto 0 0;background:var(--p);border-top:2px solid var(--k);padding-bottom:env(safe-area-inset-bottom);z-index:3}nav div{max-width:600px;margin:auto;display:grid;grid-template-columns:repeat(4,1fr)}nav button{margin:0;border:0;min-height:54px;background:none;font-size:15px}nav button[aria-current=page]{background:var(--r);color:#fff}
 dialog{border:2px solid var(--k);background:var(--p);color:var(--k);padding:20px 18px;width:min(94vw,440px);max-height:88vh;overflow:auto}dialog::backdrop{background:#1c1a17cc}.yen{font-size:40px;font-weight:700;line-height:1.3}#fire{position:relative;max-width:200px;margin:auto}#fl{position:absolute;inset:auto -10% 0;height:0;display:flex;align-items:flex-end;transition:height .2s}#fl svg{height:100%;flex:1}#bn{text-align:center}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
-</style></head><body><main id="m"></main><nav id="nav" hidden><div></div></nav><dialog id="dl"></dialog>
+
+#bar{position:sticky;top:0;z-index:3;background:var(--p);border-bottom:2px solid var(--k);display:flex;justify-content:space-between}#bar button{width:auto;margin:0;border:0;background:none;min-height:48px;padding:8px 16px}
+.btn{display:block;text-align:center;text-decoration:none;min-height:50px;padding:11px 14px;margin-top:10px;font-weight:700;background:var(--r);color:#fff;border:1.5px solid var(--r)}
+.sec{font-size:30px;margin:26px 2px 4px}.ch3 button{text-align:left;padding:14px 16px}.ch3 b{display:block;font-size:20px}.ch3 span{font-weight:400}
+.pre{white-space:pre-wrap;overflow-wrap:anywhere}.red{color:var(--r)}.sm{font-size:clamp(38px,11.5vw,66px)!important}.sil{filter:brightness(0)}ol{margin:6px 0;padding-left:1.4em}li{margin:4px 0}
+.big{text-align:center}.big b{display:block;font-size:92px;line-height:1.1;color:var(--r)}.big em{font-style:normal;font-size:36px}.big p{font-size:21px}.vd{font-size:28px;color:var(--r)}
+.df span{display:block;font-size:14px;color:var(--k);font-weight:700}.df p{font-size:17px}.ak{border-top:1.5px dashed var(--k);margin-top:12px;padding-top:8px}.ak p{font-size:16px}
+.lock .hid{margin-top:12px}.hid small{display:block}.hid span{display:block;height:20px;background:var(--k);width:78%}.hid:nth-of-type(even) span{width:56%}
+.bag{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin-top:12px}.bag i{height:34px;border:1.5px solid var(--k);background:#fff}.bag .on{background:var(--r)}.adv{border-style:dashed}.x{font-size:17px}
+</style></head><body><div id="bar" hidden><button data-bk>← 戻る</button><button data-home id="bh">最初へ</button></div><main id="m"></main><nav id="nav" hidden><div></div></nav><dialog id="dl"></dialog>
 <script>{
 // 番号 = 系統×4 ＋（隠す0／開き直る1）×2 ＋（寄ってくる0／離れていく1）。16は隠し
 const G=[["におう","女の影"],["燃える","口と態度"],["邪魔","甘え・金"],["冷めてる","無関心"]];
@@ -121,6 +130,29 @@ const S=[
 {t:12,x:"「最近楽しかったことある？」って聞いたら「最近っていつ？」って言われた\nもういい",r:[88,294,17],c:["こっちが聞いてんの"],l:"来月どこ行くか聞いたら去年の店。同じ席"},
 {t:16,x:"毎回15分遅れてくるけど、毎回肉まん半分持って走ってくるからもういいや",r:[6,41,236],c:["半分食ってから来てる","のろけは別の日に出して"],l:"5分になった。肉まんは半分のまま"},
 {t:16,h:1,x:"子どもの熱、起きたら旦那がもう着替えさせてくれてた\n今日は捨てない",r:[0,14,402],c:["は？交換して","持って帰れ"],l:"「昨日の俺よかったよね？」を5回聞かれた。ちょっと捨てたい"}];
+// 本人に聞く10問（Qの番号）。本人には「彼女が選んだのはどれ？」を当てさせる
+const HI=[0,1,3,5,6,8,9,11,14,15];
+// [今夜の聞き方, とぼけられたら, 認めたら]
+const AK={
+0:["この前の飲み会、誰がいたんだっけ？","名前を3人言わせな。3人目で止まるから。","「次は先に言って」。それだけ言って寝な。"],
+1:["この前の話、もう1回最初から聞かせて","前と違うところを1個だけメモ。その場で怒らない。","「なんで嘘ついたの」じゃなくて「次はどうする？」"],
+3:["昨日のこと、もう終わったと思ってる？","「私は終わってない」。それ以上言わない。黙る。","仲直りのご飯、向こうに店を選ばせな。"],
+5:["スマホ、なんでいつもそう置くの？","「癖」って言うよ。「いつからの癖？」って聞きな。","見せろとは言わない。「気になってる」だけ言う。"],
+6:["私が家でいちばんイラッとしてること、何だと思う？","答えが外れたら、正解を1個だけ言う。2個言うと逃げるから。","いつやめるか、日にちで言わせな。"],
+8:["お金のこと、5分だけ話していい？","「今度ね」って言われたら、その場で日にちを決める。","金額と日にちをLINEに残す。口約束はゴミ。"],
+9:["その日、誰とどこ行くの？","「ちょっとね」が出たら「ちょっとって何人？」","「言ってくれたら普通に行ってらっしゃいって言うよ」"],
+11:["この前熱出した時、何してほしかったと思う？","「言ってくれれば」って言うよ。「言わないとわからない？」","「次はゼリーとポカリ」。物の名前で言いな。"],
+14:["次の記念日、いつか知ってる？","日にちを言えなかったら、その場でカレンダーに入れさせる。","店の予約まで、向こうの仕事。"],
+15:["この前のドタキャン、ほんとは何だったの？","前に聞いた理由と同じか確かめな。違ったらもう答え出てる。","「次やったら私も行かない」。で、ほんとに行かない。"]};
+const AKH={6:["私が家でいちばんイラッとしてること、何だと思う？","「ゴミ出してるじゃん」が出たら、残りの家事を10個言いな。","1個だけ担当を決める。「手伝う」って言ったらやり直し。"],
+8:["来週の土曜、通帳2人で見よう","「任せる」って言うよ。「じゃあお小遣いも任せてくれる？」","毎月何日に見るか、カレンダーに入れる。"],
+14:["結婚記念日、今年なにする？","日にちを聞きな。たぶん2日ずれてるから。","店の予約まで、向こうの仕事。"]};
+// 捨てる時に送る文（系統ごと）と、返ってくる返事への返し
+const BY=["いろいろ聞くのも疲れたから、もう聞かないことにした。別れる。理由はそっちのほうが詳しいと思う。","言い方の話、何回もしたよね。もうしない。別れる。電話は出ない。","私はお母さんじゃないので、今日で終わりにします。貸してる分は今月中に返して。","気づいてないと思うけど、もう終わってるよ。別れる。荷物は送る。"];
+const RE=[["「え、なんで？急すぎない？」","急じゃないよ。前から言ってた。"],["「了解」","返さない。その「了解」はスクショだけして終わり。"],["「ごめん。会って話したい」","会わない。会うと戻るから。「文字で送って」だけ返す。"],["「俺もそう思ってた」","思ってない。言い返したら負け。既読だけつけな。"]];
+const PRE=["通帳、給与明細、保険の紙。先に写真を撮っとく。","いつ何をされたか、日にちと一緒に書いとく。短くていい。","言う前に、役所か弁護士の相談に1回行く。言うのはそのあと。"];
+const GI=["バッグ・財布","時計","指輪・ネックレス","服・靴","ゲーム・家電"];
+const AD=[["浮気調査の相談","証拠って、自分でスマホ見ても弱いのよ。相談だけなら無料のところにしな。"],["電話で占ってもらう","私の言うことが聞けないなら、占い師に聞いてきな。無料の分で切るのよ。"],["次の人を探す","今度はちゃんと紹介してもらいな。自分で拾うとまたゴミだから。"]];
 // ゴミ袋から顔を出した男。線は手描きのように少しゆがめる
 const L='stroke="#1c1a17" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"',ln=(d,w)=>`<path d="${d}" fill="none" ${L} ${w?`style="stroke-width:${w}"`:""}/>`,sh=(d,c)=>`<path d="${d}" fill="${c}" ${L}/>`,tx=(x,y,z,t,c="#1c1a17",r=0)=>`<text x="${x}" y="${y}" font-size="${z}" font-weight="700" text-anchor="middle" fill="${c}" font-family="sans-serif" transform="rotate(${r} ${x} ${y})">${t}</text>`;
 const FC=["M70 112Q64 50 120 46Q178 50 172 114Q173 160 150 186Q120 206 92 186Q69 160 70 112Z","M54 126Q56 52 120 50Q188 52 188 128Q194 178 158 198Q120 212 82 198Q46 178 54 126Z","M68 72Q90 48 122 48Q158 48 172 74L177 150Q168 188 146 196L98 197Q72 188 65 150Z","M75 104Q74 48 120 46Q168 48 167 104Q165 152 141 184Q122 208 103 186Q77 152 75 104Z"];
@@ -163,15 +195,20 @@ const MEN=[
 const SK=["#dcbd98","#d9b791","#e0c29c","#d6b58f"];
 const art=i=>{const m=MEN[i],w="w"+i;return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -6 240 306" width="480" height="612" role="img" aria-label="${T[i][0]}の男の絵"><filter id="${w}" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="${i+3}"/><feDisplacementMap in="SourceGraphic" scale="6"/></filter><g filter="url(#${w})">${m.under||""}<path d="M98 176V224H146V176Z" fill="${SK[i%4]}" ${L}/><path d="M72 112Q54 104 56 126Q60 146 74 142M170 112Q188 104 186 126Q182 146 168 142" fill="${SK[i%4]}" ${L}/>${sh(FC[m.f],SK[i%4])}${m.clean?"":OIL+`<path d="M78 148q10 6 20 2M146 150q10 4 18-2" stroke="#b5705a" stroke-width="5" opacity=".35" fill="none"/>`}${m.bd?BEARD:""}${EY[m.e[0]](m.e[1])}${ln(BR[m.b],6)}${NOSE}${m.nh?HAIR:""}${MO[m.m]}${HR[m.h[0]](m.h[1])}${m.box?BOX:m.clean?sh("M60 300Q62 226 98 214Q121 236 146 214Q182 226 184 300Z","#5d7f96"):BAG}${m.x}</g></svg>`};
 const $=i=>document.getElementById(i),E=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";"),NQ=Q.length;
-const P={sub:["月480円","続きを見る","「その後どうなった？」が全部読めます。管理人の小言も最後まで読めます。"],burn:["100円","燃やす","みんなの前で燃やします。燃えてる間、いちばん上に出ます。"],meet:["300円","みんなに聞く","「今夜これ聞いていい？」みたいなのを、同じ目にあった人に投票してもらえます。"],party:["1,000円","ゴミ捨て会","女4人で飲む会。飲み代は別。まだやってないので、申し込みにはなりません。"]};
-const KEY="gomi20",st0=()=>({s:"top",w:"",n:0,a:[],re:{},my:[],cm:{},f:"all",sub:false,ash:{},top:null,polls:[],v:{},log:{},op:{}});let st=st0();
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(_){}},log=(k,d)=>{const l=st.log[k]||(st.log[k]=[0,0]);l[d]++;save()};
+const PRICE="980円",PUB="https://toasovieunei888-bot.github.io/finbook-assets/gomi/",BASE=()=>/github\.io$/.test(location.hostname)?location.origin+location.pathname.replace(/index\.html$/,""):PUB;
+const KEY="gomi21",st0=()=>({s:"top",w:"",n:0,a:[],re:{},my:[],cm:{},f:"all",b:null,paid:false,sent:0,bag:[],gi:{},him:null,ash:{},top:null,polls:[],v:{},log:{},op:{}});let st=st0();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(_){}},log=k=>{st.log[k]=(st.log[k]||0)+1;save()};
 const hus=()=>st.w=="hus",QH=Q.map((q,i)=>HU[i]||q),QQ=()=>hus()?QH:Q,TT=i=>{const u=hus()&&TU[i];return u?[u[0],u[1],u[2],T[i][3]]:T[i]};
 const WH={now:"うちの彼氏",hus:"うちの旦那",ex:"元カレ"},NAME=()=>hus()?"旦那、何ゴミ？":st.w=="ex"?"元カレ、何ゴミ？":"彼氏、何ゴミ？";
 // 系統は点数の合計（最後の質問は2倍）。残りの2つは5問ずつの多数決
 const judge=a=>{const c=[0,0,0,0],n=[0,0];let z=0,none=0;QQ().forEach((q,i)=>{const k=a[i];if(q[0]=="g"){if(k>3){none++;return}const w=q[k+2][1];z+=w;c[k]+=(10+w)*(i==NQ-1?2:1)}else n[q[0]=="h"?0:1]+=k});
 const g=c.indexOf(Math.max(...c)),sum=c.reduce((x,y)=>x+y,0)||1,h=n[0]>2?1:0,d=n[1]>2?1:0;return{t:none>=6?16:g*4+h*2+d,g,h,d,p:Math.round(z/24*100),m:c.map(v=>v/sum)}};
 const roast=a=>{const L=[];QQ().forEach((q,i)=>{const o=q[a[i]+2];if(q[0]=="g"&&a[i]<4)L.push([o[1]+(i==NQ-1?-1:0),o[2],i,o[0]]);else if(q[0]!="g")L.push([.5,o[1],i,o[0]])});return L.sort((x,y)=>y[0]-x[0]||x[2]-y[2])};
+const AB="kgtmwrzpbx",enc=d=>[...d].map((c,i)=>AB[(+c+i*3)%10]).join(""),dec=s=>[...s].map((c,i)=>(AB.indexOf(c)-i*3%10+20)%10).join(""),WK=["now","hus","ex"];
+const okA=(a,n)=>a.length==n&&a.every((k,i)=>k>=0&&k<Q[n==NQ?i:HI[i]].length-2);
+const code=()=>enc(WK.indexOf(st.w)+st.a.join("")),her=c=>{const d=dec(c);return{w:WK[+d[0]],a:[...d.slice(1,1+NQ)].map(Number)}};
+const she=()=>hus()?"奥さん":"彼女",he=()=>hus()?"旦那":"彼氏";
+const line=(t,l,log)=>`<a class="btn go" data-log="${log}" target="_blank" rel="noopener" href="https://line.me/R/share?text=${encodeURIComponent(t)}">${l}</a>`;
 const done=()=>st.a.length==NQ&&st.a.every(x=>x>=0),R=()=>judge(st.a);
 const B=(d,t,c="")=>`<button class="${c}" ${d}>${t}</button>`,ck=(on,t)=>`<span class="ck">${on?"<i></i>":""}</span>${t}`;
 const seal=(r,t)=>`<article class="seal ${r.t==16?"ok":""}"><header>${r.t==16?"これはゴミではありません":"収集できません"}</header><div class="sb"><div class="face">${art(r.t)}</div><div><small>品名</small><h1 class="mk" style="font-size:min(46px,calc(min(100vw,600px)*${(.4/Math.max(4,t[0].length)).toFixed(3)}))">${t[0]}</h1><small>口ぐせ</small><p class="mk q">「${t[1]}」</p></div></div>
@@ -179,39 +216,60 @@ const seal=(r,t)=>`<article class="seal ${r.t==16?"ok":""}"><header>${r.t==16?"�
 <div class="no"><span>くささ</span><b class="mk">${r.p}<em>%</em></b><span>${r.t==16?"":r.d?"※ほっとくと、いなくなります":"※捨てても戻ってきます"}</span></div></article>`;
 const V={
 top:()=>`<div class="sign"><small>ごみは正しく分別してください</small><h1 class="mk">彼氏、<br>何ゴミ？</h1><p class="mk add">旦那もOK</p></div><div id="pile">${[7,0,13,10,2,11,5,6,3,9,15,4,8,1,12,14].map(i=>`<div>${art(i)}</div>`).join("")}<b></b></div>
-<div class="pp"><p>${NQ}問。2分くらい。ゴミ捨て場の管理人のおばちゃんが見ます。口は悪いです。</p><h2>誰を出しますか</h2>${B('data-w="now"',"彼氏","go")}${B('data-w="hus"',"旦那","go")}${B('data-w="ex"',"元カレ","go")}</div>${B('data-go="book"',"分別表（16種類）")}${B('data-go="dump"',"ほかの人のゴミを見る")}<p class="nt">18歳以上向けのお遊びです。書いたものはこのスマホの中だけに残ります。</p>`,
-q:()=>{const q=QQ()[st.n];return `<div class="pp form"><div class="fh"><span>分別カード</span><span>${st.n+1}／${NQ}</span></div><h2 id="q">${q[1]}</h2><div id="o">${q.slice(2).map((o,k)=>`<button data-k="${k}"><span class="ck"></span>${o[0]}</button>`).join("")}</div></div>${B("data-back","ひとつ戻る","t")}`},
-res:()=>{if(!done())return V.top();const r=R(),t=TT(r.t),x=r.t==16?[]:roast(st.a),rest=x.slice(3),n=S.filter(s=>r.t==16?s.t==16:s.t<16&&(s.t>>2)==r.g).length;return `<p class="lb">${WH[st.w]}</p>${seal(r,t)}
+<div class="pp"><p>${NQ}問。2分くらい。ゴミ捨て場の管理人のおばちゃんが見ます。口は悪いです。</p><h2>誰を出しますか</h2>${B('data-w="now"',"彼氏","go")}${B('data-w="hus"',"旦那","go")}${B('data-w="ex"',"元カレ","go")}</div>${done()?B('data-go="res"',"前の結果を見る"):""}${B('data-go="book"',"分別表（16種類）")}${B('data-go="dump"',"ほかの人のゴミを見る")}<p class="nt">18歳以上向けのお遊びです。書いたものはこのスマホの中だけに残ります。</p>`,
+q:()=>{const q=QQ()[st.n];return `<div class="pp form"><div class="fh"><span>分別カード</span><span>${st.n+1}／${NQ}</span></div><h2 id="q">${q[1]}</h2><div id="o">${q.slice(2).map((o,k)=>`<button data-k="${k}"><span class="ck">${st.a[st.n]===k?"<i></i>":""}</span>${o[0]}</button>`).join("")}</div></div>`},
+hin:()=>{return `<div class="sign"><small>持ち主の方へ</small><h1 class="mk sm">あなた、<br>ゴミ捨て場に<br>出されてます。</h1></div><div class="pp"><p><b>出した人：${she()}</b></p><p>何ゴミで出されたかは、10問答えると出ます。</p><p>問題は全部「${she()}は、あなたのことをどう答えたでしょう」。当ててください。</p>${B('data-go="hq"',"答える","go")}</div><div class="r4">${[10,3,12,6].map(i=>'<div class="sil">'+art(i)+"</div>").join("")}</div><p class="nt">答えは勝手には送られません。最後に自分で「返す」を押した時だけ、${she()}に届きます。</p>`},
+hq:()=>{const h=st.him,q=QQ()[HI[h.n]];return `<div class="pp form"><div class="fh"><span>異議申し立て書</span><span>${h.n+1}／${HI.length}</span></div><h2 id="q">${q[1]}</h2><p class="red">${she()}が選んだのは？</p><div id="o">${q.slice(2).map((o,k)=>`<button data-hk="${k}"><span class="ck">${h.a[h.n]===k?"<i></i>":""}</span>${o[0]}</button>`).join("")}</div></div>`},
+hres:()=>{const h=st.him,o=her(h.c),n=HI.filter((q,i)=>o.a[q]===h.a[i]).length,r=judge(o.a),t=TT(r.t),u=BASE()+"#r="+h.c+enc(h.a.join("")),m=`答えた。10問中${n}問\n${u}`;return `<p class="lb">当たったのは</p><div class="pp big"><b class="mk">${n}<em>／10</em></b><p class="mk">${n>8?"わかっててやってるんじゃないの。いちばんたち悪いわ。":n>5?"半分はわかってるのね。じゃあ直しな。":n>2?"ほとんどわかってないね。そういうとこよ。":"誰の話してたの？"}</p></div>${seal(r,t)}<div class="pp"><h2>${she()}に返す</h2><p>どこを外したかは、ここでは教えません。${she()}の画面に出ます。</p>${line(m,"LINEで返す","hback")}${B("data-copyt='"+E(m)+"'","リンクをコピー")}</div>${B('data-go="top"',"自分も誰かを出す","t")}`},
+send:()=>{const m=sendT();return `<div class="pp"><h1 class="bk">本人にも<br>答えさせる</h1><ol><li>${he()}に10問が届く</li><li>「${she()}はどう答えたでしょう」を当てさせる</li><li>外したところが、あなたの画面に出る</li></ol><p>自分では「熱の日にゼリー買って行った」と思ってるかもよ。</p></div><div class="memo"><h2 class="mk">送る文</h2><p class="pre">${E(m)}</p></div>${line(m,"LINEで送る","send")}${B("data-copyt='"+E(m)+"' data-log='send'","文をコピー")}${B('data-go="wait"',"送ったのに返ってこない")}${B("data-try","届いた側の画面を試す（試作用）","t")}<p class="nt">何ゴミで出したかは、答え終わると本人に見えます。あなたが何を選んだかは画面に出ません。怒らせると怖い相手には送らないこと。</p>`},
+wait:()=>`<div class="pp"><h1 class="bk">返ってこない</h1><p class="mk red">逃げたね。</p></div>${[["当日の夜","見た？"],["次の日","10問だよ。2分。ラーメン待つ間にできる"],["3日後","もういい。答えないのが答えってことにしとく"]].map(([d,t])=>`<div class="pp"><small>${d}</small><p class="x">${t}</p>${B("data-copyt='"+t+"'","コピー")}</div>`).join("")}${ad(1)}${B('data-go="bye"',"もう捨てる","go")}${B('data-go="keep"',"まだ持っとく")}`,
+ans:()=>{if(!st.b)return V.top();const M=HI.map((q,i)=>[q,st.a[q],st.b[i]]).filter(x=>x[1]!==x[2]),n=10-M.length,F=st.paid?M:M.slice(0,2),q=QQ();return `<p class="lb">${he()}の答えが届きました</p><div class="pp big"><small>自分のことをわかってる度</small><b class="mk">${n}<em>／10</em></b><p class="mk">${n>8?"全部わかってて、やってる。いちばんたち悪い。":n>5?"わかってるところもある。わかってて直さないのよ。":n>2?"ほとんど気づいてないね。":"誰の話だと思ってたんだろうね。"}</p></div>
+${M.length?`<h2 class="gh">食い違い ${M.length}個</h2>${F.map(([i,a,b])=>{const k=(hus()&&AKH[i])||AK[i];return `<div class="pp df"><small>${q[i][1]}</small><p><span>あなた</span>${q[i][a+2][0]}</p><p class="red"><span>本人の予想</span>${q[i][b+2][0]}</p>${st.paid?`<div class="ak"><p><b>今夜の聞き方</b><br>「${k[0]}」</p><p><b>とぼけられたら</b><br>${k[1]}</p><p><b>認めたら</b><br>${k[2]}</p></div>`:""}</div>`}).join("")}${st.paid?"":`<div class="memo lock"><h2 class="mk">${M.length>2?`あと${M.length-2}個、外してます`:"で、どう聞くか"}</h2>${M.slice(2).map(x=>`<p class="hid"><small>${q[x[0]][1]}</small><span aria-hidden="true"></span></p>`).join("")}<ul>${M.length>2?`<li>残り${M.length-2}個の「本人はこう思ってた」</li>`:""}<li>${M.length}個ぶんの、今夜の聞き方</li><li>とぼけられた時と、認めた時の返し</li><li>捨てるか持っとくか、管理人の判定</li></ul>${B("data-pay",`全部見る　${PRICE}`,"go")}<p class="nt">1回だけ。月額じゃないです。</p></div>`}`:""}
+${st.paid||!M.length?`<div class="memo"><h2 class="mk">管理人の判定</h2><p class="mk vd">${M.length>6&&R().p>60?"捨てな。":n>8&&R().p>60?"今すぐ捨てな。":R().p>60?"1か月だけ待つ。袋がいっぱいになったら捨てな。":"まだ使える。言えば直るやつ。"}</p></div>`:""}<h2 class="sec">で、どうする？</h2>${B('data-go="keep"',"1か月だけ見張る")}${B('data-go="bye"',"もう捨てる")}`},
+keep:()=>{const n=st.bag.length,y=n*500,L=[...(done()&&R().t<16?TT(R().t)[2]:[]),"嘘をついた","約束を破った","返事をしなかった"],m=`【請求書】\n今月の処理代 ${n}件 ${y.toLocaleString()}円\n${[...new Set(st.bag)].map(x=>"・"+x+" ×"+st.bag.filter(z=>z==x).length).join("\n")}\nPayPayかケーキで払ってください`;return `<div class="pp"><h1 class="bk">見張り中</h1><p>やらかすたびに押す。1回500円。10個で袋がいっぱい。</p><div class="bag">${Array.from({length:10},(_,i)=>`<i class="${i<n?"on":""}"></i>`).join("")}</div><p class="yen mk red">${y.toLocaleString()}円</p></div>${n>9?`<div class="memo"><h2 class="mk">袋がいっぱいです。</h2><p class="mk">もう十分見たでしょ。</p>${B('data-go="bye"',"捨てる","go")}</div>`:""}<div class="pp"><h2>今日は何した？</h2><div id="o">${L.map((x,i)=>`<button data-bag="${i}"><span class="ck"></span>${x}</button>`).join("")}</div>${n?B("data-unbag","ひとつ消す","t"):""}</div>${n?`<div class="pp"><h2>${he()}に請求する</h2><p class="pre">${E(m)}</p>${line(m,"LINEで請求する","bill")}${B("data-copyt='"+E(m)+"'","コピー")}<p class="nt">お金は2人の間で直接。ここでは預かりません。</p></div>`:""}`},
+bye:()=>{const r=done()?R():{g:0,h:0,d:0,t:0},m=BY[r.g],re=RE[r.h*2+r.d>2?3:r.d?1:r.h?2:0];return `<div class="pp"><h1 class="bk">捨てる</h1></div>${st.w=="ex"?"":hus()?`<div class="pp"><h2>言う前にやること</h2><ol>${PRE.map(x=>`<li>${x}</li>`).join("")}</ol></div>`:`<div class="pp"><h2>送る文</h2><p class="pre">${m}</p>${B("data-copyt='"+m+"'","コピー","go")}<h2>返ってくるのは、たぶんこれ</h2><p>${re[0]}</p><h2>返し</h2><p>${re[1]}</p></div>`}<div class="pp"><h2>もらった物も捨てる</h2><p>本人は引き取れないけど、物ならお金になるよ。あるものに印。</p><div id="o">${GI.map((x,i)=>`<button data-gi="${i}" aria-pressed="${!!st.gi[i]}"><span class="ck">${st.gi[i]?"<i></i>":""}</span>${x}</button>`).join("")}</div>${B("data-sell","写真で見てもらう","go")}</div>${st.w=="ex"?ad(1):!hus()?ad(r.g==0?0:2):ad(r.g==0?0:1)}${B('data-go="post"',"捨て場に書いていく")}`},
+res:()=>{if(!done())return V.top();const r=R(),t=TT(r.t),x=r.t==16?[]:roast(st.a),n=S.filter(s=>r.t==16?s.t==16:s.t<16&&(s.t>>2)==r.g).length;return `<p class="lb">${WH[st.w]}</p>${seal(r,t)}
+${x.length?`<div class="memo"><h2 class="mk">管理人より</h2>${x.slice(0,3).map(s=>`<p class="qa"><small>${s[3]}</small><span class="mk">${s[1]}</span></p>`).join("")}</div>`:`<div class="memo"><h2 class="mk">管理人より</h2><p class="mk">のろけに来たの？帰りな。</p></div>`}
+${r.t==16?B('data-go="post"',"捨て場でのろける","go"):`<h2 class="sec mk">で、どうする？</h2>${st.b?B('data-go="ans"',"本人の答えを見る","go"):""}${st.w=="ex"?B('data-go="bye"',"もらった物も捨てる","go")+B('data-go="dump"',"みんなのゴミを見る")+ad(1):`<div class="ch3">${B('data-go="send"',`<b>本人にも答えさせる</b><span>自分のこと、どれだけわかってるか</span>`,"go")}${B('data-go="keep"',`<b>まだ持っとく</b><span>やらかしたら1回500円。貯まったら請求</span>`)}${B('data-go="bye"',`<b>もう捨てる</b><span>${hus()?"言う前にやることと、もらった物":"送る文と、もらった物"}</span>`)}</div>`}`}
 <div class="pp"><h2>${r.t==16?"こういう人です":"こういうやつです"}</h2><ul>${t[2].map(s=>`<li>${s}</li>`).join("")}</ul><h2>出し方</h2><p>${t[3]}</p></div>
-${x.length?`<div class="memo"><h2 class="mk">管理人より</h2>${x.slice(0,3).map(s=>`<p class="qa"><small>${s[3]}</small><span class="mk">${s[1]}</span></p>`).join("")}${st.sub?rest.map(s=>`<p class="qa"><small>${s[3]}</small><span class="mk">${s[1]}</span></p>`).join(""):`<div class="rip" aria-hidden="true"></div>${B('data-pay="sub"',`あと${rest.length}個、言いたいことがある`,"go")}`}</div>`:`<div class="memo"><h2 class="mk">管理人より</h2><p class="mk">のろけに来たの？帰りな。</p></div>`}
-${B('data-same',`似たようなゴミを見る（${n}件）`,"go")}${B('data-go="post"',"私も捨てる")}${st.w=="ex"?`<div class="pp"><h2>もらった物、まだある？</h2><p>バッグとか財布とか。本人は引き取れないけど、物ならお金になるよ。</p>${B("data-kai","もらった物も捨てる")}</div>`:""}
+${B('data-same',`似たようなゴミを見る（${n}件）`)}
 <div class="pp"><h2>友達に送る</h2><p>長押しで保存できます。</p><img id="pic" alt="${t[0]}の結果画像">${B("data-copy","送る文をコピー")}</div>${B('data-go="top"',"別のを出す","t")}`},
 book:()=>`<div class="pp"><h1 class="bk">分別表</h1><p>燃えるゴミの日とか関係なく、いつでも出せます。</p></div>${G.map((g,i)=>`<h2 class="gh">${g[0]}<small>${g[1]}</small></h2><div class="g4">${[0,1,2,3].map(k=>{const t=i*4+k;return `<div>${art(t)}<b class="mk">${T[t][0]}</b><p>「${T[t][1]}」</p><small>${k>1?"開き直る":"隠す"}／${k&1?"いなくなる":"戻ってくる"}</small></div>`}).join("")}</div>`).join("")}${B('data-go="top"',"うちのを出す","go")}`,
 dump:()=>{let L=[...st.my.map((p,i)=>({...p,id:"m"+i,me:1,r:[0,0,0],c:[]})).reverse(),...S.map((p,i)=>({...p,id:"s"+i}))].filter(p=>!p.del);
 if(st.f=="same"&&done()){const q=R();L=L.filter(p=>p.me||p.t==q.t||(q.t<16&&p.t<16&&(p.t>>2)==q.g)).sort((a,b)=>(b.t==q.t)-(a.t==q.t)||(!!b.h==hus())-(!!a.h==hus()))}if(st.f=="big")L.sort((a,b)=>b.r[0]-a.r[0]);if(st.f=="hus")L=L.filter(p=>p.h);if(st.f=="keep")L=L.filter(p=>p.t==16);if(st.top)L.sort((a,b)=>(b.id==st.top)-(a.id==st.top));
 return `<div class="pp"><h1 class="bk">ゴミ捨て場</h1><p>名前は出さない。それ以外は何を捨ててもいい。</p>${B('data-go="post"',"捨てる","go")}</div><div class="ch">${[["all","ぜんぶ"],["same","うちのと同じ"],["big","ひどい順"],["hus","旦那だけ"],["keep","のろけ"]].map(([k,n])=>`<button data-f="${k}" aria-pressed="${st.f==k}">${n}</button>`).join("")}</div><p class="nt">「見本」は作り話で、数字も見本です。あなたの書いたものは、このスマホにだけ残ります。</p>${st.top&&L[0]&&L[0].id==st.top?card(L.shift()):""}${st.f=="all"?poll():""}${L.map(card).join("")}${B('data-go="log"',"試した記録","t")}`},
 post:()=>`<div class="pp form"><div class="fh"><span>持ち込みカード</span><span>匿名</span></div><h2>何された？</h2><textarea id="tx" maxlength="140" aria-label="何をされたか" placeholder="そのまま書いて"></textarea><h2>何ゴミ？</h2><select id="typ" aria-label="ゴミの種類">${G.map((g,i)=>`<optgroup label="${g[0]}">${[0,1,2,3].map(k=>`<option value="${i*4+k}" ${i*4+k==(done()?R().t:0)?"selected":""}>${T[i*4+k][0]}</option>`).join("")}</optgroup>`).join("")}<option value="16" ${done()&&R().t==16?"selected":""}>ゴミじゃない（のろけ）</option></select><p id="er" role="alert"></p>${B("data-post","捨てる","go")}</div><p class="nt">名前、連絡先、学校、会社は書けません。</p>`,
-party:()=>`<div class="pp"><h1 class="bk">ゴミ捨て会</h1><p>女4人で飲むだけ。持ち物は、彼氏か旦那の悪口3つ。</p><div class="r4">${[10,0,7,13].map(art).join("")}</div><ul><li>同じような男に当たった人同士で集まる</li><li>本人確認した女性だけ</li><li>最初に1人1個ずつ捨てる</li><li>うっかりほめた人は、次の注文係</li></ul></div><div class="pp"><h2>天神　金曜19:30〜（見本）</h2><p>1,000円。飲み代は別。</p>${B('data-pay="party"',"行く","go")}</div><p class="nt">まだやってません。画面を試すための見本です。</p>`,
-log:()=>{const N={sub:"月480円　続き",burn:"100円　燃やす",meet:"300円　みんなに聞く",party:"1,000円　ゴミ捨て会"};return `<div class="pp"><h1 class="bk">試した記録</h1>${Object.keys(N).map(k=>`<p><b>${N[k]}</b><br>見た ${(st.log[k]||[0,0])[0]}回／払うを押した ${(st.log[k]||[0,0])[1]}回</p>`).join("")}<p><b>もらった物の買取</b><br>押した ${(st.log.kai||[0])[0]}回</p><p>投稿 ${st.my.length}件／反応 ${Object.keys(st.re).length}件</p>${B("data-cplog","コピーして送る","go")}${B("data-reset","全部消して最初から")}</div>${B('data-go="dump"',"戻る","t")}`}};
+log:()=>{const N={done:"診断が終わった",send:"本人に送った",back:"答えが返ってきた",look:"980円の画面を見た",pay:"980円を払うを押した",bag:"やらかしを押した",bill:"請求した",sell:"もらった物を見てもらう",ad0:"浮気調査の広告",ad1:"占いの広告",ad2:"出会いの広告"};return `<div class="pp"><h1 class="bk">試した記録</h1>${Object.keys(N).map(k=>`<p>${N[k]}　<b>${st.log[k]||0}回</b></p>`).join("")}<p>投稿 ${st.my.length}件／反応 ${Object.keys(st.re).length}件</p>${B("data-cplog","コピーして送る","go")}${B("data-reset","全部消して最初から")}</div>`}};
+const ad=i=>`<div class="pp adv"><small>広告枠（見本）</small><h2>${AD[i][0]}</h2><p>${AD[i][1]}</p>${B(`data-ad="${i}"`,"見てみる")}</div>`;
+const sendT=()=>`${hus()?"これやって。":"これやってみて笑"}\n10問、2分\n${BASE()}#k=${code()}`;
 const RN=["燃やせ","うちもこれ","まだ使える"];
 const card=p=>{const ash=st.ash[p.id],cs=[...p.c,...(st.cm[p.id]||[])],op=st.op[p.id];return `<article class="po" id="${p.id}"><div class="hd"><div class="${ash?"ash":""}">${art(p.t)}</div><div><b>${T[p.t][0]}</b>　${p.h?"旦那":"彼氏"}<br><small>名無しさん${p.me?"（あなた）":"　見本"}${st.top==p.id?"　燃えてます":ash?"　灰":""}</small></div></div><p class="x">${E(p.x)}</p>
-<div class="re">${RN.map((n,i)=>`<button data-re="${p.id}" data-i="${i}" aria-pressed="${st.re[p.id]===i}">${n} ${p.r[i]+(st.re[p.id]===i?1:0)}</button>`).join("")}</div><div class="re two"><button data-op="${p.id}" aria-expanded="${!!op}">返信 ${cs.length}</button>${ash?"<button disabled>灰になった</button>":`<button data-pay="burn" data-id="${p.id}">燃やす 100円</button>`}</div>
+<div class="re">${RN.map((n,i)=>`<button data-re="${p.id}" data-i="${i}" aria-pressed="${st.re[p.id]===i}">${n} ${p.r[i]+(st.re[p.id]===i?1:0)}</button>`).join("")}</div><div class="re two"><button data-op="${p.id}" aria-expanded="${!!op}">返信 ${cs.length}</button>${ash?"<button disabled>灰になった</button>":`<button data-burn="${p.id}">燃やす</button>`}</div>
 ${op?`<div class="rp">${cs.map((c,i)=>`<p><small>${i+1}</small> ${E(c)}</p>`).join("")}<input id="in-${p.id}" maxlength="60" aria-label="返信"><p class="er" role="alert"></p>${B(`data-cm="${p.id}"`,"書く")}</div>`:""}
-${p.me?(p.l?`<p class="lt"><small>その後</small><br>${E(p.l)}</p>`:B(`data-fol="${p.id}"`,"その後を書く"))+B(`data-del="${p.id}"`,"消す","t"):st.sub?`<p class="lt"><small>その後（7日後）</small><br>${p.l}</p>`:B('data-pay="sub"',"で、その後どうなった？")}</article>`};
+${p.me?(p.l?`<p class="lt"><small>その後</small><br>${E(p.l)}</p>`:B(`data-fol="${p.id}"`,"その後を書く"))+B(`data-del="${p.id}"`,"消す","t"):st.op["l"+p.id]?`<p class="lt"><small>その後（7日後）</small><br>${p.l}</p>`:B(`data-op="l${p.id}"`,"で、その後どうなった？")}</article>`};
 const PO={id:"p0",x:"彼のスマホに「昨日ありがと♡」の通知きた。今お風呂入ってる。どうしよ",o:["出てきた瞬間に聞く","明日まで寝かせる","昨日どこいたかだけ聞く"],n:[58,41,127]};
-const poll=()=>[...st.polls,PO].map(p=>`<article class="po hot"><small>みんなに聞く${p.n?"　見本":"　（あなた）"}</small><p class="x">${E(p.x)}</p>${p.o.map((o,i)=>`<button data-v="${p.id}" data-i="${i}" class="vt"><span class="ck">${st.v[p.id]===i?"<i></i>":""}</span>${o}${st.v[p.id]!=null?`　${(p.n?p.n[i]:0)+(st.v[p.id]===i?1:0)}`:""}</button>`).join("")}</article>`).join("")+B('data-pay="meet"',"私も聞く 300円");
+const poll=()=>[...st.polls,PO].map(p=>`<article class="po hot"><small>みんなに聞く${p.n?"　見本":"　（あなた）"}</small><p class="x">${E(p.x)}</p>${p.o.map((o,i)=>`<button data-v="${p.id}" data-i="${i}" class="vt"><span class="ck">${st.v[p.id]===i?"<i></i>":""}</span>${o}${st.v[p.id]!=null?`　${(p.n?p.n[i]:0)+(st.v[p.id]===i?1:0)}`:""}</button>`).join("")}</article>`).join("")+B("data-meet","私も聞く");
 const NG=s=>/https?:|www\.|@|[0-9０-９][0-9０-９\-ー]{6,}/.test(s)?"連絡先とURLはだめ。":/(株式会社|有限会社|大学|高校|病院|銀行)/.test(s)?"会社と学校の名前はだめ。":/[一-龠ァ-ヶa-zA-Z]{1,8}(くん|君|さん|ちゃん|先輩)/.test(s.replace(/(お母|母|お父|父|お兄|お姉|店員|美容師|赤|奥|旦那|皆|みな|相手|彼女|上司|お客|お義母|義母)さん|赤ちゃん/g,""))?"名前が入ってない？「彼」とかに変えて。":/(死ね|殺|消えろ)/.test(s)?"その言葉は使えません。されたことを書いて。":"";
-function draw(keep){const y=scrollY;$("m").innerHTML=(V[st.s]||V.top)();const n=$("nav");n.hidden=/top|^q$|book/.test(st.s);n.firstChild.innerHTML=[["res","結果"],["dump","捨て場"],["post","捨てる"],["party","飲む"]].map(([k,t])=>`<button data-go="${k}" ${st.s==k?'aria-current="page"':""}>${t}</button>`).join("");if(st.s=="res"&&done())pic();if(keep)scrollTo(0,y)}
-const go=s=>{st.s=s;save();draw();scrollTo(0,0)},dl=$("dl"),sheet=h=>{dl.innerHTML=h;if(!dl.open)dl.showModal()};
-const pay=(k,id)=>{log(k,0);const p=P[k];sheet(`<h2>${p[1]}</h2><p class="yen">${p[0]}</p><p>${p[2]}</p>${B(`data-ok="${k}" data-id="${id||""}"`,"払う<br><small>試作なのでお金は動きません</small>","go")}${B("data-x","やめとく")}`)};
+function draw(keep){const y=scrollY;$("m").innerHTML=(V[st.s]||V.top)();const n=$("nav");n.hidden=/^(top|q|book|hin|hq|hres)$/.test(st.s);$("bar").hidden=st.s=="top"||st.s=="hin";$("bh").hidden=/^h/.test(st.s);n.firstChild.innerHTML=[["res","結果"],["dump","捨て場"],["post","書く"],["keep","見張る"]].map(([k,t])=>`<button data-go="${k}" ${st.s==k?'aria-current="page"':""}>${t}</button>`).join("");if(st.s=="res"&&done())pic();if(keep)scrollTo(0,y)}
+let hx=1,I=0;const K=[],pos=()=>({s:st.s,n:st.n,m:st.him?st.him.n:0,i:I}),put=o=>{st.s=o.s;st.n=o.n;if(st.him)st.him.n=o.m;save();draw();scrollTo(0,0)};
+const go=s=>{if(dl.open)dl.close();K.push(pos());I++;st.s=s;save();try{history.pushState(pos(),"")}catch(_){hx=0}draw();scrollTo(0,0)};
+const back=()=>{if(dl.open)return dl.close();if(hx&&I>0&&history.state&&history.state.i>0)return history.back();const o=K.pop();if(o){I=o.i;put(o)}else{st.s=/^h/.test(st.s)?"hin":"top";save();draw();scrollTo(0,0)}};
+addEventListener("popstate",e=>{if(dl.open)dl.close();const o=e.state;K.pop();if(o&&V[o.s]){I=o.i;put(o)}});addEventListener("hashchange",()=>{if(/#[kr]=/.test(location.hash))location.reload()});
+const dl=$("dl"),sheet=h=>{dl.innerHTML=h;if(!dl.open)dl.showModal()};
 const burn=id=>{const p=id[0]=="m"?st.my[+id.slice(1)]:S[+id.slice(1)];let n=0;sheet(`<h2>連打</h2><div id="fire">${art(p.t)}<div id="fl">${Array(5).fill('<svg viewBox="0 0 60 100" preserveAspectRatio="none"><path d="M30 0C42 26 60 42 56 72Q52 100 30 100T4 72C0 46 22 34 30 0Z" fill="#d9551e"/><path d="M30 44C38 60 44 68 42 82Q38 98 30 98T18 82C17 68 26 62 30 44Z" fill="#f2b233"/></svg>').join("")}</div></div><p id="bn">あと15回</p>${B('id="hit"',"燃やす","go")}${B("data-x","やめる","t")}`);
-$("hit").onclick=()=>{n++;$("fl").style.height=n/15*105+"%";$("bn").textContent=n<15?`あと${15-n}回`:"";if(n>=15){st.ash[id]=1;st.top=id;save();sheet(`<h2>灰になりました</h2><div class="ash" style="max-width:170px;margin:auto">${art(p.t)}</div><p>いちばん上に出しときました。</p>${B("data-x","見る","go")}`);st.s="dump";st.f="all";draw();scrollTo(0,0)}}};
+$("hit").onclick=()=>{n++;$("fl").style.height=n/15*105+"%";$("bn").textContent=n<15?`あと${15-n}回`:"";if(n>=15){st.ash[id]=1;st.top=id;save();sheet(`<h2>灰になりました</h2><div class="ash" style="max-width:170px;margin:auto">${art(p.t)}</div><p>いちばん上に出しときました。</p>${B("data-x","見る","go")}`);st.f="all";draw();scrollTo(0,0)}}};
 const copy=async(b,t)=>{let ok=1;const o=b.textContent;try{await navigator.clipboard.writeText(t)}catch(_){ok=0}b.textContent=ok?"コピーした":"コピーできなかった";setTimeout(()=>b.textContent=o,1600)},find=id=>st.my[+id.slice(1)];let lock=0;
-document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset,has=k=>k in d;
-if(d.go){if(d.go=="res"&&!done())return go("top");if(d.go=="top"){st.a=[];st.n=0}return go(d.go)}
-if(d.w){st.w=d.w;st.a=[];st.n=0;return go("q")}
-if(has("k")){if(lock)return;lock=1;b.querySelector(".ck").innerHTML="<i></i>";st.a[st.n]=+d.k;save();setTimeout(()=>{lock=0;if(st.n<NQ-1){st.n++;go("q")}else go("res")},230);return}
-if(has("back")){if(!st.n)return go("top");st.n--;return go("q")}
+document.addEventListener("click",e=>{const b=e.target.closest("button,a.btn");if(!b)return;const d=b.dataset,has=k=>k in d;if(d.log)log(d.log);if(b.tagName=="A")return;if(has("bk"))return back();if(has("home"))return go("top");if(has("copyt"))return copy(b,d.copyt);
+if(d.go){if(d.go=="res"&&!done())return go("top");if(d.go=="hq"){st.him.n=0}return go(d.go)}
+if(d.w){K.push(pos());I++;st.w=d.w;st.a=[];st.n=0;st.b=null;st.paid=false;st.bag=[];st.gi={};st.s="q";save();try{history.pushState(pos(),"")}catch(_){hx=0}draw();return scrollTo(0,0)}
+if(has("hk")){if(lock)return;lock=1;const h=st.him;b.querySelector(".ck").innerHTML="<i></i>";h.a[h.n]=+d.hk;save();setTimeout(()=>{lock=0;if(h.n<HI.length-1)step(()=>h.n++,"hq");else go("hres")},230);return}
+if(has("try")){st.him={c:code(),a:[],n:0};return go("hin")}
+if(has("bag")){st.bag.push(b.textContent);log("bag");return draw(1)}if(has("unbag")){st.bag.pop();save();return draw(1)}
+if(has("gi")){st.gi[d.gi]=!st.gi[d.gi];save();return draw(1)}
+if(has("sell")){log("sell");return sheet(`<h2>写真を送ると、金額が届きます</h2><p>箱がなくても、傷があっても見ます。</p><p><b>準備中。まだ送れません。</b></p>${B("data-x","閉じる","go")}`)}
+if(d.ad){log("ad"+d.ad);return sheet(`<h2>ここに広告が入ります</h2><p>まだどこともつながってません。</p>${B("data-x","閉じる","go")}`)}
+if(has("burn"))return burn(d.burn);
+if(has("k")){if(lock)return;lock=1;b.querySelector(".ck").innerHTML="<i></i>";st.a[st.n]=+d.k;save();setTimeout(()=>{lock=0;if(st.n<NQ-1)step(()=>st.n++,"q");else{log("done");go("res")}},230);return}
 if(has("same")){st.f="same";return go("dump")}
 if(d.f){st.f=d.f;save();return draw(1)}
 if(d.re){const i=+d.i;if(st.re[d.re]===i)delete st.re[d.re];else st.re[d.re]=i;save();return draw(1)}
@@ -222,14 +280,15 @@ if(has("post")){const s=$("tx").value.trim(),g=s.length<4?"短い。もうちょ
 if(d.del){find(d.del).del=1;if(st.top==d.del)st.top=null;save();return draw(1)}
 if(d.fol){sheet(`<h2>その後</h2><textarea id="ft" maxlength="140" aria-label="その後"></textarea><p id="fe" class="er" role="alert"></p>${B(`data-fs="${d.fol}"`,"書く","go")}${B("data-x","閉じる")}`);return}
 if(d.fs){const s=$("ft").value.trim(),g=s?NG(s):"なんか書いて。";if(g){$("fe").textContent=g;return}find(d.fs).l=s;save();dl.close();return draw(1)}
-if(d.pay)return pay(d.pay,d.id);
-if(d.ok){log(d.ok,1);if(d.ok=="sub"){st.sub=true;save();dl.close();return draw(1)}if(d.ok=="burn")return burn(d.id);if(d.ok=="meet"){sheet(`<h2>何を聞く？</h2><textarea id="mt" maxlength="90" aria-label="聞きたいこと" placeholder="3日返信ない。もう1回送る？"></textarea><p id="me" class="er" role="alert"></p>${B("data-ms","聞く","go")}${B("data-x","閉じる")}`);return}sheet(`<h2>まだやってません</h2><p>席は取れてません。「行きたい」って記録だけ残しました。</p>${B("data-x","閉じる","go")}`);return}
-if(has("ms")){const s=$("mt").value.trim(),g=s?NG(s):"なんか書いて。";if(g){$("me").textContent=g;return}st.polls.unshift({id:"u"+Date.now(),x:s,o:["今すぐやる","明日まで待つ","もう捨てる"]});st.f="all";dl.close();return go("dump")}
+if(has("pay")){log("look");return sheet(`<h2>全部見る</h2><p class="yen">${PRICE}</p><p>1回だけ。月額じゃないです。</p>${B("data-ok","払う<br><small>試作なのでお金は動きません</small>","go")}${B("data-x","やめとく")}`)}
+if(has("ok")){log("pay");st.paid=true;save();dl.close();return draw(1)}
+if(has("meet"))return sheet(`<h2>何を聞く？</h2><textarea id="mt" maxlength="90" aria-label="聞きたいこと" placeholder="3日返信ない。もう1回送る？"></textarea><p id="me" class="er" role="alert"></p>${B("data-ms","聞く","go")}${B("data-x","閉じる")}`);
+if(has("ms")){const s=$("mt").value.trim(),g=s?NG(s):"なんか書いて。";if(g){$("me").textContent=g;return}st.polls.unshift({id:"u"+Date.now(),x:s,o:["今すぐやる","明日まで待つ","もう捨てる"]});st.f="all";save();dl.close();return draw(1)}
 if(has("x"))return dl.close();
-if(has("kai")){log("kai",0);log("kai",1);return sheet(`<h2>写真を送ると、金額が届きます</h2><p>傷があっても箱がなくても見ます。</p><p><b>準備中。まだ送れません。</b></p>${B("data-x","閉じる","go")}`)}
-if(has("copy")){const r=R(),t=TT(r.t),L=/claude|^$/.test(location.hostname)?"":"\n"+location.href.split("#")[0];return copy(b,`${WH[st.w]}、${t[0]}だった\n口ぐせ「${t[1]}」\nくささ${r.p}%\nそっち何ゴミ？${L}`)}
-if(has("cplog")){const g=k=>(st.log[k]||[0,0]).join("→");return copy(b,`試した記録（見た→払う）\n480円 ${g("sub")}\n100円 ${g("burn")}\n300円 ${g("meet")}\n1,000円 ${g("party")}\n買取 ${(st.log.kai||[0])[0]}\n投稿${st.my.length} 反応${Object.keys(st.re).length}`)}
+if(has("copy")){const r=R(),t=TT(r.t),L=/claude|^$/.test(location.hostname)?"":"\n"+BASE();return copy(b,`${WH[st.w]}、${t[0]}だった\n口ぐせ「${t[1]}」\nくささ${r.p}%\nそっち何ゴミ？${L}`)}
+if(has("cplog"))return copy(b,$("m").querySelector(".pp").innerText.split("コピーして")[0]);
 if(has("reset")){st=st0();return go("top")}});
+const step=(f,s)=>{K.push(pos());I++;f();st.s=s;save();try{history.pushState(pos(),"")}catch(_){hx=0}draw();scrollTo(0,0)};
 async function pic(){const r=R(),t=TT(r.t),w=WH[st.w]||WH.now,R1=r.t==16?0:roast(st.a)[0],x=R1?R1[1]:"のろけに来たの？帰りな。",M='"Yusei Magic","BIZ UDPGothic",sans-serif',F='"BIZ UDPGothic","Noto Sans CJK JP",sans-serif';try{await Promise.all([document.fonts.load("90px "+M,t[0]+t[1]+x+NAME()+"「」0123456789"),document.fonts.load("700 50px "+F,"収集できませんこれはゴミではありません品名口ぐせくささ%管理人より"+w+(R1?R1[3]:""))])}catch(_){}
 const c=document.createElement("canvas");c.width=1080;c.height=1920;const g=c.getContext("2d");g.fillStyle="#8f8d85";g.fillRect(0,0,1080,1920);for(let i=0;i<9000;i++){g.fillStyle=i%2?"#0000001a":"#ffffff1a";g.fillRect(i*7919%1080,i*104729%1920,3,3)}
 g.save();g.translate(540,960);g.rotate(-.018);g.translate(-540,-960);g.fillStyle="#0004";g.fillRect(72,172,960,1610);g.fillStyle=r.t==16?"#eef3e6":"#f4e04d";g.fillRect(60,155,960,1610);const red=r.t==16?"#2c6e49":"#c8102e";g.fillStyle=red;g.fillRect(60,155,960,170);
@@ -239,9 +298,10 @@ const im=new Image;im.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent
 f("品名",630,500,34,"#1c1a17",F);f(t[0],630,600,100,"#1c1a17",M,"left",360);g.fillRect(630,625,360,4);f("くささ",630,740,34,"#1c1a17",F);f(r.p+"%",630,880,150,red,M,"left",360);
 g.fillStyle="#1c1a17";g.fillRect(100,1093,880,4);const wr=(s,n)=>{const L=[];let l="";for(const ch of s){if(l.length>=n&&!/[、。」？！ー）]/.test(ch)){L.push(l);l=""}l+=ch}L.push(l);return L};
 f("口ぐせ",110,1150,34,"#1c1a17",F);let y=1225;wr("「"+t[1]+"」",14).forEach(s=>{f(s,110,y,62,"#1c1a17",M);y+=76});y+=20;if(R1){wr(R1[3],22).forEach(s=>{f(s,110,y,38,"#1c1a17",F);y+=54})}else{f("管理人より",110,y,34,"#1c1a17",F);y+=54}y+=26;wr(x,15).forEach(s=>{f(s,110,y,58,red,M);y+=72});f(NAME(),970,1735,54,"#1c1a17",M,"right");g.restore();const e=$("pic");if(e)e.src=c.toDataURL("image/jpeg",.9)}
-const boot=o=>{if(o&&o.s)st={...st0(),...o};draw()};
+const boot=o=>{if(o&&o.s)st={...st0(),...o};if(!V[st.s])st.s="top";const m=/^#([kr])=([kgtmwrzpbx]+)$/.exec(location.hash);if(m){const c=m[2].slice(0,NQ+1),h=her(c);if(h.w&&okA(h.a,NQ)){if(m[1]=="k"){st.him=st.him&&st.him.c==c?st.him:{c,a:[],n:0};st.w=h.w;st.s="hin"}else{const b=[...dec(m[2].slice(NQ+1))].map(Number);if(okA(b,HI.length)){if(st.w!=h.w||st.a.join()!=h.a.join()||(st.b||[]).join()!=b.join())st.paid=false;st.w=h.w;st.a=h.a;st.b=b;st.s="ans";log("back")}}}}
+try{history.replaceState(pos(),"",m?location.pathname:undefined)}catch(_){hx=0}draw()};
 window.claude?.hot?.snapshot?.(()=>st);let old=null;try{old=JSON.parse(localStorage.getItem(KEY))}catch(_){}
 const hot=window.claude?.hot;if(hot?.ready)hot.ready(x=>boot(x?.s?x:old));else boot(hot?.data?.s?hot.data:old);
-window.__t={Q,QH,S,T,judge,NG,setW:w=>st.w=w};
+window.__t={enc,dec,her,HI,Q,QH,S,T,judge,NG,setW:w=>st.w=w};
 
 }</script></body></html>
