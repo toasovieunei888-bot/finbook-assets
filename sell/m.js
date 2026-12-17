@@ -21,6 +21,10 @@ async function go(){
     if(window.NSB[v.toUpperCase()])k=v.toUpperCase();
     var x=window.NSB[k];if(!x){P.textContent='その番号は見つかりませんでした。図書館でもう一度コピーしてください';G.disabled=false;return}
     I.value=k;P.textContent='写真を読み込んでいます…';
+    /* メルカリは前の入力を覚えているので、残っている写真を先に消す（混ざるのを防ぐ） */
+    var rest=function(){return document.querySelectorAll('[data-testid=photo-delete] button')};
+    if(rest().length&&!go.ok){go.ok=1;P.textContent='前に入れた写真が'+rest().length+'枚残っています。もう一度「入れる」を押すと、消してから入れ直します';G.disabled=false;return}
+    for(var z=0;z<20&&rest().length;z++){rest()[0].click();await new Promise(function(r){setTimeout(r,400)})}
     var lab=[].filter.call(document.querySelectorAll('input[type=checkbox]'),function(c){var p=c;for(var i=0;i<6&&p;i++){p=p.parentElement;if(p&&/商品名と説明文を自動入力/.test(p.textContent)&&p.textContent.length<80)return true}return false})[0];
     if(lab&&lab.checked)lab.click();
     var fs=await window.NSB_FILES(k),dt=new DataTransfer();fs.forEach(function(f){dt.items.add(f)});
