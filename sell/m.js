@@ -9,7 +9,6 @@ var I=B.querySelector('input'),G=B.querySelector('.g'),P=B.querySelector('p');
 B.querySelector('.x').onclick=function(){B.remove()};
 function set(el,v){if(!el)return false;var p=el.tagName==='TEXTAREA'?HTMLTextAreaElement:HTMLInputElement;Object.getOwnPropertyDescriptor(p.prototype,'value').set.call(el,v);['input','change','blur'].forEach(function(n){el.dispatchEvent(new Event(n,{bubbles:true}))});return true}
 function q(s){return document.querySelector(s)}
-function wait(f,ms){return new Promise(function(ok){var t=Date.now();(function go(){var r=f();if(r||Date.now()-t>ms)return ok(r);setTimeout(go,200)})()})}
 function sc(){return new Promise(function(ok,ng){if(window.NSB)return ok();var s=document.createElement('script');s.src='https://finbook888moneyplan.webflow.io/push/sell/data.js?'+Date.now();s.onload=ok;s.onerror=ng;document.head.appendChild(s)})}
 function text(x){set(q('input[name=name]'),x.t.slice(0,40));set(q('textarea[name=description]'),x.d);set(q('input[name=price]'),String(x.p))}
 async function go(){
@@ -27,15 +26,12 @@ async function go(){
     var fs=await window.NSB_FILES(k),dt=new DataTransfer();fs.forEach(function(f){dt.items.add(f)});
     var fi=q('input[type=file]');fi.files=dt.files;fi.dispatchEvent(new Event('change',{bubbles:true}));
     text(x);
-    var nx=await wait(function(){return [].filter.call(document.querySelectorAll('button'),function(b){return b.textContent.trim()==='次へ'&&!b.disabled&&b.offsetParent})[0]},6000);
-    if(nx){nx.click();await new Promise(function(r){setTimeout(r,1500)})}
-    text(x);
-    P.textContent='入りました（写真'+fs.length+'枚）。カテゴリー・状態・配送方法（'+x.s+'）を選んで、内容を見てから自分で出品してください';
+    P.textContent='写真'+fs.length+'枚と文章を入れました。写真が全部出たら「次へ」を押し、カテゴリーを選んでください';
     G.style.display='none';I.style.display='none';
     /* メルカリのAIが文章を書き換えるので、写真とカテゴリーの小窓が閉じたら図書館の文章に1回だけ戻す */
     var t0=Date.now(),gone=0,iv=setInterval(function(){
       if(Date.now()-t0>3e5)return clearInterval(iv);
-      var open=document.querySelector('[role=dialog],dialog[open],[aria-modal=true]');
+      var open=[].some.call(document.querySelectorAll('[role=dialog]'),function(d){var r=d.getBoundingClientRect();return r.width>50&&r.height>50&&getComputedStyle(d).visibility!=='hidden'&&d.innerText.trim().length>3});
       gone=open?0:gone+1;
       if(gone>=3){clearInterval(iv);text(x);if(document.body.contains(B))P.textContent='図書館の商品名・説明文・価格が入っています。状態と配送方法（'+x.s+'）を選び、内容を見てから自分で出品してください'}
     },500);
