@@ -134,6 +134,7 @@ html{background:#DDF3FC}body{font-size:15px}
 .vt i{position:absolute;inset:0;margin:auto;width:46px;height:46px;border-radius:50%;background:#F7C948;border:3px solid #fff;display:grid;place-items:center;font-style:normal;font-size:17px;color:#5A4632;padding-left:3px}
 .vt u{position:absolute;right:6px;bottom:6px;background:#3b2f20d9;color:#fff;text-decoration:none;font-size:12px;font-weight:800;border-radius:7px;padding:1px 7px}
 .vt.p{width:min(46%,21vh);margin:12px auto 0;background:#081b40}.vt.p img{aspect-ratio:9/16}.vt.p i{inset:auto 0 11%}.vt.p.on{width:min(78%,29vh)}.vt.p video{width:100%;aspect-ratio:9/16;display:block}a.y{font-weight:800;text-decoration:none;display:flex;align-items:center;justify-content:center}.vt.w img{aspect-ratio:440/182}.vt.w i{inset:auto auto 8px 10px;margin:0;width:40px;height:40px}.vt iframe{width:100%;aspect-ratio:16/9;border:0;display:block;background:#000}
+.g2{grid-column:1/-1;display:grid;grid-template-columns:1fr auto;gap:8px}.g2 .y,.g2 .l{margin:0;min-height:48px;padding:8px 18px;font-size:15px}.g2 .l{width:auto}
 .ch .s{display:inline-block;background:#EAF6FD;color:#2F6E95;border-radius:99px;padding:1px 9px;font-size:12px;font-weight:800;margin-top:3px}
 @media (max-height:640px){.bx>img:has(~.tk){display:none}.vt i{width:38px;height:38px}.bx{padding:12px 14px 15px}.bx>img{height:54px;margin:0 auto 2px}.ch button{min-height:54px;padding:5px 10px}.ch{gap:6px;margin-top:8px}.bx h2{font-size:20px}.gift{width:70px;height:70px;font-size:32px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -171,7 +172,7 @@ rep:[['何から始める？','マスターブックで、家にあるバッグ�
 trd:[['相談は無料？','無料です。1回30分、Zoomで話します'],['経験がなくてもいい？','大丈夫です。今の経験とやりたいことを聞いて、一緒に考えます']]};
 function lk(t){return '<a class="y" href="https://line.me/R/oaMessage/%40473rjhho/?'+encodeURIComponent(t)+'" target="_blank" rel="noopener">';}
 function gtext(){
-  if(TR[S.ch]&&!(S.ch==='pick'&&!left()))return['おかえり！',S.ch==='bup2'?(BS[S.b||0]?'次は、'+BS[S.b||0][4]:'売れたら報告しよう'):TR[S.ch][2],'相談する'];
+  if(TR[S.ch]&&!(S.ch==='pick'&&!left()))return['おかえり！',S.ch==='bup2'?(BS[S.b||0]?'次は、'+BS[S.b||0][4]:'今日は何をする？'):TR[S.ch][2],'相談する'];
   if(S.d1&&S.d2)return['2つとも終わったね！','次の1つを決めよう','相談する'];
   if(S.d1||S.d2)return['あと1つ！','つづきは、すぐ終わるよ','つづきをやる'];
   return['フクロウ館長','何から始める？','相談する'];}
@@ -179,7 +180,7 @@ function home(){
   var g=gtext();
   $('home').innerHTML='<div class="top"><span class="pill"><img src="'+LOGO+'" alt="おかねの図書館"></span><span class="pill"><span class="coin">¥</span><span id="cn">'+(S.c||0)+'</span></span></div>'+
   '<div class="row2"><span class="pill"><span>おかえり、<em>はーち</em>さん</span></span><button class="bell'+(S.on?'':' off')+'" data-go="set" aria-label="お知らせの設定（今は'+(S.on?'オン':'オフ')+'）">'+ic(S.on?'b1':'b0')+'</button></div>'+
-  '<section class="gcard"><img src="/owl.webp" alt=""><div><small>'+g[0]+'</small><b>'+g[1]+'</b></div><button class="cb" data-go="'+(S.ch?'again':'talk')+'">'+g[2]+'</button></section>'+
+  '<section class="gcard"><img src="/owl.webp" alt=""><div><small>'+g[0]+'</small><b>'+g[1]+'</b></div>'+(S.ch?'<div class="g2"><button class="y" data-go="'+(S.ch==='pick'&&!left()?'talk':S.ch)+'">続きから進める</button><button class="l" data-go="again">相談する</button></div>':'<button class="cb" data-go="talk">'+g[2]+'</button>')+'</section>'+
   '<div class="ic"><button class="vt" data-v="1191022961" aria-label="紹介動画を見る"><img src="'+CDN+'6ac5cbd746a34d830d7778f1_%E5%90%8D%E7%A7%B0%E6%9C%AA%E8%A8%AD%E5%AE%9A-1.jpg" alt=""><i>▶</i><u>2:13</u></button><div><small>🎬 まずはこの動画</small><b>おかねの図書館<br>ってなに？</b><em>約2分でまるわかり</em></div></div>'+
   '<section class="map"><h3>🗺 かせぎかたマップ</h3>'+[['11','ポイ活','申し込むだけで、お金を受け取る'],['3','固定費削減','スマホ代・ネット代を下げる'],['5','物販','スマホだけでかんたん'],['15','リペア','直して売る']].map(function(x){return '<div><img src="'+IM+x[0]+'.jpg" alt=""><span><b>'+x[1]+'</b>'+x[2]+'</span></div>';}).join('')+'</section>'+
   '<div class="nav" aria-hidden="true"><span class="on"><i>🏠</i>ホーム</span><span><i>✈️</i>マイル</span><span><i>📚</i>まなぶ</span><span><i>🎟</i>クーポン</span><span><i>☰</i>メニュー</span></div>';
@@ -197,7 +198,7 @@ function cb(go,pic,t,sub,yen,done){return '<button data-go="'+go+'"'+(done?' cla
 var V={
  coin:function(){S.c=0;S.ch='';S.b=0;S.d1=S.d2=0;save();home();sheet('<p style="margin:4px 34px 0">ようこそ、<br>おかねの図書館へ</p><div class="gift">¥</div><h2>1コイン<br>プレゼント！</h2><p>毎日ひらくと、1コインずつ増えるよ</p><button class="y" data-go="got">受け取る</button>',1);},
  talk:function(){sheet('<h2 class="tk">何をしてみたい？</h2><div class="ch">'+cb('pick','11','早くお金にしたい','申し込むだけ・元手0円','毎月1.5〜2万円')+cb('bup','5','メルカリで売って稼ぎたい','<span class="s">物販・主婦や学生にも</span>','月1〜5万円')+cb('rep','15','しっかり稼ぎたい','ブランド品を直して売る','月数万〜数十万円をめざす')+cb('trd','4','投資・トレードを教わりたい','まずは無料のZoomで相談')+cb('look','👀','まだ見てるだけ','あとで決める')+'</div><p style="font-size:13px">金額は目安です</p>');},
- again:function(){var t=TR[S.ch]||TR[S.ch='bup2'],d=S.ch==='pick'&&!left();sheet('<h2>おかえり！<br>今日はどうする？</h2><div class="ch">'+(d?'':cb(S.ch,t[0],t[1],S.ch==='bup2'?(BS[S.b||0]?BS[S.b||0][4]:'売れたら報告する'):'1つだけ進める'))+cb('help','💬','分からないことを聞く','よくある質問・LINEで質問')+cb('talk','🔍','ほかの稼ぎ方を見る','選び直してもOK')+'</div>');},
+ again:function(){var t=TR[S.ch]||TR[S.ch='bup2'],d=S.ch==='pick'&&!left();sheet('<h2>おかえり！<br>今日はどうする？</h2><div class="ch">'+(d?'':cb(S.ch,t[0],t[1],S.ch==='bup2'?(BS[S.b||0]?BS[S.b||0][4]:'出品・報告・値下げ'):'1つだけ進める'))+cb('help','💬','分からないことを聞く','よくある質問・LINEで質問')+cb('talk','🔍','ほかの稼ぎ方を見る','選び直してもOK')+'</div>');},
  help:function(){sheet('<h2>何が分からない？</h2>'+(QA[S.ch]||QA.bup2).map(function(q,i){return '<button class="l" data-go="q'+i+'">'+q[0]+'</button>';}).join('')+lk('質問があります：')+'ほかのことをLINEで聞く</a><button class="l" data-go="again">もどる</button>');},
  pick:function(){sheet('<h2>'+(left()===1?'あと1つだよ':left()?'どっちからやる？':'2つとも終わったよ！')+'</h2><div class="ch">'+cb('m1','💬','まとめて申し込む',S.d1?'Zoomで話したあと、順番に入る':'LINEで日時を決める・2分','2.5万〜15万円',S.d1)+cb('m2','📦','届いた商品を返す',S.d2?'最初は来月15日':'申し込むだけ・5分','毎月1万〜1.5万円',S.d2)+'</div><p>金額は目安です</p>'+(left()?'<button class="l" data-go="talk">ほかのも見る</button>':'<button class="y" data-go="'+(S.on?'home':'ask')+'">次へ</button>'));},
  m1:function(){sheet('<h2>LINEを追加して<br>日時を決めよう</h2><p class="big">目安 2.5万〜15万円</p><ol class="st"><li><span>LINEを追加する</span></li><li><span>Zoomの日時を送る<small>相談は無料。やるものは自分で選べます</small></span></li></ol><button class="y" data-go="m1b">LINEを追加する</button><button class="l" data-go="pick">もどる</button>');},
@@ -206,10 +207,11 @@ var V={
  why:function(){sheet('<h2>聞くだけで大丈夫</h2><ol class="st"><li><span>相談は無料</span></li><li><span>やるものは自分で選べます<small>合わないものは断ってOK</small></span></li><li><span>分からないことはその場で聞けます</span></li></ol><button class="y" data-go="m1">LINEを追加する</button><button class="l" data-go="pick">もどる</button>');},
  m2:function(){sheet('<h2>届いた商品を<br>送り返すだけ</h2><p class="big">目安 毎月1万〜1.5万円</p><ol class="st"><li><span>申し込む<small>名前とメールだけ・5分</small></span></li><li><span>届いたら、使わず送り返す<small>送料0円・1個1,000円</small></span></li><li><span>最後に、定期便を止める<small>大事。やり方は案内が届く</small></span></li></ol><button class="y" data-go="m2b">申し込む</button><button class="l" data-go="pick">もどる</button>');},
  m2b:function(){sheet('<h2>申し込み、できた？</h2><p>あとは、届いた案内のとおりに進めるだけ</p><button class="y" data-go="m2ok">できた！</button><button class="l" data-go="m2">まだ…</button>');},
- bup:function(){sheet('<h2>まず1分だけ<br>見てみる？</h2><p>メルカリで売って稼ぐ「物販」のしくみ</p><button class="vt p" data-mp4="'+ZK+'intro.mp4" aria-label="物販の1分説明動画を見る"><img src="'+ZK+'intro.jpg" alt="在庫ゼロ物販 1分でわかるしくみ"><i>▶</i><u>1:16</u></button><button class="y" data-go="bup2">やってみる</button><button class="l" data-go="talk">ほかのも見る</button>');},
- bup2:function(){var i=S.b||0,x=BS[i];if(!x){sheet('<h2>出品できたね！</h2><p>売れたら、ここから報告しよう。<br>発送は運営がやります</p><button class="y" data-go="home">売れたら報告する</button><button class="l" data-go="home">とじる</button>');return;}
+ bup:function(){sheet('<h2>まず1分だけ<br>見てみる？</h2><p>メルカリで売って稼ぐ「物販」のしくみ</p><button class="vt p" data-mp4="'+ZK+'intro.mp4" aria-label="物販の1分説明動画を見る"><img src="'+ZK+'intro.jpg" alt="在庫ゼロ物販 1分でわかるしくみ"><i>▶</i><u>1:16</u></button><button class="y" data-go="bup2">やってみる</button><button class="l" data-go="pos">もうやってる人は、続きから</button>');},
+ pos:function(){sheet('<h2>どこまでできた？</h2><div class="ch">'+cb('p1','💬','LINEはつないだ','商品リストが届いている')+cb('p2','🛒','DADAに登録した','次はメルカリの準備')+cb('p4','📦','出品したことがある','もう売っている人')+'</div><button class="l" data-go="bup">もどる</button>');},
+ bup2:function(){var i=S.b||0,x=BS[i];if(!x){sheet('<h2>'+(S.jd?'出品できたね！':'おかえり！')+'<br>今日は何をする？</h2><div class="ch">'+cb('mv','➕','もう1つ出品する','商品リストから選ぶ')+cb('mv','🎉','売れたので報告する','文と写真をLINEで送る')+cb('mv','🔖','値下げをチェックする','売れ残りを見直す')+'</div>');S.jd=0;save();return;}
   sheet('<p style="margin:0;font-weight:800;color:#B5480E">やることは1つだけ（'+(i+1)+'／4）</p><h2>'+x[0]+'</h2><p>'+x[1]+'</p>'+(x[3]?'<a class="y" href="'+x[3]+'" target="_blank" rel="noopener">'+x[2]+'</a>':'<button class="y" data-go="mv">'+x[2]+'</button>')+'<button class="l" data-go="bn">できた！</button><button class="l" style="border:0;background:none;box-shadow:none;min-height:40px;margin-top:4px" data-go="home">あとでやる</button>');},
- mv:function(){sheet('<h2>ここで動画が流れます</h2><p>見本では流れません。会員の画面では、物販の「'+(S.b===2?'第4章 メルカリの準備':'第6章 出品のやり方')+'」の動画が開きます</p><button class="y" data-go="bup2">もどる</button>');},
+ mv:function(){sheet((S.b>3?'<h2>ここから物販の画面へ</h2><p>会員の画面では、選んだところが直接開きます</p>':'<h2>ここで動画が流れます</h2><p>見本では流れません。会員の画面では、物販の「'+(S.b===2?'第4章 メルカリの準備':'第6章 出品のやり方')+'」の動画が開きます</p>')+'<button class="y" data-go="bup2">もどる</button>');},
  trd:function(){sheet('<h2>無料のZoomで<br>相談しませんか？</h2><p><b>1回30分</b>。今の経験とやりたいことを聞いて、合う進め方を一緒に考えます</p><ol class="st"><li><span>館長のLINEをひらく<small>文は入っています。送るだけ</small></span></li><li><span>話せる日時を決める</span></li></ol><a class="y" href="https://line.me/R/oaMessage/%40473rjhho/?'+encodeURIComponent("トレードの無料Zoom相談をお願いします")+'" target="_blank" rel="noopener">LINEで相談する</a><button class="l" data-go="talk">ほかのも見る</button><p style="font-size:13px">投資は、お金が減ることもあります</p>');},
  rep:function(){sheet('<h2>まず1つ、<br>相場を見てみよう</h2><p>ブランド品を直して売る「リペア」。まずは家にあるバッグや財布の値段から</p><button class="y" data-go="home">リペアをひらく</button><button class="l" data-go="talk">もどる</button>');},
  look:function(){sheet('<h2>ゆっくり見てね</h2><p>決めたくなったら、ホームの「相談する」で呼んでね</p><button class="y" data-go="home">ホームを見る</button>');},
@@ -234,7 +236,8 @@ function go(n){
   if(n==='ok'){S.on=true;save();}
   var ck={pick:'pick',bup:'bup2',rep:'rep',trd:'trd',m1:'pick',m2:'pick'}[n];if(ck&&S.ch!==ck){S.ch=ck;save();home();}
   if(n==='got'){S.c=1;save();go('home');var e=$('cn');if(e){e.animate&&e.animate([{transform:'scale(1)'},{transform:'scale(1.9)',color:'#B5480E'},{transform:'scale(1)'}],{duration:700});}return;}
-  if(n==='bn'){S.b=(S.b||0)+1;save();n='bup2';}
+  if(/^p[124]$/.test(n)){S.ch='bup2';S.b=+n[1];save();n='bup2';}
+  if(n==='bn'){S.b=(S.b||0)+1;S.jd=S.b>3?1:0;save();n='bup2';}
   if(n==='m1ok'||n==='m2ok'){S[n==='m1ok'?'d1':'d2']=1;save();n='pick';}
   cur=n;$('sheet').hidden=true;$('wait').hidden=true;
   $('set').hidden=true;$('home').hidden=false;home();scrollTo(0,0);V[n]();
