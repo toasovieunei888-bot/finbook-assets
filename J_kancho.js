@@ -64,9 +64,19 @@ function cb(go,pic,t,sub,yen){return '<button data-k="'+go+'">'+(/^\d+$/.test(pi
 function A(u,t,k){return '<a class="y" href="'+u+'" target="_blank" rel="noopener"'+(k?' data-k="'+k+'"':'')+'>'+t+'</a>'}
 function Bt(k,t,c){return '<button class="'+(c||'l')+'" data-k="'+k+'">'+t+'</button>'}
 function line(t){return LN+encodeURIComponent(t)}
+/* ===== 会員の名前・登録メール・プラン（Zoom相談の文と、物販の目安の金額に使う） ===== */
+var ME={n:'',m:'',full:false};
+function loadMe(){var t=0;(function go(){var ms=window.$memberstackDom;
+  if(!ms||!ms.getCurrentMember){if(++t<40)setTimeout(go,250);return}
+  ms.getCurrentMember().then(function(r){var m=r&&r.data;if(!m)return;var cf=m.customFields||{};
+    ME.n=String(cf['first-name']||cf['mile-name']||'').trim();ME.m=(m.auth&&m.auth.email)||'';
+    var act=(m.planConnections||[]).filter(function(p){return !p.status||/ACTIVE|TRIAL/i.test(p.status)||p.active===true});
+    ME.full=/92a40drq|dz6o0vm7|pln_--8o3v0sfm|pln_--y200g9e|pln_--hw6y0c9e/.test(JSON.stringify(act))||act.some(function(p){return Number(p.payment&&p.payment.amount)>=2999}); /* I_buppan と同じ見分け方 */
+  }).catch(function(){})})()}
+function zoomLine(t){return line(t+'\n\nお名前：'+ME.n+'\n登録メール：'+ME.m)}
 function step(n,max,x,main,done,extra){return sheet('<p class="k">やることは1つだけ（'+n+'／'+max+'）</p><h2>'+x[0]+'</h2><p>'+x[1]+'</p>'+main+Bt(done,'できた！')+(extra||'')+Bt('close','あとでやる','n'))}
 var V={
- talk:function(){sheet('<h2>何をしてみたい？</h2><div class="ch">'+cb('s_pick','11','早くお金にしたい','申し込むだけ・元手0円','毎月1.5〜2万円')+cb('s_bup','5','メルカリで売って稼ぎたい','物販・主婦や学生にも','月1〜5万円')+cb('s_rep','15','しっかり稼ぎたい','ブランド品を直して売る','月数万〜数十万円をめざす')+cb('s_trd','4','投資・トレードを教わりたい','まずは無料のZoomで相談')+cb('close','👀','まだ見てるだけ','あとで決める')+'</div><p class="f">金額は目安です。行動量で変わります</p>')},
+ talk:function(){sheet('<h2>何をしてみたい？</h2><div class="ch">'+cb('s_pick','11','早くお金にしたい','申し込むだけ・元手0円','毎月1.5〜2万円')+cb('s_bup','5','メルカリで売って稼ぎたい','物販・主婦や学生にも',ME.full?'月1〜5万円':'月5,000〜1万円')+cb('s_rep','15','しっかり稼ぎたい','ブランド品を直して売る','月数万〜数十万円をめざす')+cb('s_trd','4','投資・トレードを教わりたい','まずは無料のZoomで相談')+cb('close','👀','まだ見てるだけ','あとで決める')+'</div><p class="f">金額は目安です。行動量で変わります</p>')},
  again:function(){var t=track();if(!t)return V.talk();sheet('<h2>おかえり！<br>今日はどうする？</h2><div class="ch">'+cb('cont',NM[t][0],NM[t][1],nextText(t))+cb('help','💬','分からないことを聞く','よくある質問・LINEで質問')+cb('talk','🔍','ほかの稼ぎ方を見る','選び直してもOK')+'</div>')},
  cont:function(){var t=track();if(t==='bup'&&V.away){V.away=0;return V.bupv()}(V[t]||V.talk)()},
  help:function(){var t=track()||'bup';sheet('<h2>何が分からない？</h2>'+QA[t].map(function(q,i){return Bt('q'+i,q[0])}).join('')+A(line('質問があります：'),'ほかのことをLINEで聞く')+Bt('again','もどる','n'))},
@@ -87,8 +97,8 @@ var V={
   step(r+1,3,x,Bt('repair','リペアをひらく','y'),'rn',r===0?'<p class="f">ブランド品を直して売る「リペア」は、コンプリート（月2,999円）から使えます</p>':'')},
  /* トレード */
  trd:function(){
-  if(rd().t)return sheet('<h2>あとは、<br>Zoomで話すだけ</h2><p>聞きたいことを1つ決めておくと、話が早いです</p>'+Bt('close','分かった','y')+A(line('トレードの相談の日時を変えたいです'),'日時を変える').replace('class="y"','class="l" style="text-decoration:none;display:flex;align-items:center;justify-content:center"')+Bt('talk','ほかの稼ぎ方を見る','n'));
-  sheet('<h2>無料のZoomで<br>相談しませんか？</h2><p>1回30分。今の経験とやりたいことを聞いて、合う進め方を一緒に考えます</p>'+A(line('トレードの無料Zoom相談をお願いします'),'LINEで相談する')+Bt('tn','日時が決まった！')+Bt('talk','ほかのも見る','n')+'<p class="f">投資は、お金が減ることもあります</p>')}
+  if(rd().t)return sheet('<h2>あとは、<br>Zoomで話すだけ</h2><p>聞きたいことを1つ決めておくと、話が早いです</p>'+Bt('close','分かった','y')+A(zoomLine('トレードの相談の日時を変えたいです'),'日時を変える').replace('class="y"','class="l" style="text-decoration:none;display:flex;align-items:center;justify-content:center"')+Bt('talk','ほかの稼ぎ方を見る','n'));
+  sheet('<h2>無料のZoomで<br>相談しませんか？</h2><p>1回30分。今の経験とやりたいことを聞いて、合う進め方を一緒に考えます</p>'+'<p class="f">'+(ME.n&&ME.m?'LINEに、名前と登録メールが入った文が出ます。そのまま送ってください':'LINEに出る文に、名前と登録メールを書いて送ってください')+'</p>'+A(zoomLine('トレードの無料Zoom相談をお願いします'),'LINEで相談する')+Bt('tn','日時が決まった！')+Bt('talk','ほかのも見る','n'))}
 };
 [0,1,2].forEach(function(i){V['q'+i]=function(){var q=(QA[track()||'bup'])[i];if(!q)return V.help();sheet('<h2>'+q[0]+'</h2><p>'+q[1]+'</p>'+Bt('cont','分かった、進める','y')+Bt('help','ほかの質問'))}});
 
@@ -124,7 +134,7 @@ var tries=0;
 function boot(){
  var mini=document.getElementById('introMini'),home=document.getElementById('scr-home');
  if(!home||!mini){if(++tries<80)setTimeout(boot,250);return}
- if(document.querySelector('.kc-card'))return;
+ if(document.querySelector('.kc-card'))return;loadMe();
  var st=document.createElement('style');st.textContent=CSS;document.head.appendChild(st);
  card=document.createElement('section');card.className='kc-card';card.setAttribute('aria-label','フクロウ館長に相談');mini.parentNode.insertBefore(card,mini);
  ov=document.createElement('div');ov.id='kc';document.body.appendChild(ov);
@@ -132,6 +142,10 @@ function boot(){
  card.addEventListener('click',on);ov.addEventListener('click',on);
  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&ov.classList.contains('on'))close()});
  var ls=rd().ls||0,nw=Date.now();V.away=ls&&nw-ls>7*864e5;wr({ls:nw}); /* 1週間ぶりの人には、続きの前に1分の説明を出す */
+ /* ログイン特典の画面が閉じたら、館長のカードを見える位置に出して光らせる（1回だけ） */
+ var sm=document.getElementById('smSheet'),was=false;
+ if(sm&&window.MutationObserver){var mo=new MutationObserver(function(){var o=sm.classList.contains('on');if(o){was=true;return}if(!was)return;mo.disconnect();
+  setTimeout(function(){if(!home.classList.contains('on'))return;var q=card.getBoundingClientRect();if(q.top<60||q.bottom>innerHeight-90)card.scrollIntoView({block:'center',behavior:'smooth'});card.style.animation='none';void card.offsetWidth;card.style.animation=''},250)});mo.observe(sm,{attributes:true,attributeFilter:['class']});was=sm.classList.contains('on')}
  draw();setInterval(function(){if(!document.hidden&&home.classList.contains('on'))draw()},2500);
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
