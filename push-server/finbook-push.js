@@ -27,6 +27,16 @@ async function run(env) {
   if (!m || !m.id || !m.title) return { state: "none" };
   const jk = "job:" + m.id, job = (await env.KV.get(jk, "json")) || { ok: 0, ng: 0, gone: 0 };
   if (job.done) return { state: "done", ...job };
+  if (m.to === "all") { // 全員あては 9時〜21時だけ、7日で2回まで
+    const now = Date.now(), h = new Date(now + 324e5).getUTCHours();
+    if (h < 9 || h >= 21) return { state: "night" };
+    if (!job.start) {
+      const log = ((await env.KV.get("alllog", "json")) || []).filter((t) => now - t < 6048e5);
+      if (log.length >= 2) return { state: "limit", next: log[0] + 6048e5 };
+      log.push(now); await env.KV.put("alllog", JSON.stringify(log)); job.start = now;
+      await env.KV.put(jk, JSON.stringify(job));
+    }
+  }
   await env.KV.put("latest", JSON.stringify({ id: m.id, title: String(m.title).slice(0, 60), body: String(m.body || "").slice(0, 160), url: m.url || "" }));
   const k = await keys(env), sk = await crypto.subtle.importKey("jwk", k.priv, ALG, false, ["sign"]);
   const l = await env.KV.list({ prefix: "s:", limit: 40, cursor: job.cursor || undefined });
@@ -50,6 +60,7 @@ export default {
     try {
       if (p === "/key") return J({ pub: (await keys(env)).pub });
       if (p === "/latest") return J((await env.KV.get("latest", "json")) || {});
+      if (p === "/count") { let n = 0, c; do { const l = await env.KV.list({ prefix: "s:", cursor: c }); n += l.keys.length; c = l.list_complete ? "" : l.cursor; } while (c); return J({ n }); }
       if (p === "/run") return J(await run(env));
       if (req.method === "POST" && site && (p === "/sub" || p === "/unsub")) {
         const b = await req.json(), u = new URL(b.endpoint);
