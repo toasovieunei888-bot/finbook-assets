@@ -10,5 +10,5 @@ self.addEventListener('push',function(e){
 self.addEventListener('notificationclick',function(e){
   e.notification.close();var u=new URL((e.notification.data||{}).url||'/finbook-standard-member',self.location.origin);
   if(u.origin!==self.location.origin)u=new URL('/finbook-standard-member',self.location.origin);
-  e.waitUntil(self.clients.matchAll({type:'window',includeUncontrolled:true}).then(function(l){for(var i=0;i<l.length;i++){if('focus' in l[i])return l[i].focus()}return self.clients.openWindow(u.href)}));
+  e.waitUntil(self.clients.matchAll({type:'window',includeUncontrolled:true}).then(function(l){for(var i=0;i<l.length;i++){if('focus' in l[i]){if(u.pathname.indexOf('/push')===0)l[i].postMessage('fb-news');return l[i].focus()}}return self.clients.openWindow(u.href)}));
 });
