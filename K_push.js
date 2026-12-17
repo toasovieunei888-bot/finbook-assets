@@ -30,6 +30,7 @@ var CSS='.kp-row{'+F+'display:flex;align-items:center;gap:10px;background:#FFFEF
 '.kp-row button{'+F+'font-weight:800;border:0;border-radius:99px;min-height:40px;padding:6px 16px;font-size:14px;background:#2F7DD6;color:#fff;cursor:pointer}.kp-row .sw{width:58px;min-height:34px;padding:0;position:relative;background:#58A950}.kp-row .sw:after{content:"";position:absolute;right:4px;top:4px;width:26px;height:26px;border-radius:50%;background:#fff}'+
 '#kp{'+F+'position:fixed;inset:0;z-index:99991;background:rgba(59,47,32,.6);display:none;align-items:center;justify-content:center;padding:14px;color:#5A4632;box-sizing:border-box}#kp.on{display:flex}#kp .b{position:relative;width:100%;max-width:390px;max-height:100%;overflow:auto;background:#FFFEF9;border:2px solid #F7C948;border-radius:24px;box-shadow:0 6px 0 #DCA31F;padding:18px;text-align:center;box-sizing:border-box}#kp img.o{height:84px;margin:0 auto 4px;display:block}#kp h2{font-size:22px;font-weight:800;line-height:1.45;margin:0}#kp p{font-size:15px;font-weight:700;color:#7A6A52;line-height:1.7;margin:6px 0 0}'+
 '#kp ol{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px;text-align:left}#kp li{display:grid;grid-template-columns:28px 1fr;gap:10px;align-items:center;background:#FFF6DC;border-radius:14px;padding:9px 12px;font-size:15px;font-weight:800;line-height:1.5}#kp li em{font-style:normal;width:28px;height:28px;border-radius:50%;background:#F7C948;display:flex;align-items:center;justify-content:center;font-size:14px}#kp li small{display:block;font-size:12.5px;font-weight:700;color:#7A6A52}'+
+'#kp p.tg{display:inline-block;background:#FF8A5C;color:#4A2210;border-radius:99px;padding:2px 14px;font-size:13px;font-weight:800;margin:0 0 4px}#kp p.yn{font-size:24px;font-weight:800;color:#B5480E;margin:4px 0 0;line-height:1.4}'+
 '#kp .qr{display:flex;align-items:center;gap:12px;text-align:left;background:#FFF6DC;border-radius:14px;padding:10px 12px;margin-top:14px;font-size:13px;font-weight:700;line-height:1.6}#kp .qr svg{width:104px;height:104px;flex:none;border-radius:6px}'+
 '#kp a.y{display:flex!important;align-items:center;justify-content:center;text-decoration:none}#kp .y,#kp .n{'+F+'display:block;box-sizing:border-box;width:100%;border:0;border-radius:99px;font-weight:800;margin-top:12px;min-height:50px;font-size:16px;cursor:pointer}#kp .y{background:linear-gradient(#58A950,#3D8C39);box-shadow:0 4px 0 #2C6A29;color:#fff}#kp .n{background:#fff;border:2px solid #EFE4C9;color:#5A4632;min-height:46px;font-size:15px}'+
 '#kp-ptr{position:fixed;left:50%;top:6px;margin-left:-20px;width:40px;height:40px;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.2);display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:800;color:#3D8C39;opacity:0;z-index:99980;pointer-events:none}';
@@ -38,6 +39,9 @@ function close(){ov.classList.remove('on');ov.innerHTML='';draw()}
 var V={
  ask:function(){sheet('<h2>新しい情報が入ったら<br>お知らせしていい？</h2><p>多くても週2回。朝9時〜夜9時だけ。いつでも止められます'+(pc?'。パソコンには、ブラウザを開いている間に届きます':'')+'</p><button class="y" data-p="allow">うん、知らせて</button><button class="n" data-p="close">今はいい</button>'+(pc?QR:''))},
  add:function(){sheet('<h2>ホーム画面に入れると<br>お知らせが届きます</h2><ol><li><em>1</em><span>共有'+SH+'を押す<small>見えないときは、画面の下の「…」→「共有」</small></span></li><li><em>2</em><span>「ホーム画面に追加」を押す<small>見えないときは下へ動かす。次の画面で「追加」</small></span></li><li><em>3</em><span>新しいアイコンから開く<small>1回だけログインすると、お知らせの画面が出ます</small></span></li></ol><p style="font-size:13px">前のアイコンは、新しいほうが使えたら消してOKです。会員の情報は消えません</p><button class="y" data-p="close">分かった</button>')},
+ news:function(){var e=function(x){return String(x||'').replace(/[&<>"]/g,function(c){return'&#'+c.charCodeAt(0)+';'}).replace(/\n/g,'<br>')};
+  sheet('<p class="tg">'+e(NW.tag||'新しい情報')+'</p><h2>'+e(NW.title)+'</h2>'+(NW.yen?'<p class="yn">'+e(NW.yen)+'</p>':'')+(NW.steps?'<ol>'+NW.steps.map(function(x,i){return'<li><em>'+(i+1)+'</em><span>'+e(x)+'</span></li>'}).join('')+'</ol>':'')+'<button class="y" data-p="more">'+e(NW.btn||'くわしく見る')+'</button><button class="n" data-p="close">あとで見る</button>'+(NW.note?'<p style="font-size:13px">'+e(NW.note)+'</p>':''))},
+ pitch:function(){var ad=(ios||ina)&&!alone;sheet('<h2>次の新しい案件も<br>すぐ知らせていい？</h2><p>'+(pc?'このパソコン':'スマホ')+'に通知が届きます。多くても週2回、いつでも止められます</p><button class="y" data-p="'+(ad?'on':'allow')+'">うん、知らせて</button><button class="n" data-p="close">今はいい</button>'+(ad?'<p style="font-size:13px">押すと、1分でできるやり方が出ます</p>':'')+(pc?QR:''))},
  inapp:function(){var b=ios?'Safari':'Chrome';sheet('<h2>'+b+'で開くと<br>お知らせを使えます</h2>'+(inl?'<p>下のボタンを押すだけです。ログインの画面が出たら、ログインしてください</p><a class="y" href="'+P+'?openExternalBrowser=1">'+b+'で開く</a>':'<p>画面のすみの「…」から、「ブラウザで開く」を選んでください</p>')+'<button class="n" data-p="close">あとで</button>')},
  no:function(){sheet('<h2>通知がオフに<br>なっています</h2><p>'+(ios?'iPhoneの「設定」→「通知」→「おかねの図書館」で、「通知を許可」をオンにしてください':pc?'アドレスの左にあるマークを押して、「通知」を許可にしてください':'スマホの設定で、このサイトの通知を許可してください')+'</p><button class="y" data-p="close">分かった</button>'+(pc?QR:''))},
  ok:function(){sheet('<h2>約束したよ！</h2><p>新しい情報が入ったら、知らせるね</p><button class="y" data-p="close">OK</button>'+(pc?QR:''))},
@@ -46,7 +50,7 @@ var V={
 function start(){if(ina&&!alone)return V.inapp();if(ios&&!alone)return V.add();if(!can)return V.no();if(Notification.permission==='denied')return V.no();if(Notification.permission==='granted')return finish();V.ask()}
 function finish(){if(busy)return;busy=true;return subscribe().then(V.ok,V.err).then(function(){busy=false})}
 function allow(){Promise.resolve(Notification.requestPermission()).then(function(p){if(p==='granted')return finish();if(p==='denied')return V.no();close()})}
-function act(k){if(k==='on')start();else if(k==='off')off();else if(k==='allow')allow();else if(k==='close')close()}
+function act(k){if(k==='on')start();else if(k==='off')off();else if(k==='allow')allow();else if(k==='close')close();else if(k==='more'){close();if(window.fbKancho&&NW&&NW.go)window.fbKancho(NW.go)}}
 function draw(){if(!row)return;
   if(!can&&!ios&&!ina){row.style.display='none';return}
   var h=on()?'<span>🔔 お知らせはオン</span><button class="sw" data-p="off" role="switch" aria-checked="true" aria-label="お知らせをオフにする"></button>':'<span>🔔 新しい情報をお知らせ<small>'+((ios||ina)&&!alone?(ina?'ブラウザで開くと使えます':'ホーム画面に入れると届きます'):pc?'このパソコンに通知が届きます':'スマホに通知が届きます')+'</small></span><button data-p="on">'+((ios||ina)&&!alone?'やり方':'オンにする')+'</button>';
@@ -73,13 +77,19 @@ function mount(){var c=document.querySelector('.kc-card');if(!c)return false;
   document.addEventListener('visibilitychange',function(){if(!document.hidden)draw()});
   if(on()&&Date.now()-(+get('fbp_t')||0)>3*864e5)subscribe().catch(function(){}); /* 宛先が変わっていないか、ときどき確かめる */
   auto();return true}
-/* 自分から探さなくていいように、1回だけ画面を出す：案内のリンク（/push/）から来た人と、ホーム画面に入れたアプリを初めて開いた人 */
-function auto(){var go=+get('fbp_go')||0,fresh=Date.now()-go<36e5;if(on())return put('fbp_go',null);
-  if(!fresh&&!(alone&&can&&Notification.permission==='default'&&!get('fbp_seen')))return;
-  var n=0,t=setInterval(function(){if(++n>240)return clearInterval(t);
-    if(document.hidden||document.querySelector('.sheet.on,#smSheet.on,.km-ov.on,#kc.on,#bp-in,#bp-pl.on'))return;
-    var h=document.getElementById('scr-home');if(h&&!h.classList.contains('on'))return;if(n<5)return; /* ログイン特典の画面が先に出るので、閉じるのを待つ */
-    clearInterval(t);put('fbp_go',null);if(alone)put('fbp_seen','1');start()},500)}
+/* 自分から探さなくていいように画面を出す。
+   案内のリンク（/push/）から来た人：新しい案件を見せる → 見終わったら「次も知らせていい？」
+   ホーム画面に入れたアプリを初めて開いた人：お知らせの確認を1回だけ
+   出す案件は GitHub main の push-news.json（until を過ぎたら出さない） */
+var NW=null,tm=0;
+function free2(){if(document.hidden||document.querySelector('.sheet.on,#smSheet.on,.km-ov.on,#kc.on,#kp.on,#bp-in,#bp-pl.on'))return false;var h=document.getElementById('scr-home');return !h||h.classList.contains('on')}
+function wait(min,fn){clearInterval(tm);var n=0,q=0;tm=setInterval(function(){if(++n>1800)return clearInterval(tm);if(n<min)return;if(!free2()){q=0;return}if(++q<2)return;clearInterval(tm);fn()},500)}
+function news(){return fetch('https://raw.githubusercontent.com/toasovieunei888-bot/finbook-assets/main/push-news.json?t='+Math.floor(Date.now()/6e5)).then(function(r){return r.ok?r.json():null}).then(function(j){NW=j&&j.title&&(!j.until||Date.now()<Date.parse(j.until+'T23:59:59+09:00'))?j:null}).catch(function(){NW=null})}
+function auto(){var fresh=Date.now()-(+get('fbp_go')||0)<36e5;
+  if(fresh)return news().then(function(){wait(5,function(){put('fbp_go',null);if(alone)put('fbp_seen','1');
+    if(!NW){if(!on())start();return}V.news();if(!on()&&(can||ios||ina)&&!(can&&Notification.permission==='denied'))wait(2,V.pitch)})});
+  if(!on()&&alone&&can&&Notification.permission==='default'&&!get('fbp_seen'))wait(5,function(){put('fbp_seen','1');start()})}
+if('serviceWorker'in navigator&&navigator.serviceWorker.addEventListener)navigator.serviceWorker.addEventListener('message',function(e){if(e.data==='fb-news'&&row){put('fbp_go',String(Date.now()));auto()}}); /* 通知を押したとき、もう開いている画面にも案件を出す */
 function boot(n){var ms=window.$memberstackDom;if(!document.querySelector('.kc-card')||!ms||!ms.getCurrentMember){if(n<80)setTimeout(function(){boot(n+1)},250);return}
   ms.getCurrentMember().then(function(r){var id=r&&r.data&&r.data.id;if(!id)return;
     return crypto.subtle.digest('SHA-256',new TextEncoder().encode('fbpush:'+id)).then(function(b){m=Array.from(new Uint8Array(b)).slice(0,6).map(function(x){return x.toString(16).padStart(2,'0')}).join('');if(ONLY&&ONLY.indexOf(m)<0)return;mount()})}).catch(function(){})}
