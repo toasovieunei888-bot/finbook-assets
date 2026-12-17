@@ -16,7 +16,7 @@ var IMG='https://zaiko-zero.pages.dev/bp/';
 var TANUKI='https://cdn.prod.website-files.com/69bcd664c814f802dfc1f9bc/6a1da965de04d84a9377b7db_03_%E9%9D%92%E3%82%BF%E3%83%8C%E3%82%AD.jpg';
 var WEBHOOK_URL='https://hook.us2.make.com/mslt2unqq9yvwd45oqhcx60val94mp3x'; /* 物販の章ページと同じ（動画ポイント） */
 var MAX_RATE=1.5;
-var BPV='7';
+var BPV='8';
 
 /* ===== 保存 ===== */
 var LS='bp-v1',S={};
@@ -348,9 +348,9 @@ function askIntro(back){
   document.body.appendChild(o);
   o.addEventListener('click',function(e){var b=e.target.closest('[data-i]');if(!b&&e.target!==o)return;o.remove();if(b&&b.dataset.i==='1')playIntro()});
 }
-/* 初めての人と、2週間以上ひらいていない人にだけ、先に説明を出す */
+/* 初めての人と、1週間以上ひらいていない人にだけ、先に説明を出す */
 function introCheck(){
-  var n=Date.now(),l=S.lo||0,st=S.st||{},go=!!(st.s1||st.s3||st.s4||st.s5||LINK.linked),back=l&&n-l>14*864e5;
+  var n=Date.now(),l=S.lo||0,st=S.st||{},go=!!(st.s1||st.s3||st.s4||st.s5||LINK.linked),back=l&&n-l>7*864e5;
   S.lo=n;sv();if(back||(!S.iv&&!go))askIntro(back);
 }
 function closePlay(){seq++;try{if(player)player.unload&&player.unload()}catch(_){}player=null;var pl=document.getElementById('bp-pl');pl.classList.remove('on','v');pl.querySelector('.fr').innerHTML='';if(TAB==='learn')render()}

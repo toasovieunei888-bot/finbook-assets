@@ -131,7 +131,7 @@ function boot(){
  function on(e){if(e.target===ov)return close();var b=e.target.closest('[data-k]');if(!b)return;if(b.tagName!=='A')e.preventDefault();act(b.getAttribute('data-k'))}
  card.addEventListener('click',on);ov.addEventListener('click',on);
  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&ov.classList.contains('on'))close()});
- var ls=rd().ls||0,nw=Date.now();V.away=ls&&nw-ls>14*864e5;wr({ls:nw}); /* 2週間ぶりの人には、続きの前に1分の説明を出す */
+ var ls=rd().ls||0,nw=Date.now();V.away=ls&&nw-ls>7*864e5;wr({ls:nw}); /* 1週間ぶりの人には、続きの前に1分の説明を出す */
  draw();setInterval(function(){if(!document.hidden&&home.classList.contains('on'))draw()},2500);
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
