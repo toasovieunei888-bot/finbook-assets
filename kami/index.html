@@ -1,0 +1,60 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>神彼氏診断</title><meta name="robots" content="noindex"><meta name="description" content="10問でわかる。あなたは、どの神？"><meta property="og:title" content="神彼氏診断"><meta property="og:description" content="10問でわかる。あなたは、どの神？"><meta property="og:url" content="https://toasovieunei888-bot.github.io/finbook-assets/kami/"><meta property="og:image" content="https://toasovieunei888-bot.github.io/finbook-assets/kami/og.png"><meta name="twitter:card" content="summary_large_image"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Yuji+Boku&family=Shippori+Mincho:wght@400;700&display=swap"><style>:root{color-scheme:light;--k:#26211a;--r:#b5341f;--g:#8a6a1c}*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:#f1ead9;color:var(--k);font:400 17px/1.75 "Shippori Mincho","Hiragino Mincho ProN","Noto Serif CJK JP",serif}
+main{max-width:520px;margin:auto;padding:18px 16px 60px}h1,h2,p{margin:0}small{font-size:16px}
+#bar{position:sticky;top:0;z-index:2;background:#f1ead9;border-bottom:1px solid #cdbf9c}#bar button{width:auto;margin:0;border:0;background:none;min-height:48px}
+.fu{position:relative;overflow:hidden;background:#fffdf6;border:1px solid #cdbf9c;outline:1px solid #cdbf9c;outline-offset:-9px;text-align:center;padding:54px 24px 44px}.fu>*{position:relative}.fu .ray{position:absolute;inset:-60px -20%;display:grid;place-items:center}.ray svg{width:100%;min-width:560px}.fu h1{font:400 clamp(46px,15vw,78px)/1.25 "Yuji Boku",serif;margin:10px 0 18px}.fu small{display:block}.han{display:inline-grid;place-items:center;width:62px;height:62px;border:3px solid var(--r);color:var(--r);font:400 38px/1 "Yuji Boku",serif;background:#fffdf6;transform:rotate(-5deg);margin-bottom:16px}
+.pp{background:#fffdf6;border:1px solid #cdbf9c;padding:20px 18px;margin-top:14px}h2{font-size:22px;line-height:1.5}#q{margin:6px 0 14px;min-height:2.9em}ul{margin:8px 0 0;padding-left:1.2em}.no{font-size:17px;color:var(--g);font-weight:700}
+button,.btn{display:block;width:100%;font:inherit;font-weight:700;color:inherit;text-align:center;text-decoration:none;background:#fffdf6;border:1px solid #a8987098;border-color:#a89870;min-height:54px;padding:12px 16px;margin-top:10px;cursor:pointer;border-radius:0}.go{background:var(--r);border-color:var(--r);color:#fff}.o{text-align:left;font-weight:400}.o[aria-pressed=true]{background:var(--g);color:#fff}.t{background:none;border:0;text-decoration:underline}.ura{background:#26211a;color:#fff;border-color:#26211a}.nt{font-size:15px;line-height:1.6;margin-top:12px}:focus-visible{outline:3px solid #0b57d0;outline-offset:2px}
+</style></head><body><div id="bar" hidden><button data-bk>← 戻る</button></div><main id="m"></main><script>{const KAMI=[
+["人脈の神","あなたのまわりには、自然と人が集まります。",[["誰とでもすぐ仲よくなれる"],["気配りができる"],["誤解されやすい"]]],
+["月夜の神","夜になるほど、魅力が増します。",[["行動が早い"],["ミステリアス"],["会いたい気持ちに正直"]]],
+["記憶の神","一度愛した人を、忘れません。",[["思い出を大切にする"],["情が深い"],["涙もろい"]]],
+["自由の神","何にもしばられない、大きな器です。",[["型にはまらない"],["身軽"],["相手の自由も大事にする"]]],
+["情熱の神","いつでも全力。熱い心の持ち主です。",[["感情が豊か"],["記憶力がいい"],["切りかえが早い"]]],
+["静寂の神","多くを語らない、深い人です。",[["落ちついている"],["まわりから信頼される"],["言葉より空気で伝える"]]],
+["守護の神","大切な人を、全力で守ります。",[["いつも気にかけている"],["一途"],["連絡がまめ"]]],
+["真理の神","物事の本質を、見抜く力があります。",[["頭の回転が速い"],["うそがつけない"],["人を成長させる"]]],
+["家族愛の神","家族を大事にできる人は、本物です。",[["親を大切にする"],["味にこだわりがある"],["相談できる相手がいる"]]],
+["商売の神","お金の流れを読む力があります。",[["数字に強い"],["むだがない"],["平等を大切にする"]]],
+["不動の神","何があっても、どっしり動じません。",[["まわりを安心させる"],["人に任せるのがうまい"],["自然体"]]],
+["夢の神","大きな未来を、描ける人です。",[["話がおもしろい"],["前向き"],["人を楽しみにさせる"]]],
+["伝統の神","変わらないことの価値を、知っています。",[["一度決めたら変えない"],["安心感がある"],["昔を大事にする"]]],
+["瞑想の神","雑音に流されない、集中力の持ち主です。",[["自分の世界がある"],["あせらない"],["むだ口をたたかない"]]],
+["人たらしの神","頼られるより、頼るのがうまい人です。",[["素直にお願いできる"],["弱さを見せられる"],["人に恵まれている"]]],
+["平和の神","争いを好まない、おだやかな人です。",[["相手に合わせられる"],["細かいことを気にしない"],["感情に波がない"]]]];
+const KQ=[
+["g","友達によく言われるのは？",["「顔広いよね」",0],["「はっきり言うよね」",1],["「マイペースだよね」",2],["「クールだよね」",3]],
+["h","言ってないこと、ある？",["相手のために、言わないことはある",0],["別に隠すことじゃない",1],["全部言う。うそがつけない",1],["聞かれたら言う",0]],
+["d","ケンカしたあとは？",["早く仲直りしたい",0],["お互い頭を冷やす",1],["時間が解決する",1],["とりあえず会いに行く",0]],
+["g","彼女のために気をつけてることは？",["女友達との距離は考えてる",0],["言いたいことを我慢してる",1],["頼りすぎないようにしてる",2],["干渉しないようにしてる",3]],
+["h","「スマホ見せて」って言われたら？",["プライバシーは大事だと思う",0],["いいよ。でも見て怒らないでね",1],["「お前も見せろよ」",1],["「信用してないの？」って聞く",0]],
+["g","お金の使い方は？",["人付き合いには惜しまない",0],["価値がわからない物には出さない",1],["甘えられる時は甘える",2],["自分の趣味は大事にしたい",3]],
+["d","1人の時間は？",["彼女といるほうがいい",0],["ないと無理",1],["気づいたら3日たってる",1],["1人だと落ちつかない",0]],
+["g","彼女の好きなところは？",["ヤキモチをやくところ",0],["俺の話をちゃんと聞くところ",1],["何でもやってくれるところ",2],["うるさく言わないところ",3]],
+["h","失敗したときは？",["先に自分でなんとかする",0],["すぐ言って、切りかえる",1],["まあ、しょうがないと思う",1],["タイミングを見て言う",0]],
+["d","理想の2人は？",["何でも一緒にやる",0],["言わなくても通じる",1],["お互い自由",1],["いつも近くにいる",0]]];
+const $=i=>document.getElementById(i),AB="kgtmwrzpbx",enc=d=>[...d].map((c,i)=>AB[(+c+i*3)%10]).join(""),dec=s=>[...s].map((c,i)=>(AB.indexOf(c)-i*3%10+20)%10).join("");
+const KEY="kami1";let st={c:"",a:[],n:0,s:"in",done:0},see=null,lock=0;const B=(d,t,c="")=>`<button class="${c}" ${d}>${t}</button>`;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(_){}};
+const inf=c=>{const d=dec(c);return{w:+d[0],t:+d.slice(1,3)}},hus=()=>(see?see.w:st.c?inf(st.c).w:0)==1,kr=s=>hus()?s.replace(/彼女/g,"奥さん"):s,nm=()=>hus()?"神旦那診断":"神彼氏診断";
+const kj=(b,t0)=>{const c=[0,0,0,0],n=[0,0];KQ.forEach((q,i)=>{const v=q[b[i]+2][1];if(q[0]=="g")c[v]++;else n[q[0]=="h"?0:1]+=v});const m=Math.max(...c),g0=t0<16?t0>>2:-1,g=c[g0]==m?g0:c.indexOf(m);return g*4+(n[0]>1?2:0)+(n[1]>1?1:0)};
+const ray=`<svg viewBox="0 0 400 400" aria-hidden="true">${Array.from({length:24},(_,i)=>`<path d="M200 200L${200+290*Math.cos(i*Math.PI/12-.05)} ${200+290*Math.sin(i*Math.PI/12-.05)}L${200+290*Math.cos(i*Math.PI/12+.05)} ${200+290*Math.sin(i*Math.PI/12+.05)}Z" fill="#c9a545" opacity=".38"/>`).join("")}</svg>`;
+const fuda=t=>{const k=KAMI[t];return `<article class="fu"><div class="ray">${ray}</div><small>あなたは</small><h1>${k[0]}</h1><i class="han">神</i><p>${k[1]}</p></article><div class="pp"><h2>ご利益</h2><ul>${k[2].map(x=>`<li>${x[0]}</li>`).join("")}</ul></div>`};
+const line=(m,l)=>`<a class="btn go" target="_blank" rel="noopener" href="https://line.me/R/share?text=${encodeURIComponent(m)}">${l}</a>`;
+const V={in:()=>`<article class="fu"><div class="ray">${ray}</div><small>10問でわかる</small><h1>${nm().replace("診断","<br>診断")}</h1><i class="han">神</i><p>あなたは、どの神？</p></article>${B("data-go","始める","go")}<p class="nt">${st.c?"答えと結果は、これを送ってくれた人も見られます。":"2分で終わります。"}お遊びの診断です。</p>`,
+q:()=>{const q=KQ[st.n];return `<div class="pp"><p class="no">${st.n+1}／10</p><h2 id="q">${kr(q[1])}</h2>${q.slice(2).map((o,k)=>`<button class="o" data-k="${k}" aria-pressed="${st.a[st.n]===k}">${kr(o[0])}</button>`).join("")}</div>`},
+res:()=>{const c=st.c||enc("099"),t=kj(st.a,inf(c).t),u=location.href.split("#")[0].split("?")[0]+"#r="+enc(dec(c)+st.a.join("")),m=`${KAMI[t][0]}だった\n${u}`;return fuda(t)+(st.c?line(m,kr("彼女に結果を返す")):line(m,"LINEで送る"))+`<button data-c="${m}">コピー</button><p class="nt">返すと、${st.c?"送ってくれた人":"受け取った人"}に答えと結果が見えます。</p>${B("data-re","もう一回やる","t")}`},
+see:()=>{const t=kj(see.b,see.t);return `<p class="no">${hus()?"旦那":"彼氏"}の結果</p>`+fuda(t).replace("あなたは","この人は")+(st.done?"":`<a class="btn ura" href="${see.u}">お札の裏を見る</a>`)+B("data-new","自分もやる","t")}};
+const draw=()=>{$("m").innerHTML=V[see?"see":st.s]();$("bar").hidden=!!see||st.s=="in"};
+const go=(f)=>{f();save();try{history.pushState({s:st.s,n:st.n},"")}catch(_){}draw();scrollTo(0,0)},back=()=>{if(history.state&&history.state.d!==0&&history.length>1)history.back();else{st.s="in";draw()}};
+addEventListener("popstate",e=>{if(e.state&&e.state.s){st.s=e.state.s;st.n=e.state.n;save();draw()}});addEventListener("hashchange",()=>{if(location.hash)location.reload()});
+document.addEventListener("click",async e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+if("go"in d)return go(()=>{st.a=[];st.n=0;st.s="q"});if("bk"in d)return back();if("re"in d)return go(()=>{st.s="in"});if("new"in d){see=null;st={c:"",a:[],n:0,s:"in",done:st.done};return draw()}
+if("k"in d){if(lock)return;lock=1;b.setAttribute("aria-pressed","true");st.a[st.n]=+d.k;return setTimeout(()=>{lock=0;go(()=>{if(st.n<9)st.n++;else{st.s="res";st.done=1}})},200)}
+if("c"in d){let o=1;try{await navigator.clipboard.writeText(d.c)}catch(_){o=0}b.textContent=o?"コピーした":"コピーできなかった"}});
+try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.s)st={...st,...o}}catch(_){}
+const m=/^#([kr])=([kgtmwrzpbx]+)$/.exec(location.hash);
+if(m&&m[1]=="k"&&m[2].length==3&&st.c!=m[2])st={c:m[2],a:[],n:0,s:"in",done:0};
+if(m&&m[1]=="r"&&m[2].length==13){const c=dec(m[2]),b=[...c.slice(3)].map(Number);if(b.every(x=>x<4))see={w:+c[0],t:+c.slice(1,3),b,u:"../gomi/#r="+m[2]}}
+if(st.s=="res"&&st.a.length<10)st.s="in";
+try{history.replaceState({s:st.s,n:st.n,d:0},"",see?undefined:location.pathname)}catch(_){}draw();
+}</script></body></html>
