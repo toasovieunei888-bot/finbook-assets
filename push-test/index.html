@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>館長の通知テスト</title>
+<link rel="manifest" href="/manifest.json"><link rel="apple-touch-icon" href="/icon180.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="館長テスト">
+<meta name="theme-color" content="#FDF0D0"><meta name="robots" content="noindex">
+<style>
+*{box-sizing:border-box;margin:0}
+body{font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif;background:#FDF0D0;color:#4B3826;min-height:100dvh;display:flex;flex-direction:column;align-items:center;padding:calc(28px + env(safe-area-inset-top)) 22px calc(28px + env(safe-area-inset-bottom));line-height:1.6}
+main{width:100%;max-width:400px;flex:1;display:flex;flex-direction:column}
+.owl{width:150px;height:170px;object-fit:contain;margin:0 auto 14px;display:block}
+h1{font-size:29px;line-height:1.35;text-align:center;text-wrap:balance}
+.sub{text-align:center;margin-top:10px;font-size:16px;color:#735B43}
+ol{list-style:none;padding:0;margin:24px 0 0;display:grid;gap:10px}
+li{background:#FFFBF0;border-radius:16px;padding:14px 16px;display:grid;grid-template-columns:30px 1fr;gap:12px;align-items:start;font-size:16px}
+li>b{width:30px;height:30px;border-radius:50%;background:#6B1F2C;color:#fff;display:grid;place-items:center;font-size:15px}
+li small{display:block;color:#735B43;font-size:13.5px}
+.btns{margin-top:auto;padding-top:26px;display:grid;gap:12px}
+button{font:inherit;font-weight:700;font-size:18px;min-height:58px;border-radius:18px;border:0;background:#2F7D3B;color:#fff;cursor:pointer;width:100%}
+button.s{background:#FFFBF0;color:#4B3826}
+button:disabled{opacity:.55}
+button:focus-visible{outline:3px solid #6B1F2C;outline-offset:3px}
+.msg{margin-top:16px;text-align:center;font-size:14px;color:#8A2433;overflow-wrap:anywhere}
+</style></head><body><main id="m" aria-live="polite"></main>
+<script>
+(function(){
+var m=document.getElementById('m'),ua=navigator.userAgent;
+var ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+var inapp=/Line\/|Instagram|FBAN|FBAV|TikTok|musical_ly/i.test(ua);
+var alone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+function get(k){try{return localStorage.getItem(k);}catch(e){return null;}}
+function set(k,v){try{localStorage.setItem(k,v);}catch(e){}}
+function view(h,s,list,btns){
+  m.innerHTML='<img class="owl" src="/owl.webp" alt="フクロウ館長"><h1></h1><p class="sub"></p>'+(list?'<ol>'+list.map(function(x,i){return '<li><b>'+(i+1)+'</b><span>'+x+'</span></li>';}).join('')+'</ol>':'')+'<p class="msg" id="msg"></p><div class="btns"></div>';
+  m.querySelector('h1').textContent=h;m.querySelector('.sub').textContent=s;
+  (btns||[]).forEach(function(b){var e=document.createElement('button');e.textContent=b[0];if(b[2])e.className='s';e.onclick=function(){b[1](e);};m.querySelector('.btns').appendChild(e);});
+}
+function msg(t){var e=document.getElementById('msg');if(e)e.textContent=t;}
+function b64(s){s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';return Uint8Array.from(atob(s),function(c){return c.charCodeAt(0);});}
+function install(){
+  if(inapp)return view('Safariで開いてね','ここからは追加できません',['画面のメニューから<small>「Safariで開く」を押す</small>']);
+  view('ホーム画面に置こう','この3つだけ',['共有ボタンを押す<small>四角から上に矢印が出た印。見えないときは「…」の中</small>','「ホーム画面に追加」を押す<small>下の方にあります</small>','できた館長のアイコンから開く<small>「Webアプリとして開く」はオンのままで</small>']);
+}
+function ask(){view('声かけていい？','通知が届くか、ためしてみよう',null,[['通知を受け取る',allow]]);}
+function denied(){view('通知がオフになってるよ','iPhoneの「設定」→「アプリ」→「館長テスト」→「通知」をオンにして、開き直してね');}
+async function allow(btn){
+  btn.disabled=true;msg('');
+  try{
+    var p=await Notification.requestPermission();
+    if(p==='denied')return denied();
+    if(p!=='granted'){btn.disabled=false;return msg('もう一度押して「許可」を選んでね');}
+    await navigator.serviceWorker.register('/sw.js');
+    var reg=await navigator.serviceWorker.ready;
+    var old=await reg.pushManager.getSubscription();if(old)await old.unsubscribe();
+    var k=await (await fetch('/key',{method:'POST'})).json();
+    var sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64(k.pub)});
+    set('k',JSON.stringify(k));set('s',sub.endpoint);ready();
+  }catch(e){btn.disabled=false;msg('うまくいきませんでした：'+(e&&e.message||e));}
+}
+function ready(){view('準備できたよ','押したら、すぐ画面を閉じてみて。10秒後に通知が届くよ',null,[['10秒後に声かけて',send]]);}
+async function send(btn){
+  btn.disabled=true;btn.textContent='画面を閉じて待ってね';msg('');
+  try{
+    var r=await (await fetch('/send',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json'},body:JSON.stringify({endpoint:get('s'),key:JSON.parse(get('k'))})})).json();
+    if(!r.ok)msg('送れませんでした（'+r.status+' '+(r.detail||'')+'）');
+  }catch(e){msg('');}
+  btn.disabled=false;btn.textContent='もう一回ためす';
+}
+function came(){
+  view('あれ、どうなった？','今週の1つ、聞かせて',null,[
+    ['できた！',function(){view('いいね！','本番では、ここで次の1つを決めます',null,[['もう一回ためす',ready,1]]);}],
+    ['まだ…',function(){view('じゃあ、小さくしよう','本番では、5分でできることに変えます',null,[['もう一回ためす',ready,1]]);},1]]);
+  history.replaceState(null,'','/');
+}
+if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',function(e){if(e.data==='from-push')came();});
+async function start(){
+  if(/from=push/.test(location.search))return came();
+  if(ios&&!alone)return install();
+  if(!('Notification' in window)||!('PushManager' in window)||!('serviceWorker' in navigator))return view('この画面では通知が使えません','iPhoneはiOS 16.4以上が必要です');
+  if(Notification.permission==='denied')return denied();
+  if(Notification.permission==='granted'&&get('s')&&get('k'))return ready();
+  ask();
+}
+start();
+})();
+</script></body></html>

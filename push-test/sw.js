@@ -1,0 +1,12 @@
+self.addEventListener('install',function(){self.skipWaiting();});
+self.addEventListener('activate',function(e){e.waitUntil(self.clients.claim());});
+self.addEventListener('push',function(e){
+  e.waitUntil(self.registration.showNotification('フクロウ館長',{body:'あれ、どうなった？ 今週の1つ、聞かせてね🦉',icon:'/icon512.png',badge:'/icon180.png',tag:'kancho',data:{url:'/?from=push'}}));
+});
+self.addEventListener('notificationclick',function(e){
+  e.notification.close();
+  e.waitUntil(self.clients.matchAll({type:'window',includeUncontrolled:true}).then(function(cs){
+    for(var i=0;i<cs.length;i++){if('focus' in cs[i]){cs[i].postMessage('from-push');return cs[i].focus();}}
+    return self.clients.openWindow('/?from=push');
+  }));
+});
