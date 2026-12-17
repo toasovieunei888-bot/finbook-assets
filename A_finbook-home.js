@@ -232,3 +232,54 @@ function autoStamp(){
     }).join('');
   }).catch(function(){});
 })();
+
+/* ===== 会員の記録をサーバーに保存する（機種変更・アイコンの入れ直しでも消えないように） =====
+   端末の中だけにあった記録を、会員データ（Member JSON）の fbs に写す。ほかの項目には触らない */
+(function(){
+  if(window.__fbsync)return;window.__fbsync=1;
+  var KEYS=['km_v1','pk3-done','pk3-qa','pk3-qskip','pk3-lineadd','jk_done','jk_skip','jk_st','lf-store','bp-v1','rd_done','mb6:fav','mb6:log','mb6:col','mb6:tut','mb6:img','rmb_mode','rmb_history','rmb_tutorial_done'];
+  var LK='fbs_last',MAX=15000,busy=false,last=null,id=null;
+  function g(k){try{return localStorage.getItem(k);}catch(e){return null;}}
+  function s(k,v){try{localStorage.setItem(k,v);return true;}catch(e){return false;}}
+  function rm(k){try{localStorage.removeItem(k);}catch(e){}}
+  function obj(v){try{var o=JSON.parse(v);return o&&typeof o==='object'&&!Array.isArray(o)?o:null;}catch(e){return null;}}
+  function hash(v){var h=5381,i;for(i=0;i<v.length;i++)h=((h<<5)+h+v.charCodeAt(i))>>>0;return v.length+'.'+h;}
+  function MS(){return window.$memberstackDom;}
+  function local(){var o={};KEYS.forEach(function(k){var v=g(k);if(v!=null&&v.length<=MAX)o[k]=v;});return o;}
+  function changed(){return KEYS.some(function(k){var v=g(k);return v!=null&&v.length<=MAX&&last.h[k]!==hash(v);});}
+  function keep(){s(LK,JSON.stringify(last));}
+  function push(){
+    if(busy||!id||!last||!changed())return;busy=true;
+    var L=local();
+    MS().getMemberJSON().then(function(r){
+      var j=(r&&r.data)||{},o=Object.assign({},j.fbs||{},L);o._at=Date.now();j.fbs=o;
+      return MS().updateMemberJSON({json:j});
+    }).then(function(){Object.keys(L).forEach(function(k){last.h[k]=hash(L[k]);});keep();}).catch(function(){}).then(function(){busy=false;});
+  }
+  function start(){
+    MS().getCurrentMember().then(function(m){
+      id=m&&m.data&&m.data.id;if(!id)return;
+      return MS().getMemberJSON().then(function(r){
+        var R=((r&&r.data)||{}).fbs||{},back=false;
+        last=obj(g(LK)||'')||{};last.h=last.h||{};
+        if(last.id&&last.id!==id){ /* 同じ端末で別の会員が入った：前の人の記録は混ぜずに退避 */
+          s('fbs_bak_'+last.id,JSON.stringify(local()));KEYS.forEach(function(k){if(g(k)!=null){rm(k);back=true;}});last={h:{}};
+        }
+        last.id=id;
+        KEYS.forEach(function(k){
+          var l=g(k),v=R[k];if(typeof v!=='string'||v===l)return;
+          if(l!=null&&last.h[k]!==hash(l)){ /* 両方に記録がある：端末側を優先して合わせる */
+            var a=obj(v),b=obj(l);if(!last.h[k]&&a&&b){v=JSON.stringify(Object.assign({},a,b));if(v===l)return;if(s(k,v))back=true;}
+            return;
+          }
+          if(s(k,v)){last.h[k]=hash(v);back=true;}
+        });
+        keep();
+        if(back){try{if(!sessionStorage.getItem('fbs_re')){sessionStorage.setItem('fbs_re','1');location.reload();return;}}catch(e){}}
+        push();setInterval(push,15000);
+        document.addEventListener('visibilitychange',function(){if(document.hidden)push();});
+      });
+    }).catch(function(){});
+  }
+  (function wait(t){if(MS()&&MS().getMemberJSON)return start();if(t<40)setTimeout(function(){wait(t+1);},150);})(0);
+})();
