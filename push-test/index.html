@@ -256,7 +256,8 @@ async function test(){
 document.addEventListener('click',function(e){
   var g=e.target.closest('[data-go]');
   var v=e.target.closest('[data-v]');
-  if(v){v.outerHTML='<div class="vt w" style="margin-top:12px"><iframe src="https://player.vimeo.com/video/'+v.dataset.v+'?autoplay=1&playsinline=1&title=0&byline=0&portrait=0" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen title="説明動画"></iframe></div>';return;}
+  if(v&&v.dataset.v==='1182236319'&&/workers\.dev$/.test(location.hostname)){v.outerHTML='<p style="margin-top:12px;background:#EAF6FD;border-radius:14px;padding:22px 12px">この動画は、図書館のサイトの中だけで流れます（見本では再生できません）</p>';return;}
+  if(v){var ic=v.closest('.ic');if(ic)ic.style.gridTemplateColumns='1fr';v.outerHTML='<div class="vt w" style="margin-top:12px"><iframe src="https://player.vimeo.com/video/'+v.dataset.v+'?autoplay=1&playsinline=1&title=0&byline=0&portrait=0" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen title="説明動画"></iframe></div>';return;}
   if(g)go(g.dataset.go);
 });
 document.addEventListener('change',function(e){
