@@ -4,7 +4,7 @@ self.addEventListener('install',function(){self.skipWaiting()});
 self.addEventListener('activate',function(e){e.waitUntil(self.clients.claim())});
 self.addEventListener('push',function(e){
   e.waitUntil(fetch(API+'/latest',{cache:'no-store'}).then(function(r){return r.json()}).catch(function(){return{}}).then(function(m){
-    return self.registration.showNotification(m.title||'おかねの図書館',{body:m.body||'新しいお知らせがあります',icon:'./icon180.png',tag:'fb-'+(m.id||'news'),renotify:true,silent:false,vibrate:[200,100,200],data:{url:m.url||'/finbook-standard-member'}});
+    return self.registration.showNotification(m.title||'おかねの図書館',{body:m.body||'新しいお知らせがあります',icon:'./icon180.png',tag:'fb-'+(m.id||'news'),renotify:true,silent:false,data:{url:m.url||'/finbook-standard-member'}});
   }));
 });
 self.addEventListener('notificationclick',function(e){
