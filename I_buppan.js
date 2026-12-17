@@ -16,7 +16,7 @@ var IMG='https://zaiko-zero.pages.dev/bp/';
 var TANUKI='https://cdn.prod.website-files.com/69bcd664c814f802dfc1f9bc/6a1da965de04d84a9377b7db_03_%E9%9D%92%E3%82%BF%E3%83%8C%E3%82%AD.jpg';
 var WEBHOOK_URL='https://hook.us2.make.com/mslt2unqq9yvwd45oqhcx60val94mp3x'; /* 物販の章ページと同じ（動画ポイント） */
 var MAX_RATE=1.5;
-var BPV='6';
+var BPV='7';
 
 /* ===== 保存 ===== */
 var LS='bp-v1',S={};
@@ -121,6 +121,9 @@ var CSS=
 '#bp .ok-b{background:#E3F5DD;color:#3E8E3A;border-radius:12px;padding:10px 12px;font-size:13px;font-weight:800;line-height:1.6}'+
 '#bp-pl{position:fixed;inset:0;z-index:9999;background:rgba(20,30,40,.82);display:none;align-items:center;justify-content:center;padding:14px;flex-direction:column;gap:10px}'+
 '#bp-pl.on{display:flex}#bp-pl .fr{width:min(96vw,760px);aspect-ratio:16/9;background:#000;border-radius:14px;overflow:hidden;border:2.5px solid #fff}#bp-pl iframe{width:100%;height:100%;border:0;display:block}'+
+'#bp-pl.v .fr{width:auto;height:min(76vh,640px);aspect-ratio:9/16}#bp-pl.v video{width:100%;height:100%;display:block}'+
+'#bp .iv{display:grid;grid-template-columns:74px 1fr;gap:12px;align-items:center;width:100%;text-align:left;background:linear-gradient(#FFFDF4,#FFF4D6);border:2.5px solid #F7C948;border-radius:18px;box-shadow:0 4px 0 #DCA31F;padding:9px 12px;font-family:inherit;color:#5A4632}#bp .iv span.p{position:relative;display:block;border-radius:10px;overflow:hidden;height:84px;background:#081b40}#bp .iv img{width:100%;height:100%;object-fit:cover;display:block}#bp .iv i{position:absolute;inset:0;margin:auto;width:34px;height:34px;border-radius:50%;background:#F7C948;border:2.5px solid #fff;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:13px;padding-left:2px;color:#5A4632}#bp .iv b{display:block;font-size:15.5px;font-weight:800;line-height:1.5}#bp .iv small{display:block;font-size:12.5px;font-weight:700;color:#9A6A1E}#bp .iv em{display:inline-block;font-style:normal;background:#2F7DD6;color:#fff;border-radius:99px;padding:4px 14px;font-size:13px;font-weight:800;margin-top:5px}'+
+'#bp-in{position:fixed;inset:0;z-index:9998;background:rgba(59,47,32,.6);display:flex;align-items:center;justify-content:center;padding:14px;font-family:"M PLUS Rounded 1c",sans-serif;color:#5A4632}#bp-in .b{position:relative;background:#FFFEF9;border:2px solid #F7C948;border-radius:24px;box-shadow:0 6px 0 #DCA31F;width:100%;max-width:380px;max-height:100%;overflow:auto;padding:22px 18px 18px;text-align:center;box-sizing:border-box}#bp-in h2{font-size:22px;font-weight:800;line-height:1.45;margin:0}#bp-in p{font-size:14.5px;font-weight:700;color:#7A6A52;margin:6px 0 0;line-height:1.6}#bp-in .t{position:relative;display:block;width:min(48%,23vh);margin:12px auto 0;border:0;padding:0;border-radius:14px;overflow:hidden;background:#081b40}#bp-in .t img{display:block;width:100%;aspect-ratio:9/16;object-fit:cover}#bp-in .t i{position:absolute;left:0;right:0;bottom:11%;margin:auto;width:46px;height:46px;border-radius:50%;background:#F7C948;border:3px solid #fff;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:17px;color:#5A4632;box-sizing:border-box}#bp-in .y,#bp-in .n{display:block;width:100%;border:0;border-radius:99px;font-family:inherit;font-weight:800;min-height:50px;font-size:16px;margin-top:12px}#bp-in .y{background:#2F7DD6;color:#fff;box-shadow:0 4px 0 #1F5CA6}#bp-in .n{background:#fff;border:2px solid #EFE4C9;color:#5A4632;font-size:15px;min-height:46px}'+
 '#bp-pl .x{background:#fff;border:0;border-radius:999px;padding:10px 22px;font-size:14px;font-weight:800;color:#5A4632;font-family:"M PLUS Rounded 1c",sans-serif}'+
 '#bp-pl .ms{color:#fff;font-size:13px;font-weight:700;text-align:center;line-height:1.6;min-height:20px;font-family:"M PLUS Rounded 1c",sans-serif}'+
 '#bp-toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:#4A3A28;color:#fff;border-radius:999px;padding:10px 18px;font-size:13px;font-weight:800;z-index:10000;font-family:"M PLUS Rounded 1c",sans-serif}';
@@ -170,6 +173,7 @@ function topHTML(){
   return ''+
   '<div class="hero"><div class="hi">'+hi+'</div><div class="nm">'+esc(MEM.name||'あなた')+'さん</div>'+
    '<div class="chips"><span class="chip">'+(PLAN==='full'?'📦 全商品OK':'📱 ガジェット系の商品')+'</span>'+(LINK.linked?'<span class="chip g">✓ 青たぬきLINE連携ずみ</span>':'<span class="chip o">LINE未連携</span>')+'</div></div>'+
+  '<button class="iv" data-a="intro"><span class="p"><img src="'+ZK+'intro.jpg" alt=""><i>▶</i></span><span><small>はじめての人・久しぶりの人へ</small><b>1分で分かる、物販のしくみ</b><em>説明を見る（1分）</em></span></button>'+
   '<div class="card" id="bp-guide">'+(SHOW_STEPS?stepsHTML()+'<button class="lnk" data-a="steps">とじる</button>':guideHTML())+'</div>'+
   '<div class="card"><div class="short">'+
    '<a href="'+sheet()+'" target="_blank" rel="noopener"><i style="background:#E3F1FB">📋</i>商品リスト</a>'+
@@ -329,7 +333,27 @@ function play(u){
     });
   });
 }
-function closePlay(){seq++;try{if(player)player.unload&&player.unload()}catch(_){}player=null;var pl=document.getElementById('bp-pl');pl.classList.remove('on');pl.querySelector('.fr').innerHTML='';if(TAB==='learn')render()}
+/* ===== 1分の説明動画 ===== */
+var ZK='https://zaiko-zero.pages.dev/';
+function playIntro(){
+  var pl=document.getElementById('bp-pl');S.iv=1;sv();seq++;
+  pl.classList.add('on','v');pl.querySelector('.ms').textContent='';
+  pl.querySelector('.fr').innerHTML='<video src="'+ZK+'intro.mp4" poster="'+ZK+'intro.jpg" controls autoplay playsinline></video>';
+  pl.querySelector('video').addEventListener('ended',function(){closePlay();goTab('top','bp-guide')});
+}
+function askIntro(back){
+  var o=document.getElementById('bp-in');if(o)o.remove();
+  o=document.createElement('div');o.id='bp-in';S.iv=1;sv();
+  o.innerHTML='<div class="b" role="dialog" aria-modal="true"><h2>'+(back?'おかえりなさい！<br>1分でおさらいしませんか？':'まず1分だけ<br>見てみませんか？')+'</h2><p>メルカリで売って稼ぐ「物販」のしくみ</p><button class="t" data-i="1" aria-label="1分の説明を見る"><img src="'+ZK+'intro.jpg" alt=""><i>▶</i></button><button class="y" data-i="1">説明を見る（1分）</button><button class="n" data-i="0">あとで見る</button></div>';
+  document.body.appendChild(o);
+  o.addEventListener('click',function(e){var b=e.target.closest('[data-i]');if(!b&&e.target!==o)return;o.remove();if(b&&b.dataset.i==='1')playIntro()});
+}
+/* 初めての人と、2週間以上ひらいていない人にだけ、先に説明を出す */
+function introCheck(){
+  var n=Date.now(),l=S.lo||0,st=S.st||{},go=!!(st.s1||st.s3||st.s4||st.s5||LINK.linked),back=l&&n-l>14*864e5;
+  S.lo=n;sv();if(back||(!S.iv&&!go))askIntro(back);
+}
+function closePlay(){seq++;try{if(player)player.unload&&player.unload()}catch(_){}player=null;var pl=document.getElementById('bp-pl');pl.classList.remove('on','v');pl.querySelector('.fr').innerHTML='';if(TAB==='learn')render()}
 
 var tt=null;function toast(t){var e=document.getElementById('bp-toast');if(!e){e=document.createElement('div');e.id='bp-toast';document.body.appendChild(e)}e.textContent=t;e.hidden=false;clearTimeout(tt);tt=setTimeout(function(){e.hidden=true},2200)}
 function copy(t){(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){toast('コピーしました')}).catch(function(){var a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');toast('コピーしました')}catch(_){}a.remove()})}
@@ -365,6 +389,7 @@ function bind(root){
     if(a==='home'){if(typeof window.showScr==='function')window.showScr('home');return}
     if(a==='tab'){goTab(b.dataset.t);return}
     if(a==='play'){play(b.dataset.u);return}
+    if(a==='intro'){playIntro();return}
     if(a==='sum'){play(S.dev==='pc'?D.summary.pc:D.summary.sp);return}
     if(a==='ok'){S.st[b.dataset.id]=1;sv();VIEW=null;render();toast('つぎのステップへ進みました');return}
     if(a==='do'){
@@ -410,13 +435,13 @@ window.addEventListener('click',function(e){
   var t=e.target.closest&&e.target.closest('a[href*="/soushuhen"],[data-a="go"][data-id="buppan"],[data-a="open"][data-id="buppan"],[data-bp-open]');
   if(!t||!document.getElementById('scr-buppan'))return;
   if(!t.closest('#fbapp')&&!t.closest('.km-ov'))return;
-  e.preventDefault();e.stopImmediatePropagation();open();
+  e.preventDefault();e.stopImmediatePropagation();open();introCheck();
 },true);
 document.addEventListener('visibilitychange',function(){if(!document.hidden&&!LINK.linked&&document.getElementById('scr-buppan')&&document.getElementById('scr-buppan').classList.contains('on'))fetchLink()});
 
 /* 館長カード（J_kancho.js）から使う入口 */
 window.fbBuppan={
-  open:function(t,a){open();if(t&&t!=='top')goTab(t,a)},
+  open:function(t,a){open();S.lo=Date.now();sv();if(t&&t!=='top')goTab(t,a)},
   state:function(){return{st:S.st||{},linked:!!LINK.linked,code:LINK.code||''}},
   mark:function(n){S.st=S.st||{};if(n>=1)S.st.s1=S.st.s1||1;if(n>=2)S.st.s3=1;if(n>=3)S.st.s4=1;if(n>=4)S.st.s5=1;sv()}
 };

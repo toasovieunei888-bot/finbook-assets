@@ -23,9 +23,9 @@ var P={
  repair:{step:4,name:'リペア',pw:'小さい資金から大きく稼ぐ',est:1,face:IMG+'6a70262a9b897dc237d18d55_15.png',bg:'#FFE0D9',catch:'ブランド品を安く仕入れて、直して、売る',money:'月 数万〜数十万円をめざす',sub:'コンプリート¥2,999〜',time:'週5時間〜',cost:'元手 少額からOK',go:'repair',
   what:['マスターブックで相場を見る','GOマークの品番だけ仕入れる','直して売る'],
   first:'マスターブックで相場を見る',why:'小さい資金から、月数万〜数十万円をめざす'},
- trade:{step:5,name:'トレード・投資',pw:'個別指導',face:IMG+'6a70266ad1ab382fc10978ef_4.png',bg:'#D5F0E1',catch:'館長が1対1で教えます',money:'パーフェクト¥5,999 限定',sub:'※元本割れなどリスクのある分野です',time:'日程は個別に決める',cost:'月額¥5,999のプラン',url:'https://finbook888moneyplan.webflow.io/upgradeplan',btn:'プランを見る ▶',
-  what:['パーフェクトプラン（¥5,999）に入る','公式LINEで個別指導の日程を決める','1対1で、相場の見方から教わる'],
-  first:'パーフェクトプランの中身を見る',why:'独学せず、個別に教わりながら進める'}
+ trade:{step:5,name:'トレード・投資',pw:'無料で相談',face:IMG+'6a70266ad1ab382fc10978ef_4.png',bg:'#D5F0E1',catch:'やり方を、Zoomで相談できます',money:'まずは無料のZoom相談',sub:'※元本割れなどリスクのある分野です',time:'1回30分',cost:'相談は無料',kc:'trd',btn:'相談する ▶',
+  what:['公式LINEで日時を決める','Zoomで、今の経験とやりたいことを話す','自分に合う進め方を決める'],
+  first:'公式LINEで日時を決める',why:'独学せず、相談しながら進める'}
 };
 P.mile={step:0,name:'マイルランキング',face:'',emo:'✈️',bg:'#E4EFFA',catch:'毎月のランキングで、受け取りをふやす',why:'しくみの動画（約2分半）を見て、ランキングに参加する',first:'マイルのしくみ動画を見る（約2分半）',nav:'mile'};
 var ORDER=['poi','kotei','buppan','repair','trade'];
@@ -151,6 +151,7 @@ function go(id){
  var p=P[id];if(!p||p.lock)return;
  S.t[id]=S.t[id]||Date.now();sv();render();
  if(p.nav){var nb=document.querySelector('#fbapp .nv[data-scr="'+p.nav+'"]');if(nb)nb.click();else if(window.showScr)window.showScr(p.nav);return}
+ if(p.kc){if(window.fbKancho)window.fbKancho(p.kc);else location.href='https://lin.ee/N3bt3gB';return}
  if(p.url){location.href=p.url;return}
  var el=document.querySelector('#subA [data-goto="'+p.go+'"]');
  if(el)el.click();else if(window.showScr)window.showScr(p.go);

@@ -68,7 +68,7 @@ function step(n,max,x,main,done,extra){return sheet('<p class="k">やること�
 var V={
  talk:function(){sheet('<h2>何をしてみたい？</h2><div class="ch">'+cb('s_pick','11','早くお金にしたい','申し込むだけ・元手0円','毎月1.5〜2万円')+cb('s_bup','5','メルカリで売って稼ぎたい','物販・主婦や学生にも','月1〜5万円')+cb('s_rep','15','しっかり稼ぎたい','ブランド品を直して売る','月数万〜数十万円をめざす')+cb('s_trd','4','投資・トレードを教わりたい','まずは無料のZoomで相談')+cb('close','👀','まだ見てるだけ','あとで決める')+'</div><p class="f">金額は目安です。行動量で変わります</p>')},
  again:function(){var t=track();if(!t)return V.talk();sheet('<h2>おかえり！<br>今日はどうする？</h2><div class="ch">'+cb('cont',NM[t][0],NM[t][1],nextText(t))+cb('help','💬','分からないことを聞く','よくある質問・LINEで質問')+cb('talk','🔍','ほかの稼ぎ方を見る','選び直してもOK')+'</div>')},
- cont:function(){var t=track();(V[t]||V.talk)()},
+ cont:function(){var t=track();if(t==='bup'&&V.away){V.away=0;return V.bupv()}(V[t]||V.talk)()},
  help:function(){var t=track()||'bup';sheet('<h2>何が分からない？</h2>'+QA[t].map(function(q,i){return Bt('q'+i,q[0])}).join('')+A(line('質問があります：'),'ほかのことをLINEで聞く')+Bt('again','もどる','n'))},
  /* 早くお金に */
  pick:function(){var q=qStep();
@@ -76,11 +76,11 @@ var V={
   if(q===1)return step(2,2,['届いた商品を送り返すだけ','目安 毎月1万〜1.5万円。届いた商品は使わずに送り返します（送料0円）。最後に、定期便を止める手続きをします'],A(RET,'申し込む（5分）'),'d2');
   step(1,2,['LINEで日時を決めよう','目安 合計2.5万〜15万円。担当の人とZoomで、できるものをまとめて申し込みます。相談は無料で、やるものは自分で選べます'],A(MON,'LINEを追加する'),'d1',q===0?Bt('skip1','こっちはやらない'):'')},
  /* メルカリ */
- bupv:function(){sheet('<h2>まず1分だけ<br>見てみる？</h2><p>メルカリで売って稼ぐ「物販」のしくみ</p><button class="vt" data-k="mov" aria-label="物販の1分説明動画を見る"><img src="'+ZK+'intro.jpg" alt="在庫ゼロ物販 1分でわかるしくみ"><i>▶</i><u>1:16</u></button>'+Bt('bup','やってみる','y')+Bt('pos','もうやってる人は、続きから'))},
+ bupv:function(){sheet('<h2>まず1分だけ<br>見てみる？</h2><p>メルカリで売って稼ぐ「物販」のしくみ</p><button class="vt" data-k="mov" aria-label="物販の1分説明動画を見る"><img src="'+ZK+'intro.jpg" alt="在庫ゼロ物販 1分でわかるしくみ"><i>▶</i><u>1:16</u></button>'+(bStep()>0?Bt('bup','続きから進める','y'):Bt('bup','やってみる','y')+Bt('pos','もうやってる人は、続きから')))},
  pos:function(){sheet('<h2>どこまでできた？</h2><div class="ch">'+cb('p1','💬','LINEはつないだ','商品リストが届いている')+cb('p2','🛒','DADAに登録した','次はメルカリの準備')+cb('p4','📦','出品したことがある','もう売っている人')+'</div>'+Bt('bupv','もどる','n'))},
  bup:function(){var i=bStep(),x=BS[i],b=bpState();
-  if(!x){var w=V.jd;V.jd=0;return sheet('<h2>'+(w?'出品できたね！':'おかえり！')+'<br>今日は何をする？</h2><div class="ch">'+cb('bt_top','➕','もう1つ出品する','商品リストから選ぶ')+cb('bt_rep','🎉','売れたので報告する','文と写真をLINEで送る')+cb('bt_top','🔖','値下げをチェックする','売れ残りを見直す')+'</div>')}
-  step(i+1,4,x,i===0?A(b.code?'https://line.me/R/oaMessage/%40072kdewl/?'+encodeURIComponent('連携コード：'+b.code):BLN,x[2]):i===1?A(DADA,x[2]):Bt(i===2?'bt_c4':'bt_c6',x[2],'y'),'bn')},
+  if(!x){var w=V.jd;V.jd=0;return sheet('<h2>'+(w?'出品できたね！':'おかえり！')+'<br>今日は何をする？</h2><div class="ch">'+cb('bt_top','➕','もう1つ出品する','商品リストから選ぶ')+cb('bt_rep','🎉','売れたので報告する','文と写真をLINEで送る')+cb('bt_top','🔖','値下げをチェックする','売れ残りを見直す')+'</div>'+Bt('bupv','▶ 1分の説明を見る','n'))}
+  step(i+1,4,x,i===0?A(b.code?'https://line.me/R/oaMessage/%40072kdewl/?'+encodeURIComponent('連携コード：'+b.code):BLN,x[2]):i===1?A(DADA,x[2]):Bt(i===2?'bt_c4':'bt_c6',x[2],'y'),'bn',Bt('bupv','▶ 1分の説明を見る'))},
  /* リペア */
  rep:function(){var r=rd().r||0,x=RS[r];
   if(!x)return sheet('<h2>おかえり！<br>今日は何をする？</h2><div class="ch">'+cb('repair','📕','相場をしらべる','マスターブックをひらく')+cb('repair','🧵','直し方をさがす','素材と症状から探せる')+cb('help','💬','分からないことを聞く','よくある質問・LINEで質問')+'</div>');
@@ -119,6 +119,7 @@ function draw(){
  h='<img src="'+OWL+'" alt=""><div'+(t?' style="grid-column:2/-1"':'')+'><small>'+(t?'おかえり！':'フクロウ館長')+'</small><b>'+tx+'</b></div>'+(t?'<div class="g2">'+Bt('cont','続きから進める','y')+Bt('again','相談する')+'</div>':Bt('talk','相談する','cb'));
  if(h!==sig){sig=h;card.innerHTML=h}
 }
+window.fbKancho=function(k){if(ov&&V[k]){if(k==='trd')wr({ch:'trd'});V[k]()}};
 var tries=0;
 function boot(){
  var mini=document.getElementById('introMini'),home=document.getElementById('scr-home');
@@ -130,6 +131,7 @@ function boot(){
  function on(e){if(e.target===ov)return close();var b=e.target.closest('[data-k]');if(!b)return;if(b.tagName!=='A')e.preventDefault();act(b.getAttribute('data-k'))}
  card.addEventListener('click',on);ov.addEventListener('click',on);
  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&ov.classList.contains('on'))close()});
+ var ls=rd().ls||0,nw=Date.now();V.away=ls&&nw-ls>14*864e5;wr({ls:nw}); /* 2週間ぶりの人には、続きの前に1分の説明を出す */
  draw();setInterval(function(){if(!document.hidden&&home.classList.contains('on'))draw()},2500);
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
