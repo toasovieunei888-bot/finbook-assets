@@ -60,12 +60,15 @@ function fbRain(n){
 }
 function fbToast(m,ms){var t=document.getElementById('toast');if(!t)return;t.textContent=m;t.classList.add('on');setTimeout(function(){t.classList.remove('on');},ms||2600);}
 
-function drawStreak(sk){
-  sk=sk||0;
-  var wp=sk<=0?0:(((sk-1)%7)+1),nx=null,cn=0;
-  for(var i=0;i<MS.length;i++){if(sk<MS[i][0]){nx=MS[i][0];cn=MS[i][1];break;}}
+function msCl(c){var cl={},cr=''+(c||'');if(cr.indexOf(',')>=0)cr.split(',').forEach(function(x){var n=parseInt(x,10);if(n)cl[n]=1;});else{var m=parseInt(cr,10)||0;MS.forEach(function(p){if(p[0]<=m)cl[p[0]]=1;});}return cl;}
+/* 次にもらえる特典。受け取り済みの特典は出さない */
+function msNext(sk,cl){for(var i=0;i<MS.length;i++){if(sk<MS[i][0]&&!cl[MS[i][0]])return MS[i];}return null;}
+function jstDay(){var d=new Date(Date.now()+324e5);return d.getUTCFullYear()+'-'+('0'+(d.getUTCMonth()+1)).slice(-2)+'-'+('0'+d.getUTCDate()).slice(-2);}
+function drawStreak(sk,claimed){
+  sk=sk||0;var cl=msCl(claimed);
+  var wp=sk<=0?0:(((sk-1)%7)+1),np=msNext(sk,cl),nx=np?np[0]:null,cn=np?np[1]:0;
   document.getElementById('stkDays').textContent=sk;
-  document.getElementById('stkNext').textContent=nx?('あと'+(nx-sk)+'日で '+cn+'コイン 🎁'):'全特典 達成 🏆';
+  document.getElementById('stkNext').textContent=nx?('あと'+(nx-sk)+'日で '+cn+'コイン 🎁（毎日＋1）'):'全特典 達成 🏆';
   var row=document.getElementById('stampRow');row.innerHTML='';
   for(var n=1;n<=7;n++){var d=document.createElement('div');d.className='st';
     if(n<=wp){d.className='st done'+(n===wp?' today':'');d.innerHTML='<img src="'+OWL+'" alt="">';}
@@ -73,7 +76,7 @@ function drawStreak(sk){
   try{var td=new Date(Date.now()+324e5),key='fbstfx'+td.getUTCFullYear()+(td.getUTCMonth()+1)+td.getUTCDate();
     if(sk>0&&!sessionStorage.getItem(key)){sessionStorage.setItem(key,'1');
       var t=row.querySelector('.st.today');if(t&&!RM)setTimeout(function(){t.className+=' pressed';},420);
-      for(var q=0;q<MS.length;q++){if(sk===MS[q][0]){(function(c){setTimeout(function(){fbRain(24);fbToast('🎉 '+sk+'日達成！ +'+c+'コイン');},700);})(MS[q][1]);break;}}}
+    }
   }catch(e){}
   var p=nx?Math.min(100,Math.round(sk/nx*100)):100;
   setTimeout(function(){document.getElementById('stkFill').style.width=p+'%';},250);
@@ -99,11 +102,11 @@ function drawMs(sk,claimed){
       done.forEach(function(el,i){setTimeout(function(){el.classList.add('pop');},260+i*180);});
     }
   }
-  var nx=null,nc=0;for(var i=0;i<MS.length;i++){if(sk<MS[i][0]){nx=MS[i][0];nc=MS[i][1];break;}}
+  var np=msNext(sk,cl),nx=np?np[0]:null,nc=np?np[1]:0;
   var ne=document.getElementById('smNext');
   if(ne)ne.textContent=nx?('あと'+(nx-sk)+'日で +'+nc+'コイン 🎁'):'全特典 達成 🏆';
   var box=document.getElementById('smRows');if(!box)return;var set=false;
-  box.innerHTML=MS.map(function(p){
+  box.innerHTML='<div class="sm-row done"><span class="b">🪙</span><span class="l">毎日ログイン</span><span class="c">+1 Coin</span></div>'+MS.map(function(p){
     var dn=cl[p[0]],isn=(!dn&&!set&&sk<p[0]);if(isn)set=true;
     return '<div class="sm-row'+(dn?' done':'')+(isn?' next':'')+'"><span class="b">'+(dn?'✓':p[0])+'</span><span class="l">'+p[0]+'日達成'+(p[0]>=30?' + 称号':'')+'</span><span class="c">'+(dn?'獲得済み':'+'+p[1]+' Coin')+'</span></div>';
   }).join('');
@@ -158,7 +161,24 @@ function setCoins(n){var s=n.toLocaleString();
   document.getElementById('nwList').innerHTML=N.map(function(n){
     return '<div class="nm-item"><span class="ic">'+n.icon+'</span><div><div class="tx">'+n.text+'</div><div class="dt">'+(n.date||'')+'</div></div></div>';}).join('');
 })();
-setCoins(0);drawStreak(1);drawMs(1,'');
+setCoins(0);drawStreak(0);drawMs(0,'');
+/* 今日のログインがまだ記録されていなければ記録して、返ってきた新しい数字で画面を描く。
+   「今日は済み」の印ではなく会員データの日付で判断するので、途中で失敗しても次に開いたときにやり直せる */
+var STREAK_URL="https://finbook-streak.toasovie-unei888.workers.dev";
+try{sessionStorage.setItem('fb_streak_reloaded_'+jstDay().replace(/-/g,''),'1');}catch(e){}
+function dailyStamp(id,cf,show){
+  var sk=parseInt(cf["streak-days"],10)||0,cl=cf["streak-milestones-claimed"]||'';
+  if(!id||(''+(cf["last-login-date"]||'')).trim()===jstDay()){show(sk,cl,null);return;}
+  var k='fb_streak_'+id+'_'+jstDay().replace(/-/g,'');
+  try{localStorage.setItem(k,'1');}catch(e){}
+  fetch(STREAK_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({member_id:id}),keepalive:true})
+  .then(function(r){return r.json();}).then(function(j){
+    if(!j||!j.ok)throw 0;
+    var m=msCl(cl);(j.awarded||[]).forEach(function(a){m[a.days]=1;});
+    var ks=Object.keys(m).map(Number).sort(function(a,b){return a-b;});
+    show(j.streak_days,ks.length?ks.join(',')+',':'',j);
+  }).catch(function(){try{localStorage.removeItem(k);}catch(e){}show(sk,cl,null);});
+}
 function autoStamp(){
   try{var td=new Date(Date.now()+324e5),k='fbsmauto'+td.getUTCFullYear()+(td.getUTCMonth()+1)+td.getUTCDate();
     if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');
@@ -181,9 +201,14 @@ function autoStamp(){
       if(pi)document.querySelectorAll('#fbapp [data-ms-member="profile-image"]').forEach(function(e){e.src=pi;});
       var inp=document.getElementById('pmName');if(inp&&fn)inp.value=fn;
       drawRank(cf);setupName(cf);
-      var sk=parseInt(cf["streak-days"],10)||0;
-      window._fbsk=sk;window._fbcl=cf["streak-milestones-claimed"];
-      drawStreak(sk);drawMs(sk,cf["streak-milestones-claimed"]);autoStamp();
+      dailyStamp(d.id,cf,function(sk,cl,got){
+        window._fbsk=sk;window._fbcl=cl;
+        if(got){setCoins(got.coins);
+          var aw=(got.awarded||[]).reduce(function(p,a){return p+a.reward;},0);
+          if(!got.already||aw)setTimeout(function(){fbRain(aw?24:10);
+            fbToast(aw?('🎉 '+sk+'日達成！ +'+(aw+(got.already?0:1))+'コイン'):'🪙 今日のログインで +1コイン',3200);},900);}
+        drawStreak(sk,cl);drawMs(sk,cl);autoStamp();
+      });
     }).catch(function(){});
   }
   boot();
