@@ -133,7 +133,7 @@ html.fh-lock #fhMap{flex:1 1 0;height:auto;min-height:0}
 #fhBub .go{flex:none;background:linear-gradient(#45B84E,#2F8A36);color:#fff;border-radius:16px;padding:9px 12px;font-size:14px;font-weight:900;box-shadow:0 4px 0 #1B5E22;white-space:nowrap}
 #fhStage .bx{height:300px}
 #fhStage .pl{left:50px;right:50px;bottom:18px;height:90px;background:radial-gradient(ellipse at 50% 35%,#FFF6DC,#E3C98E 70%)!important;box-shadow:0 12px 0 #A8854A,0 24px 30px rgba(0,40,0,.45)!important}
-#fhStage .ow{width:214px;margin-left:-107px;bottom:46px}
+#fhStage .ow{width:236px;margin-left:-118px;bottom:44px}
 #fhStage .col{position:absolute;top:var(--ct,70px);display:flex;flex-direction:column;gap:12px;z-index:4;transform-origin:50% 0;transform:scale(var(--cs,1))}
 #fhStage .col.l{left:8px}#fhStage .col.r{right:8px}
 #fhStage .col button{all:unset;cursor:pointer;width:62px;display:flex;flex-direction:column;align-items:center;font-family:inherit;-webkit-tap-highlight-color:transparent}
@@ -143,6 +143,8 @@ html.fh-lock #fhMap{flex:1 1 0;height:auto;min-height:0}
 #fhStage .col button:active i{transform:translateY(3px)}
 #fhStage .col .ln{display:none}#fhTop.one~#fhStage .col .ln{display:flex}
 #fhRow{display:none!important}
+body.fh.fh-home #fbapp>.hd,body.fh.fh-fuku #fbapp>.hd{background:transparent!important;box-shadow:none!important;border-color:transparent!important}
+html.fh-hh{background:#2E96E2!important}html.fh-ff{background:#3C9BDA!important}
 #nhNav #fhBig img{top:-44px;width:80px}
 @media (max-width:419px){#fhRow{padding:6px 6px 12px;gap:2px}#fhRow button{width:58px;font-size:10px}#fhRow i{width:50px;height:50px}#fhRow img{width:36px;height:36px}#fhRow span{padding:0 4px}#fhTop>.kp-row button,#fhTop>#nhLine a{padding:6px 8px!important}#fhHub .bt{gap:130px}}
 @media (max-width:374px){#nhNav #fhSide button{font-size:14px}#nhNav #fhBig{width:132px;height:132px;margin-left:-66px}#nhNav #fhBig b{font-size:27px}}
@@ -249,7 +251,7 @@ function layout(){
     var sb=$('#fhStage .sb'),bx=$('#fhStage .bx');
     if(sb&&bx){
       if(game){b.classList.remove('fh-short');if(sb.clientHeight<210)b.classList.add('fh-short')}else b.classList.remove('fh-short');
-      var s=Math.min(sb.clientWidth/400,sb.clientHeight/300,1.12);var bu=$('#fhBub'),stg=$('#fhStage');if(bu&&stg){stg.style.setProperty('--ct',(bu.offsetTop+bu.offsetHeight+16)+'px');stg.style.setProperty('--cs',Math.min(1,Math.max(.8,sb.clientHeight/300)).toFixed(3))}if(s>0)bx.style.setProperty('--s',s.toFixed(3));
+      var s=Math.min(sb.clientWidth/384,sb.clientHeight/300,1.3);var bu=$('#fhBub'),stg=$('#fhStage');if(bu&&stg){stg.style.setProperty('--ct',(bu.offsetTop+bu.offsetHeight+16)+'px');stg.style.setProperty('--cs',Math.min(1,Math.max(.8,sb.clientHeight/300)).toFixed(3))}if(s>0)bx.style.setProperty('--s',s.toFixed(3));
     }
   }
   if(id==='scr-fuku'){
@@ -262,7 +264,7 @@ function layout(){
 }
 function sync(){
   var on=$('#fbapp>.screen.on'),id=on?on.id:'';
-  document.body.classList.toggle('fh-home',id==='scr-home');document.body.classList.toggle('fh-fuku',id==='scr-fuku');
+  document.body.classList.toggle('fh-home',id==='scr-home');document.body.classList.toggle('fh-fuku',id==='scr-fuku');document.documentElement.classList.toggle('fh-hh',id==='scr-home');document.documentElement.classList.toggle('fh-ff',id==='scr-fuku');
   var big=$('#fhBig');if(big)big.classList.toggle('on',id==='scr-fuku');
   var tk=$('#scr-home .tick');if(tk&&!tk.__fh){tk.__fh=1;tk.style.cursor='pointer';tk.setAttribute('role','link');tk.title='みんなの実績を見る';tk.addEventListener('click',function(){window.open(OC,'_blank','noopener')})}
   var tp=$('#fhTop'),kp=$('#scr-home .kp-row');if(tp&&kp&&kp.parentNode!==tp)tp.insertBefore(kp,$('#nhLine',tp));
