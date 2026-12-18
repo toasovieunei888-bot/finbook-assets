@@ -8,7 +8,9 @@ function src(e){return e?(e.currentSrc||e.src||''):''}
 function bg(e){var m=e&&getComputedStyle(e).backgroundImage.match(/url\("?(.*?)"?\)/);return m?m[1]:''}
 function hit(s){var e=$(s);if(e){e.click();return true}return false}
 var CSS=`
-body.fh #nhome,body.fh .kc-card,body.fh #nhField{display:none!important}
+body.fh.nh-on #scr-home #nhome,body.fh.nh-on #scr-home .kc-card,body.fh.nh-on #scr-home #nhField{display:none!important}
+body.fh.nh-on #scr-home #fhTop{order:-30!important}body.fh.nh-on #scr-home #fhStage{order:-29!important}body.fh.nh-on #scr-home #fhRow{order:-28!important}
+#fhTop>#introMini{order:1!important;margin:0!important}#fhTop>.kp-row{order:2!important}#fhTop>#nhLine{order:3!important;margin:0!important}
 body.fh #scr-home{padding-bottom:210px!important}
 #fhTop{display:flex;flex-direction:column;gap:8px;margin:0 0 8px}
 body.fh #scr-home .kp-row{margin:0!important}
@@ -24,21 +26,21 @@ body.fh #scr-home .kp-row{margin:0!important}
 #fhRow i{width:56px;height:56px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 3px 0 rgba(0,0,0,.1)}
 #fhRow img{width:40px;height:40px}
 #fhRow span{margin-top:-7px;background:#4A3622;border-radius:8px;padding:0 6px;white-space:nowrap;position:relative}
-#fhSide{position:absolute;left:0;right:0;bottom:94px;height:84px;pointer-events:none;z-index:61}
-#fhSide button{pointer-events:auto;position:absolute;bottom:0;width:calc(50% - 82px);max-width:150px;height:80px;border:0;border-radius:22px;color:#fff;font:inherit;font-size:16px;font-weight:900;line-height:1.2;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
-#fhSide button img{width:32px;height:32px}
-#fhSide small{font-size:11px;background:rgba(0,0,0,.18);border-radius:8px;padding:0 6px;margin-top:2px;white-space:nowrap}
-#fhSide .l{left:8px;background:linear-gradient(#5BC2F5,#1C8BD8);box-shadow:0 6px 0 #0F5E99}
-#fhSide .r{right:8px;background:linear-gradient(#FFC060,#F08A24);box-shadow:0 6px 0 #B45A0A}
-#fhSide button:active,#fhBig:active{transform:translateY(4px)}
-body:not(.fh-home) #fhSide{display:none}
-#fhBig{position:absolute;left:50%;bottom:18px;width:150px;height:150px;margin-left:-75px;border-radius:50%;border:6px solid #fff;background:radial-gradient(circle at 50% 35%,#7EE08A,#2F8A36 70%);box-shadow:0 0 0 4px #2F8A36,0 8px 16px rgba(0,0,0,.32);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:0 0 14px;font:inherit;color:#fff;cursor:pointer;z-index:2;-webkit-tap-highlight-color:transparent}
-#fhBig img{position:absolute;top:-26px;width:84px;filter:drop-shadow(0 5px 4px rgba(0,0,0,.3));pointer-events:none}
-#fhBig b{font-size:31px;font-weight:900;letter-spacing:2px;text-shadow:0 3px 0 #1B5E22;line-height:1.1}
-#fhBig small{font-size:12px;font-weight:800;background:#1B5E22;border-radius:10px;padding:1px 9px;margin-top:3px}
-#fhBig em{position:absolute;right:8px;top:10px;width:26px;height:26px;border-radius:50%;background:#E0402C;border:2px solid #fff;font-style:normal;font-weight:900;font-size:15px;display:grid;place-items:center}
-body:not(.fh-home) #fhBig{width:104px;height:104px;margin-left:-52px;bottom:30px;border-width:5px;padding-bottom:10px}
-body:not(.fh-home) #fhBig img{width:58px;top:-20px}body:not(.fh-home) #fhBig b{font-size:22px}body:not(.fh-home) #fhBig small,body:not(.fh-home) #fhBig em{display:none}
+#nhNav #fhSide{position:absolute;left:0;right:0;bottom:calc(100% + 10px);height:84px;pointer-events:none;z-index:61}
+#nhNav #fhSide button{all:unset;box-sizing:border-box;pointer-events:auto;font-family:'M PLUS Rounded 1c',sans-serif;text-align:center;position:absolute;bottom:0;width:calc(50% - 82px);max-width:150px;height:80px;border:0;border-radius:22px;color:#fff;font:inherit;font-size:16px;font-weight:900;line-height:1.2;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#nhNav #fhSide button img{width:32px;height:32px}
+#nhNav #fhSide small{font-size:11px;background:rgba(0,0,0,.18);border-radius:8px;padding:0 6px;margin-top:2px;white-space:nowrap}
+#nhNav #fhSide .l{left:8px;background:linear-gradient(#5BC2F5,#1C8BD8);box-shadow:0 6px 0 #0F5E99}
+#nhNav #fhSide .r{right:8px;background:linear-gradient(#FFC060,#F08A24);box-shadow:0 6px 0 #B45A0A}
+#nhNav #fhSide button:active,#nhNav #fhBig:active{transform:translateY(4px)}
+body:not(.fh-home) #nhNav #fhSide{display:none}
+#nhNav #fhBig{all:unset;box-sizing:border-box;font-family:'M PLUS Rounded 1c',sans-serif;position:absolute;left:50%;bottom:18px;width:150px;height:150px;margin-left:-75px;border-radius:50%;border:6px solid #fff;background:radial-gradient(circle at 50% 35%,#7EE08A,#2F8A36 70%);box-shadow:0 0 0 4px #2F8A36,0 8px 16px rgba(0,0,0,.32);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:0 0 14px;font:inherit;color:#fff;cursor:pointer;z-index:2;-webkit-tap-highlight-color:transparent}
+#nhNav #fhBig img{position:absolute;top:-26px;width:84px;filter:drop-shadow(0 5px 4px rgba(0,0,0,.3));pointer-events:none}
+#nhNav #fhBig b{font-size:31px;font-weight:900;letter-spacing:2px;text-shadow:0 3px 0 #1B5E22;line-height:1.1}
+#nhNav #fhBig small{font-size:12px;font-weight:800;background:#1B5E22;border-radius:10px;padding:1px 9px;margin-top:3px}
+#nhNav #fhBig em{position:absolute;right:8px;top:10px;width:26px;height:26px;border-radius:50%;background:#E0402C;border:2px solid #fff;font-style:normal;font-weight:900;font-size:15px;display:grid;place-items:center}
+body:not(.fh-home) #nhNav #fhBig{width:104px;height:104px;margin-left:-52px;bottom:30px;border-width:5px;padding-bottom:10px}
+body:not(.fh-home) #nhNav #fhBig img{width:58px;top:-20px}body:not(.fh-home) #nhNav #fhBig b{font-size:22px}body:not(.fh-home) #nhNav #fhBig small,body:not(.fh-home) #nhNav #fhBig em{display:none}
 body.fh #nhNav{overflow:visible}
 body.fh #nhNav .fh-gap{flex:0 0 112px!important;visibility:hidden}
 body.fh #nhNav button[data-k=learn]{background:#E1F4D8!important;border-radius:16px;color:#1B6E2A!important;box-shadow:inset 0 0 0 2px #8CCB6A}
@@ -68,7 +70,7 @@ body.fh #nhNav button[data-k=learn]{background:#E1F4D8!important;border-radius:1
 #fhHub .bt img{width:34px;height:34px}
 #fhHub .nt{text-align:center;font-size:11px;color:#2B5F7A;margin-top:10px}
 #fhBox{display:none}
-@media (max-width:374px){#fhSide button{font-size:14px}#fhBig{width:132px;height:132px;margin-left:-66px}#fhBig b{font-size:27px}#fhStage{height:270px}#fhStage .ow{width:150px}#fhMap{height:400px}#fhMap .nm{font-size:16px}}
+@media (max-width:374px){#nhNav #fhSide button{font-size:14px}#nhNav #fhBig{width:132px;height:132px;margin-left:-66px}#nhNav #fhBig b{font-size:27px}#fhStage{height:270px}#fhStage .ow{width:150px}#fhMap{height:400px}#fhMap .nm{font-size:16px}}
 `;
 var NODES=[['poi','ポイ活','毎月1.5〜2万円','#2F8A36','#1B5E22','penguin','★ まずはここから','#E0402C','m'],['kotei','固定費削減','毎月3千〜2万円浮く','#E99A1E','#A87400','alpaca','','',''],['buppan','物販','月5千〜10万円','#2A72C4','#174C8C','tanuki','スマホだけ','#2A72C4',''],['repair','リペア','月数万〜数十万円','#7A49BF','#4A277D','cow','','',''],['trade','トレード','まずは相談','#C8402F','#8E2417','otter','無料Zoom','#C8402F','']];
 var POS={kotei:'left:2%;top:18px',buppan:'right:2%;top:18px',repair:'left:0;top:250px',trade:'right:0;top:250px'};
@@ -108,7 +110,7 @@ function build(){
   var sd=el('div','','<button type="button" class="l"><img alt="" src="'+(OWL)+'">館長に相談<small id="fhKc">いつでも話せる</small></button><button type="button" class="r"><img alt="" src="'+navImg('mile')+'">マイル<small>ランキング</small></button>');sd.id='fhSide';
   sd.querySelector('.l').onclick=function(){hit('.kc-card [data-k=again]')||hit('.kc-card [data-k=cont]')};
   sd.querySelector('.r').onclick=function(){go('mile')};
-  nav.parentNode.insertBefore(sd,nav);
+  nav.appendChild(sd);
   var big=el('button','','<img alt="" src="'+OWL+'"><b>副業</b><small>動画で選ぶ</small><em>!</em>');big.type='button';big.id='fhBig';big.onclick=function(){go('fuku')};
   /* 下のメニュー：ホーム・クーポン・(副業)・まなぶ・メニュー */
   var mb=$('[data-k=mile]',nav),cb=$('[data-k=coupon]',nav),lb=$('[data-k=learn]',nav),hb=$('[data-k=home]',nav);
