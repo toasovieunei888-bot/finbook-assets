@@ -8,7 +8,9 @@ window.NSB_PLAN=function(){
   var ms=null;try{ms=(window.parent&&window.parent.$memberstackDom)||window.$memberstackDom}catch(e){}
   if(!ms)try{ms=window.$memberstackDom}catch(e){}
   if(!ms||!ms.getCurrentMember)return Promise.resolve('gadget');
-  return ms.getCurrentMember().then(function(r){
+  var pr;try{pr=ms.getCurrentMember()}catch(e){return Promise.resolve('gadget')}
+  var to=new Promise(function(ok){setTimeout(function(){ok(null)},2500)}); /* 返事が来ない時は待たずにガジェット系で出す */
+  return Promise.race([pr,to]).then(function(r){
     var pc=(r&&r.data&&r.data.planConnections)||[];
     var full=pc.some(function(p){var st=String(p.status||'').toUpperCase();if(/CANCEL|ENDED|EXPIRED/.test(st)&&!p.active)return false;var py=p.payment||{};return FULL.indexOf(py.priceId)>=0||(+py.amount||0)>=2999});
     return full?'all':'gadget'}).catch(function(){return 'gadget'});
