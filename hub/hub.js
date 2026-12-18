@@ -14,7 +14,7 @@ var CSS=`
 body.fh.nh-on #scr-home #nhome,body.fh.nh-on #scr-home .kc-card,body.fh.nh-on #scr-home #nhField{display:none!important}
 body.fh.nh-on #scr-home #fhTop{order:-30!important}body.fh.nh-on #scr-home>.tick{order:-29!important}body.fh.nh-on #scr-home #fhStage{order:-28!important}body.fh.nh-on #scr-home #fhRow{order:-27!important}
 body.fh #scr-home{padding-bottom:210px!important}
-body.fh.fh-home{background:#9BD07A url(/push/hub/bg-home.webp) center bottom/cover no-repeat!important}
+body.fh.fh-home{background:#2E96E2 url(/push/hub/bg-home.webp) center bottom/cover no-repeat!important}
 body.fh.fh-fuku{background:#8FCDE8 url(/push/hub/bg-fuku.webp) center/cover no-repeat!important}
 body.fh.fh-home .bgfx,body.fh.fh-fuku .bgfx{display:none!important}
 html.fh-lock,html.fh-lock body{overflow:hidden!important;overscroll-behavior:none}
@@ -145,7 +145,11 @@ html.fh-lock #fhMap{flex:1 1 0;height:auto;min-height:0}
 #fhRow{display:none!important}
 body.fh.fh-home #fbapp>.hd,body.fh.fh-fuku #fbapp>.hd{background:transparent!important;box-shadow:none!important;border-color:transparent!important}
 html.fh-hh{background:#2E96E2!important}html.fh-ff{background:#3C9BDA!important}
-#nhNav #fhBig img{top:-44px;width:80px}
+#nhNav #fhBig img{top:-36px;width:70px}
+#fhStage .bx{bottom:36px}
+#fhTop>.kp-row .sw{width:54px!important;height:30px!important;min-height:30px!important;padding:0!important;border-radius:99px!important;background:#6BD45F!important;box-shadow:inset 0 0 0 2px rgba(255,255,255,.9)!important;position:relative!important;flex:none!important}
+#fhTop>.kp-row .sw:after{top:3px!important;right:3px!important;width:24px!important;height:24px!important}
+#fhTop>.kp-row:has(.sw)>span:before{content:'🔔 通知オン'}
 @media (max-width:419px){#fhRow{padding:6px 6px 12px;gap:2px}#fhRow button{width:58px;font-size:10px}#fhRow i{width:50px;height:50px}#fhRow img{width:36px;height:36px}#fhRow span{padding:0 4px}#fhTop>.kp-row button,#fhTop>#nhLine a{padding:6px 8px!important}#fhHub .bt{gap:130px}}
 @media (max-width:374px){#nhNav #fhSide button{font-size:14px}#nhNav #fhBig{width:132px;height:132px;margin-left:-66px}#nhNav #fhBig b{font-size:27px}}
 `;
@@ -251,7 +255,7 @@ function layout(){
     var sb=$('#fhStage .sb'),bx=$('#fhStage .bx');
     if(sb&&bx){
       if(game){b.classList.remove('fh-short');if(sb.clientHeight<210)b.classList.add('fh-short')}else b.classList.remove('fh-short');
-      var s=Math.min(sb.clientWidth/400,sb.clientHeight/300,1.3);var bu=$('#fhBub'),stg=$('#fhStage');if(bu&&stg){stg.style.setProperty('--ct',(bu.offsetTop+bu.offsetHeight+16)+'px');stg.style.setProperty('--cs',Math.min(1,Math.max(.8,sb.clientHeight/300)).toFixed(3))}if(s>0)bx.style.setProperty('--s',s.toFixed(3));
+      var s=Math.min(sb.clientWidth/400,(sb.clientHeight-36)/300,1.3);var bu=$('#fhBub'),stg=$('#fhStage');if(bu&&stg){stg.style.setProperty('--ct',(bu.offsetTop+bu.offsetHeight+16)+'px');stg.style.setProperty('--cs',Math.min(1,Math.max(.8,sb.clientHeight/300)).toFixed(3))}if(s>0)bx.style.setProperty('--s',s.toFixed(3));
     }
   }
   if(id==='scr-fuku'){
