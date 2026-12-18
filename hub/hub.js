@@ -391,3 +391,44 @@ if(/[?&]zero=1/.test(location.search))setTimeout(window.fbOpenZero,2500);
     post({sync:j.s}).then(function(r){load().then(function(){window.fbOpenZero();var t=document.createElement('div');t.textContent=r&&r.ok?'メルカリの出品中 '+j.n+'件を読み込みました（図書館の商品 '+j.s.length+'件）':'読み込めませんでした。もう一度お試しください';t.style.cssText='position:fixed;left:12px;right:12px;top:calc(12px + env(safe-area-inset-top,0px));z-index:2147483000;background:'+(r&&r.ok?'#2F8A36':'#C8402F')+';color:#fff;font-weight:800;font-size:14px;border-radius:14px;padding:12px 14px;text-align:center;box-shadow:0 6px 16px rgba(0,0,0,.25)';document.body.appendChild(t);setTimeout(function(){t.remove()},5000)})})})})()})();
 if('serviceWorker' in navigator&&navigator.serviceWorker.addEventListener)navigator.serviceWorker.addEventListener('message',function(e){if(e.data==='fb-zero')window.fbOpenZero()});
 })();
+
+/* ===== コインが増えたら「+1コイン ゲット！」をはっきり見せる（毎日のログインボーナスなど） ===== */
+(function(){
+function $(s){return document.querySelector(s)}
+function num(){var e=document.getElementById('hdrCoin');if(!e)return null;var n=parseInt((e.textContent||'').replace(/[^\d]/g,''),10);return isNaN(n)?null:n}
+function today(){var d=new Date(Date.now()+9*36e5);return d.toISOString().slice(0,10)}
+function get(){try{return JSON.parse(localStorage.getItem('fh_coin')||'null')}catch(e){return null}}
+function put(v){try{localStorage.setItem('fh_coin',JSON.stringify({v:v,d:today()}))}catch(e){}}
+function busy(){return !!document.querySelector('.sheet.on,#smSheet.on,.km-ov.on,#kc.on,#kp.on,#fhSell.on,#fhCoinPop')}
+var CS='#fhCoinPop{position:fixed;inset:0;z-index:2147482000;display:grid;place-items:center;background:rgba(10,30,60,.45);animation:fhcF .25s ease}#fhCoinPop .bx{width:min(320px,86vw);background:linear-gradient(#FFF8E1,#FFE7A6);border:4px solid #fff;border-radius:28px;box-shadow:0 10px 0 #D19A1C,0 20px 40px rgba(0,0,0,.35);text-align:center;padding:22px 18px 18px;font-family:"M PLUS Rounded 1c",sans-serif;color:#5A3A0A;animation:fhcP .45s cubic-bezier(.2,1.6,.4,1)}#fhCoinPop .cn{font-size:64px;line-height:1;display:inline-block;animation:fhcS 1.2s ease-in-out infinite}#fhCoinPop b{display:block;font-size:40px;font-weight:900;color:#E07A00;text-shadow:0 3px 0 #fff;margin-top:6px}#fhCoinPop p{margin:6px 0 0;font-size:15px;font-weight:900}#fhCoinPop small{display:block;margin-top:4px;font-size:12px;font-weight:800;color:#8A6420}#fhCoinPop button{margin-top:14px;width:100%;border:0;border-radius:18px;padding:13px;background:linear-gradient(#FFB020,#F08A24);color:#fff;font:inherit;font-size:17px;font-weight:900;box-shadow:0 5px 0 #B45A0A}'+
+ '@keyframes fhcF{from{opacity:0}}@keyframes fhcP{from{transform:scale(.4);opacity:0}}@keyframes fhcS{50%{transform:translateY(-8px) rotate(-8deg)}}#hdrCoin.fh-up{animation:fhcU .9s ease 2}@keyframes fhcU{50%{transform:scale(1.35);color:#E07A00}}';
+function show(diff,first){if(!document.getElementById('fh-coin-css')){var s=document.createElement('style');s.id='fh-coin-css';s.textContent=CS;document.head.appendChild(s)}
+  var d=document.createElement('div');d.id='fhCoinPop';var days=(document.getElementById('stkDays')||{}).textContent||'';
+  d.innerHTML='<div class="bx"><span class="cn">🪙</span><b>+'+diff+'コイン</b><p>'+(first?'ログインボーナス ゲット！':'コインが増えました！')+'</p><small>'+(first?'図書館を開くだけで、毎日1コインもらえます'+(days?'（連続'+days+'日目）':''):'')+'</small><button type="button">受け取る</button></div>';
+  document.body.appendChild(d);d.querySelector('button').onclick=function(){d.remove();var e=document.getElementById('hdrCoin');if(e){e.classList.remove('fh-up');void e.offsetWidth;e.classList.add('fh-up')}}}
+var pend=null,t0=Date.now();
+setInterval(function(){var n=num();if(n===null)return;var g=get();
+  if(!g){if(Date.now()-t0>8000)put(n);return} /* 初めての人は、今の数を覚えるだけ */
+  if(n>g.v&&!pend)pend={diff:n-g.v,first:g.d!==today()};
+  if(n<g.v)put(n);
+  if(pend&&!busy()&&Date.now()-t0>2500){show(pend.diff,pend.first);put(n);pend=null}
+  else if(!pend&&g.d!==today()&&Date.now()-t0>15000)put(n); /* 日付だけ進める */
+},1500);
+})();
+
+/* ===== 物販の画面：通知をオンにする理由と、オンにするボタン ===== */
+(function(){
+var CS='#fhPushAsk{margin:10px 0 4px;border-radius:20px;padding:14px;background:linear-gradient(#4FA3F0,#2A72C4);box-shadow:0 5px 0 #174C8C;color:#fff;font-weight:800;position:relative}#fhPushAsk h4{margin:0 0 6px;font-size:17px;font-weight:900}#fhPushAsk ul{margin:0;padding:0 0 0 2px;list-style:none;font-size:13px;line-height:1.7}#fhPushAsk li:before{content:"✓ ";color:#FFE27A;font-weight:900}#fhPushAsk .go{display:block;width:100%;margin-top:10px;border:0;border-radius:16px;padding:12px;background:#fff;color:#2A72C4;font:inherit;font-size:16px;font-weight:900;box-shadow:0 4px 0 rgba(0,0,0,.18);cursor:pointer}#fhPushAsk .x{position:absolute;top:8px;right:10px;border:0;background:none;color:#fff;font-size:18px;opacity:.8;cursor:pointer}';
+function on(){return !!document.querySelector('.kp-row .sw')}
+function hidden(){try{return Date.now()<+(localStorage.getItem('fh_pushask_x')||0)}catch(e){return false}}
+setInterval(function(){var bp=document.getElementById('bp-top'),c=document.getElementById('fhPushAsk'),kp=document.querySelector('.kp-row');
+  if(!bp||!kp||on()||hidden()){if(c)c.remove();return}
+  if(c)return;
+  if(!document.getElementById('fh-pa-css')){var s=document.createElement('style');s.id='fh-pa-css';s.textContent=CS;document.head.appendChild(s)}
+  c=document.createElement('div');c.id='fhPushAsk';
+  c.innerHTML='<button type="button" class="x" aria-label="閉じる">×</button><h4>🔔 通知をオンにしておこう</h4><ul><li>出品した商品の在庫が切れたら、すぐ知らせます（止め忘れで売れてしまうのを防ぐ）</li><li>新しい売れ筋や、値下げのタイミングも届きます</li><li>うるさくしません。大事なときだけ届きます</li></ul><button type="button" class="go">通知をオンにする</button>';
+  var sb=document.getElementById('fhSellBtn');if(sb&&sb.nextSibling)bp.insertBefore(c,sb.nextSibling);else bp.insertBefore(c,bp.firstChild);
+  c.querySelector('.go').onclick=function(){var b=document.querySelector('.kp-row button');if(b)b.click()};
+  c.querySelector('.x').onclick=function(){try{localStorage.setItem('fh_pushask_x',String(Date.now()+3*864e5))}catch(e){}c.remove()};
+},1200);
+})();
