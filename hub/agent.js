@@ -41,6 +41,8 @@
   // ---------- 文字の整え ----------
   function z2h(s) { return String(s || '').replace(/[０-９]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0xfee0); }); }
   function digits(s) { return z2h(s).replace(/[^0-9]/g, ''); }
+  // Tally の電話番号は +81 付き（818012345678）なので 0 始まりに戻す
+  function telJP(s) { var t = digits(s); return /^81\d{9,10}$/.test(t) ? '0' + t.slice(2) : t; }
   function toKata(s) { return String(s || '').replace(/[ぁ-ゖ]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) + 0x60); }); }
   function check(k, v) {
     v = String(v || '').trim();
@@ -153,7 +155,7 @@
       var f = F.filter(function (x) { return x.k === k; })[0] || {};
       var v = e.target.value;
       if (f.kana) v = toKata(v).replace(/　/g, ' ').replace(/\s+/g, ' ').trim();
-      if (f.num) v = z2h(v).replace(/[^0-9]/g, '');
+      if (f.num) v = k === '電話番号' ? telJP(v) : digits(v);
       if (k === 'メール') v = z2h(v).trim();
       if (v !== e.target.value) { e.target.value = v; st.data[k] = v; saveDraft(); }
       if (v) mark(k, true);
@@ -259,7 +261,8 @@
           var d = j.data;
           if (d['生年月日']) d['生年月日'] = normDate(d['生年月日']);
           if (d['口座種別']) d['口座種別'] = /当座/.test(d['口座種別']) ? '当座' : '普通';
-          ['電話番号', '口座番号'].forEach(function (k) { if (d[k]) d[k] = digits(d[k]); });
+          if (d['電話番号']) d['電話番号'] = telJP(d['電話番号']);
+          if (d['口座番号']) d['口座番号'] = digits(d['口座番号']);
           // 打ちかけ（この端末）があればそちらを優先、空いている欄だけ前の登録で埋める
           Object.keys(d).forEach(function (k) { if (!String(st.data[k] || '').trim()) st.data[k] = d[k]; });
           if (j.registered && !dr) st.agree = [1, 1, 1, 1, 1];
