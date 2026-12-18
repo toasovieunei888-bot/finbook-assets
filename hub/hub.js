@@ -256,7 +256,7 @@ var OURS={fhTop:1,fhStage:1,fhRow:1};
 function extra(h){var c=h.children;for(var i=0;i<c.length;i++){var e=c[i];if(OURS[e.id]||e.classList.contains('tick')||(!e.id&&!e.className))continue;if(e.offsetHeight>0)return true}return false}
 function layout(){
   var de=document.documentElement,b=document.body,on=$('#fbapp>.screen.on'),id=on?on.id:'';
-  var game=window.innerHeight>=480&&((id==='scr-home'&&!extra(on))||id==='scr-fuku');
+  var game=window.innerHeight>=640&&((id==='scr-home'&&!extra(on))||id==='scr-fuku');
   if(!game){de.classList.remove('fh-lock')}
   else{
     if(!de.classList.contains('fh-lock')){de.classList.add('fh-lock');try{window.scrollTo(0,0)}catch(e){}var nsc=$('.nh-sc');if(nsc)nsc.scrollTop=0}
