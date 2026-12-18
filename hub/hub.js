@@ -87,7 +87,8 @@ html.fh-lock #scr-fuku.on{height:var(--fhH)!important;min-height:0!important;pad
 #fhHub>*{flex:none}
 #fhHub .fhd{display:flex;align-items:center;gap:8px;margin:0;padding:0;background:none;box-shadow:none}
 #fhHub .bk{width:44px;height:44px;flex:none;border-radius:50%;border:0;background:#fff;font:inherit;font-size:24px;box-shadow:0 3px 0 rgba(0,0,0,.12);cursor:pointer;color:#4A3622}
-#fhHub h2{margin:0;padding:0;background:none;flex:1;text-align:left;font-size:22px;font-weight:900;color:#2B5F7A;white-space:nowrap}
+#fhHub h2{margin:0;padding:0;background:none;flex:1;text-align:left;font-size:23px;font-weight:900;color:#fff!important;white-space:nowrap;letter-spacing:.03em;-webkit-text-stroke:0;text-shadow:0 2px 0 #145C99,2px 0 0 #145C99,-2px 0 0 #145C99,0 -2px 0 #145C99,0 4px 6px rgba(0,0,0,.25)}
+#fhGoalPill{display:flex!important;align-items:center;gap:6px;background:#fff!important;border-radius:16px;padding:8px 12px!important;font-size:13px;font-weight:900;color:#4A3622;box-shadow:0 3px 0 rgba(0,0,0,.12);cursor:pointer;white-space:nowrap;overflow:hidden}#fhGoalPill em{font-style:normal;font-size:10.5px;color:#fff;background:#2A72C4;border-radius:8px;padding:1px 6px}#fhGoalPill b{color:#E06A2C}#fhGoalPill .gm{margin-left:auto;font-size:11.5px;color:#2A72C4;background:#E8F3FC;border-radius:10px;padding:3px 8px}
 #fhHub .p2{margin-left:auto;display:flex;gap:6px}#fhHub .bt{display:none!important}
 body.fh-hs #fhHub .p2{display:flex}body.fh-hs #fhHub .bt{display:none}
 #fhHub .p2 button{border:0;border-radius:16px;background:linear-gradient(#5BC2F5,#1C8BD8);box-shadow:0 3px 0 #0F5E99;color:#fff;font:inherit;font-weight:900;font-size:12px;padding:4px 9px 4px 5px;display:flex;align-items:center;gap:3px;cursor:pointer;white-space:nowrap}
@@ -553,7 +554,7 @@ function act(e){var b=e.target.closest('[data-a]');if(!b)return;var a=b.getAttri
   if(a==='done'){save();close();var first=TYPES[S.G.ty].tr[0];var tile=document.querySelector('#nhome [data-nh='+first+']');if(tile)setTimeout(function(){tile.click()},300);return}}
 /* 目標を、副業をえらぶ画面に出す（おすすめの印も） */
 setInterval(function(){var g=ls('fh_goal'),hub=document.getElementById('fhHub');if(!g||!hub)return;var ty=TYPES[g.ty];if(!ty)return;
-  if(!document.getElementById('fhGoalPill')){var p=document.createElement('div');p.id='fhGoalPill';p.innerHTML='🎯 <span style="margin:0;font-size:13px;color:#4A3622">'+ty.n+'</span><b>'+(g.ty==='fu'?'まずは相談':'月'+yen(g.a))+'</b><span>目標を見直す ›</span>';p.onclick=function(){S={step:2,qi:0,A:{},log:[],tags:g.tags||[]};open()};var vd=hub.querySelector('.vid');if(vd)hub.insertBefore(p,vd);}
+  if(!document.getElementById('fhGoalPill')){var p=document.createElement('div');p.id='fhGoalPill';p.innerHTML='🎯 <em>あなたの型</em><span>'+ty.n+'</span><em style="background:#E06A2C">目標</em><b>'+(g.ty==='fu'?'まずは相談':'月'+yen(g.a))+'</b><span class="gm">見直す ›</span>';p.onclick=function(){S={step:2,qi:0,A:{},log:[],tags:g.tags||[]};open()};var vd=hub.querySelector('.vid');if(vd)hub.insertBefore(p,vd);}
   ty.tr.forEach(function(k,i){var bt=document.querySelector('#fhMap [data-f='+k+']');if(bt&&!bt.querySelector('.rec')){var r=document.createElement('em');r.className='rec';r.textContent=i?'おすすめ':'あなたに一番';bt.appendChild(r)}})},1000);
 /* 始めるタイミング：ホームが出ていて、ほかの画面が開いていない時 */
 var t0=Date.now(),tm=setInterval(function(){var p=ls('fh_ob')||{};if(p.done||ls('fh_goal')){clearInterval(tm);return}if(p.later>=3||(p.until&&Date.now()<p.until)){clearInterval(tm);return}
