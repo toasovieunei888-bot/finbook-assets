@@ -37,6 +37,14 @@ window.NSB_LIST=function(mode){
   if(mode==='gadget')return one(SHEETS.gadget).then(function(x){if(x.length)return x;return one(SHEETS.all).then(function(a){return a.filter(function(z){return GCAT.indexOf(z.k)>=0})})});
   return Promise.all([one(SHEETS.all),one(SHEETS.gadget).catch(function(){return[]})]).then(function(a){var seen={},out=[];a[0].concat(a[1]).forEach(function(x){if(!seen[x.c]){seen[x.c]=1;out.push(x)}});return out});
 };
+/* 会員ごとの「出品中の商品」に入れる（在庫ゼロになったら通知するため） */
+var API='https://finbook-push.toasovie-unei888.workers.dev',MP=null;
+window.NSB_M=function(){if(MP)return MP;MP=new Promise(function(ok){var ms=null;try{ms=(window.parent&&window.parent.$memberstackDom)||window.$memberstackDom}catch(e){}if(!ms||!ms.getCurrentMember)return ok('');
+  var to=setTimeout(function(){ok('')},3000);
+  ms.getCurrentMember().then(function(r){var id=r&&r.data&&r.data.id;if(!id)return ok('');return crypto.subtle.digest('SHA-256',new TextEncoder().encode('fbpush:'+id)).then(function(b){clearTimeout(to);ok(Array.from(new Uint8Array(b)).slice(0,6).map(function(x){return x.toString(16).padStart(2,'0')}).join(''))})}).catch(function(){ok('')})});
+  return MP};
+window.NSB_POST=function(b){return NSB_M().then(function(m){if(!m)return {ok:false};b.m=m;return fetch(API+'/mine',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(b),keepalive:true}).then(function(r){return r.json()}).catch(function(){return {ok:false}})})};
+window.NSB_MINE=function(code,name,img){return NSB_POST({add:code,n:name||'',i:img||''})};
 window.NSB_IMG=function(x){return 'https://wsrv.nl/?url=img.fril.jp/img/'+x+'.jpg'};
 var C={};
 window.NSB_GET=function(it){

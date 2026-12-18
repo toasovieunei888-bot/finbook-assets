@@ -287,7 +287,9 @@ function sync(){
   if(tp){var ln=$('#nhLine',tp);tp.classList.toggle('one',!ln||getComputedStyle(ln).display==='none')}
   var st=$('#fhStamp span');if(st&&st.textContent!==days())st.textContent=days();
   var kb=$('.kc-card b'),bub=$('#fhBub');
-  if(bub){var hasK=!!$('.kc-card [data-k=cont]');var p=pers(kb?kb.textContent.trim():'');var lab=hasK&&kb&&p[0]?p[0]:'';
+  var zc=window.__fhZero||0;
+  if(bub&&zc>0){var zh='<span class="tx"><span class="tc" style="--tc:#E0402C">在庫ゼロ</span><b>'+zc+'件、出品を止めよう</b></span><span class="go" style="background:linear-gradient(#FF6B5C,#E0402C);box-shadow:0 4px 0 #A3281A">見る ▶</span>';if(bub.__h!==zh){bub.__h=zh;bub.innerHTML=zh;bub.onclick=function(){window.fbOpenZero&&window.fbOpenZero()}}var kz=$('#fhKc');if(kz&&kz.textContent!=='在庫ゼロ '+zc+'件')kz.textContent='在庫ゼロ '+zc+'件'}
+  else if(bub){var hasK=!!$('.kc-card [data-k=cont]');var p=pers(kb?kb.textContent.trim():'');var lab=hasK&&kb&&p[0]?p[0]:'';
     var html='<span class="tx">'+(lab?'<span class="tc" style="--tc:'+TC[lab]+'">'+lab+'</span>':'<span class="tc">館長より</span>')+'<b>'+(hasK&&kb?p[1]:'今日は何して稼ぐ？')+'</b></span><span class="go">'+(hasK&&kb?'続きから ▶':'えらぶ ▶')+'</span>';
     if(bub.__h!==html){bub.__h=html;bub.innerHTML=html;bub.onclick=function(){hit('.kc-card [data-k=cont]')||go('fuku')}}
     var kc=$('#fhKc'),kt=lab?lab+'の続き':'いつでも話せる';if(kc&&kc.textContent!==kt)kc.textContent=kt}
@@ -317,4 +319,48 @@ function lock(){plan();var nw=document.getElementById('bp-new');if(!nw)return;va
   var d=document.createElement('div');d.id='fhNewLock';d.innerHTML='<span>🔒 新着は見るだけです。<b>出品できるのは2,999円プランから</b>（888円プランはガジェット系のみ）</span><a href="https://finbook888moneyplan.webflow.io/upgradeplan">プランを見る</a>';
   var h=cd.querySelector('.row');if(h&&h.nextSibling)cd.insertBefore(d,h.nextSibling);else cd.appendChild(d)}
 setInterval(lock,800);
+})();
+
+/* ===== 在庫ゼロ速報：物販の画面に「出品中の商品」と「在庫ゼロ」を出す ===== */
+(function(){
+var API='https://finbook-push.toasovie-unei888.workers.dev',M=null,D=null,busy=false;
+function $(s,r){return (r||document).querySelector(s)}
+function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function mid(){if(M!==null)return Promise.resolve(M);var ms=window.$memberstackDom;if(!ms||!ms.getCurrentMember)return Promise.resolve('');
+  return ms.getCurrentMember().then(function(r){var id=r&&r.data&&r.data.id;if(!id)return '';return crypto.subtle.digest('SHA-256',new TextEncoder().encode('fbpush:'+id)).then(function(b){M=Array.from(new Uint8Array(b)).slice(0,6).map(function(x){return x.toString(16).padStart(2,'0')}).join('');return M})}).catch(function(){return ''})}
+function load(){if(busy)return Promise.resolve(D);busy=true;return mid().then(function(m){if(!m)return null;return fetch(API+'/mine?m='+m,{cache:'no-store'}).then(function(r){return r.json()})}).then(function(j){busy=false;if(j&&j.ok){D=j;window.__fhZero=j.items.filter(function(x){return x.z}).length;draw()}return D}).catch(function(){busy=false;return D})}
+function post(b){return mid().then(function(m){if(!m)return{ok:false};b.m=m;return fetch(API+'/mine',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(b)}).then(function(r){return r.json()})}).catch(function(){return{ok:false}})}
+var CS='#fhMine{margin:10px 0 4px;background:#fff;border-radius:20px;padding:12px;box-shadow:0 3px 0 #E6D9BC;font-weight:800;color:#4A3622}#fhMine h4{margin:0;font-size:16px;font-weight:900;display:flex;align-items:center;gap:8px}#fhMine h4 small{margin-left:auto;font-size:11px;color:#9A876A;font-weight:800}'+
+'#fhMine .zb{margin:10px 0 0;border-radius:16px;background:#FFF0EE;border:2px solid #F2A193;padding:10px}#fhMine .zb>p{margin:0 0 8px;color:#C8402F;font-size:14px;font-weight:900}'+
+'#fhMine .it{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px dashed #EFE4C9}#fhMine .zb .it{border-top-color:#F5C9C0}#fhMine .it:first-of-type{border-top:0}#fhMine .it img,#fhMine .it .ph{width:52px;height:52px;border-radius:10px;object-fit:cover;flex:none;background:#F2EAD6}'+
+'#fhMine .it .tx{flex:1;min-width:0;font-size:13px;line-height:1.35}#fhMine .it .tx b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#fhMine .it .tx span{color:#9A876A;font-size:11px}'+
+'#fhMine .bs{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}#fhMine .bs a,#fhMine .bs button{border:0;border-radius:12px;padding:7px 10px;font:inherit;font-size:12px;font-weight:900;text-decoration:none;cursor:pointer;white-space:nowrap}'+
+'#fhMine .stop{background:linear-gradient(#FF6B5C,#E0402C);color:#fff;box-shadow:0 3px 0 #A3281A}#fhMine .done{background:#2F8A36;color:#fff;box-shadow:0 3px 0 #1B5E22}#fhMine .lk,#fhMine .rm{background:#F2EAD6;color:#4A3622}'+
+'#fhMine .uf{display:flex;gap:6px;margin-top:6px}#fhMine .uf input,#fhMine .ad input{flex:1;min-width:0;border:2px solid #E6D9BC;border-radius:12px;padding:8px 10px;font:inherit;font-size:14px;background:#FFFDF6}#fhMine .uf button,#fhMine .ad button{border:0;border-radius:12px;background:#2A72C4;color:#fff;font:inherit;font-weight:900;font-size:13px;padding:0 12px;cursor:pointer}'+
+'#fhMine details{margin-top:10px}#fhMine summary{cursor:pointer;font-size:14px;color:#2A72C4}#fhMine .ad{display:flex;gap:6px;margin-top:10px}#fhMine .nt{margin:8px 0 0;font-size:11px;color:#9A876A;font-weight:700;line-height:1.5}';
+function img(i){return i?'https://wsrv.nl/?url=img.fril.jp/img/'+i+'.jpg&w=120':''}
+function row(x,z){var stop=x.u||'https://jp.mercari.com/mypage/listings';
+  return '<div class="it" data-c="'+esc(x.c)+'">'+(x.i?'<img alt="" loading="lazy" src="'+img(x.i)+'">':'<span class="ph"></span>')+'<div class="tx"><b>'+esc(x.n||x.c)+'</b><span>'+esc(x.c)+(z?'　在庫ゼロ':'')+'</span>'+
+   '<div class="bs">'+(z?'<a class="stop" href="'+esc(stop)+'" target="_blank" rel="noopener">メルカリで止める</a><button type="button" class="done" data-a="del">止めた</button>':'<button type="button" class="rm" data-a="del">リストから外す</button>')+(x.u?'':'<button type="button" class="lk" data-a="url">メルカリのリンクを貼る</button>')+'</div>'+
+   '<div class="uf" hidden><input type="url" placeholder="https://jp.mercari.com/item/m…" inputmode="url"><button type="button" data-a="save">保存</button></div></div></div>'}
+function draw(){var bp=document.getElementById('bp-top');if(!bp)return;var c=document.getElementById('fhMine');
+  if(!c){if(!document.getElementById('fh-mine-css')){var st=document.createElement('style');st.id='fh-mine-css';st.textContent=CS;document.head.appendChild(st)}
+    c=document.createElement('div');c.id='fhMine';var sb=document.getElementById('fhSellBtn');if(sb&&sb.nextSibling)bp.insertBefore(c,sb.nextSibling);else bp.insertBefore(c,bp.firstChild);c.addEventListener('click',act)}
+  var it=(D&&D.items)||[],z=it.filter(function(x){return x.z}),n=it.filter(function(x){return !x.z});
+  var h='<h4>📦 出品中の商品 '+it.length+'件<small>'+(D&&D.t?'在庫チェック '+new Date(D.t).toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit'}):'')+'</small></h4>';
+  if(z.length)h+='<div class="zb"><p>⚠️ 在庫ゼロ '+z.length+'件　メルカリの出品を止めてください</p>'+z.map(function(x){return row(x,true)}).join('')+'</div>';
+  if(!it.length)h+='<p class="nt">「出品する」から商品を選んで、写真・商品名・説明文のどれかを使うと、ここに入ります。在庫が切れたら通知でお知らせします。</p>';
+  if(n.length)h+='<details><summary>出品中の一覧を見る（'+n.length+'件）</summary>'+n.map(function(x){return row(x,false)}).join('')+'</details>';
+  h+='<div class="ad"><input type="text" placeholder="管理番号を足す（例 TE3）" autocapitalize="characters"><button type="button" data-a="add">足す</button></div><p class="nt">パソコン（フリマアシスト）で出した商品は、管理番号をここに足してください。10分ごとに在庫を確かめます。</p>';
+  if(c.__h!==h){var open=c.querySelector('details')&&c.querySelector('details').open;c.__h=h;c.innerHTML=h;if(open&&c.querySelector('details'))c.querySelector('details').open=true}}
+function act(e){var b=e.target.closest('[data-a]');if(!b)return;var a=b.getAttribute('data-a'),r=b.closest('.it'),code=r&&r.getAttribute('data-c');
+  if(a==='del'){b.disabled=true;post({del:code}).then(load)}
+  if(a==='url'){var f=r.querySelector('.uf');f.hidden=!f.hidden;if(!f.hidden)f.querySelector('input').focus()}
+  if(a==='save'){var v=r.querySelector('.uf input').value.trim();post({code:code,url:v}).then(function(j){if(j&&j.ok)load();else alertBox(r,'メルカリの商品ページのリンク（https://jp.mercari.com/item/…）を貼ってください')})}
+  if(a==='add'){var inp=b.parentNode.querySelector('input'),v2=inp.value.trim().toUpperCase();if(!/^[A-Z0-9_-]{1,20}$/.test(v2))return;b.disabled=true;post({add:v2}).then(function(){inp.value='';b.disabled=false;load()})}}
+function alertBox(r,t){var p=r.querySelector('.er');if(!p){p=document.createElement('p');p.className='nt er';p.style.color='#C8402F';r.querySelector('.tx').appendChild(p)}p.textContent=t}
+window.fbOpenZero=function(){var t=document.querySelector('#nhome [data-nh=buppan]');if(t)t.click();var n=0,iv=setInterval(function(){var c=document.getElementById('fhMine');if(c||++n>20){clearInterval(iv);load();if(c)c.scrollIntoView({block:'start',behavior:'smooth'})}},250)};
+var last=0;setInterval(function(){var bp=document.getElementById('bp-top'),vis=bp&&bp.offsetParent;if(vis&&!document.getElementById('fhMine'))draw();var gap=vis?6e4:3e5;if(Date.now()-last>gap&&document.visibilityState!=='hidden'){last=Date.now();load()}},1500);
+if(/[?&]zero=1/.test(location.search))setTimeout(window.fbOpenZero,2500);
+if('serviceWorker' in navigator&&navigator.serviceWorker.addEventListener)navigator.serviceWorker.addEventListener('message',function(e){if(e.data==='fb-zero')window.fbOpenZero()});
 })();
