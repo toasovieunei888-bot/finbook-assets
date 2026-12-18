@@ -12,10 +12,10 @@ function sync(){
   function links(){var m={};[].forEach.call(document.querySelectorAll('a[href*="/item/"]'),function(a){var h=(a.getAttribute('href')||'').split('?')[0],id=(h.match(/\/item\/(m[0-9A-Za-z]+)/)||[])[1];if(!id||m[id])return;var t=a.innerText||'';m[id]={id:id,t:t,n:t.split('\n')[0].trim().slice(0,40)}});return Object.keys(m).map(function(k){return m[k]})}
   (async function(){
     /* 下まで読み込む */
-    var n=-1,same=0;for(var i=0;i<60&&same<3;i++){window.scrollTo(0,document.body.scrollHeight);var mb=[].filter.call(document.querySelectorAll('button'),function(b){return /もっと見る/.test(b.textContent)&&b.offsetParent})[0];if(mb)mb.click();await wait(900);var c=links().length;if(c===n)same++;else{same=0;n=c}P.textContent='出品した商品 '+c+'件 を集めています…'}
+    var n=-1,same=0;for(var i=0;i<60&&same<3;i++){window.scrollTo(0,document.body.scrollHeight);var mb=[].filter.call(document.querySelectorAll('button'),function(b){return b.textContent.trim()==='もっと見る'&&b.offsetParent&&!b.closest('[id*=assist],[class*=assist],[id*=fa-],[class*=fa-]')})[0];if(mb)mb.click();await wait(900);var c=links().length;if(c===n)same++;else{same=0;n=c}P.textContent='出品した商品 '+c+'件 を集めています…'}
     window.scrollTo(0,0);
     var all=links(),live=all.filter(function(x){return !/公開停止中|売り切れ|取引中|SOLD/.test(x.t)});
-    var out=[],done=0,F=[0,1].map(function(){var f=document.createElement('iframe');f.style.cssText='position:fixed;left:-3000px;top:0;width:420px;height:900px;border:0';document.body.appendChild(f);return f});
+    var out=[],done=0,F=[0,1,2].map(function(){var f=document.createElement('iframe');f.style.cssText='position:fixed;left:-3000px;top:0;width:420px;height:900px;border:0';document.body.appendChild(f);return f});
     async function read(f,x){f.src='/item/'+x.id;var txt='';for(var j=0;j<24;j++){await wait(400);try{var d=f.contentDocument,de=d&&d.querySelector('[data-testid=description],pre');if(de&&de.textContent.length>5){txt=de.textContent;break}}catch(e){break}}
       var m=txt.match(/#([A-Za-z]{1,4}[0-9]{1,6}[A-Za-z0-9]*)/);if(m)out.push([m[1].toUpperCase(),x.id,x.n]);done++;P.textContent='商品の中身を確認中… '+done+' / '+live.length}
     var q=live.slice();await Promise.all(F.map(async function(f){while(q.length){await read(f,q.shift())}}));
