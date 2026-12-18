@@ -128,9 +128,9 @@ html.fh-lock #fhMap{flex:1 1 0;height:auto;min-height:0}
 #scr-home>.tick{background:rgba(40,25,10,.58)!important;border:0!important;box-shadow:none!important;border-radius:18px!important;color:#fff!important}
 #scr-home>.tick .win,#scr-home>.tick .tr{color:#fff!important}#scr-home>.tick .tr b{color:#FFD45C!important}
 #scr-home>.tick .lb{background:#F2733A!important;color:#fff!important}
-#fhBub{display:flex!important;align-items:center;gap:8px;padding:8px 8px 8px 12px!important;border-radius:22px!important;max-width:calc(100% - 164px)!important;box-shadow:0 5px 0 rgba(0,0,0,.12),0 8px 14px rgba(0,0,0,.2)!important;text-align:left!important}
+#fhBub{display:flex!important;flex-direction:column;align-items:center;gap:6px;padding:8px 12px 10px!important;border-radius:22px!important;max-width:calc(100% - 160px)!important;box-shadow:0 5px 0 rgba(0,0,0,.12),0 8px 14px rgba(0,0,0,.2)!important;text-align:left!important}
 #fhBub:after{border-width:11px!important;bottom:-11px!important;margin-left:-11px!important}
-#fhBub .tx{display:block;min-width:0}
+#fhBub .tx{display:block;min-width:0;text-align:center}
 #fhBub .tc{display:inline-block;color:#fff;font-size:12px;border-radius:10px;padding:1px 9px;margin-bottom:2px;background:var(--tc,#E06A2C)}
 #fhBub .tx b{display:block;font-size:15px;font-weight:900;line-height:1.3}
 #fhBub .go{flex:none;background:linear-gradient(#45B84E,#2F8A36);color:#fff;border-radius:16px;padding:9px 10px;font-size:13px;font-weight:900;box-shadow:0 4px 0 #1B5E22;white-space:nowrap}
