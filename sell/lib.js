@@ -15,7 +15,8 @@ var C={};
 window.NSB_GET=function(it){
   if(C[it.c])return C[it.c];
   try{var s=sessionStorage.getItem('nsb:'+it.c);if(s)return C[it.c]=Promise.resolve(JSON.parse(s))}catch(e){}
-  return C[it.c]=fetch('https://r.jina.ai/'+it.u,{headers:{'X-Return-Format':'html'}}).then(function(r){if(!r.ok)throw new Error('get');return r.text()}).then(function(h){
+  function page(n){return fetch('https://r.jina.ai/'+it.u,{headers:{'X-Return-Format':'html'}}).then(function(r){return r.text().then(function(h){if(!r.ok||h.indexOf('img.fril.jp/img/')<0)throw new Error('get');return h})}).catch(function(e){if(n>=3)throw e;return new Promise(function(ok){setTimeout(ok,2500*(n+1))}).then(function(){return page(n+1)})})}
+  return C[it.c]=page(0).then(function(h){
     var d=new DOMParser().parseFromString(h,'text/html');
     var im=[];h.replace(/img\.fril\.jp\/img\/(\d+\/l\/\d+)/g,function(m,x){if(im.indexOf(x)<0)im.push(x)});
     var de=d.querySelector('.item__description__line-limited')||d.querySelector('.item__description')||[].filter.call(d.querySelectorAll('div,p'),function(e){return /#N|\(ゆうパ/.test(e.textContent)&&e.textContent.length>40}).sort(function(a,b){return a.textContent.length-b.textContent.length})[0];
