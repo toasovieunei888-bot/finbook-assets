@@ -542,7 +542,7 @@ var CS='#fhBiz{position:fixed;inset:0;z-index:2147481000;background:rgba(8,25,50
 '#fhBiz .cd{position:relative;width:min(460px,100%);max-height:92%;overflow:auto;background:#FFFDF6;border-radius:28px 28px 0 0;padding:0 16px calc(18px + env(safe-area-inset-bottom,0px));animation:fhbU .3s ease;-webkit-overflow-scrolling:touch}'+
 '#fhBiz .fbz-hd{display:block!important;margin:0 -16px;padding:18px 16px 14px;background:linear-gradient(#FF8DBE,#E0559A);color:#fff;text-align:center;position:relative}#fhBiz .fbz-hd img{width:70px;display:block;margin:0 auto 2px;filter:drop-shadow(0 4px 4px rgba(0,0,0,.25))}#fhBiz .fbz-hd b{display:block!important;font-size:24px;font-weight:900;text-shadow:0 2px 0 #A3306B}#fhBiz .fbz-hd span{display:block!important;font-size:13px;margin-top:2px}'+
 '#fhBiz .x{position:absolute;right:12px;top:12px;width:34px;height:34px;border-radius:50%;border:0;background:rgba(255,255,255,.9);color:#A3306B;font-size:20px;font-weight:900;cursor:pointer}'+
-'#fhBiz .vd{margin:14px 0 0;border-radius:18px;overflow:hidden;aspect-ratio:16/9;background:#000}#fhBiz .vd iframe{width:100%;height:100%;border:0;display:block}'+
+'#fhBiz .ld{margin-top:14px;background:#FFF0F6;border:2px solid #FFC9DF;border-radius:18px;padding:12px 14px}#fhBiz .ld b{display:block;font-size:17px;font-weight:900;color:#C23D7E;line-height:1.4}#fhBiz .ld p{margin:6px 0 0;font-size:14px;line-height:1.7}'+'#fhBiz .vd{margin:14px 0 0;border-radius:18px;overflow:hidden;aspect-ratio:16/9;background:#000}#fhBiz .vd iframe{width:100%;height:100%;border:0;display:block}'+
 '#fhBiz h4{margin:16px 0 6px;font-size:15px;font-weight:900;color:#C23D7E}#fhBiz ul{margin:0;padding:0}#fhBiz li{list-style:none;display:flex;gap:10px;align-items:flex-start;padding:7px 0;font-size:14px;line-height:1.5;border-top:1px dashed #EFE4C9}#fhBiz li:first-child{border-top:0}'+
 '#fhBiz li i{font-style:normal;flex:none;width:26px;height:26px;border-radius:50%;background:#FFD9EA;color:#C23D7E;display:grid;place-items:center;font-size:13px;font-weight:900}#fhBiz li small{display:block;color:#7A6648;font-weight:700;font-size:12px}'+
 '#fhBiz .bx{background:#fff;border:2px solid #F2E4C4;border-radius:18px;padding:6px 12px}'+
@@ -551,10 +551,35 @@ function css(){if(document.getElementById('fh-biz-css'))return;var st=document.c
 css();
 window.fbOpenBiz=function(){css();if(document.getElementById('fhBiz'))return;var el=document.createElement('div');el.id='fhBiz';
  el.innerHTML='<div class="cd"><div class="fbz-hd"><button class="x" type="button" aria-label="閉じる">×</button><img src="'+OWL+'" alt=""><b>🚀 初めてのビジネス</b><span>（ゼロから一緒に事業を考える）</span><em style="display:inline-block;margin-top:6px;background:#fff;color:#C23D7E;border-radius:12px;padding:3px 12px;font-size:13px;font-style:normal;font-weight:900">Zoom無料相談・1時間</em></div>'+
- (VIDEO?'<div class="vd"><iframe src="'+VIDEO+'" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe></div>':'')+
+ (window.fbIntroVid?window.fbIntroVid('biz'):'')+
+ '<div class="ld"><b>あなただけのビジネスを、いっしょに作ります</b><p>趣味や好きなこと、得意なことまで聞いたうえで、あなたに合ったビジネスを館長がいっしょに考えます。</p></div>'+
  '<h4>こんな人におすすめ</h4><div class="bx"><ul><li><i>✓</i><span>副業の次は、<b>自分の事業</b>を持ちたい</span></li><li><i>✓</i><span>やりたいことはあるけど、<b>形にできない</b></span></li><li><i>✓</i><span>何から始めればいいか、<b>まだ決まっていない</b></span></li></ul></div>'+
  '<h4>Zoomでいっしょにやること</h4><div class="bx"><ul><li><i>1</i><span>好きなこと・得意なことを聞く<small>使える時間とお金も、いっしょに整理します</small></span></li><li><i>2</i><span>利益が出る形を考える<small>何を・誰に・いくらで売るかを決めます</small></span></li><li><i>3</i><span>最初の一歩を決める<small>次の日から動けるところまで落とし込みます</small></span></li></ul></div>'+
- '<h4>申しこみの流れ</h4><div class="bx"><ul><li><i>1</i><span>下のボタンから公式LINEを開く</span></li><li><i>2</i><span>「<b>事業相談</b>」と送る</span></li><li><i>3</i><span>日にちを決めて、Zoomで話す<small>無料・1時間です</small></span></li></ul></div>'+
- '<a class="go" href="'+LINE+'" target="_blank" rel="noopener">公式LINEで無料相談を申しこむ</a><p class="nt">返信は平日10時〜19時です</p></div>';
- el.addEventListener('click',function(e){if(e.target===el||e.target.closest('.x')){el.remove()}});document.body.appendChild(el)};
+ '<h4>申しこみの流れ</h4><div class="bx"><ul><li><i>1</i><span>下のボタンから公式LINEを開く</span></li><li><i>2</i><span>出てきた文を、そのまま送る<small>名前と登録メールが入っています</small></span></li><li><i>3</i><span>日にちを決めて、Zoomで話す<small>無料・1時間です</small></span></li></ul></div>'+
+ '<a class="go" id="fhBizGo" href="'+LINE+'" target="_blank" rel="noopener">公式LINEで無料相談を申しこむ</a><p class="nt">返信は平日10時〜19時です</p></div>';
+ el.addEventListener('click',function(e){if(e.target===el||e.target.closest('.x')){el.remove()}});document.body.appendChild(el)
+ var ms=window.$memberstackDom;function setL(n,m){var t='初めてのビジネスの無料Zoom相談をお願いします\n\nお名前：'+(n||'')+'\n登録メール：'+(m||'');var g=document.getElementById('fhBizGo');if(g)g.href='https://line.me/R/oaMessage/%40473rjhho/?'+encodeURIComponent(t)}
+ setL('','');if(ms&&ms.getCurrentMember){ms.getCurrentMember().then(function(r){var d=r&&r.data;if(!d)return;var f=d.customFields||{};setL(f['first-name']||f.name||'',(d.auth&&d.auth.email)||'')}).catch(function(){})}
+};
+})();
+
+
+/* ===== 各副業の上に「館長からひとこと」の説明＋1分動画（見るかは自由） ===== */
+(function(){
+var VID={biz:'',repair:'',trade:''}; /* 1分動画ができたら Vimeo の埋め込みURLを入れる */
+var CS='.fhIn{margin:10px 0 12px;background:#FFFDF6;border:3px solid #fff;border-radius:20px;padding:12px 14px;box-shadow:0 4px 0 rgba(0,0,0,.12);font-family:"M PLUS Rounded 1c",sans-serif;font-weight:800;color:#4A3622;text-align:left;display:flex;gap:10px;align-items:flex-start}.fhIn img{width:52px;flex:none}.fhIn b{display:block;font-size:16px;font-weight:900;line-height:1.4;color:var(--c,#2A72C4)}.fhIn p{margin:5px 0 0;font-size:13.5px;line-height:1.7;font-weight:700}'+
+'.fhVb{display:flex;align-items:center;gap:8px;width:100%;margin-top:10px;border:0;border-radius:14px;padding:10px 12px;background:#2A2A3A;color:#fff;font:inherit;font-size:14px;font-weight:900;cursor:pointer;text-align:left}.fhVb i{font-style:normal;width:26px;height:26px;border-radius:50%;background:#FFD45C;color:#4A3622;display:grid;place-items:center;font-size:12px;flex:none}.fhVb small{margin-left:auto;font-size:11px;color:#C9C9D6;font-weight:700}'+
+'#fhVp{position:fixed;inset:0;z-index:2147483000;background:rgba(0,0,0,.85);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px}#fhVp .v{width:min(560px,100%);aspect-ratio:16/9;background:#000;border-radius:14px;overflow:hidden}#fhVp iframe{width:100%;height:100%;border:0}#fhVp button{margin-top:14px;border:0;border-radius:20px;padding:10px 26px;font:inherit;font-size:15px;font-weight:900;background:#fff;color:#333}';
+function css(){if(!document.getElementById('fh-in-css')){var s=document.createElement('style');s.id='fh-in-css';s.textContent=CS;document.head.appendChild(s)}}
+var OWL='https://cdn.prod.website-files.com/69bcd664c814f802dfc1f9bc/6b24aaa28bf72b2e55b67e33_fbh-owl.webp';
+window.fbIntroVid=function(k){return VID[k]?'<button type="button" class="fhVb" data-fhv="'+k+'"><i>▶</i>1分の動画で見る<small>見なくてもOK</small></button>':''};
+document.addEventListener('click',function(e){var b=e.target.closest('[data-fhv]');if(!b)return;e.preventDefault();e.stopPropagation();var u=VID[b.getAttribute('data-fhv')];if(!u)return;css();var o=document.createElement('div');o.id='fhVp';o.innerHTML='<div class="v"><iframe src="'+u+(u.indexOf('?')>0?'&':'?')+'autoplay=1" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe></div><button type="button">とじる</button>';o.querySelector('button').onclick=function(){o.remove()};document.body.appendChild(o)},true);
+var TX={
+ repair:{c:'#7A49BF',t:'館長の仕入れ先で、リペアを手伝えます',p:'ブランドバッグを安く仕入れて、きれいに直して、高く売る副業です。館長はブランドバッグを仕入れている場所を持っているので、そこでリペア（なおし）のお手伝いができます。'},
+ trade:{c:'#C8402F',t:'トレード歴約10年の館長が解説します',p:'館長は高校生のころから金融の教育を受けてきて、トレードは約10年。チャートの見方、相場の仕組み、自動で売買するシステムのことまで、トレードと暗号通貨の知識をもとに解説します。投資でだまされた経験もあるので、だまされないための見分け方も伝えます。'}};
+function card(k){css();var x=TX[k],d=document.createElement('div');d.className='fhIn';d.id='fhIn-'+k;d.style.setProperty('--c',x.c);d.innerHTML='<img src="'+OWL+'" alt=""><div><b>'+x.t+'</b><p>'+x.p+'</p>'+window.fbIntroVid(k)+'</div>';return d}
+setInterval(function(){
+ var r=document.getElementById('scr-repair');if(r&&!document.getElementById('fhIn-repair')){var h=r.querySelector('.rp-head');if(h)h.insertAdjacentElement('afterend',card('repair'))}
+ var kc=document.getElementById('kc');if(kc&&kc.classList.contains('on')&&!document.getElementById('fhIn-trade')&&/Zoom/.test(kc.textContent)&&/相談しませんか/.test(kc.textContent)){var bx=kc.querySelector('.bx')||kc.firstElementChild;var t=card('trade');t.style.margin='10px 0';var im=t.querySelector('img');if(im)im.remove();var pf=bx.querySelector('p.f')||bx.querySelector('a');if(pf)bx.insertBefore(t,pf);else bx.appendChild(t)}
+},700);
 })();
