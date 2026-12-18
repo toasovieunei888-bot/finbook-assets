@@ -1,7 +1,7 @@
 /* おかねの図書館：メルカリの出品画面に、写真・商品名・説明・価格を入れる。出品ボタンは押さない */
 (function(){
 var HC=(location.hash.match(/fbsell=([A-Za-z0-9]+)/)||[])[1]||'';
-if(location.hostname!=='jp.mercari.com'||location.pathname.indexOf('/sell/create')!==0){location.href='https://jp.mercari.com/sell/create'+(HC?'#fbsell='+HC:'');return}
+if(location.hostname!=='jp.mercari.com'||location.pathname.indexOf('/sell/create')!==0){location.href='https://jp.mercari.com/sell/create/'+(HC?'#fbsell='+HC:'');return}
 var old=document.getElementById('fb-sell');if(old)old.remove();
 var B=document.createElement('div');B.id='fb-sell';
 B.innerHTML='<style>#fb-sell{position:fixed;left:10px;right:10px;top:10px;z-index:2147483647;max-width:420px;margin:auto;background:#FFFDF4;border:3px solid #2F8A36;border-radius:20px;padding:14px;font-family:sans-serif;color:#4A3622;box-shadow:0 8px 30px rgba(0,0,0,.35);box-sizing:border-box}#fb-sell b{font-size:17px}#fb-sell div{display:flex;gap:8px;margin-top:10px}#fb-sell input{flex:1;min-width:0;height:48px;box-sizing:border-box;border:2px solid #D9CDAF;border-radius:12px;padding:0 12px;font-size:18px;background:#fff;color:#222}#fb-sell button{height:48px;border:0;border-radius:24px;padding:0 18px;font-size:16px;font-weight:700;background:#2F8A36;color:#fff}#fb-sell .x{position:absolute;right:4px;top:4px;width:44px;height:44px;padding:0;background:none;color:#4A3622;font-size:22px}#fb-sell p{margin:8px 0 0;font-size:14px;line-height:1.5}</style><button class="x" aria-label="閉じる">×</button><b>図書館から入れる</b><div><input placeholder="管理番号（例 TE161）" autocapitalize="characters" autocomplete="off"><button class="g">入れる</button></div><p></p>';
