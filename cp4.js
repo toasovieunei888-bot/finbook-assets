@@ -904,7 +904,13 @@ function boot(){
   if(first && first!=="shop" && !cnt[first]) first = "";
   if(!first) first = "shop";
   setTab(first);
-  getLoc();
+  /* 位置情報：開くたびに許可を聞かない。すでに許可済みの人だけ黙って近い順にする。
+     まだの人は「近い順」を押したときに聞く */
+  try{
+    if(navigator.permissions && navigator.permissions.query){
+      navigator.permissions.query({name:"geolocation"}).then(function(st){ if(st.state==="granted") getLoc(); }).catch(function(){});
+    }
+  }catch(e){}
 }
 
 if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
