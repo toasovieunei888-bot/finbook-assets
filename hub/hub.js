@@ -423,7 +423,7 @@ function on(){return !!document.querySelector('.kp-row .sw')}
 function hidden(){try{return Date.now()<+(localStorage.getItem('fh_pushask_x')||0)}catch(e){return false}}
 setInterval(function(){var bp=document.getElementById('bp-top'),c=document.getElementById('fhPushAsk'),kp=document.querySelector('.kp-row');
   if(!bp||!kp||on()||hidden()){if(c)c.remove();return}
-  if(c)return;
+  if(c){var sb0=document.getElementById('fhSellBtn');if(sb0&&c.previousElementSibling!==sb0)bp.insertBefore(c,sb0.nextSibling);return}
   if(!document.getElementById('fh-pa-css')){var s=document.createElement('style');s.id='fh-pa-css';s.textContent=CS;document.head.appendChild(s)}
   c=document.createElement('div');c.id='fhPushAsk';
   c.innerHTML='<button type="button" class="x" aria-label="閉じる">×</button><h4>🔔 通知をオンにしておこう</h4><ul><li>出品した商品の在庫が切れたら、すぐ知らせます（止め忘れで売れてしまうのを防ぐ）</li><li>新しい売れ筋や、値下げのタイミングも届きます</li><li>うるさくしません。大事なときだけ届きます</li></ul><button type="button" class="go">通知をオンにする</button>';
