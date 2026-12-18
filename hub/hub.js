@@ -216,12 +216,13 @@ function build(){
   sc.innerHTML='<div id="fhHub"><div class="fhd"><button type="button" class="bk" data-f="home" aria-label="ホームに戻る">‹</button><h2>副業をえらぶ</h2><span class="p2"><button type="button" data-f="quiz"><img alt="" src="'+qi+'">診断</button><button type="button" data-f="kancho"><img alt="" src="'+OWL+'">館長</button></span></div>'+
    '<button type="button" class="vid" data-f="movie"><span><img alt="" src="'+th+'"><i>▶</i></span><span><small>🎬 まずはこの動画（約2分）</small><b>どの副業が<br>自分に合う？</b><em>見たら、下から1つ選ぶだけ</em></span></button>'+
    '<div id="fhBox"></div><div id="fhMap"><div class="mb"><div class="rg"></div><div class="rg2"></div>'+NODES.map(function(n){var x=I[n[0]];return '<button type="button" data-f="'+n[0]+'" class="'+n[8]+'" style="'+POS[n[0]]+';--c:'+n[3]+';--d:'+n[4]+';--b:url('+x.tile+');--t:'+(n[7]||n[3])+'">'+(n[6]?'<em class="tg">'+n[6]+'</em>':'')+'<span class="pic"><img alt="" src="'+x.ch+'"></span><span class="nm'+(n[1].length>6?' lg':'')+'">'+n[1]+'</span><span class="ds">'+n[9]+'</span><span class="yy">'+n[2]+'</span></button>'}).join('')+'</div></div>'+
-   '<div class="bt"><button type="button" data-f="quiz"><img alt="" src="'+qi+'">診断で<br>選ぶ</button><button type="button" data-f="kancho"><img alt="" src="'+OWL+'">館長に<br>聞く</button></div>'+
+   '<div class="bt"><button type="button" data-f="quiz"><img alt="" src="'+qi+'">診断で<br>選ぶ</button><button type="button" class="biz" data-f="biz"><b>🚀 初めてのビジネス</b><small>（ゼロから一緒に<br>事業を考える）</small></button><button type="button" data-f="kancho"><img alt="" src="'+OWL+'">館長に<br>聞く</button></div>'+
    '<div class="nt">金額は目安です。収入を保証するものではありません</div></div>';
   app.appendChild(sc);
   sc.addEventListener('click',function(e){var b=e.target.closest('[data-f]');if(!b)return;var f=b.getAttribute('data-f');
     if(f==='home')return go('home');
     if(f==='movie'){playIntro(sc);return}
+    if(f==='biz'){if(window.fbOpenBiz)window.fbOpenBiz();return}
     if(f==='quiz'){go('home');setTimeout(function(){hit('#kmap [data-a=redo]')||hit('#kmap [data-a=quiz]')||hit('#kmap [data-a=start]')},60);return}
     if(f==='kancho'){go('home');setTimeout(function(){hit('.kc-card [data-k=again]')||hit('.kc-card [data-k=cont]')},60);return}
     hit('#nhome [data-nh='+f+']')||hit('#kmap [data-a=open][data-id='+f+']');
@@ -399,7 +400,7 @@ function num(){var e=document.getElementById('hdrCoin');if(!e)return null;var n=
 function today(){var d=new Date(Date.now()+9*36e5);return d.toISOString().slice(0,10)}
 function get(){try{return JSON.parse(localStorage.getItem('fh_coin')||'null')}catch(e){return null}}
 function put(v){try{localStorage.setItem('fh_coin',JSON.stringify({v:v,d:today()}))}catch(e){}}
-function busy(){return !!document.querySelector('.sheet.on,#smSheet.on,.km-ov.on,#kc.on,#kp.on,#fhSell.on,#fhCoinPop,#fhOb,#fhObResume')}
+function busy(){return !!document.querySelector('.sheet.on,#smSheet.on,.km-ov.on,#kc.on,#kp.on,#fhSell.on,#fhCoinPop,#fhOb,#fhObResume,#fhBiz')}
 var CS='#fhCoinPop{position:fixed;inset:0;z-index:2147482000;display:grid;place-items:center;background:rgba(10,30,60,.45);animation:fhcF .25s ease}#fhCoinPop .bx{width:min(320px,86vw);background:linear-gradient(#FFF8E1,#FFE7A6);border:4px solid #fff;border-radius:28px;box-shadow:0 10px 0 #D19A1C,0 20px 40px rgba(0,0,0,.35);text-align:center;padding:22px 18px 18px;font-family:"M PLUS Rounded 1c",sans-serif;color:#5A3A0A;animation:fhcP .45s cubic-bezier(.2,1.6,.4,1)}#fhCoinPop .cn{font-size:64px;line-height:1;display:inline-block;animation:fhcS 1.2s ease-in-out infinite}#fhCoinPop b{display:block;font-size:40px;font-weight:900;color:#E07A00;text-shadow:0 3px 0 #fff;margin-top:6px}#fhCoinPop p{margin:6px 0 0;font-size:15px;font-weight:900}#fhCoinPop small{display:block;margin-top:4px;font-size:12px;font-weight:800;color:#8A6420}#fhCoinPop button{margin-top:14px;width:100%;border:0;border-radius:18px;padding:13px;background:linear-gradient(#FFB020,#F08A24);color:#fff;font:inherit;font-size:17px;font-weight:900;box-shadow:0 5px 0 #B45A0A}'+
  '@keyframes fhcF{from{opacity:0}}@keyframes fhcP{from{transform:scale(.4);opacity:0}}@keyframes fhcS{50%{transform:translateY(-8px) rotate(-8deg)}}#hdrCoin.fh-up{animation:fhcU .9s ease 2}@keyframes fhcU{50%{transform:scale(1.35);color:#E07A00}}';
 function show(diff,first){if(!document.getElementById('fh-coin-css')){var s=document.createElement('style');s.id='fh-coin-css';s.textContent=CS;document.head.appendChild(s)}
@@ -530,4 +531,35 @@ var t0=Date.now(),tm=setInterval(function(){var p=ls('fh_ob')||{};if(p.done||ls(
   if(Date.now()-t0<2500||!document.body.classList.contains('fh-ready'))return;var on=document.querySelector('#fbapp>.screen.on');if(!on||on.id!=='scr-home')return;
   if(document.querySelector('.sheet.on,#smSheet.on,#kp.on,#fhCoinPop,#fhSell.on'))return;clearInterval(tm);S.step=ls('fh_ob_vid')?1:0;open()},1500);
 window.fbGoalStart=function(){S={step:1,qi:0,A:{},log:[],tags:[]};open()};
+})();
+
+/* ===== 初めてのビジネス（ゼロから一緒に事業を考える）：押すと説明と動画 → 公式LINEでZoom相談 ===== */
+(function(){
+var OWL='https://cdn.prod.website-files.com/69bcd664c814f802dfc1f9bc/6b24aaa28bf72b2e55b67e33_fbh-owl.webp';
+var LINE='https://lin.ee/N3bt3gB';
+var VIDEO=''; /* 説明動画ができたら Vimeo の埋め込みURL（https://player.vimeo.com/video/…）を入れる */
+var CS='#fhHub .bt{gap:8px!important;padding:0 8px;align-items:center}'+
+'#fhHub .bt .biz{flex:1 1 auto;width:auto!important;max-width:200px;height:auto!important;min-height:64px;border-radius:20px!important;border:3px solid #fff!important;background:linear-gradient(#FFB020,#F08A24)!important;box-shadow:0 5px 0 #B45A0A,0 8px 12px rgba(0,0,0,.25)!important;padding:7px 6px!important;color:#fff;line-height:1.25!important}'+
+'#fhHub .bt .biz b{font-size:15px;font-weight:900;text-shadow:0 1px 0 #B45A0A;white-space:nowrap}#fhHub .bt .biz small{display:block;font-size:11px;font-weight:900;margin-top:2px;color:#FFF7E0}'+
+'#fhHub .bt .biz:active{transform:translateY(4px);box-shadow:0 1px 0 #B45A0A!important}'+
+'body.fh-hs #fhHub .bt{display:flex!important;margin:0 0 2px}body.fh-hs #fhHub .bt button:not(.biz){display:none}body.fh-hs #fhHub .bt .biz{min-height:0;max-width:none;display:flex;flex-direction:row;gap:6px;justify-content:center;align-items:center;padding:6px 8px!important}body.fh-hs #fhHub .bt .biz small br{display:none}body.fh-hs #fhHub .bt .biz small{margin:0}'+
+'#fhBiz{position:fixed;inset:0;z-index:2147481000;background:rgba(8,25,50,.6);display:flex;align-items:flex-end;justify-content:center;font-family:"M PLUS Rounded 1c",sans-serif;font-weight:800;color:#4A3622;animation:fhbF .2s ease}@keyframes fhbF{from{opacity:0}}@keyframes fhbU{from{transform:translateY(40px)}}'+
+'#fhBiz .cd{position:relative;width:min(460px,100%);max-height:92%;overflow:auto;background:#FFFDF6;border-radius:28px 28px 0 0;padding:0 16px calc(18px + env(safe-area-inset-bottom,0px));animation:fhbU .3s ease;-webkit-overflow-scrolling:touch}'+
+'#fhBiz .hd{margin:0 -16px;padding:18px 16px 14px;background:linear-gradient(#FFB020,#F08A24);color:#fff;text-align:center;position:relative}#fhBiz .hd img{width:70px;display:block;margin:0 auto 2px;filter:drop-shadow(0 4px 4px rgba(0,0,0,.25))}#fhBiz .hd b{display:block;font-size:24px;font-weight:900;text-shadow:0 2px 0 #B45A0A}#fhBiz .hd span{display:block;font-size:13px;margin-top:2px}'+
+'#fhBiz .x{position:absolute;right:12px;top:12px;width:34px;height:34px;border-radius:50%;border:0;background:rgba(255,255,255,.9);color:#B45A0A;font-size:20px;font-weight:900;cursor:pointer}'+
+'#fhBiz .vd{margin:14px 0 0;border-radius:18px;overflow:hidden;aspect-ratio:16/9;background:#000}#fhBiz .vd iframe{width:100%;height:100%;border:0;display:block}'+
+'#fhBiz h4{margin:16px 0 6px;font-size:15px;font-weight:900;color:#B45A0A}#fhBiz ul{margin:0;padding:0}#fhBiz li{list-style:none;display:flex;gap:10px;align-items:flex-start;padding:7px 0;font-size:14px;line-height:1.5;border-top:1px dashed #EFE4C9}#fhBiz li:first-child{border-top:0}'+
+'#fhBiz li i{font-style:normal;flex:none;width:26px;height:26px;border-radius:50%;background:#FFE2B0;color:#B45A0A;display:grid;place-items:center;font-size:13px;font-weight:900}#fhBiz li small{display:block;color:#7A6648;font-weight:700;font-size:12px}'+
+'#fhBiz .bx{background:#fff;border:2px solid #F2E4C4;border-radius:18px;padding:6px 12px}'+
+'#fhBiz .go{display:block;margin-top:16px;text-align:center;text-decoration:none;border-radius:18px;padding:15px;font-size:17px;font-weight:900;color:#fff;background:linear-gradient(#45C35A,#06A73A);box-shadow:0 5px 0 #04762A}#fhBiz .go:active{transform:translateY(4px);box-shadow:none}#fhBiz .nt{margin:8px 0 0;text-align:center;font-size:12px;color:#7A6648}';
+function css(){if(document.getElementById('fh-biz-css'))return;var st=document.createElement('style');st.id='fh-biz-css';st.textContent=CS;document.head.appendChild(st)}
+css();
+window.fbOpenBiz=function(){css();if(document.getElementById('fhBiz'))return;var el=document.createElement('div');el.id='fhBiz';
+ el.innerHTML='<div class="cd"><div class="hd"><button class="x" type="button" aria-label="閉じる">×</button><img src="'+OWL+'" alt=""><b>🚀 初めてのビジネス</b><span>（ゼロから一緒に事業を考える）</span></div>'+
+ (VIDEO?'<div class="vd"><iframe src="'+VIDEO+'" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe></div>':'')+
+ '<h4>こんな人におすすめ</h4><div class="bx"><ul><li><i>✓</i><span>副業の次は、<b>自分の事業</b>を持ちたい</span></li><li><i>✓</i><span>やりたいことはあるけど、<b>形にできない</b></span></li><li><i>✓</i><span>何から始めればいいか、<b>まだ決まっていない</b></span></li></ul></div>'+
+ '<h4>Zoomでいっしょにやること</h4><div class="bx"><ul><li><i>1</i><span>好きなこと・得意なことを聞く<small>使える時間とお金も、いっしょに整理します</small></span></li><li><i>2</i><span>利益が出る形を考える<small>何を・誰に・いくらで売るかを決めます</small></span></li><li><i>3</i><span>最初の一歩を決める<small>次の日から動けるところまで落とし込みます</small></span></li></ul></div>'+
+ '<h4>申しこみの流れ</h4><div class="bx"><ul><li><i>1</i><span>下のボタンから公式LINEを開く</span></li><li><i>2</i><span>「<b>事業相談</b>」と送る</span></li><li><i>3</i><span>日にちを決めて、Zoomで話す</span></li></ul></div>'+
+ '<a class="go" href="'+LINE+'" target="_blank" rel="noopener">公式LINEでZoom相談を申しこむ</a><p class="nt">返信は平日10時〜19時です</p></div>';
+ el.addEventListener('click',function(e){if(e.target===el||e.target.closest('.x')){el.remove()}});document.body.appendChild(el)};
 })();
