@@ -99,9 +99,9 @@ body.fh-hs #fhHub .p2{display:flex}body.fh-hs #fhHub .bt{display:none}
 #fhHub .vid span+span{padding:6px 10px;display:block;line-height:1.3}#fhHub .vid small{display:block;font-size:12px;color:#E06A2C}#fhHub .vid b{font-size:17px;font-weight:900}#fhHub .vid em{display:block;font-style:normal;font-size:11px;color:#7A6648}
 #fhMap{position:relative;height:400px;margin:0}
 html.fh-lock #fhMap{flex:1 1 0;height:auto;min-height:0}
-#fhMap .mb{position:absolute;left:50%;top:50%;width:430px;height:430px;margin:-215px 0 0 -215px;transform:scale(var(--s,1))}
-#fhMap .rg{position:absolute;left:15px;top:292px;width:400px;height:150px;border-radius:50%;background:radial-gradient(ellipse,rgba(255,255,255,.95),rgba(170,235,255,.6) 55%,rgba(255,255,255,0) 72%)}
-#fhMap .rg2{position:absolute;left:65px;top:316px;width:300px;height:104px;border-radius:50%;border:4px solid rgba(255,255,255,.9);box-sizing:border-box}
+#fhMap .mb{position:absolute;left:50%;top:50%;width:430px;height:450px;margin:-225px 0 0 -215px;transform:scale(var(--s,1))}
+#fhMap .rg{position:absolute;left:15px;top:312px;width:400px;height:150px;border-radius:50%;background:radial-gradient(ellipse,rgba(255,255,255,.95),rgba(170,235,255,.6) 55%,rgba(255,255,255,0) 72%)}
+#fhMap .rg2{position:absolute;left:65px;top:336px;width:300px;height:104px;border-radius:50%;border:4px solid rgba(255,255,255,.9);box-sizing:border-box}
 #fhMap button{position:absolute;width:150px;border:0;background:none;padding:0;font:inherit;color:inherit;display:flex;flex-direction:column;align-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
 #fhMap .pic{width:118px;height:96px;box-sizing:border-box;border-radius:24px;border:4px solid #fff;background:var(--b) center/cover;position:relative;box-shadow:0 6px 0 var(--d),0 10px 14px rgba(0,0,0,.25);display:block}
 #fhMap .pic img{position:absolute;right:-16px;bottom:-6px;height:98px;filter:drop-shadow(0 4px 3px rgba(0,0,0,.3))}
@@ -162,7 +162,7 @@ html.fh-hh{background:#2E96E2!important}html.fh-ff{background:#3C9BDA!important}
 @media (max-width:374px){#nhNav #fhSide button{font-size:14px}#nhNav #fhBig{width:132px;height:132px;margin-left:-66px}#nhNav #fhBig b{font-size:27px}}
 `;
 var NODES=[['poi','かんたんポイ活','毎月1.5〜2万円','#2F8A36','#1B5E22','penguin','★ まずはここから','#E0402C','m','申しこむだけで、もらえる'],['kotei','固定費削減','毎月3千〜2万円浮く','#E99A1E','#A87400','alpaca','','','','スマホ代などが安くなる'],['buppan','かんたん物販','月5千〜10万円','#2A72C4','#174C8C','tanuki','スマホだけ','#2A72C4','','メルカリに出すだけ'],['repair','ブランド品なおし','月数万〜数十万円','#7A49BF','#4A277D','cow','','','','バッグを直して高く売る'],['trade','お金をふやす','まずは無料相談','#C8402F','#8E2417','otter','無料Zoom','#C8402F','','投資をZoomで教わる']];
-var POS={poi:'left:136px;top:176px',kotei:'left:12px;top:30px',buppan:'right:12px;top:30px',repair:'left:4px;top:252px',trade:'right:4px;top:252px'};
+var POS={poi:'left:136px;top:198px',kotei:'left:12px;top:30px',buppan:'right:12px;top:30px',repair:'left:4px;top:272px',trade:'right:4px;top:272px'};
 function img(k){var t=$('#nhome [data-nh='+k+']');return{tile:bg(t),ch:CH[k]||src(t&&$('img.a',t))}}
 function mini(k){var b=$('#nhome [data-nh='+k+'] img');return src(b)}
 function navImg(k){return src($('#nhNav [data-k='+k+'] img'))}
@@ -274,7 +274,7 @@ function layout(){
     var m=$('#fhMap'),mb=$('#fhMap .mb');
     if(m&&mb){
       if(game){b.classList.remove('fh-hs');if(m.clientHeight<330)b.classList.add('fh-hs')}else b.classList.remove('fh-hs');
-      var s2=Math.min(m.clientWidth/430,m.clientHeight/430,1.15);if(s2>0)mb.style.setProperty('--s',s2.toFixed(3));
+      var s2=Math.min(m.clientWidth/430,m.clientHeight/450,1.15);if(s2>0)mb.style.setProperty('--s',s2.toFixed(3));
     }
   }
 }
