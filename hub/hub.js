@@ -14,6 +14,9 @@ var CSS=`
 body.fh.nh-on #scr-home #nhome,body.fh.nh-on #scr-home .kc-card,body.fh.nh-on #scr-home #nhField{display:none!important}
 body.fh.nh-on #scr-home #fhTop{order:-30!important}body.fh.nh-on #scr-home>.tick{order:-29!important}body.fh.nh-on #scr-home #fhStage{order:-28!important}body.fh.nh-on #scr-home #fhRow{order:-27!important}
 body.fh #scr-home{padding-bottom:210px!important}
+body.fh.fh-home{background:#9BD07A url(/push/hub/bg-home.webp) center bottom/cover no-repeat!important}
+body.fh.fh-fuku{background:#8FCDE8 url(/push/hub/bg-fuku.webp) center/cover no-repeat!important}
+body.fh.fh-home .bgfx,body.fh.fh-fuku .bgfx{display:none!important}
 html.fh-lock,html.fh-lock body{overflow:hidden!important;overscroll-behavior:none}
 html.fh-lock .nh-sc{overflow:hidden!important}
 html.fh-lock body.fh-home #scr-home{height:var(--fhH)!important;min-height:0!important;padding-bottom:0!important;overflow:hidden!important;display:flex!important;flex-direction:column!important;gap:6px!important;box-sizing:border-box!important}
@@ -226,7 +229,7 @@ function layout(){
 }
 function sync(){
   var on=$('#fbapp>.screen.on'),id=on?on.id:'';
-  document.body.classList.toggle('fh-home',id==='scr-home');
+  document.body.classList.toggle('fh-home',id==='scr-home');document.body.classList.toggle('fh-fuku',id==='scr-fuku');
   var big=$('#fhBig');if(big)big.classList.toggle('on',id==='scr-fuku');
   var tk=$('#scr-home .tick');if(tk&&!tk.__fh){tk.__fh=1;tk.style.cursor='pointer';tk.setAttribute('role','link');tk.title='みんなの実績を見る';tk.addEventListener('click',function(){window.open(OC,'_blank','noopener')})}
   var tp=$('#fhTop'),kp=$('#scr-home .kp-row');if(tp&&kp&&kp.parentNode!==tp)tp.insertBefore(kp,$('#nhLine',tp));
