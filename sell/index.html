@@ -18,7 +18,7 @@ details summary{font-size:17px;font-weight:900;min-height:44px;display:flex;alig
 </style></head><body><main>
 <h1>スプレッドシートから選んで出品</h1>
 <section class="c"><h2>今日の値下げ</h2><p class="n">Safariのメルカリで、出品中の商品をまとめて値下げできます</p><div style="margin-top:10px"><a class="b" id="nd" href="https://jp.mercari.com/mypage/listings/bulk_lower_price">まとめて値下げを開く</a></div><details style="margin-top:6px"><summary>やり方</summary><ol><li>値下げする金額を入れる（例 100）</li><li>「すべて選択する」か、下げたい商品にチェック</li><li>「一括で値下げする」を押す</li></ol><p class="n">299円以下になる商品と、公開停止中の商品は下げられません。メルカリのアプリが開いたら、ボタンを長押しして「新規タブで開く」を選んでください</p></details></section>
-<section class="c" id="pick"><input id="q" type="search" placeholder="商品名・管理番号で探す（例 ネックレス）" autocomplete="off"><div class="ch" id="ch"></div><p class="n" id="cnt">商品リストを読み込み中…</p><div id="ls"></div><button class="b w" id="more" hidden>もっと見る</button></section>
+<section class="c" id="pick"><input id="q" type="search" placeholder="商品名・管理番号で探す（例 ネックレス）" autocomplete="off"><div class="ch" id="ch"></div><p class="n" id="pl" style="margin:0 0 4px;font-size:12px;color:#7A6648"></p><p class="n" id="cnt">商品リストを読み込み中…</p><div id="ls"></div><button class="b w" id="more" hidden>もっと見る</button></section>
 <section class="c" id="sel"><button class="back" id="bk">‹ 一覧に戻る</button><h2 id="st"></h2><p class="n" id="si"></p><div class="ph" id="ph"></div><div id="pf" style="background:#FFF8E6;border-radius:14px;padding:10px 12px;margin:8px 0;font-size:15px;line-height:1.7"></div>
 <div class="s"><i>1</i><button class="b" id="sv">写真を保存</button></div>
 <div class="s"><i>2</i><button class="b" id="tt">商品名をコピー</button></div>
@@ -39,7 +39,7 @@ function cp(t,b){var l=b.dataset.l||(b.dataset.l=b.textContent);navigator.clipbo
 function hit(){var q=$('q').value.trim().toLowerCase().split(/\s+/).filter(Boolean);return L.filter(function(x){if(CAT!=='すべて'&&x.k!==CAT)return false;var h=(x.c+' '+x.n+' '+x.k).toLowerCase();return q.every(function(w){return h.indexOf(w)>=0})})}
 function list(){var h=hit();$('cnt').textContent=h.length.toLocaleString()+'件';$('ls').innerHTML=h.slice(0,SHOW).map(function(x,i){return '<button data-i="'+L.indexOf(x)+'"><b>'+esc(x.c)+'</b><span>'+esc(x.n||'(名前なし)')+'</span><i>'+esc(x.k)+'</i></button>'}).join('');$('more').hidden=h.length<=SHOW}
 function chips(){var n={};L.forEach(function(x){n[x.k]=(n[x.k]||0)+1});var ks=['すべて'].concat(Object.keys(n).sort(function(a,b){return n[b]-n[a]}));$('ch').innerHTML=ks.map(function(k){return '<button aria-pressed="'+(k===CAT)+'" data-k="'+esc(k)+'">'+esc(k)+'</button>'}).join('')}
-NSB_LIST().then(function(r){L=r;chips();list()}).catch(function(){$('cnt').textContent='商品リストを読み込めませんでした。開き直してください'});
+var PLAN='gadget';NSB_PLAN().then(function(m){PLAN=m;$('pl').innerHTML=m==='all'?'<b>全商品</b>から選べます（2,999円・5,999円プラン）':'<b>ガジェット系</b>の商品から選べます（888円プラン）。全商品は2,999円プランから';return NSB_LIST(m)}).then(function(r){L=r;chips();list()}).catch(function(){$('cnt').textContent='商品リストを読み込めませんでした。開き直してください'});
 $('q').oninput=function(){SHOW=30;list()};
 $('ch').onclick=function(e){var b=e.target.closest('button');if(b){CAT=b.dataset.k;SHOW=30;chips();list()}};
 $('more').onclick=function(){SHOW+=30;list()};
