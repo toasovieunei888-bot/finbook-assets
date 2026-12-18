@@ -78,9 +78,9 @@ body.fh #nhNav button[data-k=learn]{background:#E1F4D8!important;border-radius:1
 html.fh-lock #scr-fuku.on{height:var(--fhH)!important;min-height:0!important;padding:8px 14px 0!important;overflow:hidden!important}
 #fhHub{font-family:'M PLUS Rounded 1c',sans-serif;font-weight:800;color:#4A3622;display:flex;flex-direction:column;gap:8px;height:100%}
 #fhHub>*{flex:none}
-#fhHub .hd{display:flex;align-items:center;gap:8px;margin:0}
+#fhHub .fhd{display:flex;align-items:center;gap:8px;margin:0;padding:0;background:none;box-shadow:none}
 #fhHub .bk{width:44px;height:44px;flex:none;border-radius:50%;border:0;background:#fff;font:inherit;font-size:24px;box-shadow:0 3px 0 rgba(0,0,0,.12);cursor:pointer;color:#4A3622}
-#fhHub h2{margin:0;font-size:22px;font-weight:900;color:#2B5F7A;white-space:nowrap}
+#fhHub h2{margin:0;padding:0;background:none;flex:1;text-align:left;font-size:22px;font-weight:900;color:#2B5F7A;white-space:nowrap}
 #fhHub .p2{margin-left:auto;display:none;gap:6px}
 body.fh-hs #fhHub .p2{display:flex}body.fh-hs #fhHub .bt{display:none}
 #fhHub .p2 button{border:0;border-radius:16px;background:linear-gradient(#5BC2F5,#1C8BD8);box-shadow:0 3px 0 #0F5E99;color:#fff;font:inherit;font-weight:900;font-size:12px;padding:4px 9px 4px 5px;display:flex;align-items:center;gap:3px;cursor:pointer;white-space:nowrap}
@@ -164,7 +164,7 @@ function build(){
   var app=$('#fbapp'),sc=el('section','screen');sc.id='scr-fuku';
   var th=src($('#introMini img'));
   var qi=mini('quiz');
-  sc.innerHTML='<div id="fhHub"><div class="hd"><button type="button" class="bk" data-f="home" aria-label="ホームに戻る">‹</button><h2>副業をえらぶ</h2><span class="p2"><button type="button" data-f="quiz"><img alt="" src="'+qi+'">診断</button><button type="button" data-f="kancho"><img alt="" src="'+OWL+'">館長</button></span></div>'+
+  sc.innerHTML='<div id="fhHub"><div class="fhd"><button type="button" class="bk" data-f="home" aria-label="ホームに戻る">‹</button><h2>副業をえらぶ</h2><span class="p2"><button type="button" data-f="quiz"><img alt="" src="'+qi+'">診断</button><button type="button" data-f="kancho"><img alt="" src="'+OWL+'">館長</button></span></div>'+
    '<button type="button" class="vid" data-f="movie"><span><img alt="" src="'+th+'"><i>▶</i></span><span><small>🎬 まずはこの動画（約2分）</small><b>どの副業が<br>自分に合う？</b><em>見たら、下から1つ選ぶだけ</em></span></button>'+
    '<div id="fhBox"></div><div id="fhMap"><div class="mb"><div class="rg"></div><div class="rg2"></div>'+NODES.map(function(n){var x=I[n[0]];return '<button type="button" data-f="'+n[0]+'" class="'+n[8]+'" style="'+POS[n[0]]+';--c:'+n[3]+';--d:'+n[4]+';--b:url('+x.tile+');--t:'+(n[7]||n[3])+'">'+(n[6]?'<em class="tg">'+n[6]+'</em>':'')+'<span class="pic"><img alt="" src="'+x.ch+'"></span><span class="nm">'+n[1]+'</span><span class="yy">'+n[2]+'</span></button>'}).join('')+'</div></div>'+
    '<div class="bt"><button type="button" data-f="quiz"><img alt="" src="'+qi+'">診断で<br>選ぶ</button><button type="button" data-f="kancho"><img alt="" src="'+OWL+'">館長に<br>聞く</button></div>'+
