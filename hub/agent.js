@@ -265,7 +265,7 @@
           if (d['口座番号']) { d['口座番号'] = digits(d['口座番号']); if (d['口座番号'].length === 6 && !/ゆうちょ/.test(d['銀行名'] || '')) d['口座番号'] = '0' + d['口座番号']; } // Tally で消えた先頭の0を戻す
           // 打ちかけ（この端末）があればそちらを優先、空いている欄だけ前の登録で埋める
           Object.keys(d).forEach(function (k) { if (!String(st.data[k] || '').trim()) st.data[k] = d[k]; });
-          if (j.registered && !dr) st.agree = [1, 1, 1, 1, 1];
+          // 同意は本人が毎回チェックする（新しい業務委託契約書への同意を、勝手に入れないため）
           fill();
           // 前の登録で不備がある欄は、開いた時点で赤くする
           F.forEach(function (f) { if (f.k && st.data[f.k]) mark(f.k, true); });
