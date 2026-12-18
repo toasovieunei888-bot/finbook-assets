@@ -1,2 +1,6 @@
 /sw.js
   Cache-Control: no-cache
+/hub/*
+  Cache-Control: no-cache
+/sell/*
+  Cache-Control: no-cache
