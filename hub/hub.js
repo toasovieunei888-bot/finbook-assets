@@ -146,6 +146,9 @@ html.fh-lock #fhMap{flex:1 1 0;height:auto;min-height:0}
 #fhStage .col button:active i{transform:translateY(3px)}
 #fhStage .col .ln{display:none}#fhTop.one~#fhStage .col .ln{display:flex}
 #fhRow{display:none!important}
+/* お知らせなどのシートを開いている間は、下のメニューと左右・副業ボタンを隠す（シートが下に隠れないように） */
+body:has(.sheet.on) #nhNav,body:has(#smSheet.on) #nhNav,body:has(.km-ov.on) #nhNav,body:has(#kc.on) #nhNav,body:has(#kp.on) #nhNav,body.fh-sheet #nhNav{visibility:hidden!important}
+body:has(.sheet.on) #nhNav *,body:has(#smSheet.on) #nhNav *,body:has(.km-ov.on) #nhNav *,body:has(#kc.on) #nhNav *,body:has(#kp.on) #nhNav *,body.fh-sheet #nhNav *{visibility:hidden!important}
 body.fh.fh-home #fbapp>.hd,body.fh.fh-fuku #fbapp>.hd{background:transparent!important;box-shadow:none!important;border-color:transparent!important}
 html.fh-hh{background:#2E96E2!important}html.fh-ff{background:#3C9BDA!important}
 #nhNav #fhBig img{top:-40px;width:72px!important;height:auto!important;max-height:none!important;object-fit:contain!important}
@@ -276,7 +279,7 @@ function layout(){
 }
 function sync(){
   var on=$('#fbapp>.screen.on'),id=on?on.id:'';
-  document.body.classList.toggle('fh-home',id==='scr-home');document.body.classList.toggle('fh-fuku',id==='scr-fuku');document.documentElement.classList.toggle('fh-hh',id==='scr-home');document.documentElement.classList.toggle('fh-ff',id==='scr-fuku');
+  document.body.classList.toggle('fh-home',id==='scr-home');document.body.classList.toggle('fh-sheet',!!$('.sheet.on,#smSheet.on,.km-ov.on,#kc.on,#kp.on'));document.body.classList.toggle('fh-fuku',id==='scr-fuku');document.documentElement.classList.toggle('fh-hh',id==='scr-home');document.documentElement.classList.toggle('fh-ff',id==='scr-fuku');
   var big=$('#fhBig');if(big)big.classList.toggle('on',id==='scr-fuku');
   var tk=$('#scr-home .tick');if(tk&&!tk.__fh){tk.__fh=1;tk.style.cursor='pointer';tk.setAttribute('role','link');tk.title='みんなの実績を見る';tk.addEventListener('click',function(){window.open(OC,'_blank','noopener')})}
   var tp=$('#fhTop'),kp=$('#scr-home .kp-row');if(tp&&kp&&kp.parentNode!==tp)tp.insertBefore(kp,$('#nhLine',tp));
