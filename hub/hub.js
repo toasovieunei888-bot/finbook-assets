@@ -135,7 +135,7 @@ function build(){
     hit('#nhome [data-nh='+f+']')||hit('#kmap [data-a=open][data-id='+f+']');
   });
   document.body.classList.add('fh');
-  sync();setInterval(sync,1500);
+  sync();setInterval(sync,700);
   return true;
 }
 function playIntro(sc){var box=$('#introBox');if(typeof window.fbPlayIntro==='function'){go('home');window.fbPlayIntro();setTimeout(function(){var b=$('#introBox');if(b&&b.offsetHeight>20)b.scrollIntoView({block:'center',behavior:'smooth'})},250)}}
@@ -148,6 +148,7 @@ function sync(){
   var on=$('#fbapp>.screen.on'),id=on?on.id:'';
   document.body.classList.toggle('fh-home',id==='scr-home');
   var big=$('#fhBig');if(big)big.classList.toggle('on',id==='scr-fuku');
+  var tp=$('#fhTop'),kp=$('#scr-home .kp-row');if(tp&&kp&&kp.parentNode!==tp)tp.appendChild(kp);
   var st=$('#fhStamp span');if(st&&st.textContent!==days())st.textContent=days();
   var kb=$('.kc-card b'),bub=$('#fhBub');
   if(bub){var t=kb?kb.textContent.trim():'今日は何して稼ぐ？';var hasK=!!$('.kc-card [data-k=cont]');var html=(hasK&&kb?'<small>館長より</small>':'')+(t||'今日は何して稼ぐ？');if(bub.innerHTML!==html){bub.innerHTML=html;bub.onclick=function(){hit('.kc-card [data-k=cont]')||go('fuku')}}}
