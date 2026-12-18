@@ -32,8 +32,11 @@ body.fh-short #fhTop>#nhLine,body.fh-short #scr-home>.tick{display:none!importan
 #fhTop>.kp-row>span{font-size:0!important;white-space:nowrap}#fhTop>.kp-row>span:before{content:'🔔 通知';font-size:14px;font-weight:900}
 #fhTop>.kp-row small{display:none!important}
 #fhTop>.kp-row button,#fhTop>#nhLine a{padding:7px 10px!important;font-size:12px!important;white-space:nowrap;min-height:0!important;line-height:1.2!important}
+#fhTop>#introMini{order:1!important}#fhTop>.kp-row{order:2!important}#fhTop>#nhLine{order:3!important;display:flex;align-items:center}
+#fhTop>#nhLine>div{flex:1 1 auto!important;min-width:0!important;overflow:hidden}
 #fhTop>#nhLine img,#fhTop>#nhLine p{display:none!important}
-#fhTop>#nhLine b{font-size:0!important;white-space:nowrap}#fhTop>#nhLine b:before{content:'公式LINE';font-size:14px}
+#fhTop>#nhLine b{font-size:0!important;white-space:nowrap}#fhTop>#nhLine b:before{content:'公式LINE';font-size:14px;font-weight:900}
+#fhTop>#nhLine a,#fhTop>.kp-row button{flex:none!important}
 #fhTop>#nhLine button{padding:0 2px!important;font-size:14px!important;min-width:0!important;width:auto!important}
 #fhStage{position:relative;display:flex;flex-direction:column;align-items:center;margin:0 -16px!important;height:330px;min-height:0}
 #fhBub{position:relative;flex:none;max-width:86%;margin-top:2px;background:#fff;border-radius:18px;padding:7px 16px;font:inherit;font-size:16px;font-weight:900;color:#4A3622;border:0;box-shadow:0 3px 8px rgba(0,0,0,.15);line-height:1.35;text-align:center;cursor:pointer;z-index:3}
