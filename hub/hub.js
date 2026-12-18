@@ -193,7 +193,7 @@ function build(){
   function rb(p,i,t,f){var b=el('button','','<i><img alt="" src="'+i+'"></i><span>'+t+'</span>');b.type='button';b.onclick=f;p.appendChild(b);return b}
   var stamp=rb(CL,mini('stamp'),days(),function(){hit('#smOpen')});stamp.id='fhStamp';
   rb(CL,mini('ref')||mini('gift'),'友だち紹介',function(){var a=$('#scr-home>.ref');if(a&&a.href)location.href=a.href});
-  rb(CR,mini('quiz'),'タイプ診断',function(){hit('#kmap [data-a=redo]')||hit('#kmap [data-a=quiz]')||hit('#kmap [data-a=start]')});
+  rb(CR,mini('quiz'),'AI診断',function(){if(window.fbGoalStart)window.fbGoalStart(2);else hit('#kmap [data-a=quiz]')});
   rb(CR,'/push/hub/trophy.png','みんなの実績',function(){window.open(OC,'_blank','noopener')});
   rb(CR,mini('line'),'公式LINE',function(){window.open(lineUrl(),'_blank','noopener')}).className='ln';
   s.after(r);
@@ -213,17 +213,17 @@ function build(){
   var app=$('#fbapp'),sc=el('section','screen');sc.id='scr-fuku';
   var th=src($('#introMini img'));
   var qi=mini('quiz');
-  sc.innerHTML='<div id="fhHub"><div class="fhd"><button type="button" class="bk" data-f="home" aria-label="ホームに戻る">‹</button><h2>副業をえらぶ</h2><span class="p2"><button type="button" data-f="quiz"><img alt="" src="'+qi+'">診断</button><button type="button" data-f="kancho"><img alt="" src="'+OWL+'">館長</button></span></div>'+
+  sc.innerHTML='<div id="fhHub"><div class="fhd"><button type="button" class="bk" data-f="home" aria-label="ホームに戻る">‹</button><h2>副業をえらぶ</h2><span class="p2"><button type="button" data-f="quiz"><img alt="" src="'+qi+'">AI診断</button><button type="button" data-f="kancho"><img alt="" src="'+OWL+'">館長</button></span></div>'+
    '<button type="button" class="vid" data-f="movie"><span><img alt="" src="'+th+'"><i>▶</i></span><span><small>🎬 まずはこの動画（約2分）</small><b>どの副業が<br>自分に合う？</b><em>見たら、下から1つ選ぶだけ</em></span></button>'+
    '<div id="fhBox"></div><div id="fhMap"><div class="mb"><div class="rg"></div><div class="rg2"></div>'+NODES.map(function(n){var x=I[n[0]];return '<button type="button" data-f="'+n[0]+'" class="'+n[8]+'" style="'+POS[n[0]]+';--c:'+n[3]+';--d:'+n[4]+';--b:'+(/gradient/.test(x.tile)?x.tile:'url('+x.tile+')')+';--t:'+(n[7]||n[3])+'">'+(n[6]?'<em class="tg">'+n[6]+'</em>':'')+'<span class="pic"><img alt="" src="'+x.ch+'"></span><span class="nm'+(n[1].length>6?' lg':'')+'">'+n[1]+'</span><span class="ds">'+n[9]+'</span><span class="yy">'+n[2]+'</span></button>'}).join('')+'</div></div>'+
-   '<div class="bt"><button type="button" data-f="quiz"><img alt="" src="'+qi+'">診断で<br>選ぶ</button><button type="button" data-f="kancho"><img alt="" src="'+OWL+'">館長に<br>聞く</button></div>'+
+   '<div class="bt"><button type="button" data-f="quiz"><img alt="" src="'+qi+'">AI診断で<br>選ぶ</button><button type="button" data-f="kancho"><img alt="" src="'+OWL+'">館長に<br>聞く</button></div>'+
    '<div class="nt">金額は目安です。収入を保証するものではありません</div></div>';
   app.appendChild(sc);
   sc.addEventListener('click',function(e){var b=e.target.closest('[data-f]');if(!b)return;var f=b.getAttribute('data-f');
     if(f==='home')return go('home');
     if(f==='movie'){playIntro(sc);return}
     if(f==='biz'){if(window.fbOpenBiz)window.fbOpenBiz();return}
-    if(f==='quiz'){go('home');setTimeout(function(){hit('#kmap [data-a=redo]')||hit('#kmap [data-a=quiz]')||hit('#kmap [data-a=start]')},60);return}
+    if(f==='quiz'){if(window.fbGoalStart){window.fbGoalStart(2);return}go('home');setTimeout(function(){hit('#kmap [data-a=redo]')||hit('#kmap [data-a=quiz]')||hit('#kmap [data-a=start]')},60);return}
     if(f==='kancho'){go('home');setTimeout(function(){hit('.kc-card [data-k=again]')||hit('.kc-card [data-k=cont]')},60);return}
     hit('#nhome [data-nh='+f+']')||hit('#kmap [data-a=open][data-id='+f+']');
   });
@@ -547,7 +547,7 @@ setInterval(function(){var g=ls('fh_goal'),hub=document.getElementById('fhHub');
 var t0=Date.now(),tm=setInterval(function(){var p=ls('fh_ob')||{};if(p.done||ls('fh_goal')){clearInterval(tm);return}if(p.later>=3||(p.until&&Date.now()<p.until)){clearInterval(tm);return}
   if(Date.now()-t0<2500||!document.body.classList.contains('fh-ready'))return;var on=document.querySelector('#fbapp>.screen.on');if(!on||on.id!=='scr-home')return;
   if(document.querySelector('.sheet.on,#smSheet.on,#kp.on,#fhCoinPop,#fhSell.on'))return;clearInterval(tm);S.step=ls('fh_ob_vid')?(lineDone()?1:10):0;open()},1500);
-window.fbGoalStart=function(){S={step:1,qi:0,A:{},log:[],tags:[]};open()};
+window.fbGoalStart=function(k){S={step:k||1,qi:0,A:{},log:[],tags:[]};open()};
 })();
 
 /* ===== 初めてのビジネス（ゼロから一緒に事業を考える）：押すと説明と動画 → 公式LINEでZoom相談 ===== */
@@ -610,4 +610,14 @@ var t0=Date.now(),tm=setInterval(function(){
   var go=function(){var f=document.getElementById('cpFrame');if(f&&!f.src&&f.getAttribute('data-src'))f.src=f.getAttribute('data-src')+'?v='+Date.now()};
   if(window.requestIdleCallback)requestIdleCallback(go,{timeout:1500});else setTimeout(go,300);
 },1000);
+})();
+
+
+/* ===== お知らせ：一度開いたら赤い数字を消す（新しいお知らせが来たらまた出る） ===== */
+(function(){
+function sig(){return [].map.call(document.querySelectorAll('#nwList .tx'),function(e){return e.textContent.trim()}).join('|')}
+function seen(){try{return localStorage.getItem('fh_nw')||''}catch(e){return ''}}
+function upd(){var b=document.querySelector('#nhBell b');if(!b)return;var g=sig();b.style.display=g&&g===seen()?'none':''}
+document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('#nhBell')){try{localStorage.setItem('fh_nw',sig())}catch(x){}upd()}},true);
+setInterval(upd,800);upd();
 })();
