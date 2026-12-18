@@ -14,10 +14,10 @@ body.fh.nh-on #scr-home #fhTop{order:-30!important}body.fh.nh-on #scr-home #fhSt
 body.fh #scr-home{padding-bottom:210px!important}
 #fhTop{display:flex;flex-direction:column;gap:8px;margin:0 0 8px}
 body.fh #scr-home .kp-row{margin:0!important}
-#fhStage{position:relative;height:300px;margin:4px -16px 0;overflow:visible}
-#fhStage .pl{position:absolute;left:34px;right:34px;bottom:14px;height:80px;border-radius:50%;background:radial-gradient(ellipse at 50% 40%,#F6F1E2,#D8CDB0 72%);box-shadow:0 10px 0 #AE9D7E,0 18px 24px rgba(40,60,20,.3)}
+#fhStage{position:relative;height:236px;margin:4px -16px 0;overflow:visible}
+#fhStage .pl{position:absolute;left:40px;right:40px;bottom:14px;height:70px;border-radius:50%;background:radial-gradient(ellipse at 50% 40%,#F6F1E2,#D8CDB0 72%);box-shadow:0 10px 0 #AE9D7E,0 18px 24px rgba(40,60,20,.3)}
 #fhStage img{position:absolute;filter:drop-shadow(0 6px 5px rgba(0,0,0,.25));pointer-events:none}
-#fhStage .ow{left:50%;bottom:34px;width:178px;transform:translateX(-50%)}
+#fhStage .ow{left:50%;bottom:30px;width:150px;transform:translateX(-50%)}
 #fhBub{position:absolute;left:50%;top:0;transform:translateX(-50%);max-width:300px;background:#fff;border-radius:18px;padding:8px 14px;font:inherit;font-size:15px;font-weight:800;color:#4A3622;border:0;box-shadow:0 3px 8px rgba(0,0,0,.15);line-height:1.35;text-align:center;cursor:pointer;z-index:2}
 #fhBub:after{content:'';position:absolute;left:50%;bottom:-9px;margin-left:-9px;border:9px solid transparent;border-bottom:0;border-top-color:#fff}
 #fhBub small{display:block;font-size:12px;color:#E06A2C}
@@ -34,15 +34,15 @@ body.fh #scr-home .kp-row{margin:0!important}
 #nhNav #fhSide .r{right:8px;background:linear-gradient(#FFC060,#F08A24);box-shadow:0 6px 0 #B45A0A}
 #nhNav #fhSide button:active,#nhNav #fhBig:active{transform:translateY(4px)}
 body:not(.fh-home) #nhNav #fhSide{display:none}
-#nhNav #fhBig{all:unset;box-sizing:border-box;font-family:'M PLUS Rounded 1c',sans-serif;position:absolute;left:50%;bottom:18px;width:150px;height:150px;margin-left:-75px;border-radius:50%;border:6px solid #fff;background:radial-gradient(circle at 50% 35%,#7EE08A,#2F8A36 70%);box-shadow:0 0 0 4px #2F8A36,0 8px 16px rgba(0,0,0,.32);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:0 0 14px;font:inherit;color:#fff;cursor:pointer;z-index:2;-webkit-tap-highlight-color:transparent}
+#nhNav #fhBig{all:unset;box-sizing:border-box;font-family:'M PLUS Rounded 1c',sans-serif;position:absolute;left:50%;bottom:18px;width:140px;height:140px;margin-left:-70px;border-radius:50%;border:6px solid #fff;background:radial-gradient(circle at 50% 35%,#7EE08A,#2F8A36 70%);box-shadow:0 0 0 4px #2F8A36,0 8px 16px rgba(0,0,0,.32);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:0 0 14px;font:inherit;color:#fff;cursor:pointer;z-index:2;-webkit-tap-highlight-color:transparent}
 #nhNav #fhBig img{position:absolute;top:-26px;width:84px;filter:drop-shadow(0 5px 4px rgba(0,0,0,.3));pointer-events:none}
 #nhNav #fhBig b{font-size:31px;font-weight:900;letter-spacing:2px;text-shadow:0 3px 0 #1B5E22;line-height:1.1}
 #nhNav #fhBig small{font-size:12px;font-weight:800;background:#1B5E22;border-radius:10px;padding:1px 9px;margin-top:3px}
 #nhNav #fhBig em{position:absolute;right:8px;top:10px;width:26px;height:26px;border-radius:50%;background:#E0402C;border:2px solid #fff;font-style:normal;font-weight:900;font-size:15px;display:grid;place-items:center}
 body:not(.fh-home) #nhNav #fhBig{width:104px;height:104px;margin-left:-52px;bottom:30px;border-width:5px;padding-bottom:10px}
 body:not(.fh-home) #nhNav #fhBig img{width:58px;top:-20px}body:not(.fh-home) #nhNav #fhBig b{font-size:22px}body:not(.fh-home) #nhNav #fhBig small,body:not(.fh-home) #nhNav #fhBig em{display:none}
-body.fh #nhNav{overflow:visible}
-body.fh #nhNav .fh-gap{flex:0 0 112px!important;visibility:hidden}
+body.fh #nhNav{overflow:visible;grid-template-columns:1fr 1fr 140px 1fr 1fr!important}
+body.fh #nhNav .fh-gap{visibility:hidden}
 body.fh #nhNav button[data-k=learn]{background:#E1F4D8!important;border-radius:16px;color:#1B6E2A!important;box-shadow:inset 0 0 0 2px #8CCB6A}
 #scr-fuku{padding:0 0 220px!important;min-height:100%}
 #fhHub{font-family:'M PLUS Rounded 1c',sans-serif;font-weight:800;color:#4A3622}
@@ -70,7 +70,7 @@ body.fh #nhNav button[data-k=learn]{background:#E1F4D8!important;border-radius:1
 #fhHub .bt img{width:34px;height:34px}
 #fhHub .nt{text-align:center;font-size:11px;color:#2B5F7A;margin-top:10px}
 #fhBox{display:none}
-@media (max-width:374px){#nhNav #fhSide button{font-size:14px}#nhNav #fhBig{width:132px;height:132px;margin-left:-66px}#nhNav #fhBig b{font-size:27px}#fhStage{height:270px}#fhStage .ow{width:150px}#fhMap{height:400px}#fhMap .nm{font-size:16px}}
+@media (max-width:374px){#nhNav #fhSide button{font-size:14px}#nhNav #fhBig{width:132px;height:132px;margin-left:-66px}#nhNav #fhBig b{font-size:27px}#fhStage{height:210px}#fhStage .ow{width:128px}#fhMap{height:400px}#fhMap .nm{font-size:16px}}
 `;
 var NODES=[['poi','ポイ活','毎月1.5〜2万円','#2F8A36','#1B5E22','penguin','★ まずはここから','#E0402C','m'],['kotei','固定費削減','毎月3千〜2万円浮く','#E99A1E','#A87400','alpaca','','',''],['buppan','物販','月5千〜10万円','#2A72C4','#174C8C','tanuki','スマホだけ','#2A72C4',''],['repair','リペア','月数万〜数十万円','#7A49BF','#4A277D','cow','','',''],['trade','トレード','まずは相談','#C8402F','#8E2417','otter','無料Zoom','#C8402F','']];
 var POS={kotei:'left:2%;top:18px',buppan:'right:2%;top:18px',repair:'left:0;top:250px',trade:'right:0;top:250px'};
@@ -92,10 +92,10 @@ function build(){
   var I={};NODES.forEach(function(n){I[n[0]]=img(n[0])});
   var s=el('div');s.id='fhStage';
   s.innerHTML='<div class="pl"></div>'+
-   '<img alt="" src="'+I.poi.ch+'" style="left:22px;bottom:44px;width:84px">'+
-   '<img alt="" src="'+I.buppan.ch+'" style="left:70px;bottom:70px;width:76px">'+
-   '<img alt="" src="'+I.kotei.ch+'" style="right:66px;bottom:70px;width:78px">'+
-   '<img alt="" src="'+I.repair.ch+'" style="right:20px;bottom:44px;width:84px">'+
+   '<img alt="" src="'+I.poi.ch+'" style="left:28px;bottom:36px;width:72px">'+
+   '<img alt="" src="'+I.buppan.ch+'" style="left:74px;bottom:58px;width:64px">'+
+   '<img alt="" src="'+I.kotei.ch+'" style="right:72px;bottom:58px;width:66px">'+
+   '<img alt="" src="'+I.repair.ch+'" style="right:26px;bottom:36px;width:72px">'+
    '<img class="ow" alt="" src="'+OWL+'"><button type="button" id="fhBub"></button>';
   top.after(s);
   /* 小さいボタンの列 */
