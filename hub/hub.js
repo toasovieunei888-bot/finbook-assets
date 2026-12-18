@@ -583,3 +583,13 @@ setInterval(function(){
  var kc=document.getElementById('kc');if(kc&&kc.classList.contains('on')&&!document.getElementById('fhIn-trade')&&/Zoom/.test(kc.textContent)&&/相談しませんか/.test(kc.textContent)){var bx=kc.querySelector('.bx')||kc.firstElementChild;var t=card('trade');t.style.margin='10px 0';var im=t.querySelector('img');if(im)im.remove();var pf=bx.querySelector('p.f')||bx.querySelector('a');if(pf)bx.insertBefore(t,pf);else bx.appendChild(t)}
 },700);
 })();
+
+/* ===== クーポンを先に読み込んでおく（押した瞬間に開けるように） ===== */
+(function(){
+var t0=Date.now(),tm=setInterval(function(){
+  if(!document.body.classList.contains('fh-ready')||Date.now()-t0<6000)return;
+  clearInterval(tm);
+  var go=function(){var f=document.getElementById('cpFrame');if(f&&!f.src&&f.getAttribute('data-src'))f.src=f.getAttribute('data-src')+'?v='+Date.now()};
+  if(window.requestIdleCallback)requestIdleCallback(go,{timeout:4000});else setTimeout(go,500);
+},1000);
+})();
