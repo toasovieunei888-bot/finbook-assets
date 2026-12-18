@@ -19,6 +19,7 @@ body.fh.nh-on #scr-home #fhTop{order:-30!important}body.fh.nh-on #scr-home>.tick
 body.fh #scr-home{padding-bottom:210px!important}
 body.fh.fh-home{background:#2E96E2 url(/push/hub/bg-home.webp) center bottom/cover no-repeat!important}
 body.fh.fh-fuku{background:#8FCDE8 url(/push/hub/bg-fuku.webp) center/cover no-repeat!important}
+@media (min-width:600px){body.fh.fh-home{background:#3A9634 url(/push/hub/bg-wide.webp) center bottom/cover no-repeat!important}}
 body.fh.fh-home .bgfx,body.fh.fh-fuku .bgfx{display:none!important}
 html.fh-lock,html.fh-lock body{overflow:hidden!important;overscroll-behavior:none}
 html.fh-lock .nh-sc{overflow:hidden!important}
@@ -255,7 +256,7 @@ var OURS={fhTop:1,fhStage:1,fhRow:1};
 function extra(h){var c=h.children;for(var i=0;i<c.length;i++){var e=c[i];if(OURS[e.id]||e.classList.contains('tick')||(!e.id&&!e.className))continue;if(e.offsetHeight>0)return true}return false}
 function layout(){
   var de=document.documentElement,b=document.body,on=$('#fbapp>.screen.on'),id=on?on.id:'';
-  var game=window.innerWidth<700&&((id==='scr-home'&&!extra(on))||id==='scr-fuku');
+  var game=window.innerHeight>=480&&((id==='scr-home'&&!extra(on))||id==='scr-fuku');
   if(!game){de.classList.remove('fh-lock')}
   else{
     if(!de.classList.contains('fh-lock')){de.classList.add('fh-lock');try{window.scrollTo(0,0)}catch(e){}var nsc=$('.nh-sc');if(nsc)nsc.scrollTop=0}
