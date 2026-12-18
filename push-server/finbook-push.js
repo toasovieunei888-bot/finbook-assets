@@ -22,6 +22,61 @@ async function send(ep, k, sk) {
   return r.status;
 }
 const msgNow = async () => { const r = await fetch(OUT + "?t=" + Math.floor(Date.now() / 15000)); return r.ok ? r.json() : null; };
+/* ===== 在庫ゼロ：会員が出品した管理番号を覚え、スプレッドシートの「在庫あり」から消えたら、その人にだけ知らせる ===== */
+const SH = ["1L7tDjhDwKfcKLzs7OhHnTPOeuun9gAkyQXEyw2xYenM", "1V-4OvNurFtYXpG7V_3IU9Z0j-B7iumgQQW6iZ6BJ_FY"];
+const okH = (h) => /^[0-9a-f]{12}$/.test(h || ""), okC = (c) => /^[A-Za-z0-9_-]{1,20}$/.test(c || "");
+const jst = (t) => new Date(t + 324e5).getUTCHours();
+async function stock() {
+  const S = new Set(), n = [];
+  for (const id of SH) {
+    const r = await fetch("https://docs.google.com/spreadsheets/d/" + id + "/gviz/tq?tqx=out:csv&sheet=" + encodeURIComponent("在庫あり") + "&t=" + Math.floor(Date.now() / 3e5));
+    if (!r.ok) return null;
+    const t = await r.text(); let k = 0;
+    for (const line of t.split(/\r?\n/).slice(1)) { const c = line.split(",")[0].replace(/"/g, "").trim(); if (okC(c)) { S.add(c); k++; } }
+    n.push(k);
+  }
+  if (n[0] < 500 || n[1] < 30) return null; // 読み込みが変な時は判定しない（全部ゼロと間違えないため）
+  return S;
+}
+async function zsend(env, h, m) {
+  const k = await keys(env), sk = await crypto.subtle.importKey("jwk", k.priv, ALG, false, ["sign"]);
+  let c, ok = 0;
+  do {
+    const l = await env.KV.list({ prefix: "s:", cursor: c });
+    for (const x of l.keys) {
+      const d = x.metadata || {};
+      if (d.m !== h || !d.e) continue;
+      await env.KV.put("zq:" + x.name.slice(2), JSON.stringify(m), { expirationTtl: 86400 });
+      let st = 0; try { st = await send(d.e, k, sk); } catch (e) {}
+      if (st === 404 || st === 410) await env.KV.delete(x.name); else if (st >= 200 && st < 300) ok++;
+    }
+    c = l.list_complete ? "" : l.cursor;
+  } while (c);
+  return ok;
+}
+async function zcheck(env) {
+  const A = (await env.KV.get("zall", "json")) || {};
+  if (!Object.keys(A).length) return { state: "nobody" };
+  const S = await stock();
+  if (!S) return { state: "sheet-ng" };
+  const now = Date.now(), day = jst(now) >= 9 && jst(now) < 21;
+  let ch = false, sent = 0, found = 0;
+  for (const h in A) {
+    const u = A[h]; u.c = u.c || {}; u.z = u.z || {};
+    for (const c in u.c) if (!S.has(c) && !u.z[c]) { u.z[c] = { n: u.c[c].n || "", at: now }; u.p = 1; ch = true; found++; }
+    for (const c in u.z) if (S.has(c) && u.c[c]) { delete u.z[c]; ch = true; } // 在庫が戻った
+    const zs = Object.keys(u.z);
+    if (u.p && day) {
+      if (zs.length) {
+        const first = u.z[zs[zs.length - 1]];
+        sent += await zsend(env, h, { id: "zero-" + now, title: "在庫ゼロ：" + (first.n || zs[zs.length - 1]).slice(0, 24) + (zs.length > 1 ? " ほか" + (zs.length - 1) + "件" : ""), body: "メルカリの出品を止めましょう。押すと一覧が開きます", url: "/finbook-standard-member?zero=1" });
+      }
+      delete u.p; ch = true;
+    }
+  }
+  if (ch) await env.KV.put("zall", JSON.stringify(A));
+  return { state: "ok", stock: S.size, found, sent };
+}
 async function run(env) {
   const m = await msgNow();
   if (!m || !m.id || !m.title) return { state: "none" };
@@ -59,7 +114,31 @@ export default {
     if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: H });
     try {
       if (p === "/key") return J({ pub: (await keys(env)).pub });
-      if (p === "/latest") return J((await env.KV.get("latest", "json")) || {});
+      if (p === "/latest") {
+        if (req.method === "POST") { // 通知を受け取った端末：その端末あての知らせ（在庫ゼロ）があれば先に返す
+          const b = await req.json().catch(() => ({})), e = String(b.endpoint || "");
+          if (e) { const q = "zq:" + (await hex(e)), z = await env.KV.get(q, "json"); if (z) { await env.KV.delete(q); return J(z); } }
+        }
+        return J((await env.KV.get("latest", "json")) || {});
+      }
+      if (p === "/zrun") return J(await zcheck(env));
+      if (p === "/zl" && req.method === "GET") {
+        const h = new URL(req.url).searchParams.get("h") || ""; if (!okH(h)) return J({ ok: false }, 400);
+        const u = ((await env.KV.get("zall", "json")) || {})[h] || {};
+        return J({ ok: true, c: Object.keys(u.c || {}).map((c) => ({ c, n: u.c[c].n || "" })), z: Object.keys(u.z || {}).map((c) => ({ c, n: u.z[c].n || "", at: u.z[c].at })) });
+      }
+      if (req.method === "POST" && site && (p === "/zl" || p === "/zdone")) { // 出品した商品の登録・消す／在庫ゼロを止めた
+        const b = await req.json(); if (!okH(b.h)) return J({ ok: false }, 400);
+        const A = (await env.KV.get("zall", "json")) || {}, u = A[b.h] || (A[b.h] = { c: {}, z: {} });
+        u.c = u.c || {}; u.z = u.z || {};
+        if (p === "/zl") {
+          for (const x of (b.add || []).slice(0, 300)) if (x && okC(x.c) && Object.keys(u.c).length < 500) u.c[x.c] = { n: String(x.n || "").slice(0, 60), t: Date.now() };
+          for (const c of (b.del || []).slice(0, 300)) { delete u.c[c]; delete u.z[c]; }
+        } else for (const c of (b.c || []).slice(0, 300)) { delete u.z[c]; delete u.c[c]; }
+        if (!Object.keys(u.c).length && !Object.keys(u.z).length) delete A[b.h];
+        await env.KV.put("zall", JSON.stringify(A));
+        return J({ ok: true, n: Object.keys(u.c).length });
+      }
       if (p === "/count") { let n = 0, c; do { const l = await env.KV.list({ prefix: "s:", cursor: c }); n += l.keys.length; c = l.list_complete ? "" : l.cursor; } while (c); return J({ n }); }
       if (p === "/run") return J(await run(env));
       if (req.method === "POST" && site && (p === "/sub" || p === "/unsub")) {
@@ -73,5 +152,5 @@ export default {
       return J({ ok: false }, 404);
     } catch (e) { return J({ ok: false }, 500); }
   },
-  async scheduled(ev, env) { await run(env); }
+  async scheduled(ev, env) { await run(env); try { await zcheck(env); } catch (e) {} }
 };
