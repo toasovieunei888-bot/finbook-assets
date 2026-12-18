@@ -193,6 +193,7 @@ function build(){
   function rb(p,i,t,f){var b=el('button','','<i><img alt="" src="'+i+'"></i><span>'+t+'</span>');b.type='button';b.onclick=f;p.appendChild(b);return b}
   var stamp=rb(CL,mini('stamp'),days(),function(){hit('#smOpen')});stamp.id='fhStamp';
   rb(CL,mini('ref')||mini('gift'),'友だち紹介',function(){var a=$('#scr-home>.ref');if(a&&a.href)location.href=a.href});
+  var nwb=rb(CL,'/push/hub/news.png','経済ニュース',function(){if(window.fbNews)window.fbNews()});nwb.id='fhNewsBtn';
   rb(CR,mini('quiz'),'AI診断',function(){if(window.fbGoalStart)window.fbGoalStart(2);else hit('#kmap [data-a=quiz]')});
   rb(CR,'/push/hub/trophy.png','みんなの実績',function(){window.open(OC,'_blank','noopener')});
   rb(CR,mini('line'),'公式LINE',function(){window.open(lineUrl(),'_blank','noopener')}).className='ln';
@@ -631,4 +632,40 @@ function seen(){try{return localStorage.getItem('fh_nw')||''}catch(e){return ''}
 function upd(){var b=document.querySelector('#nhBell b');if(!b)return;var g=sig();b.style.display=g&&g===seen()?'none':''}
 document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('#nhBell')){try{localStorage.setItem('fh_nw',sig())}catch(x){}upd()}},true);
 setInterval(upd,800);upd();
+})();
+
+
+/* ===== 経済ニュース：海外・日本の経済ニュースを、館長がやさしく要約（自動で増える） ===== */
+(function(){
+var API='https://finbook-news.toasovie-unei888.workers.dev/news';
+var OWL='https://cdn.prod.website-files.com/69bcd664c814f802dfc1f9bc/6b24aaa28bf72b2e55b67e33_fbh-owl.webp';
+var TC={'景気':'#2F8A36','金利':'#2A72C4','株・為替':'#7A49BF','物価':'#E06A2C','暗号通貨':'#D19A1C','会社':'#4A6F99','海外':'#C8402F','お金':'#2F8A36'};
+var D=null,F='すべて';
+function esc(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
+function ago(t){var m=Math.round((Date.now()-t)/6e4);if(m<60)return Math.max(1,m)+'分前';var h=Math.round(m/60);if(h<24)return h+'時間前';return Math.round(h/24)+'日前'}
+var CS='#fhNews{position:fixed;inset:0;z-index:2147480000;background:#F4F9FF;display:flex;flex-direction:column;font-family:"M PLUS Rounded 1c",sans-serif;font-weight:800;color:#3A2E22;animation:fhnU .25s ease}@keyframes fhnU{from{transform:translateY(30px);opacity:0}}'+
+'#fhNews .hd{flex:none;padding:calc(12px + env(safe-area-inset-top,0px)) 14px 10px;background:linear-gradient(#2E96E2,#5BB4EE);color:#fff;display:flex;align-items:center;gap:10px}#fhNews .hd img{width:46px;filter:drop-shadow(0 3px 3px rgba(0,0,0,.2))}#fhNews .hd b{display:block;font-size:19px;font-weight:900;text-shadow:0 2px 0 #1C6FB0}#fhNews .hd small{display:block;font-size:12px;opacity:.95}#fhNews .x{margin-left:auto;flex:none;width:38px;height:38px;border-radius:50%;border:0;background:rgba(255,255,255,.95);color:#2A72C4;font-size:22px;font-weight:900;cursor:pointer}'+
+'#fhNews .ch{flex:none;display:flex;gap:6px;overflow-x:auto;padding:10px 12px 6px;-webkit-overflow-scrolling:touch}#fhNews .ch button{flex:none;border:2px solid #CFE0F2;background:#fff;color:#4A6F99;border-radius:16px;padding:6px 12px;font:inherit;font-size:13px;font-weight:900;cursor:pointer}#fhNews .ch button.on{background:#2A72C4;border-color:#2A72C4;color:#fff}'+
+'#fhNews .ls{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:4px 12px calc(20px + env(safe-area-inset-bottom,0px))}'+
+'#fhNews .cd{background:#fff;border-radius:20px;padding:13px 14px;margin-top:10px;box-shadow:0 3px 0 #DCE8F4}#fhNews .tp{display:flex;align-items:center;gap:6px;font-size:11.5px;color:#8A9BB0}#fhNews .tg{color:#fff;border-radius:10px;padding:2px 9px;font-size:11.5px;font-weight:900}#fhNews .nw{background:#E0402C;color:#fff;border-radius:8px;padding:1px 6px;font-size:10.5px}'+
+'#fhNews h3{margin:7px 0 6px;font-size:17px;line-height:1.4;font-weight:900}#fhNews ul{margin:0;padding:0}#fhNews li{list-style:none;position:relative;padding:3px 0 3px 16px;font-size:14px;line-height:1.55;font-weight:700}#fhNews li:before{content:"";position:absolute;left:3px;top:11px;width:7px;height:7px;border-radius:50%;background:#5BB4EE}'+
+'#fhNews .wd{margin-top:8px;background:#FFF7E0;border-radius:12px;padding:7px 10px;font-size:12.5px;line-height:1.5;color:#7A5A12}#fhNews .kc{display:flex;gap:8px;align-items:flex-start;margin-top:8px;background:#EEF6FF;border-radius:14px;padding:8px 10px;font-size:13px;line-height:1.5;color:#174C8C}#fhNews .kc img{width:30px;flex:none}'+
+'#fhNews .ft{display:flex;align-items:center;margin-top:9px;font-size:11px;color:#9AA8B8}#fhNews .ft a{margin-left:auto;color:#2A72C4;font-weight:900;text-decoration:none;font-size:12.5px}#fhNews .em{text-align:center;padding:40px 10px;color:#8A9BB0;font-size:14px}#fhNews .nt{margin:14px 4px 0;font-size:11px;line-height:1.6;color:#9AA8B8;text-align:center}'+
+'#fhNewsBtn{position:relative}#fhNewsBtn .dot{position:absolute;top:-2px;right:4px;background:#E0402C;color:#fff;border-radius:8px;padding:0 5px;font-size:10px;font-weight:900;font-style:normal;border:2px solid #fff;line-height:1.5}';
+function css(){if(!document.getElementById('fh-news-css')){var st=document.createElement('style');st.id='fh-news-css';st.textContent=CS;document.head.appendChild(st)}}
+function load(){return fetch(API,{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){D=j;mark();return j}).catch(function(){return D})}
+function mark(){var b=document.getElementById('fhNewsBtn');if(!b||!D||!D.items||!D.items.length)return;var seen=+ls('fh_news_seen')||0,n=D.items.filter(function(x){return x.at>seen}).length;var d=b.querySelector('.dot');if(n>0&&seen){if(!d){d=document.createElement('em');d.className='dot';b.appendChild(d)}d.textContent=n>9?'9+':n}else if(!seen&&D.items.length){if(!d){d=document.createElement('em');d.className='dot';b.appendChild(d)}d.textContent='NEW'}else if(d)d.remove()}
+function draw(el){var it=(D&&D.items)||[],seen=+ls('fh_news_seen')||0;var tags=['すべて'];it.forEach(function(x){if(tags.indexOf(x.tag)<0)tags.push(x.tag)});
+  var list=F==='すべて'?it:it.filter(function(x){return x.tag===F});
+  el.querySelector('.ch').innerHTML=tags.map(function(t){return '<button type="button" data-t="'+esc(t)+'"'+(t===F?' class="on"':'')+'>'+esc(t)+'</button>'}).join('');
+  el.querySelector('.ls').innerHTML=(list.length?list.map(function(x){var c=TC[x.tag]||'#2F8A36';return '<div class="cd"><div class="tp"><span class="tg" style="background:'+c+'">'+esc(x.tag)+'</span>'+(x.lang==='en'?'🌏 海外':'🇯🇵 日本')+'<span>・'+ago(x.at)+'</span>'+(seen&&x.at>seen?'<span class="nw">NEW</span>':'')+'</div><h3>'+esc(x.title)+'</h3><ul>'+(x.points||[]).map(function(p){return '<li>'+esc(p)+'</li>'}).join('')+'</ul>'+(x.word?'<div class="wd">📖 '+esc(x.word)+'</div>':'')+(x.kancho?'<div class="kc"><img src="'+OWL+'" alt=""><span>'+esc(x.kancho)+'</span></div>':'')+'<div class="ft">出どころ：'+esc(x.src)+'<a href="'+esc(x.link)+'" target="_blank" rel="noopener">元の記事 ›</a></div></div>'}).join(''):'<p class="em">ニュースを集めています。少しあとで開いてみてください</p>')+
+   '<p class="nt">海外や日本の経済ニュースを、AIがやさしく要約しています。細かいところは元の記事で確かめてください。新しいニュースは自動で増えます</p>'}
+window.fbNews=function(){css();var el=document.getElementById('fhNews');if(el)return;el=document.createElement('div');el.id='fhNews';
+  el.innerHTML='<div class="hd"><img src="'+OWL+'" alt=""><div><b>📰 経済ニュース</b><small>館長がやさしく要約。3行で分かる</small></div><button class="x" type="button" aria-label="閉じる">×</button></div><div class="ch"></div><div class="ls"><p class="em">読みこみ中…</p></div>';
+  document.body.appendChild(el);
+  el.addEventListener('click',function(e){if(e.target.closest('.x')){el.remove();return}var b=e.target.closest('[data-t]');if(b){F=b.getAttribute('data-t');draw(el);el.querySelector('.ls').scrollTop=0}});
+  var show=function(){draw(el);var top=D&&D.items&&D.items[0];if(top)ls('fh_news_seen',String(Math.max(top.at,+ls('fh_news_seen')||0)));mark()};
+  if(D)show();load().then(show)};
+setTimeout(function(){load()},4000);setInterval(load,15*6e4);setInterval(mark,2000);
 })();
