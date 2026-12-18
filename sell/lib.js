@@ -52,7 +52,15 @@ window.NSB_MCAT=function(it,x){var k=it.k||'',t=((x&&x.t)||it.n||'')+' '+((x&&x.
   if(k==='iPadフィルム')return [P,'タブレット','iPadアクセサリー','iPad保護フィルム'];
   if(k==='スマホケース')return ip?[P,'スマートフォン・携帯電話','iPhoneアクセサリー','iPhone用ケース']:[P,'スマートフォン・携帯電話','Androidアクセサリー','Android用ケース'];
   if(k==='スマホフィルム')return ip?[P,'スマートフォン・携帯電話','iPhoneアクセサリー','iPhone保護フィルム']:[P,'スマートフォン・携帯電話','Androidアクセサリー','Android保護フィルム'];
-  var c=(x&&x.cat)||[];if(!c.length)return null;
+  var c=(x&&x.cat)||[];if(!c.length)return null;var last=c[c.length-1]||'';
+  if(c.indexOf('ペット用品')>=0){var pk=['犬','猫','小動物','鳥','魚','爬虫類'].filter(function(a){return last.indexOf(a)===0})[0];return ['ペット用品',pk?(pk==='魚'?'魚用品・水草':pk==='爬虫類'?'爬虫類・両生類用品':pk+'用品'):'すべて']}
+  if(c[0]==='スマホ/家電/カメラ'&&c[1]==='スマホアクセサリー'){
+    if(/iPhone/.test(last))return [P,'スマートフォン・携帯電話','iPhoneアクセサリー',/フィルム/.test(last)?'iPhone保護フィルム':'iPhone用ケース'];
+    if(/Android/.test(last))return [P,'スマートフォン・携帯電話','Androidアクセサリー',/フィルム/.test(last)?'Android保護フィルム':'Android用ケース'];
+    if(/フィルム/.test(last))return ip?[P,'スマートフォン・携帯電話','iPhoneアクセサリー','iPhone保護フィルム']:[P,'スマートフォン・携帯電話','Androidアクセサリー','Android保護フィルム'];
+    var SA=['イヤホンジャック','ストラップ','スマホカメラレンズ','スマホショルダーストラップ','スマホスタンド','スマホリング・バンカーリング','モバイルバッテリー','自撮り棒・スタビライザー','充電ケーブル','電源アダプター・充電器','防水ケース'];
+    var hit=SA.filter(function(a){return a.indexOf(last)>=0||last.indexOf(a.split('・')[0])>=0})[0]||(/充電器/.test(last)?'電源アダプター・充電器':/ケーブル/.test(last)?'充電ケーブル':/リング/.test(last)?'スマホリング・バンカーリング':'その他');
+    return [P,'スマートフォン・携帯電話','スマホアクセサリー',hit]}
   if(c[0]==='レディース'||c[0]==='メンズ'||c[0]==='キッズ・ベビー'||c[0]==='ベビー・キッズ')return ['ファッション'].concat(c);
   return c};
 window.NSB_IMG=function(x){return 'https://wsrv.nl/?url=img.fril.jp/img/'+x+'.jpg'};
