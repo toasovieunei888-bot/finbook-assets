@@ -163,5 +163,5 @@ window.fbSellOpen=open;
 function put(){var bp=document.getElementById('bp-top');if(!bp||document.getElementById('fhSellBtn')){return}
   if(!document.getElementById('fh-sell-css')){var st=document.createElement('style');st.id='fh-sell-css';st.textContent=CS;document.head.appendChild(st)}
   var b=document.createElement('button');b.type='button';b.id='fhSellBtn';b.innerHTML='<i>📦</i><span><b>出品する</b><small>スプレッドシートから選ぶだけ・写真と説明文つき</small></span>';b.onclick=open;bp.insertBefore(b,bp.firstChild)}
-setInterval(put,800);
+var mo=null;setInterval(function(){var bp=document.getElementById('bp-top');if(bp&&!bp.__fh){bp.__fh=1;mo=new MutationObserver(put);mo.observe(bp,{childList:true})}put()},800);
 })();
