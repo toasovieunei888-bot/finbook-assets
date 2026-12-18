@@ -99,14 +99,14 @@ body.fh-hs #fhHub .p2{display:flex}body.fh-hs #fhHub .bt{display:none}
 #fhHub .vid span+span{padding:6px 10px;display:block;line-height:1.3}#fhHub .vid small{display:block;font-size:12px;color:#E06A2C}#fhHub .vid b{font-size:17px;font-weight:900}#fhHub .vid em{display:block;font-style:normal;font-size:11px;color:#7A6648}
 #fhMap{position:relative;height:400px;margin:0}
 html.fh-lock #fhMap{flex:1 1 0;height:auto;min-height:0}
-#fhMap .mb{position:absolute;left:50%;top:50%;width:430px;height:420px;margin:-210px 0 0 -215px;transform:scale(var(--s,1))}
-#fhMap .rg{position:absolute;left:15px;top:280px;width:400px;height:150px;border-radius:50%;background:radial-gradient(ellipse,rgba(255,255,255,.95),rgba(170,235,255,.6) 55%,rgba(255,255,255,0) 72%)}
-#fhMap .rg2{position:absolute;left:65px;top:304px;width:300px;height:104px;border-radius:50%;border:4px solid rgba(255,255,255,.9);box-sizing:border-box}
+#fhMap .mb{position:absolute;left:50%;top:50%;width:430px;height:430px;margin:-215px 0 0 -215px;transform:scale(var(--s,1))}
+#fhMap .rg{position:absolute;left:15px;top:292px;width:400px;height:150px;border-radius:50%;background:radial-gradient(ellipse,rgba(255,255,255,.95),rgba(170,235,255,.6) 55%,rgba(255,255,255,0) 72%)}
+#fhMap .rg2{position:absolute;left:65px;top:316px;width:300px;height:104px;border-radius:50%;border:4px solid rgba(255,255,255,.9);box-sizing:border-box}
 #fhMap button{position:absolute;width:150px;border:0;background:none;padding:0;font:inherit;color:inherit;display:flex;flex-direction:column;align-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
 #fhMap .pic{width:118px;height:96px;box-sizing:border-box;border-radius:24px;border:4px solid #fff;background:var(--b) center/cover;position:relative;box-shadow:0 6px 0 var(--d),0 10px 14px rgba(0,0,0,.25);display:block}
 #fhMap .pic img{position:absolute;right:-16px;bottom:-6px;height:98px;filter:drop-shadow(0 4px 3px rgba(0,0,0,.3))}
 #fhMap .nm{margin-top:-10px;position:relative;background:var(--c);color:#fff;font-weight:900;font-size:19px;padding:3px 14px;border-radius:12px;border:3px solid #fff;box-shadow:0 3px 0 var(--d);white-space:nowrap}
-#fhMap .nm.lg{font-size:16px;padding:3px 10px}#fhMap .m .nm.lg{font-size:19px}#fhMap .ds{margin-top:4px;max-width:172px;background:#fff;border-radius:10px;padding:2px 8px;font-size:11px;font-weight:900;line-height:1.35;text-align:center;color:#4A3622;box-shadow:0 2px 0 rgba(0,0,0,.12)}#fhMap .yy{margin-top:3px;font-size:12px;font-weight:900;white-space:nowrap;color:#fff;text-shadow:0 1px 0 var(--d),0 0 4px var(--d)}
+#fhMap .nm.lg{font-size:16px;padding:3px 10px}#fhMap .m .nm.lg{font-size:19px}#fhMap .ds{margin-top:4px;max-width:160px;white-space:nowrap;background:#fff;border-radius:10px;padding:2px 8px;font-size:11px;font-weight:900;line-height:1.35;text-align:center;color:#4A3622;box-shadow:0 2px 0 rgba(0,0,0,.12)}#fhMap .yy{margin-top:3px;font-size:12px;font-weight:900;white-space:nowrap;color:#fff;text-shadow:0 1px 0 var(--d),0 0 4px var(--d)}
 #fhMap .tg{position:absolute;top:-30px;left:50%;transform:translateX(-50%);background:#fff;border:2px solid var(--t);color:var(--t);border-radius:12px;padding:2px 10px;font-size:13px;font-style:normal;white-space:nowrap;z-index:2}
 #fhMap .tg:after{content:'';position:absolute;left:50%;bottom:-8px;margin-left:-7px;border:7px solid transparent;border-bottom:0;border-top-color:var(--t)}
 #fhMap .m{z-index:2}#fhMap .m .pic{width:158px;height:126px}#fhMap .m .pic img{height:132px}#fhMap .m .nm{font-size:23px}#fhMap .m .tg{top:-34px;font-size:14px}
@@ -161,8 +161,8 @@ html.fh-hh{background:#2E96E2!important}html.fh-ff{background:#3C9BDA!important}
 @media (max-width:419px){#fhBub .tx b{font-size:14px!important}#fhBub{padding-left:8px!important;padding-right:8px!important}#fhRow{padding:6px 6px 12px;gap:2px}#fhRow button{width:58px;font-size:10px}#fhRow i{width:50px;height:50px}#fhRow img{width:36px;height:36px}#fhRow span{padding:0 4px}#fhTop>.kp-row button,#fhTop>#nhLine a{padding:6px 8px!important}#fhHub .bt{gap:130px}}
 @media (max-width:374px){#nhNav #fhSide button{font-size:14px}#nhNav #fhBig{width:132px;height:132px;margin-left:-66px}#nhNav #fhBig b{font-size:27px}}
 `;
-var NODES=[['poi','かんたんポイ活','毎月1.5〜2万円','#2F8A36','#1B5E22','penguin','★ まずはここから','#E0402C','m','申しこむだけで、お金がもらえる'],['kotei','固定費削減','毎月3千〜2万円浮く','#E99A1E','#A87400','alpaca','','','','スマホ代・光熱費が安くなる'],['buppan','かんたん物販','月5千〜10万円','#2A72C4','#174C8C','tanuki','スマホだけ','#2A72C4','','メルカリに出すだけ・在庫なし'],['repair','ブランド品なおし','月数万〜数十万円','#7A49BF','#4A277D','cow','','','','古いバッグを直して高く売る'],['trade','お金をふやす','まずは無料相談','#C8402F','#8E2417','otter','無料Zoom','#C8402F','','投資のはじめ方をZoomで教わる']];
-var POS={poi:'left:136px;top:176px',kotei:'left:12px;top:30px',buppan:'right:12px;top:30px',repair:'left:4px;top:238px',trade:'right:4px;top:238px'};
+var NODES=[['poi','かんたんポイ活','毎月1.5〜2万円','#2F8A36','#1B5E22','penguin','★ まずはここから','#E0402C','m','申しこむだけで、もらえる'],['kotei','固定費削減','毎月3千〜2万円浮く','#E99A1E','#A87400','alpaca','','','','スマホ代などが安くなる'],['buppan','かんたん物販','月5千〜10万円','#2A72C4','#174C8C','tanuki','スマホだけ','#2A72C4','','メルカリに出すだけ'],['repair','ブランド品なおし','月数万〜数十万円','#7A49BF','#4A277D','cow','','','','バッグを直して高く売る'],['trade','お金をふやす','まずは無料相談','#C8402F','#8E2417','otter','無料Zoom','#C8402F','','投資をZoomで教わる']];
+var POS={poi:'left:136px;top:176px',kotei:'left:12px;top:30px',buppan:'right:12px;top:30px',repair:'left:4px;top:252px',trade:'right:4px;top:252px'};
 function img(k){var t=$('#nhome [data-nh='+k+']');return{tile:bg(t),ch:CH[k]||src(t&&$('img.a',t))}}
 function mini(k){var b=$('#nhome [data-nh='+k+'] img');return src(b)}
 function navImg(k){return src($('#nhNav [data-k='+k+'] img'))}
@@ -274,7 +274,7 @@ function layout(){
     var m=$('#fhMap'),mb=$('#fhMap .mb');
     if(m&&mb){
       if(game){b.classList.remove('fh-hs');if(m.clientHeight<330)b.classList.add('fh-hs')}else b.classList.remove('fh-hs');
-      var s2=Math.min(m.clientWidth/430,m.clientHeight/420,1.15);if(s2>0)mb.style.setProperty('--s',s2.toFixed(3));
+      var s2=Math.min(m.clientWidth/430,m.clientHeight/430,1.15);if(s2>0)mb.style.setProperty('--s',s2.toFixed(3));
     }
   }
 }
