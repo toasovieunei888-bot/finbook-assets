@@ -262,7 +262,7 @@
           if (d['生年月日']) d['生年月日'] = normDate(d['生年月日']);
           if (d['口座種別']) d['口座種別'] = /当座/.test(d['口座種別']) ? '当座' : '普通';
           if (d['電話番号']) d['電話番号'] = telJP(d['電話番号']);
-          if (d['口座番号']) d['口座番号'] = digits(d['口座番号']);
+          if (d['口座番号']) { d['口座番号'] = digits(d['口座番号']); if (d['口座番号'].length === 6 && !/ゆうちょ/.test(d['銀行名'] || '')) d['口座番号'] = '0' + d['口座番号']; } // Tally で消えた先頭の0を戻す
           // 打ちかけ（この端末）があればそちらを優先、空いている欄だけ前の登録で埋める
           Object.keys(d).forEach(function (k) { if (!String(st.data[k] || '').trim()) st.data[k] = d[k]; });
           if (j.registered && !dr) st.agree = [1, 1, 1, 1, 1];
