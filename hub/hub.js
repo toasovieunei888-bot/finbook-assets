@@ -169,11 +169,11 @@ function build(){
   var I={};NODES.forEach(function(n){I[n[0]]=img(n[0])});
   var s=el('div');s.id='fhStage';
   s.innerHTML='<button type="button" id="fhBub"></button><div class="sb"><div class="bx"><div class="pl"></div>'+
-   '<img class="a2" alt="" src="'+I.buppan.ch+'" style="left:26px;bottom:98px;width:84px">'+
-   '<img class="a1" alt="" src="'+I.kotei.ch+'" style="right:26px;bottom:100px;width:86px">'+
+   '<img class="a2" alt="" src="'+I.buppan.ch+'" style="left:34px;bottom:98px;width:84px">'+
+   '<img class="a1" alt="" src="'+I.kotei.ch+'" style="right:34px;bottom:100px;width:86px">'+
    '<img class="ow" alt="" src="'+OWL+'">'+
-   '<img class="a1" alt="" src="'+I.poi.ch+'" style="left:2px;bottom:28px;width:94px">'+
-   '<img class="a2" alt="" src="'+I.repair.ch+'" style="right:2px;bottom:28px;width:90px">'+
+   '<img class="a1" alt="" src="'+I.poi.ch+'" style="left:12px;bottom:28px;width:94px">'+
+   '<img class="a2" alt="" src="'+I.repair.ch+'" style="right:12px;bottom:28px;width:90px">'+
    '</div></div><div class="col l"></div><div class="col r"></div>';
   top.after(s);
   /* 小さいボタンの列 */
@@ -251,7 +251,7 @@ function layout(){
     var sb=$('#fhStage .sb'),bx=$('#fhStage .bx');
     if(sb&&bx){
       if(game){b.classList.remove('fh-short');if(sb.clientHeight<210)b.classList.add('fh-short')}else b.classList.remove('fh-short');
-      var s=Math.min(sb.clientWidth/384,sb.clientHeight/300,1.3);var bu=$('#fhBub'),stg=$('#fhStage');if(bu&&stg){stg.style.setProperty('--ct',(bu.offsetTop+bu.offsetHeight+16)+'px');stg.style.setProperty('--cs',Math.min(1,Math.max(.8,sb.clientHeight/300)).toFixed(3))}if(s>0)bx.style.setProperty('--s',s.toFixed(3));
+      var s=Math.min(sb.clientWidth/400,sb.clientHeight/300,1.3);var bu=$('#fhBub'),stg=$('#fhStage');if(bu&&stg){stg.style.setProperty('--ct',(bu.offsetTop+bu.offsetHeight+16)+'px');stg.style.setProperty('--cs',Math.min(1,Math.max(.8,sb.clientHeight/300)).toFixed(3))}if(s>0)bx.style.setProperty('--s',s.toFixed(3));
     }
   }
   if(id==='scr-fuku'){
