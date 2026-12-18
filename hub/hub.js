@@ -88,7 +88,7 @@ html.fh-lock #scr-fuku.on{height:var(--fhH)!important;min-height:0!important;pad
 #fhHub .fhd{display:flex;align-items:center;gap:8px;margin:0;padding:0;background:none;box-shadow:none}
 #fhHub .bk{width:44px;height:44px;flex:none;border-radius:50%;border:0;background:#fff;font:inherit;font-size:24px;box-shadow:0 3px 0 rgba(0,0,0,.12);cursor:pointer;color:#4A3622}
 #fhHub h2{margin:0;padding:0;background:none;flex:1;text-align:left;font-size:22px;font-weight:900;color:#2B5F7A;white-space:nowrap}
-#fhHub .p2{margin-left:auto;display:none;gap:6px}
+#fhHub .p2{margin-left:auto;display:flex;gap:6px}#fhHub .bt{display:none!important}
 body.fh-hs #fhHub .p2{display:flex}body.fh-hs #fhHub .bt{display:none}
 #fhHub .p2 button{border:0;border-radius:16px;background:linear-gradient(#5BC2F5,#1C8BD8);box-shadow:0 3px 0 #0F5E99;color:#fff;font:inherit;font-weight:900;font-size:12px;padding:4px 9px 4px 5px;display:flex;align-items:center;gap:3px;cursor:pointer;white-space:nowrap}
 #fhHub .p2 img{width:24px;height:24px}
@@ -99,7 +99,7 @@ body.fh-hs #fhHub .p2{display:flex}body.fh-hs #fhHub .bt{display:none}
 #fhHub .vid span+span{padding:6px 10px;display:block;line-height:1.3}#fhHub .vid small{display:block;font-size:12px;color:#E06A2C}#fhHub .vid b{font-size:17px;font-weight:900}#fhHub .vid em{display:block;font-style:normal;font-size:11px;color:#7A6648}
 #fhMap{position:relative;height:400px;margin:0}
 html.fh-lock #fhMap{flex:1 1 0;height:auto;min-height:0}
-#fhMap .mb{position:absolute;left:50%;top:50%;width:430px;height:600px;margin:-300px 0 0 -215px;transform:scale(var(--s,1))}
+#fhMap .mb{position:absolute;left:50%;top:50%;width:430px;height:560px;margin:-280px 0 0 -215px;transform:scale(var(--s,1))}
 #fhMap .rg{position:absolute;left:15px;top:312px;width:400px;height:150px;border-radius:50%;background:radial-gradient(ellipse,rgba(255,255,255,.95),rgba(170,235,255,.6) 55%,rgba(255,255,255,0) 72%)}
 #fhMap .rg2{position:absolute;left:65px;top:336px;width:300px;height:104px;border-radius:50%;border:4px solid rgba(255,255,255,.9);box-sizing:border-box}
 #fhMap button{position:absolute;width:150px;border:0;background:none;padding:0;font:inherit;color:inherit;display:flex;flex-direction:column;align-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -161,8 +161,8 @@ html.fh-hh{background:#2E96E2!important}html.fh-ff{background:#3C9BDA!important}
 @media (max-width:419px){#fhBub .tx b{font-size:14px!important}#fhBub{padding-left:8px!important;padding-right:8px!important}#fhRow{padding:6px 6px 12px;gap:2px}#fhRow button{width:58px;font-size:10px}#fhRow i{width:50px;height:50px}#fhRow img{width:36px;height:36px}#fhRow span{padding:0 4px}#fhTop>.kp-row button,#fhTop>#nhLine a{padding:6px 8px!important}#fhHub .bt{gap:130px}}
 @media (max-width:374px){#nhNav #fhSide button{font-size:14px}#nhNav #fhBig{width:132px;height:132px;margin-left:-66px}#nhNav #fhBig b{font-size:27px}}
 `;
-var NODES=[['poi','お小遣い作り','毎月1.5〜2万円','#2F8A36','#1B5E22','penguin','★ まずはここから','#E0402C','m','申しこむだけで、もらえる'],['kotei','固定費見直し','毎月3千〜2万円浮く','#E99A1E','#A87400','alpaca','','','','スマホ代などが安くなる'],['buppan','かんたん物販','月5千〜10万円','#2A72C4','#174C8C','tanuki','スマホだけ','#2A72C4','','メルカリに出すだけ'],['repair','ブランド品なおし','月数万〜数十万円','#7A49BF','#4A277D','cow','','','','バッグを直して高く売る'],['trade','おかねを育てる','まずは無料相談','#C8402F','#8E2417','otter','無料Zoom','#C8402F','','投資をZoomで教わる'],['biz','初めてのビジネス','無料相談・1時間','#F08A24','#B45A0A','tiger','無料相談','#E06A2C','','（ゼロから一緒に事業を考える）']];
-var POS={poi:'left:136px;top:198px',kotei:'left:12px;top:30px',buppan:'right:12px;top:30px',repair:'left:4px;top:272px',trade:'right:4px;top:272px',biz:'left:140px;top:436px'};
+var NODES=[['poi','お小遣い作り','毎月1.5〜2万円','#2F8A36','#1B5E22','penguin','★ まずはここから','#E0402C','m','申しこむだけで、もらえる'],['kotei','固定費見直し','毎月3千〜2万円浮く','#E99A1E','#A87400','alpaca','','','','スマホ代などが安くなる'],['buppan','かんたん物販','月5千〜10万円','#2A72C4','#174C8C','tanuki','スマホだけ','#2A72C4','','メルカリに出すだけ'],['repair','ブランド品なおし','月数万〜数十万円','#7A49BF','#4A277D','cow','','','','バッグを直して高く売る'],['trade','おかねを育てる','まずは無料相談','#C8402F','#8E2417','otter','無料Zoom','#C8402F','','投資をZoomで教わる'],['biz','初めてのビジネス','無料相談・1時間','#F08A24','#B45A0A','tiger','','','','（ゼロから一緒に事業を考える）']];
+var POS={poi:'left:136px;top:198px',kotei:'left:12px;top:30px',buppan:'right:12px;top:30px',repair:'left:4px;top:272px',trade:'right:4px;top:272px',biz:'left:140px;top:400px'};
 function img(k){var t=$('#nhome [data-nh='+k+']');return{tile:bg(t),ch:CH[k]||src(t&&$('img.a',t))}}
 function mini(k){var b=$('#nhome [data-nh='+k+'] img');return src(b)}
 function navImg(k){return src($('#nhNav [data-k='+k+'] img'))}
@@ -275,7 +275,7 @@ function layout(){
     var m=$('#fhMap'),mb=$('#fhMap .mb');
     if(m&&mb){
       if(game){b.classList.remove('fh-hs');if(m.clientHeight<330)b.classList.add('fh-hs')}else b.classList.remove('fh-hs');
-      var s2=Math.min(m.clientWidth/430,m.clientHeight/600,1.15);if(s2>0)mb.style.setProperty('--s',s2.toFixed(3));
+      var s2=Math.min(m.clientWidth/430,m.clientHeight/560,1.15);if(s2>0)mb.style.setProperty('--s',s2.toFixed(3));
     }
   }
 }
@@ -408,7 +408,7 @@ function show(diff,first){if(!document.getElementById('fh-coin-css')){var s=docu
   d.innerHTML='<div class="bx"><span class="cn">🪙</span><b>+'+diff+'コイン</b><p>'+(first?'ログインボーナス ゲット！':'コインが増えました！')+'</p><small>'+(first?'図書館を開くだけで、毎日1コインもらえます'+(days?'（連続'+days+'日目）':''):'')+'</small><button type="button">受け取る</button></div>';
   document.body.appendChild(d);d.querySelector('button').onclick=function(){d.remove();var e=document.getElementById('hdrCoin');if(e){e.classList.remove('fh-up');void e.offsetWidth;e.classList.add('fh-up')}}}
 var pend=null,t0=Date.now();
-setInterval(function(){var n=num();if(n===null)return;var g=get();
+var last=null;setInterval(function(){var n=num();if(n===null||n===0){last=null;return}if(n!==last){last=n;return}var g=get(); /* 0（読み込み中）と、変わった直後の数は使わない */
   if(!g){if(Date.now()-t0>8000)put(n);return} /* 初めての人は、今の数を覚えるだけ */
   if(n>g.v&&!pend)pend={diff:n-g.v,first:g.d!==today()};
   if(n<g.v)put(n);
