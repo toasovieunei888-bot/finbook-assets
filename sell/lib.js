@@ -32,3 +32,11 @@ window.NSB_GET=function(it){
 };
 window.NSB_FILES=function(code,x){return Promise.all(x.i.slice(0,20).map(function(y,n){return fetch(window.NSB_IMG(y)).then(function(r){if(!r.ok)throw new Error('img');return r.blob()}).then(function(b){return new File([b],code+'-'+(n+1)+'.jpg',{type:'image/jpeg'})})}))};
 })();
+/* DADAの原価（税込） */
+(function(){var C={};
+window.NSB_COST=function(it){if(!it.dada)return Promise.reject(new Error('nodada'));if(C[it.c])return C[it.c];
+  try{var s=sessionStorage.getItem('nsbc:'+it.c);if(s)return C[it.c]=Promise.resolve(+s)}catch(e){}
+  return C[it.c]=fetch('https://r.jina.ai/'+it.dada,{headers:{'X-Return-Format':'html'}}).then(function(r){return r.text()}).then(function(h){var m=h.match(/([\d,]+)円\(内税\)/);if(!m)throw new Error('cost');var v=+m[1].replace(/,/g,'');try{sessionStorage.setItem('nsbc:'+it.c,String(v))}catch(e){}return v}).catch(function(e){delete C[it.c];throw e})};
+/* ゆうゆうメルカリ便の送料＋資材（2026年1月時点のメルカリ公式の表） */
+window.NSB_SHIP=function(s){s=s||'';if(/mini/i.test(s))return[180,'ゆうパケットポストmini 160円＋専用封筒20円'];if(/ゆうパケットポスト/.test(s))return[220,'ゆうパケットポスト 215円＋シール5円'];if(/ゆうパケットプラス/.test(s))return[520,'ゆうパケットプラス 455円＋専用箱65円'];if(/ゆうパケット/.test(s))return[230,'ゆうパケット 230円'];if(/ゆうパック/.test(s))return[770,'ゆうパック 60サイズ 770円（大きいと上がる）'];return[0,'']};
+})();

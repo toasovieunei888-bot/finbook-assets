@@ -13,12 +13,13 @@ main{max-width:460px;margin:auto;padding:12px 12px 40px}h1{font-size:21px;font-w
 .ph{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0}.ph img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;background:#F2EAD6;display:block}
 .s{display:grid;grid-template-columns:32px 1fr;gap:10px;align-items:center;margin-top:10px}.s i{font-style:normal;width:32px;height:32px;border-radius:50%;background:#FFD45C;display:grid;place-items:center;font-weight:900}
 .b{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;border:0;border-radius:26px;background:#2F8A36;color:#fff;font:inherit;font-size:16px;font-weight:900;text-decoration:none;box-shadow:0 4px 0 #1B5E22;padding:0 14px;text-align:center}.b.r{background:#D92F3A;box-shadow:0 4px 0 #971C25}.b.w{background:#fff;color:#2F8A36;box-shadow:inset 0 0 0 2px #2F8A36}.b.ok{background:#EAF6E6;color:#1B5E22;box-shadow:inset 0 0 0 2px #2F8A36}.b:active{transform:translateY(3px);box-shadow:none}
-#sel{display:none}#sel.on{display:block}.back{border:0;background:none;font:inherit;color:#2F8A36;min-height:44px;padding:0}
+#pf:empty{display:none}#pf table{width:100%;border-collapse:collapse}#pf td{padding:1px 0}#pf td+td{text-align:right;white-space:nowrap}#pf tr.t td{border-top:2px solid #EFD9A8;padding-top:4px;font-size:18px;font-weight:900;color:#1B5E22}#pf small{display:block;color:#7A6648;font-size:12px;line-height:1.5;margin-top:4px}#sel{display:none}#sel.on{display:block}.back{border:0;background:none;font:inherit;color:#2F8A36;min-height:44px;padding:0}
 details summary{font-size:17px;font-weight:900;min-height:44px;display:flex;align-items:center;cursor:pointer}ol{margin:4px 0 12px;padding-left:24px}li{margin:6px 0}p{margin:6px 0 0}
 </style></head><body><main>
 <h1>スプレッドシートから選んで出品</h1>
+<section class="c"><h2>今日の値下げ</h2><p class="n">Safariのメルカリで、出品中の商品をまとめて値下げできます</p><div style="margin-top:10px"><a class="b" id="nd" href="https://jp.mercari.com/mypage/listings/bulk_lower_price">まとめて値下げを開く</a></div><details style="margin-top:6px"><summary>やり方</summary><ol><li>値下げする金額を入れる（例 100）</li><li>「すべて選択する」か、下げたい商品にチェック</li><li>「一括で値下げする」を押す</li></ol><p class="n">299円以下になる商品と、公開停止中の商品は下げられません。メルカリのアプリが開いたら、ボタンを長押しして「新規タブで開く」を選んでください</p></details></section>
 <section class="c" id="pick"><input id="q" type="search" placeholder="商品名・管理番号で探す（例 ネックレス）" autocomplete="off"><div class="ch" id="ch"></div><p class="n" id="cnt">商品リストを読み込み中…</p><div id="ls"></div><button class="b w" id="more" hidden>もっと見る</button></section>
-<section class="c" id="sel"><button class="back" id="bk">‹ 一覧に戻る</button><h2 id="st"></h2><p class="n" id="si"></p><div class="ph" id="ph"></div>
+<section class="c" id="sel"><button class="back" id="bk">‹ 一覧に戻る</button><h2 id="st"></h2><p class="n" id="si"></p><div class="ph" id="ph"></div><div id="pf" style="background:#FFF8E6;border-radius:14px;padding:10px 12px;margin:8px 0;font-size:15px;line-height:1.7"></div>
 <div class="s"><i>1</i><button class="b" id="sv">写真を保存</button></div>
 <div class="s"><i>2</i><button class="b" id="tt">商品名をコピー</button></div>
 <div class="s"><i>3</i><a class="b r" href="https://jp.mercari.com/sell/create/">メルカリの出品画面を開く</a></div>
@@ -43,11 +44,17 @@ $('more').onclick=function(){SHOW+=30;list()};
 $('ls').onclick=function(e){var b=e.target.closest('button');if(b)open(L[+b.dataset.i])};
 $('bk').onclick=function(){$('sel').classList.remove('on');$('pick').hidden=false};
 function open(it){IT=it;X=null;FS=null;$('pick').hidden=true;$('sel').classList.add('on');scrollTo(0,0);
- $('st').textContent=it.n;$('si').textContent=it.c+'・'+it.k;$('ph').innerHTML='<p class="n">写真と説明文を読み込み中…</p>';$('pr').textContent='';['sv','tt','de'].forEach(function(i){$(i).disabled=true});$('sv').textContent='写真を保存';
+ $('st').textContent=it.n;$('si').textContent=it.c+'・'+it.k;$('ph').innerHTML='<p class="n">写真と説明文を読み込み中…</p>';$('pr').textContent='';$('pf').innerHTML='';['sv','tt','de'].forEach(function(i){$(i).disabled=true});$('sv').textContent='写真を保存';
  NSB_GET(it).then(function(x){if(IT!==it)return;X=x;$('st').textContent=x.t;$('ph').innerHTML=x.i.slice(0,8).map(function(y){return '<img alt="" loading="lazy" src="'+NSB_IMG(y)+'">'}).join('');
-  $('pr').textContent=(x.s?'発送方法：'+x.s+'　':'')+(x.p?'価格の目安：'+x.p.toLocaleString()+'円':'');['tt','de'].forEach(function(i){$(i).disabled=false});$('sv').textContent='写真を準備中…';
+  $('pr').textContent=(x.s?'発送方法：'+x.s+'　':'')+(x.p?'価格の目安：'+x.p.toLocaleString()+'円':'');
+  prof(it,x);['tt','de'].forEach(function(i){$(i).disabled=false});$('sv').textContent='写真を準備中…';
   return NSB_FILES(it.c,x).then(function(f){if(IT!==it)return;FS=f;$('sv').disabled=false;$('sv').textContent='写真'+f.length+'枚を保存'})})
  .catch(function(){if(IT!==it)return;$('ph').innerHTML='<p class="n">この商品は読み込めませんでした。もう一度選ぶか、別の商品を選んでください</p>'})}
+function yen(n){return n.toLocaleString()+'円'}
+function prof(it,x){var sh=NSB_SHIP(x.s);$('pf').innerHTML='<p class="n">原価を読み込み中…</p>';
+ NSB_COST(it).then(function(c){if(IT!==it)return;var fee=Math.floor(x.p*0.1),left=x.p-fee-sh[0]-c;
+  $('pf').innerHTML='<table><tr><td>メルカリの価格（目安）</td><td>'+yen(x.p)+'</td></tr><tr><td>原価（DADA・税込）</td><td>−'+yen(c)+'</td></tr><tr><td>メルカリ手数料 10%</td><td>−'+yen(fee)+'</td></tr><tr><td>送料・資材</td><td>'+(sh[0]?'−'+yen(sh[0]):'商品による')+'</td></tr><tr class="t"><td>手元に残る目安</td><td>'+(sh[0]?yen(left):'約'+yen(x.p-fee-c)+'−送料')+'</td></tr></table><small>'+(sh[1]?sh[1]+'。':'')+'DADAの送料・振込手数料などは入っていません</small>'})
+ .catch(function(){if(IT!==it)return;$('pf').innerHTML='<p class="n">原価を読み込めませんでした。<a href="'+it.dada+'" target="_blank" rel="noopener">DADAで見る</a></p>'})}
 $('sv').onclick=function(){if(!FS)return;if(navigator.canShare&&navigator.canShare({files:FS}))navigator.share({files:FS}).catch(function(){});else FS.forEach(function(x){var a=document.createElement('a');a.href=URL.createObjectURL(x);a.download=x.name;a.click()})};
 $('tt').onclick=function(){if(X)cp(X.t.slice(0,40),this)};$('de').onclick=function(){if(X)cp(X.d,this)};
 $('go').onclick=function(){if(!IT)return;location.href='https://jp.mercari.com/sell/create/#fbsell='+encodeURIComponent(IT.c)};
