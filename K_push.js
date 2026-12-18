@@ -2,7 +2,7 @@
 (function(){
 if(window.__kp)return;window.__kp=1;
 var API='https://finbook-push.toasovie-unei888.workers.dev',P='/push/';
-var ONLY=['f0fc45e7b184']; /* 試す人だけに出す。全員に出すときは null にする */
+var ONLY=null; /* 試す人だけに出す。全員に出すときは null にする */
 var ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 var alone=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
 var ua=navigator.userAgent,inl=/ Line\//i.test(ua),ina=inl||/Instagram|FBAN|FBAV|Twitter|musical_ly|BytedanceWebview|TikTok/i.test(ua); /* LINEなどアプリの中の画面では通知もホーム画面への追加もできない */
