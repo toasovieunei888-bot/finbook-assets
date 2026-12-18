@@ -45,11 +45,21 @@ window.NSB_M=function(){if(MP)return MP;MP=new Promise(function(ok){var ms=null;
   return MP};
 window.NSB_POST=function(b){return NSB_M().then(function(m){if(!m)return {ok:false};b.m=m;return fetch(API+'/mine',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(b),keepalive:true}).then(function(r){return r.json()}).catch(function(){return {ok:false}})})};
 window.NSB_MINE=function(code,name,img){return NSB_POST({add:code,n:name||'',i:img||''})};
+
+/* メルカリで選ぶカテゴリ（ガジェットはメルカリの名前に置きかえる。ほかはラクマと同じ並び） */
+window.NSB_MCAT=function(it,x){var k=it.k||'',t=((x&&x.t)||it.n||'')+' '+((x&&x.d)||'').slice(0,200),ip=/iphone/i.test(t),pad=/ipad/i.test(t),P='スマホ・タブレット・パソコン';
+  if(k==='iPadケース'||(pad&&/ケース|カバー/.test(t)&&!/フィルム/.test(k)))return [P,'タブレット','iPadアクセサリー','iPadケース'];
+  if(k==='iPadフィルム')return [P,'タブレット','iPadアクセサリー','iPad保護フィルム'];
+  if(k==='スマホケース')return ip?[P,'スマートフォン・携帯電話','iPhoneアクセサリー','iPhone用ケース']:[P,'スマートフォン・携帯電話','Androidアクセサリー','Android用ケース'];
+  if(k==='スマホフィルム')return ip?[P,'スマートフォン・携帯電話','iPhoneアクセサリー','iPhone保護フィルム']:[P,'スマートフォン・携帯電話','Androidアクセサリー','Android保護フィルム'];
+  var c=(x&&x.cat)||[];if(!c.length)return null;
+  if(c[0]==='レディース'||c[0]==='メンズ'||c[0]==='キッズ・ベビー'||c[0]==='ベビー・キッズ')return ['ファッション'].concat(c);
+  return c};
 window.NSB_IMG=function(x){return 'https://wsrv.nl/?url=img.fril.jp/img/'+x+'.jpg'};
 var C={};
 window.NSB_GET=function(it){
   if(C[it.c])return C[it.c];
-  try{var s=sessionStorage.getItem('nsb:'+it.c);if(s)return C[it.c]=Promise.resolve(JSON.parse(s))}catch(e){}
+  try{var s=sessionStorage.getItem('nsb2:'+it.c);if(s)return C[it.c]=Promise.resolve(JSON.parse(s))}catch(e){}
   function page(n){return fetch('https://r.jina.ai/'+it.u,{headers:{'X-Return-Format':'html'}}).then(function(r){return r.text().then(function(h){if(!r.ok||h.indexOf('img.fril.jp/img/')<0)throw new Error('get');return h})}).catch(function(e){if(n>=3)throw e;return new Promise(function(ok){setTimeout(ok,2500*(n+1))}).then(function(){return page(n+1)})})}
   return C[it.c]=page(0).then(function(h){
     var d=new DOMParser().parseFromString(h,'text/html');
@@ -60,8 +70,10 @@ window.NSB_GET=function(it){
     var p=+(((d.body&&d.body.textContent||'').match(/¥\s?([\d,]+)/)||[])[1]||'0').replace(/,/g,'');
     var sh=(tx.match(/(ゆうパケットポストmini|ゆうパケットポスト|ゆうパケットプラス|ゆうパケット|ゆうパック|宅急便コンパクト|宅急便|ネコポス)[^\n]*$/)||[])[1]||'';
     if(!im.length||!tx)throw new Error('empty');
-    var x={t:t,d:tx,p:p,s:sh.trim(),i:im};
-    try{sessionStorage.setItem('nsb:'+it.c,JSON.stringify(x))}catch(e){}
+    /* ラクマのカテゴリ（例：スマホ/家電/カメラ › スマホアクセサリー › iPadケース） */
+    var cat=[];[].some.call(d.querySelectorAll('th'),function(th){if(th.textContent.trim()!=='カテゴリ')return false;var td=th.nextElementSibling;if(td)cat=[].map.call(td.querySelectorAll('a'),function(a){return a.textContent.trim()}).filter(Boolean);return true});
+    var x={t:t,d:tx,p:p,s:sh.trim(),i:im,cat:cat};
+    try{sessionStorage.setItem('nsb2:'+it.c,JSON.stringify(x))}catch(e){}
     return x;
   }).catch(function(e){delete C[it.c];throw e});
 };
