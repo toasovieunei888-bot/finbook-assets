@@ -54,15 +54,15 @@ body.fh #nhNav button[data-k=learn]{background:#E1F4D8!important;border-radius:1
 #fhHub .vid span:first-child img{width:100%;height:100%;object-fit:cover;display:block}
 #fhHub .vid span:first-child i{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px;border-radius:50%;background:rgba(255,212,92,.95);border:3px solid #fff;display:grid;place-items:center;font-style:normal;font-size:18px}
 #fhHub .vid span+span{padding:8px 12px;display:block;line-height:1.35}#fhHub .vid small{display:block;font-size:12px;color:#E06A2C}#fhHub .vid b{font-size:17px;font-weight:900}#fhHub .vid em{display:block;font-style:normal;font-size:12px;color:#7A6648}
-#fhMap{position:relative;height:430px;margin:10px -6px 0}
-#fhMap:before{content:'';position:absolute;left:8%;right:8%;bottom:56px;height:140px;border-radius:50%;background:radial-gradient(ellipse,rgba(255,255,255,.95),rgba(190,235,255,.55) 55%,rgba(255,255,255,0) 72%)}
-#fhMap button{position:absolute;width:46%;max-width:180px;border:0;background:none;padding:0;font:inherit;color:inherit;display:flex;flex-direction:column;align-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#fhMap{position:relative;height:540px;margin:34px -4px 0}
+#fhMap:before{content:'';position:absolute;left:8%;right:8%;top:250px;height:150px;border-radius:50%;background:radial-gradient(ellipse,rgba(255,255,255,.95),rgba(190,235,255,.55) 55%,rgba(255,255,255,0) 72%)}
+#fhMap button{position:absolute;width:41%;max-width:170px;border:0;background:none;padding:0;font:inherit;color:inherit;display:flex;flex-direction:column;align-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
 #fhMap .pic{width:100%;aspect-ratio:173/130;border-radius:22px;border:4px solid #fff;background:var(--b) center/cover;position:relative;box-shadow:0 6px 0 var(--d),0 10px 14px rgba(0,0,0,.22);overflow:visible;display:block}
 #fhMap .pic img{position:absolute;right:-8px;bottom:-4px;height:86%;filter:drop-shadow(0 4px 3px rgba(0,0,0,.3))}
 #fhMap .nm{margin-top:-14px;position:relative;background:var(--c);color:#fff;font-weight:900;font-size:19px;padding:2px 14px;border-radius:12px;border:3px solid #fff;box-shadow:0 3px 0 var(--d);white-space:nowrap}
 #fhMap .yy{margin-top:4px;background:#fff;border-radius:10px;padding:1px 8px;font-size:12px;white-space:nowrap;box-shadow:0 2px 0 rgba(0,0,0,.1)}
 #fhMap .tg{position:absolute;top:-28px;left:50%;transform:translateX(-50%);background:#fff;border:2px solid var(--t);color:var(--t);border-radius:12px;padding:1px 10px;font-size:13px;white-space:nowrap;z-index:2}
-#fhMap .m{width:52%;max-width:200px;left:50%;margin-left:min(-26%,-100px);top:150px;z-index:1}
+#fhMap .m{width:48%;max-width:196px;left:0;right:0;margin:0 auto;top:178px;z-index:1}
 #fhMap .m .nm{font-size:22px}
 #fhMap button:active .pic{transform:translateY(4px);box-shadow:0 2px 0 var(--d)}
 #fhHub .bt{display:flex;justify-content:center;gap:14px;margin-top:6px}
@@ -70,10 +70,10 @@ body.fh #nhNav button[data-k=learn]{background:#E1F4D8!important;border-radius:1
 #fhHub .bt img{width:34px;height:34px}
 #fhHub .nt{text-align:center;font-size:11px;color:#2B5F7A;margin-top:10px}
 #fhBox{display:none}
-@media (max-width:374px){#nhNav #fhSide button{font-size:14px}#nhNav #fhBig{width:132px;height:132px;margin-left:-66px}#nhNav #fhBig b{font-size:27px}#fhStage{height:210px}#fhStage .ow{width:128px}#fhMap{height:400px}#fhMap .nm{font-size:16px}}
+@media (max-width:374px){#nhNav #fhSide button{font-size:14px}#nhNav #fhBig{width:132px;height:132px;margin-left:-66px}#nhNav #fhBig b{font-size:27px}#fhStage{height:210px}#fhStage .ow{width:128px}#fhMap{height:500px}#fhMap .nm{font-size:16px}}
 `;
 var NODES=[['poi','ポイ活','毎月1.5〜2万円','#2F8A36','#1B5E22','penguin','★ まずはここから','#E0402C','m'],['kotei','固定費削減','毎月3千〜2万円浮く','#E99A1E','#A87400','alpaca','','',''],['buppan','物販','月5千〜10万円','#2A72C4','#174C8C','tanuki','スマホだけ','#2A72C4',''],['repair','リペア','月数万〜数十万円','#7A49BF','#4A277D','cow','','',''],['trade','トレード','まずは相談','#C8402F','#8E2417','otter','無料Zoom','#C8402F','']];
-var POS={kotei:'left:2%;top:18px',buppan:'right:2%;top:18px',repair:'left:0;top:250px',trade:'right:0;top:250px'};
+var POS={kotei:'left:2%;top:0',buppan:'right:2%;top:0',repair:'left:0;top:360px',trade:'right:0;top:360px'};
 function img(k){var t=$('#nhome [data-nh='+k+']');return{tile:bg(t),ch:src(t&&$('img.a',t))}}
 function mini(k){var b=$('#nhome [data-nh='+k+'] img');return src(b)}
 function navImg(k){return src($('#nhNav [data-k='+k+'] img'))}
