@@ -70,6 +70,7 @@ body.fh #nhNav button[data-k=learn]{background:#E1F4D8!important;border-radius:1
 #fhHub .bt img{width:34px;height:34px}
 #fhHub .nt{text-align:center;font-size:11px;color:#2B5F7A;margin-top:10px}
 #fhBox{display:none}
+@media (max-width:419px){#fhRow{padding:8px 6px 14px;gap:2px}#fhRow button{width:58px;font-size:10px}#fhRow i{width:50px;height:50px}#fhRow img{width:36px;height:36px}#fhRow span{padding:0 4px}}
 @media (max-width:374px){#nhNav #fhSide button{font-size:14px}#nhNav #fhBig{width:132px;height:132px;margin-left:-66px}#nhNav #fhBig b{font-size:27px}#fhStage{height:210px}#fhStage .ow{width:128px}#fhMap{height:500px}#fhMap .nm{font-size:16px}}
 `;
 var NODES=[['poi','ポイ活','毎月1.5〜2万円','#2F8A36','#1B5E22','penguin','★ まずはここから','#E0402C','m'],['kotei','固定費削減','毎月3千〜2万円浮く','#E99A1E','#A87400','alpaca','','',''],['buppan','物販','月5千〜10万円','#2A72C4','#174C8C','tanuki','スマホだけ','#2A72C4',''],['repair','リペア','月数万〜数十万円','#7A49BF','#4A277D','cow','','',''],['trade','トレード','まずは相談','#C8402F','#8E2417','otter','無料Zoom','#C8402F','']];
