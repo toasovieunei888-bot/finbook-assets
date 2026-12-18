@@ -23,10 +23,10 @@ html.fh-lock body.fh-home #scr-home{height:var(--fhH)!important;min-height:0!imp
 html.fh-lock body.fh-home #scr-home>*{margin-top:0!important;margin-bottom:0!important;flex:none}
 html.fh-lock body.fh-home #scr-home>div:not([id]):not([class]){display:none!important}
 html.fh-lock body.fh-home #fhStage{flex:1 1 0!important;height:auto!important;min-height:0!important}
-body.fh-short #fhTop>#nhLine,body.fh-short #scr-home>.tick{display:none!important}
+body.fh-short #scr-home>.tick{display:none!important}
 #fhTop{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0}
 #fhTop>#introMini{grid-column:1/-1;margin:0!important;padding:6px 8px!important;min-height:0!important;gap:10px!important}
-#fhTop.one>.kp-row,body.fh-short #fhTop>.kp-row{grid-column:1/-1}
+#fhTop.one>.kp-row{grid-column:1/-1}
 #fhTop #introMini .ic-th{width:96px!important;height:58px!important;min-height:0!important;flex:none!important}
 #fhTop #introMini .ic-th img{width:100%!important;height:100%!important;object-fit:cover!important}
 #fhTop #introMini small{display:none!important}#fhTop #introMini b{font-size:15px!important;line-height:1.25!important}
@@ -112,6 +112,38 @@ html.fh-lock #fhMap{flex:1 1 0;height:auto;min-height:0}
 #fhHub .bt img{width:32px;height:32px}
 #fhHub .nt{text-align:center;font-size:10px;color:#2B5F7A;margin:0}
 #fhBox{display:none}
+
+/* 濃い見た目（v2） */
+#fhTop>#introMini{background:#fff!important;border-radius:20px!important;box-shadow:0 5px 0 #2C7DB8,0 8px 14px rgba(0,40,80,.25)!important;border:0!important}
+#fhTop>.kp-row{background:linear-gradient(#4FA3F0,#2A72C4)!important;box-shadow:0 5px 0 #174C8C!important;border:0!important;border-radius:18px!important;color:#fff!important;height:52px;align-items:center!important}
+#fhTop>.kp-row>span:before{color:#fff}
+#fhTop>.kp-row button{background:#fff!important;color:#2A72C4!important;border:0!important;border-radius:14px!important;box-shadow:none!important}
+#fhTop>#nhLine{background:linear-gradient(#2FD86F,#06A848)!important;box-shadow:0 5px 0 #047A33!important;border:0!important;border-radius:18px!important;height:52px}
+#fhTop>#nhLine b:before{color:#fff}
+#fhTop>#nhLine a{background:#fff!important;color:#06A848!important;box-shadow:none!important;border:0!important;border-radius:14px!important}
+#fhTop>#nhLine button{color:#fff!important;background:none!important;border:0!important;box-shadow:none!important}
+#scr-home>.tick{background:rgba(40,25,10,.58)!important;border:0!important;box-shadow:none!important;border-radius:18px!important;color:#fff!important}
+#scr-home>.tick .win,#scr-home>.tick .tr{color:#fff!important}#scr-home>.tick .tr b{color:#FFD45C!important}
+#scr-home>.tick .lb{background:#F2733A!important;color:#fff!important}
+#fhBub{display:flex!important;align-items:center;gap:10px;padding:8px 8px 8px 14px!important;border-radius:22px!important;max-width:94%!important;box-shadow:0 5px 0 rgba(0,0,0,.12),0 8px 14px rgba(0,0,0,.2)!important;text-align:left!important}
+#fhBub:after{border-width:11px!important;bottom:-11px!important;margin-left:-11px!important}
+#fhBub .tx{display:block;min-width:0}
+#fhBub .tc{display:inline-block;color:#fff;font-size:12px;border-radius:10px;padding:1px 9px;margin-bottom:2px;background:var(--tc,#E06A2C)}
+#fhBub .tx b{display:block;font-size:16px;font-weight:900;line-height:1.3}
+#fhBub .go{flex:none;background:linear-gradient(#45B84E,#2F8A36);color:#fff;border-radius:16px;padding:9px 12px;font-size:14px;font-weight:900;box-shadow:0 4px 0 #1B5E22;white-space:nowrap}
+#fhStage .bx{height:300px}
+#fhStage .pl{left:50px;right:50px;bottom:18px;height:90px;background:radial-gradient(ellipse at 50% 35%,#FFF6DC,#E3C98E 70%)!important;box-shadow:0 12px 0 #A8854A,0 24px 30px rgba(0,40,0,.45)!important}
+#fhStage .ow{width:214px;margin-left:-107px;bottom:46px}
+#fhStage .col{position:absolute;top:var(--ct,70px);display:flex;flex-direction:column;gap:12px;z-index:4;transform-origin:50% 0;transform:scale(var(--cs,1))}
+#fhStage .col.l{left:8px}#fhStage .col.r{right:8px}
+#fhStage .col button{all:unset;cursor:pointer;width:62px;display:flex;flex-direction:column;align-items:center;font-family:inherit;-webkit-tap-highlight-color:transparent}
+#fhStage .col i{width:54px;height:54px;border-radius:17px;background:linear-gradient(#fff,#F1E8D2);display:grid;place-items:center;box-shadow:0 4px 0 #C9B27E,0 6px 10px rgba(0,0,0,.22);border:3px solid #fff;position:relative;box-sizing:border-box}
+#fhStage .col img{position:static!important;width:36px;height:36px;filter:none!important;animation:none!important}
+#fhStage .col span{margin-top:-8px;background:#4A3622;color:#fff;font-size:10.5px;font-weight:800;border-radius:8px;padding:1px 6px;white-space:nowrap;position:relative}
+#fhStage .col button:active i{transform:translateY(3px)}
+#fhStage .col .ln{display:none}#fhTop.one~#fhStage .col .ln{display:flex}
+#fhRow{display:none!important}
+#nhNav #fhBig img{top:-44px;width:80px}
 @media (max-width:419px){#fhRow{padding:6px 6px 12px;gap:2px}#fhRow button{width:58px;font-size:10px}#fhRow i{width:50px;height:50px}#fhRow img{width:36px;height:36px}#fhRow span{padding:0 4px}#fhTop>.kp-row button,#fhTop>#nhLine a{padding:6px 8px!important}#fhHub .bt{gap:130px}}
 @media (max-width:374px){#nhNav #fhSide button{font-size:14px}#nhNav #fhBig{width:132px;height:132px;margin-left:-66px}#nhNav #fhBig b{font-size:27px}}
 `;
@@ -135,21 +167,21 @@ function build(){
   var I={};NODES.forEach(function(n){I[n[0]]=img(n[0])});
   var s=el('div');s.id='fhStage';
   s.innerHTML='<button type="button" id="fhBub"></button><div class="sb"><div class="bx"><div class="pl"></div>'+
-   '<img class="a2" alt="" src="'+I.buppan.ch+'" style="left:76px;bottom:80px;width:84px">'+
-   '<img class="a1" alt="" src="'+I.kotei.ch+'" style="right:76px;bottom:80px;width:88px">'+
+   '<img class="a2" alt="" src="'+I.buppan.ch+'" style="left:26px;bottom:98px;width:84px">'+
+   '<img class="a1" alt="" src="'+I.kotei.ch+'" style="right:26px;bottom:100px;width:86px">'+
    '<img class="ow" alt="" src="'+OWL+'">'+
-   '<img class="a1" alt="" src="'+I.poi.ch+'" style="left:20px;bottom:42px;width:98px">'+
-   '<img class="a2" alt="" src="'+I.repair.ch+'" style="right:20px;bottom:42px;width:94px">'+
-   '</div></div>';
+   '<img class="a1" alt="" src="'+I.poi.ch+'" style="left:2px;bottom:28px;width:94px">'+
+   '<img class="a2" alt="" src="'+I.repair.ch+'" style="right:2px;bottom:28px;width:90px">'+
+   '</div></div><div class="col l"></div><div class="col r"></div>';
   top.after(s);
   /* 小さいボタンの列 */
-  var r=el('div');r.id='fhRow';
-  function rb(i,t,f){var b=el('button','','<i><img alt="" src="'+i+'"></i><span>'+t+'</span>');b.type='button';b.onclick=f;r.appendChild(b);return b}
-  var stamp=rb(mini('stamp'),days(),function(){hit('#smOpen')});stamp.id='fhStamp';
-  rb(mini('ref')||mini('gift'),'友だち紹介',function(){var a=$('#scr-home>.ref');if(a&&a.href)location.href=a.href});
-  rb(mini('quiz'),'タイプ診断',function(){hit('#kmap [data-a=redo]')||hit('#kmap [data-a=quiz]')||hit('#kmap [data-a=start]')});
-  rb(mini('line'),'公式LINE',function(){window.open(lineUrl(),'_blank','noopener')}).className='ln';
-  rb('/push/hub/trophy.png','みんなの実績',function(){window.open(OC,'_blank','noopener')});
+  var r=el('div');r.id='fhRow';var CL=$('.col.l',s),CR=$('.col.r',s);
+  function rb(p,i,t,f){var b=el('button','','<i><img alt="" src="'+i+'"></i><span>'+t+'</span>');b.type='button';b.onclick=f;p.appendChild(b);return b}
+  var stamp=rb(CL,mini('stamp'),days(),function(){hit('#smOpen')});stamp.id='fhStamp';
+  rb(CL,mini('ref')||mini('gift'),'友だち紹介',function(){var a=$('#scr-home>.ref');if(a&&a.href)location.href=a.href});
+  rb(CR,mini('quiz'),'タイプ診断',function(){hit('#kmap [data-a=redo]')||hit('#kmap [data-a=quiz]')||hit('#kmap [data-a=start]')});
+  rb(CR,'/push/hub/trophy.png','みんなの実績',function(){window.open(OC,'_blank','noopener')});
+  rb(CR,mini('line'),'公式LINE',function(){window.open(lineUrl(),'_blank','noopener')}).className='ln';
   s.after(r);
   /* 左右と真ん中（下のメニューの上） */
   var sd=el('div','','<button type="button" class="l"><img alt="" src="'+OWL+'">館長に相談<small id="fhKc">いつでも話せる</small></button><button type="button" class="r"><img alt="" src="'+navImg('mile')+'">マイル<small>ランキング</small></button>');sd.id='fhSide';
@@ -191,13 +223,14 @@ function go(k){if(typeof window.showScr==='function'){window.showScr(k)}
   if(k==='fuku'){$$('#fbapp>.screen').forEach(function(s){s.classList.toggle('on',s.id==='scr-fuku')});$$('#nhNav [data-k]').forEach(function(b){b.classList.remove('on')})}
   try{window.scrollTo(0,0)}catch(e){}sync()}
 /* 館長のひとこと：その人が進めている副業に合わせる */
+var TC={'ポイ活':'#2F8A36','物販':'#2A72C4','リペア':'#7A49BF','トレード':'#C8402F'};
 function pers(t){
   if(!t)return['','今日は何して稼ぐ？'];
-  if(/申し込みの続き/.test(t))return['ポイ活','ポイ活の続き、やる？'];
-  if(/ほかの案件/.test(t))return['ポイ活','ポイ活、ほかの案件も見てみる？'];
-  if(/相場を見て|仕入れる品番|直して、売って/.test(t))return['リペア','リペアの続き：'+t.replace(/^次は、/,'')];
-  if(/Zoom/.test(t))return['トレード','トレード：'+t];
-  if(/^次は、/.test(t))return['物販','物販の続き：'+t.replace(/^次は、/,'')];
+  if(/申し込みの続き/.test(t))return['ポイ活','続き、やる？'];
+  if(/ほかの案件/.test(t))return['ポイ活','ほかの案件も見てみる？'];
+  if(/相場を見て|仕入れる品番|直して、売って/.test(t))return['リペア',t];
+  if(/Zoom/.test(t))return['トレード',t];
+  if(/^次は、/.test(t))return['物販',t];
   return['',t];
 }
 /* 1画面に収める（スクロールなし） */
@@ -216,7 +249,7 @@ function layout(){
     var sb=$('#fhStage .sb'),bx=$('#fhStage .bx');
     if(sb&&bx){
       if(game){b.classList.remove('fh-short');if(sb.clientHeight<210)b.classList.add('fh-short')}else b.classList.remove('fh-short');
-      var s=Math.min(sb.clientWidth/400,sb.clientHeight/290,1.12);if(s>0)bx.style.setProperty('--s',s.toFixed(3));
+      var s=Math.min(sb.clientWidth/400,sb.clientHeight/300,1.12);var bu=$('#fhBub'),stg=$('#fhStage');if(bu&&stg){stg.style.setProperty('--ct',(bu.offsetTop+bu.offsetHeight+16)+'px');stg.style.setProperty('--cs',Math.min(1,Math.max(.8,sb.clientHeight/300)).toFixed(3))}if(s>0)bx.style.setProperty('--s',s.toFixed(3));
     }
   }
   if(id==='scr-fuku'){
@@ -236,9 +269,10 @@ function sync(){
   if(tp){var ln=$('#nhLine',tp);tp.classList.toggle('one',!ln||getComputedStyle(ln).display==='none')}
   var st=$('#fhStamp span');if(st&&st.textContent!==days())st.textContent=days();
   var kb=$('.kc-card b'),bub=$('#fhBub');
-  if(bub){var hasK=!!$('.kc-card [data-k=cont]');var p=pers(kb?kb.textContent.trim():'');var html=(hasK&&kb?'<small>館長より</small>':'')+p[1];
-    if(bub.innerHTML!==html){bub.innerHTML=html;bub.onclick=function(){hit('.kc-card [data-k=cont]')||go('fuku')}}
-    var kc=$('#fhKc'),kt=hasK&&p[0]?p[0]+'の続き':'いつでも話せる';if(kc&&kc.textContent!==kt)kc.textContent=kt}
+  if(bub){var hasK=!!$('.kc-card [data-k=cont]');var p=pers(kb?kb.textContent.trim():'');var lab=hasK&&kb&&p[0]?p[0]:'';
+    var html='<span class="tx">'+(lab?'<span class="tc" style="--tc:'+TC[lab]+'">'+lab+'</span>':'<span class="tc">館長より</span>')+'<b>'+(hasK&&kb?p[1]:'今日は何して稼ぐ？')+'</b></span><span class="go">'+(hasK&&kb?'続きから ▶':'えらぶ ▶')+'</span>';
+    if(bub.__h!==html){bub.__h=html;bub.innerHTML=html;bub.onclick=function(){hit('.kc-card [data-k=cont]')||go('fuku')}}
+    var kc=$('#fhKc'),kt=lab?lab+'の続き':'いつでも話せる';if(kc&&kc.textContent!==kt)kc.textContent=kt}
   layout();
 }
 var t=0,iv=setInterval(function(){try{if(document.body.classList.contains('nh-on')&&build()){clearInterval(iv)}else if(++t>160)clearInterval(iv)}catch(e){clearInterval(iv);try{console.log('fh',e)}catch(_){}}},250);
