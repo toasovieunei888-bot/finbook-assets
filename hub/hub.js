@@ -99,14 +99,14 @@ body.fh-hs #fhHub .p2{display:flex}body.fh-hs #fhHub .bt{display:none}
 #fhHub .vid span+span{padding:6px 10px;display:block;line-height:1.3}#fhHub .vid small{display:block;font-size:12px;color:#E06A2C}#fhHub .vid b{font-size:17px;font-weight:900}#fhHub .vid em{display:block;font-style:normal;font-size:11px;color:#7A6648}
 #fhMap{position:relative;height:400px;margin:0}
 html.fh-lock #fhMap{flex:1 1 0;height:auto;min-height:0}
-#fhMap .mb{position:absolute;left:50%;top:50%;width:430px;height:450px;margin:-225px 0 0 -215px;transform:scale(var(--s,1))}
+#fhMap .mb{position:absolute;left:50%;top:50%;width:430px;height:600px;margin:-300px 0 0 -215px;transform:scale(var(--s,1))}
 #fhMap .rg{position:absolute;left:15px;top:312px;width:400px;height:150px;border-radius:50%;background:radial-gradient(ellipse,rgba(255,255,255,.95),rgba(170,235,255,.6) 55%,rgba(255,255,255,0) 72%)}
 #fhMap .rg2{position:absolute;left:65px;top:336px;width:300px;height:104px;border-radius:50%;border:4px solid rgba(255,255,255,.9);box-sizing:border-box}
 #fhMap button{position:absolute;width:150px;border:0;background:none;padding:0;font:inherit;color:inherit;display:flex;flex-direction:column;align-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
 #fhMap .pic{width:118px;height:96px;box-sizing:border-box;border-radius:24px;border:4px solid #fff;background:var(--b) center/cover;position:relative;box-shadow:0 6px 0 var(--d),0 10px 14px rgba(0,0,0,.25);display:block}
 #fhMap .pic img{position:absolute;right:-16px;bottom:-6px;height:98px;filter:drop-shadow(0 4px 3px rgba(0,0,0,.3))}
 #fhMap .nm{margin-top:-10px;position:relative;background:var(--c);color:#fff;font-weight:900;font-size:19px;padding:3px 14px;border-radius:12px;border:3px solid #fff;box-shadow:0 3px 0 var(--d);white-space:nowrap}
-#fhMap .nm.lg{font-size:16px;padding:3px 10px}#fhMap .m .nm.lg{font-size:19px}#fhMap .ds{margin-top:4px;max-width:160px;white-space:nowrap;background:#fff;border-radius:10px;padding:2px 8px;font-size:11px;font-weight:900;line-height:1.35;text-align:center;color:#4A3622;box-shadow:0 2px 0 rgba(0,0,0,.12)}#fhMap .yy{margin-top:3px;font-size:12px;font-weight:900;white-space:nowrap;color:#fff;text-shadow:0 1px 0 var(--d),0 0 4px var(--d)}
+#fhMap .nm.lg{font-size:16px;padding:3px 10px}#fhMap .m .nm.lg{font-size:19px}#fhMap .ds{margin-top:4px;max-width:190px;white-space:nowrap;background:#fff;border-radius:10px;padding:2px 8px;font-size:11px;font-weight:900;line-height:1.35;text-align:center;color:#4A3622;box-shadow:0 2px 0 rgba(0,0,0,.12)}#fhMap .yy{margin-top:3px;font-size:12px;font-weight:900;white-space:nowrap;color:#fff;text-shadow:0 1px 0 var(--d),0 0 4px var(--d)}
 #fhMap .tg{position:absolute;top:-30px;left:50%;transform:translateX(-50%);background:#fff;border:2px solid var(--t);color:var(--t);border-radius:12px;padding:2px 10px;font-size:13px;font-style:normal;white-space:nowrap;z-index:2}
 #fhMap .tg:after{content:'';position:absolute;left:50%;bottom:-8px;margin-left:-7px;border:7px solid transparent;border-bottom:0;border-top-color:var(--t)}
 #fhMap .m{z-index:2}#fhMap .m .pic{width:158px;height:126px}#fhMap .m .pic img{height:132px}#fhMap .m .nm{font-size:23px}#fhMap .m .tg{top:-34px;font-size:14px}
@@ -161,8 +161,8 @@ html.fh-hh{background:#2E96E2!important}html.fh-ff{background:#3C9BDA!important}
 @media (max-width:419px){#fhBub .tx b{font-size:14px!important}#fhBub{padding-left:8px!important;padding-right:8px!important}#fhRow{padding:6px 6px 12px;gap:2px}#fhRow button{width:58px;font-size:10px}#fhRow i{width:50px;height:50px}#fhRow img{width:36px;height:36px}#fhRow span{padding:0 4px}#fhTop>.kp-row button,#fhTop>#nhLine a{padding:6px 8px!important}#fhHub .bt{gap:130px}}
 @media (max-width:374px){#nhNav #fhSide button{font-size:14px}#nhNav #fhBig{width:132px;height:132px;margin-left:-66px}#nhNav #fhBig b{font-size:27px}}
 `;
-var NODES=[['poi','お小遣い作り','毎月1.5〜2万円','#2F8A36','#1B5E22','penguin','★ まずはここから','#E0402C','m','申しこむだけで、もらえる'],['kotei','固定費見直し','毎月3千〜2万円浮く','#E99A1E','#A87400','alpaca','','','','スマホ代などが安くなる'],['buppan','かんたん物販','月5千〜10万円','#2A72C4','#174C8C','tanuki','スマホだけ','#2A72C4','','メルカリに出すだけ'],['repair','ブランド品なおし','月数万〜数十万円','#7A49BF','#4A277D','cow','','','','バッグを直して高く売る'],['trade','おかねを育てる','まずは無料相談','#C8402F','#8E2417','otter','無料Zoom','#C8402F','','投資をZoomで教わる']];
-var POS={poi:'left:136px;top:198px',kotei:'left:12px;top:30px',buppan:'right:12px;top:30px',repair:'left:4px;top:272px',trade:'right:4px;top:272px'};
+var NODES=[['poi','お小遣い作り','毎月1.5〜2万円','#2F8A36','#1B5E22','penguin','★ まずはここから','#E0402C','m','申しこむだけで、もらえる'],['kotei','固定費見直し','毎月3千〜2万円浮く','#E99A1E','#A87400','alpaca','','','','スマホ代などが安くなる'],['buppan','かんたん物販','月5千〜10万円','#2A72C4','#174C8C','tanuki','スマホだけ','#2A72C4','','メルカリに出すだけ'],['repair','ブランド品なおし','月数万〜数十万円','#7A49BF','#4A277D','cow','','','','バッグを直して高く売る'],['trade','おかねを育てる','まずは無料相談','#C8402F','#8E2417','otter','無料Zoom','#C8402F','','投資をZoomで教わる'],['biz','初めてのビジネス','無料相談・1時間','#F08A24','#B45A0A','tiger','無料相談','#E06A2C','','（ゼロから一緒に事業を考える）']];
+var POS={poi:'left:136px;top:198px',kotei:'left:12px;top:30px',buppan:'right:12px;top:30px',repair:'left:4px;top:272px',trade:'right:4px;top:272px',biz:'left:140px;top:436px'};
 function img(k){var t=$('#nhome [data-nh='+k+']');return{tile:bg(t),ch:CH[k]||src(t&&$('img.a',t))}}
 function mini(k){var b=$('#nhome [data-nh='+k+'] img');return src(b)}
 function navImg(k){return src($('#nhNav [data-k='+k+'] img'))}
@@ -178,7 +178,7 @@ function build(){
   if(im)top.appendChild(im);if(kp)top.appendChild(kp);if(ln)top.appendChild(ln);
   h.insertBefore(top,h.firstChild);
   /* 舞台（大きいフクロウ＋4匹） */
-  var I={};NODES.forEach(function(n){I[n[0]]=img(n[0])});
+  var I={};NODES.forEach(function(n){I[n[0]]=img(n[0])});I.biz={tile:'radial-gradient(circle at 30% 25%,#FFF3C4,#FFC24A 45%,#F08A24 85%)',ch:'https://cdn.prod.website-files.com/69bcd664c814f802dfc1f9bc/6a70266ae5f12c26d2a3d285_1.png'};
   var s=el('div');s.id='fhStage';
   s.innerHTML='<button type="button" id="fhBub"></button><div class="sb"><div class="bx"><div class="pl"></div>'+
    '<img class="a2" alt="" src="'+I.buppan.ch+'" style="left:34px;bottom:98px;width:84px">'+
@@ -215,8 +215,8 @@ function build(){
   var qi=mini('quiz');
   sc.innerHTML='<div id="fhHub"><div class="fhd"><button type="button" class="bk" data-f="home" aria-label="ホームに戻る">‹</button><h2>副業をえらぶ</h2><span class="p2"><button type="button" data-f="quiz"><img alt="" src="'+qi+'">診断</button><button type="button" data-f="kancho"><img alt="" src="'+OWL+'">館長</button></span></div>'+
    '<button type="button" class="vid" data-f="movie"><span><img alt="" src="'+th+'"><i>▶</i></span><span><small>🎬 まずはこの動画（約2分）</small><b>どの副業が<br>自分に合う？</b><em>見たら、下から1つ選ぶだけ</em></span></button>'+
-   '<div id="fhBox"></div><div id="fhMap"><div class="mb"><div class="rg"></div><div class="rg2"></div>'+NODES.map(function(n){var x=I[n[0]];return '<button type="button" data-f="'+n[0]+'" class="'+n[8]+'" style="'+POS[n[0]]+';--c:'+n[3]+';--d:'+n[4]+';--b:url('+x.tile+');--t:'+(n[7]||n[3])+'">'+(n[6]?'<em class="tg">'+n[6]+'</em>':'')+'<span class="pic"><img alt="" src="'+x.ch+'"></span><span class="nm'+(n[1].length>6?' lg':'')+'">'+n[1]+'</span><span class="ds">'+n[9]+'</span><span class="yy">'+n[2]+'</span></button>'}).join('')+'</div></div>'+
-   '<div class="bt"><button type="button" data-f="quiz"><img alt="" src="'+qi+'">診断で<br>選ぶ</button><button type="button" class="biz" data-f="biz"><b>🚀 初めてのビジネス</b><small>（ゼロから一緒に<br>事業を考える）</small></button><button type="button" data-f="kancho"><img alt="" src="'+OWL+'">館長に<br>聞く</button></div>'+
+   '<div id="fhBox"></div><div id="fhMap"><div class="mb"><div class="rg"></div><div class="rg2"></div>'+NODES.map(function(n){var x=I[n[0]];return '<button type="button" data-f="'+n[0]+'" class="'+n[8]+'" style="'+POS[n[0]]+';--c:'+n[3]+';--d:'+n[4]+';--b:'+(/gradient/.test(x.tile)?x.tile:'url('+x.tile+')')+';--t:'+(n[7]||n[3])+'">'+(n[6]?'<em class="tg">'+n[6]+'</em>':'')+'<span class="pic"><img alt="" src="'+x.ch+'"></span><span class="nm'+(n[1].length>6?' lg':'')+'">'+n[1]+'</span><span class="ds">'+n[9]+'</span><span class="yy">'+n[2]+'</span></button>'}).join('')+'</div></div>'+
+   '<div class="bt"><button type="button" data-f="quiz"><img alt="" src="'+qi+'">診断で<br>選ぶ</button><button type="button" data-f="kancho"><img alt="" src="'+OWL+'">館長に<br>聞く</button></div>'+
    '<div class="nt">金額は目安です。収入を保証するものではありません</div></div>';
   app.appendChild(sc);
   sc.addEventListener('click',function(e){var b=e.target.closest('[data-f]');if(!b)return;var f=b.getAttribute('data-f');
@@ -275,7 +275,7 @@ function layout(){
     var m=$('#fhMap'),mb=$('#fhMap .mb');
     if(m&&mb){
       if(game){b.classList.remove('fh-hs');if(m.clientHeight<330)b.classList.add('fh-hs')}else b.classList.remove('fh-hs');
-      var s2=Math.min(m.clientWidth/430,m.clientHeight/450,1.15);if(s2>0)mb.style.setProperty('--s',s2.toFixed(3));
+      var s2=Math.min(m.clientWidth/430,m.clientHeight/600,1.15);if(s2>0)mb.style.setProperty('--s',s2.toFixed(3));
     }
   }
 }
@@ -538,12 +538,7 @@ window.fbGoalStart=function(){S={step:1,qi:0,A:{},log:[],tags:[]};open()};
 var OWL='https://cdn.prod.website-files.com/69bcd664c814f802dfc1f9bc/6b24aaa28bf72b2e55b67e33_fbh-owl.webp';
 var LINE='https://lin.ee/N3bt3gB';
 var VIDEO=''; /* 説明動画ができたら Vimeo の埋め込みURL（https://player.vimeo.com/video/…）を入れる */
-var CS='#fhHub .bt{gap:8px!important;padding:0 8px;align-items:center}'+
-'#fhHub .bt .biz{flex:1 1 auto;width:auto!important;max-width:200px;height:auto!important;min-height:64px;border-radius:20px!important;border:3px solid #fff!important;background:linear-gradient(#FFB020,#F08A24)!important;box-shadow:0 5px 0 #B45A0A,0 8px 12px rgba(0,0,0,.25)!important;padding:7px 6px!important;color:#fff;line-height:1.25!important}'+
-'#fhHub .bt .biz b{font-size:15px;font-weight:900;text-shadow:0 1px 0 #B45A0A;white-space:nowrap}#fhHub .bt .biz small{display:block;font-size:11px;font-weight:900;margin-top:2px;color:#FFF7E0}'+
-'#fhHub .bt .biz:active{transform:translateY(4px);box-shadow:0 1px 0 #B45A0A!important}'+
-'body.fh-hs #fhHub .bt{display:flex!important;margin:0 0 2px}body.fh-hs #fhHub .bt button:not(.biz){display:none}body.fh-hs #fhHub .bt .biz{min-height:0;max-width:280px;display:flex;flex-direction:column;gap:0;justify-content:center;align-items:center;padding:4px 8px!important;border-radius:16px!important}body.fh-hs #fhHub .bt .biz b{font-size:14px}body.fh-hs #fhHub .bt .biz small{font-size:10px}body.fh-hs #fhHub .bt .biz small br{display:none}body.fh-hs #fhHub .bt .biz small{margin:0}'+
-'#fhBiz{position:fixed;inset:0;z-index:2147481000;background:rgba(8,25,50,.6);display:flex;align-items:flex-end;justify-content:center;font-family:"M PLUS Rounded 1c",sans-serif;font-weight:800;color:#4A3622;animation:fhbF .2s ease}@keyframes fhbF{from{opacity:0}}@keyframes fhbU{from{transform:translateY(40px)}}'+
+var CS='#fhBiz{position:fixed;inset:0;z-index:2147481000;background:rgba(8,25,50,.6);display:flex;align-items:flex-end;justify-content:center;font-family:"M PLUS Rounded 1c",sans-serif;font-weight:800;color:#4A3622;animation:fhbF .2s ease}@keyframes fhbF{from{opacity:0}}@keyframes fhbU{from{transform:translateY(40px)}}'+
 '#fhBiz .cd{position:relative;width:min(460px,100%);max-height:92%;overflow:auto;background:#FFFDF6;border-radius:28px 28px 0 0;padding:0 16px calc(18px + env(safe-area-inset-bottom,0px));animation:fhbU .3s ease;-webkit-overflow-scrolling:touch}'+
 '#fhBiz .fbz-hd{display:block!important;margin:0 -16px;padding:18px 16px 14px;background:linear-gradient(#FFB020,#F08A24);color:#fff;text-align:center;position:relative}#fhBiz .fbz-hd img{width:70px;display:block;margin:0 auto 2px;filter:drop-shadow(0 4px 4px rgba(0,0,0,.25))}#fhBiz .fbz-hd b{display:block!important;font-size:24px;font-weight:900;text-shadow:0 2px 0 #B45A0A}#fhBiz .fbz-hd span{display:block!important;font-size:13px;margin-top:2px}'+
 '#fhBiz .x{position:absolute;right:12px;top:12px;width:34px;height:34px;border-radius:50%;border:0;background:rgba(255,255,255,.9);color:#B45A0A;font-size:20px;font-weight:900;cursor:pointer}'+
@@ -555,11 +550,11 @@ var CS='#fhHub .bt{gap:8px!important;padding:0 8px;align-items:center}'+
 function css(){if(document.getElementById('fh-biz-css'))return;var st=document.createElement('style');st.id='fh-biz-css';st.textContent=CS;document.head.appendChild(st)}
 css();
 window.fbOpenBiz=function(){css();if(document.getElementById('fhBiz'))return;var el=document.createElement('div');el.id='fhBiz';
- el.innerHTML='<div class="cd"><div class="fbz-hd"><button class="x" type="button" aria-label="閉じる">×</button><img src="'+OWL+'" alt=""><b>🚀 初めてのビジネス</b><span>（ゼロから一緒に事業を考える）</span></div>'+
+ el.innerHTML='<div class="cd"><div class="fbz-hd"><button class="x" type="button" aria-label="閉じる">×</button><img src="'+OWL+'" alt=""><b>🚀 初めてのビジネス</b><span>（ゼロから一緒に事業を考える）</span><em style="display:inline-block;margin-top:6px;background:#fff;color:#E06A2C;border-radius:12px;padding:3px 12px;font-size:13px;font-style:normal;font-weight:900">Zoom無料相談・1時間</em></div>'+
  (VIDEO?'<div class="vd"><iframe src="'+VIDEO+'" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe></div>':'')+
  '<h4>こんな人におすすめ</h4><div class="bx"><ul><li><i>✓</i><span>副業の次は、<b>自分の事業</b>を持ちたい</span></li><li><i>✓</i><span>やりたいことはあるけど、<b>形にできない</b></span></li><li><i>✓</i><span>何から始めればいいか、<b>まだ決まっていない</b></span></li></ul></div>'+
  '<h4>Zoomでいっしょにやること</h4><div class="bx"><ul><li><i>1</i><span>好きなこと・得意なことを聞く<small>使える時間とお金も、いっしょに整理します</small></span></li><li><i>2</i><span>利益が出る形を考える<small>何を・誰に・いくらで売るかを決めます</small></span></li><li><i>3</i><span>最初の一歩を決める<small>次の日から動けるところまで落とし込みます</small></span></li></ul></div>'+
- '<h4>申しこみの流れ</h4><div class="bx"><ul><li><i>1</i><span>下のボタンから公式LINEを開く</span></li><li><i>2</i><span>「<b>事業相談</b>」と送る</span></li><li><i>3</i><span>日にちを決めて、Zoomで話す</span></li></ul></div>'+
- '<a class="go" href="'+LINE+'" target="_blank" rel="noopener">公式LINEでZoom相談を申しこむ</a><p class="nt">返信は平日10時〜19時です</p></div>';
+ '<h4>申しこみの流れ</h4><div class="bx"><ul><li><i>1</i><span>下のボタンから公式LINEを開く</span></li><li><i>2</i><span>「<b>事業相談</b>」と送る</span></li><li><i>3</i><span>日にちを決めて、Zoomで話す<small>無料・1時間です</small></span></li></ul></div>'+
+ '<a class="go" href="'+LINE+'" target="_blank" rel="noopener">公式LINEで無料相談を申しこむ</a><p class="nt">返信は平日10時〜19時です</p></div>';
  el.addEventListener('click',function(e){if(e.target===el||e.target.closest('.x')){el.remove()}});document.body.appendChild(el)};
 })();
