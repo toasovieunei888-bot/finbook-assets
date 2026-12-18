@@ -669,3 +669,14 @@ window.fbNews=function(){css();var el=document.getElementById('fhNews');if(el)re
   if(D)show();load().then(show)};
 setTimeout(function(){load()},4000);setInterval(load,15*6e4);setInterval(mark,2000);
 })();
+
+/* ===== まなぶ：ショートの上の並びと「知識」の一覧にも「経済ニュース」を入れる ===== */
+(function(){
+function open(e){e.preventDefault();e.stopPropagation();if(e.stopImmediatePropagation)e.stopImmediatePropagation();if(window.fbNews)window.fbNews()}
+setInterval(function(){
+  var ch=document.getElementById('lfChips');
+  if(ch&&!ch.querySelector('.fh-nchip')){var b=document.createElement('button');b.type='button';b.className='lf-chip fh-nchip';b.innerHTML='<span class="e">📰</span>ニュース';b.addEventListener('click',open,true);var f=ch.firstElementChild;if(f&&f.nextSibling)ch.insertBefore(b,f.nextSibling);else ch.appendChild(b)}
+  var g=document.getElementById('subB');
+  if(g&&!g.querySelector('.fh-ncard')){var a=document.createElement('a');a.className='lg kv-card fh-ncard';a.href='#';a.innerHTML='<span class="th pic" style="background:linear-gradient(#5BB4EE,#2E96E2);display:grid;place-items:center"><img src="/push/hub/news.png" alt="" style="width:62%;height:auto;object-fit:contain"></span><span class="bd"><span class="nm">経済ニュース</span><span class="ds">毎日ふえる・館長がやさしく要約</span><span class="pill">▶ 見る</span></span>';a.addEventListener('click',open,true);g.insertBefore(a,g.firstChild)}
+},800);
+})();
