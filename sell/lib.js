@@ -16,17 +16,25 @@ window.NSB_PLAN=function(){
     return full?'all':'gadget'}).catch(function(){return 'gadget'});
 };
 function csv(t){var R=[],r=[],f='',q=false;for(var i=0;i<t.length;i++){var c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}else if(c==='"')q=true;else if(c===','){r.push(f);f=''}else if(c==='\n'){r.push(f);R.push(r);r=[];f=''}else if(c!=='\r')f+=c}if(f||r.length){r.push(f);R.push(r)}return R}
-function one(SHEET){
-  return fetch('https://docs.google.com/spreadsheets/d/'+SHEET+'/gviz/tq?tqx=out:csv&sheet='+encodeURIComponent('在庫あり')).then(function(r){return r.text()}).then(function(t){
+function parse(t){
     var seen={},out=[];csv(t).slice(1).forEach(function(r){
       var code=(r[0]||'').trim(),url=(r[3]||'').trim().split('?')[0];
       if(!code||seen[code]||!/^https:\/\/item\.fril\.jp\/[0-9a-f]{20,}$/.test(url))return;seen[code]=1;
       out.push({c:code,n:(r[2]||'').trim(),u:url,k:(r[5]||'').trim()||'その他',dada:(r[7]||'').trim()});
-    });return out});
+    });return out}
+function get(u){return fetch(u,{cache:'no-store',credentials:'omit'}).then(function(r){if(!r.ok)throw new Error('http '+r.status);return r.text()}).then(parse)}
+/* 読み方を2通り試す（gviz → CSV書き出し）。どちらも0件なら空で返す */
+function one(SHEET){
+  var b='https://docs.google.com/spreadsheets/d/'+SHEET,t=Math.floor(Date.now()/3e5);
+  return get(b+'/gviz/tq?tqx=out:csv&sheet='+encodeURIComponent('在庫あり')+'&t='+t).catch(function(){return[]}).then(function(x){
+    if(x.length)return x;return get(b+'/export?format=csv&gid=0&t='+t).catch(function(){return[]})})
 }
+var GCAT=['スマホケース','スマホフィルム','iPadケース','iPadフィルム'];
 /* mode：'all'＝全商品 / 'gadget'＝ガジェット系 / 指定なし＝両方（番号で探す時） */
 window.NSB_LIST=function(mode){
-  if(mode==='all'||mode==='gadget')return one(SHEETS[mode]);
+  if(mode==='all')return one(SHEETS.all);
+  /* ガジェット系：ガジェットのシートが読めない時は、全商品のシートからガジェットのカテゴリだけ出す */
+  if(mode==='gadget')return one(SHEETS.gadget).then(function(x){if(x.length)return x;return one(SHEETS.all).then(function(a){return a.filter(function(z){return GCAT.indexOf(z.k)>=0})})});
   return Promise.all([one(SHEETS.all),one(SHEETS.gadget).catch(function(){return[]})]).then(function(a){var seen={},out=[];a[0].concat(a[1]).forEach(function(x){if(!seen[x.c]){seen[x.c]=1;out.push(x)}});return out});
 };
 window.NSB_IMG=function(x){return 'https://wsrv.nl/?url=img.fril.jp/img/'+x+'.jpg'};
