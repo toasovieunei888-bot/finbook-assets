@@ -154,7 +154,7 @@ html.fh-hh{background:#2E96E2!important}html.fh-ff{background:#3C9BDA!important}
 #fhTop>.kp-row .sw{width:54px!important;height:30px!important;min-height:30px!important;padding:0!important;border-radius:99px!important;background:#6BD45F!important;box-shadow:inset 0 0 0 2px rgba(255,255,255,.9)!important;position:relative!important;flex:none!important}
 #fhTop>.kp-row .sw:after{top:3px!important;right:3px!important;width:24px!important;height:24px!important}
 #fhTop>.kp-row:has(.sw)>span:before{content:'🔔 通知オン'}
-@media (max-width:419px){#fhRow{padding:6px 6px 12px;gap:2px}#fhRow button{width:58px;font-size:10px}#fhRow i{width:50px;height:50px}#fhRow img{width:36px;height:36px}#fhRow span{padding:0 4px}#fhTop>.kp-row button,#fhTop>#nhLine a{padding:6px 8px!important}#fhHub .bt{gap:130px}}
+@media (max-width:419px){#fhBub .tx b{font-size:14px!important}#fhBub{padding-left:8px!important;padding-right:8px!important}#fhRow{padding:6px 6px 12px;gap:2px}#fhRow button{width:58px;font-size:10px}#fhRow i{width:50px;height:50px}#fhRow img{width:36px;height:36px}#fhRow span{padding:0 4px}#fhTop>.kp-row button,#fhTop>#nhLine a{padding:6px 8px!important}#fhHub .bt{gap:130px}}
 @media (max-width:374px){#nhNav #fhSide button{font-size:14px}#nhNav #fhBig{width:132px;height:132px;margin-left:-66px}#nhNav #fhBig b{font-size:27px}}
 `;
 var NODES=[['poi','ポイ活','毎月1.5〜2万円','#2F8A36','#1B5E22','penguin','★ まずはここから','#E0402C','m'],['kotei','固定費削減','毎月3千〜2万円浮く','#E99A1E','#A87400','alpaca','','',''],['buppan','物販','月5千〜10万円','#2A72C4','#174C8C','tanuki','スマホだけ','#2A72C4',''],['repair','リペア','月数万〜数十万円','#7A49BF','#4A277D','cow','','',''],['trade','トレード','まずは相談','#C8402F','#8E2417','otter','無料Zoom','#C8402F','']];
