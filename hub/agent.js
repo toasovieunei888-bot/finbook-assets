@@ -289,3 +289,57 @@
     (function wait() { if (window.$memberstackDom || Date.now() - t0 > 6000) window.fbAgentReg(); else setTimeout(wait, 200); })();
   }
 })();
+
+/* 新しい業務委託契約書（2026-12-18版）への同意
+ * - マイルランキングを開いたとき、登録済みで未同意の人に1回出す（紹介をしない人にも同意してもらうため）
+ * - 同意した人の記録を、スプレッドシートの「契約同意」タブにも反映する（端末ごとに1回）
+ */
+(function () {
+  var API = 'https://finbook-agent-register.toasovie-unei888.workers.dev';
+  var FIELD = 'agent-contract-agreed', VER = '2026-12-18';
+  var KEIYAKU = 'https://cdn.prod.website-files.com/69bcd664c814f802dfc1f9bc/6b23fff9ca2fd4c10753df2b_gyomu-itaku-keiyaku-20261218.pdf';
+  var KIYAKU = 'https://finbook888.com/usage-1';
+  function ms() { return window.$memberstackDom; }
+  function ping(m) {
+    var k = 'fh_cs_' + m.id;
+    try { if (localStorage.getItem(k)) return; } catch (e) {}
+    Promise.resolve(ms().getMemberCookie()).then(function (tk) {
+      return fetch(API + '/app/ping', { method: 'POST', body: JSON.stringify({ token: tk }) }).then(function (r) { return r.json(); });
+    }).then(function (j) { if (j && j.synced) try { localStorage.setItem(k, '1'); } catch (e) {} }).catch(function () {});
+  }
+  function ask(m) {
+    if (document.getElementById('fhCt')) return;
+    var d = document.createElement('div'); d.id = 'fhCt';
+    d.innerHTML = '<style>#fhCt{position:fixed;inset:0;z-index:2147482000;background:rgba(10,40,70,.5);display:flex;align-items:center;justify-content:center;padding:18px;font-family:"Hiragino Maru Gothic ProN","M PLUS Rounded 1c",sans-serif}#fhCt .b{background:#FFFBF2;border-radius:22px;max-width:420px;width:100%;padding:20px 18px;box-shadow:0 10px 30px rgba(0,0,0,.25);color:#3A2E1F;position:relative}#fhCt h3{margin:0 0 8px;font-size:18px;font-weight:900;text-align:center}#fhCt p{font-size:13.5px;line-height:1.75;margin:0 0 10px;font-weight:700}#fhCt a.dc{display:block;background:#fff;border:2px solid #EADFC6;border-radius:12px;padding:10px 12px;color:#1C6FB8;font-weight:900;font-size:14px;text-decoration:none;margin-bottom:8px}#fhCt label{display:flex;gap:10px;align-items:flex-start;background:#fff;border-radius:12px;padding:12px;font-size:14px;font-weight:800;line-height:1.5;cursor:pointer;border:2px solid #EADFC6}#fhCt input{width:22px;height:22px;flex:none;margin:0;accent-color:#4FAE49}#fhCt .go{width:100%;margin-top:12px;border:0;border-radius:14px;padding:14px;font-size:16px;font-weight:900;color:#fff;background:#4FAE49;box-shadow:0 4px 0 #2F7F2B;cursor:pointer;font-family:inherit}#fhCt .go[disabled]{opacity:.45}#fhCt .x{position:absolute;right:10px;top:10px;width:32px;height:32px;border-radius:50%;border:0;background:#F1E8D6;font-size:18px;cursor:pointer}#fhCt .er{color:#D62A45;font-size:12.5px;font-weight:800;display:none;margin-top:8px;text-align:center}</style>' +
+      '<div class="b"><button class="x" aria-label="閉じる">×</button><h3>📄 報酬のルールが新しくなりました</h3><p>紹介やマイルの報酬を受け取るためのルール（業務委託契約書）を新しくしました。内容を見て、同意をお願いします。<br>同意は1回だけです。口座の登録し直しはいりません。</p>' +
+      '<a class="dc" href="' + KEIYAKU + '" target="_blank" rel="noopener">📗 業務委託契約書を見る</a><a class="dc" href="' + KIYAKU + '" target="_blank" rel="noopener">📘 利用規約を見る</a>' +
+      '<label><input type="checkbox" id="fhCtC"><span>利用規約および業務委託契約書を確認し、これに同意します。</span></label><button class="go" disabled>同意して進む</button><div class="er">記録できませんでした。もう一度押してください</div></div>';
+    document.body.appendChild(d);
+    var c = d.querySelector('#fhCtC'), go = d.querySelector('.go'), er = d.querySelector('.er');
+    d.querySelector('.x').onclick = function () { d.remove(); };
+    c.onchange = function () { go.disabled = !c.checked; };
+    go.onclick = function () {
+      if (!c.checked) return;
+      var v = VER + '版に同意 ' + new Date().toISOString(), f = {}; f[FIELD] = v;
+      go.disabled = true; go.textContent = '記録しています…'; er.style.display = 'none';
+      ms().updateMember({ customFields: f }).then(function (r) {
+        var cf = r && r.data && r.data.customFields;
+        if (cf && cf[FIELD] !== v) throw new Error('not saved');
+        d.querySelector('.b').innerHTML = '<h3>✅ 同意を受け付けました</h3><p style="text-align:center">ありがとうございます。</p><button class="go" id="fhCtOk">とじる</button>';
+        d.querySelector('#fhCtOk').onclick = function () { d.remove(); };
+        m.customFields = m.customFields || {}; m.customFields[FIELD] = v; ping(m);
+      }).catch(function () { go.disabled = false; go.textContent = '同意して進む'; er.style.display = 'block'; });
+    };
+  }
+  function start() {
+    var s = ms(); if (!s) return void setTimeout(start, 400);
+    s.getCurrentMember().then(function (r) {
+      var m = r && r.data; if (!m) return;
+      var cf = m.customFields || {};
+      var agreed = String(cf[FIELD] || '').indexOf(VER) === 0;
+      if (agreed) return ping(m);
+      if (String(cf['is_agent_registered']) === 'true' && /mairu/.test(location.pathname)) setTimeout(function () { ask(m); }, 1200);
+    }).catch(function () {});
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
