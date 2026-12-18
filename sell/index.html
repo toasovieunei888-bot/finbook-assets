@@ -2,40 +2,54 @@
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@700;800;900&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}body{margin:0;background:linear-gradient(#CBE9F8,#E9F6E2) fixed;font-family:'M PLUS Rounded 1c',sans-serif;font-weight:700;color:#4A3622;font-size:16px;line-height:1.55}
-main{max-width:460px;margin:auto;padding:14px 14px 40px}h1{font-size:22px;font-weight:900;margin:4px 0 10px;line-height:1.3}h2{font-size:18px;font-weight:900;margin:0 0 8px}
-.c{background:#fff;border-radius:20px;padding:14px;margin-bottom:12px;box-shadow:0 3px 10px rgba(90,70,40,.14)}
-.pk{display:grid;grid-template-columns:1fr 1fr;gap:10px}.pk button{border:3px solid transparent;border-radius:16px;background:#F7F2E4;padding:8px;font:inherit;font-size:14px;line-height:1.35;color:inherit;text-align:left}.pk button[aria-pressed=true]{border-color:#2F8A36;background:#EAF6E6}.pk img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;display:block;margin-bottom:6px}
-label.h{display:flex;gap:10px;align-items:center;min-height:48px;margin-top:8px;font-size:16px}label.h input{width:26px;height:26px;accent-color:#2F8A36;flex:none}
+main{max-width:460px;margin:auto;padding:12px 12px 40px}h1{font-size:21px;font-weight:900;margin:2px 0 8px;line-height:1.3}h2{font-size:18px;font-weight:900;margin:0 0 8px}
+.c{background:#fff;border-radius:20px;padding:12px;margin-bottom:12px;box-shadow:0 3px 10px rgba(90,70,40,.14)}
+#q{width:100%;height:50px;border:2px solid #D9CDAF;border-radius:14px;padding:0 14px;font:inherit;font-size:17px;background:#FFFDF4;color:#4A3622}
+.ch{display:flex;gap:6px;overflow-x:auto;margin:10px -12px 2px;padding:0 12px 4px;scrollbar-width:none}.ch button{flex:none;height:38px;border:0;border-radius:19px;padding:0 14px;background:#F2EAD6;font:inherit;font-size:14px;color:inherit;white-space:nowrap}.ch button[aria-pressed=true]{background:#2F8A36;color:#fff}
+.n{font-size:14px;color:#7A6648;margin:6px 0 0}
+#ls button{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;width:100%;min-height:56px;border:0;border-bottom:1px solid #F0E8D6;background:none;padding:8px 2px;font:inherit;color:inherit;text-align:left}
+#ls button b{font-size:13px;background:#EEF6FB;color:#1C5D86;border-radius:8px;padding:2px 7px;white-space:nowrap}#ls button span{font-size:15px;line-height:1.35}#ls button i{font-style:normal;font-size:12px;color:#7A6648;white-space:nowrap}
+#more{margin-top:8px}
+.ph{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0}.ph img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;background:#F2EAD6;display:block}
 .s{display:grid;grid-template-columns:32px 1fr;gap:10px;align-items:center;margin-top:10px}.s i{font-style:normal;width:32px;height:32px;border-radius:50%;background:#FFD45C;display:grid;place-items:center;font-weight:900}
-.b{display:flex;align-items:center;justify-content:center;width:100%;min-height:54px;border:0;border-radius:27px;background:#2F8A36;color:#fff;font:inherit;font-size:17px;font-weight:900;text-decoration:none;box-shadow:0 4px 0 #1B5E22;padding:0 14px;text-align:center}.b.r{background:#D92F3A;box-shadow:0 4px 0 #971C25}.b.ok{background:#EAF6E6;color:#1B5E22;box-shadow:inset 0 0 0 2px #2F8A36}.b:active{transform:translateY(3px);box-shadow:none}
-.off{opacity:.4;pointer-events:none}p{margin:6px 0 0}.n{font-size:14px}details summary{font-size:17px;font-weight:900;min-height:44px;display:flex;align-items:center;cursor:pointer}ol{margin:4px 0 12px;padding-left:24px}li{margin:6px 0}
+.b{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;border:0;border-radius:26px;background:#2F8A36;color:#fff;font:inherit;font-size:16px;font-weight:900;text-decoration:none;box-shadow:0 4px 0 #1B5E22;padding:0 14px;text-align:center}.b.r{background:#D92F3A;box-shadow:0 4px 0 #971C25}.b.w{background:#fff;color:#2F8A36;box-shadow:inset 0 0 0 2px #2F8A36}.b.ok{background:#EAF6E6;color:#1B5E22;box-shadow:inset 0 0 0 2px #2F8A36}.b:active{transform:translateY(3px);box-shadow:none}
+#sel{display:none}#sel.on{display:block}.back{border:0;background:none;font:inherit;color:#2F8A36;min-height:44px;padding:0}
+details summary{font-size:17px;font-weight:900;min-height:44px;display:flex;align-items:center;cursor:pointer}ol{margin:4px 0 12px;padding-left:24px}li{margin:6px 0}p{margin:6px 0 0}
 </style></head><body><main>
-<h1>仕入れた商品を、スマホで出品</h1>
-<section class="c"><h2>どれを出す？</h2><div class="pk" id="pk"></div><label class="h"><input type="checkbox" id="have">仕入れて、手元にあります</label></section>
-<section class="c off" id="a"><h2>アプリで出す（準備なし）</h2>
-<div class="s"><i>1</i><button class="b" id="ph">写真を準備中…</button></div>
+<h1>スプレッドシートから選んで出品</h1>
+<section class="c" id="pick"><input id="q" type="search" placeholder="商品名・管理番号で探す（例 ネックレス）" autocomplete="off"><div class="ch" id="ch"></div><p class="n" id="cnt">商品リストを読み込み中…</p><div id="ls"></div><button class="b w" id="more" hidden>もっと見る</button></section>
+<section class="c" id="sel"><button class="back" id="bk">‹ 一覧に戻る</button><h2 id="st"></h2><p class="n" id="si"></p><div class="ph" id="ph"></div>
+<div class="s"><i>1</i><button class="b" id="sv">写真を保存</button></div>
 <div class="s"><i>2</i><button class="b" id="tt">商品名をコピー</button></div>
 <div class="s"><i>3</i><a class="b r" href="https://jp.mercari.com/sell/create">メルカリの出品画面を開く</a></div>
 <div class="s"><i>4</i><button class="b" id="de">戻って、説明文をコピー</button></div>
 <p class="n" id="pr"></p></section>
-<section class="c off" id="b"><details><summary>全部まとめて自動で入れる（最初だけ準備）</summary>
+<section class="c"><details><summary>全部まとめて自動で入れる（最初だけ準備）</summary>
 <p><b>準備（1回だけ）</b></p><button class="b" id="bm">ボタンのもとをコピー</button>
 <ol><li>Safariで好きなページを開き、共有 →「ブックマークを追加」</li><li>名前を「図書館から出品」にして保存</li><li>ブックマークの一覧で、それを長押し →「編集」</li><li>アドレスを全部消して、貼り付けて保存</li></ol>
-<p><b>毎回</b></p><button class="b" id="no">管理番号をコピー</button>
+<p><b>毎回</b></p><button class="b" id="no">選んだ商品の管理番号をコピー</button>
 <ol><li>Safariでメルカリの出品画面を開く</li><li>ブックマークの「図書館から出品」を押す</li><li>番号を貼って「入れる」</li><li>中身を見て、自分で出品する</li></ol></details></section>
-</main><script src="/push/sell/data.js"></script><script>
-var K='TB7',F={},$=function(i){return document.getElementById(i)};
+</main><script src="/push/sell/lib.js"></script><script>
+var $=function(i){return document.getElementById(i)},L=[],CAT='すべて',SHOW=30,IT=null,X=null,FS=null;
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function cp(t,b){var l=b.dataset.l||(b.dataset.l=b.textContent);navigator.clipboard.writeText(t).then(function(){b.textContent='コピーしました ✓';b.classList.add('ok');setTimeout(function(){b.textContent=l;b.classList.remove('ok')},2500)},function(){b.textContent='もう一度押してください'})}
-function load(k){if(F[k])return;F[k]='w';NSB_FILES(k).then(function(f){F[k]=f;draw()}).catch(function(){F[k]=null;$('ph').textContent='読み込めません。押すとやり直し'})}
-function draw(){var x=NSB[K];$('pk').innerHTML=Object.keys(NSB).map(function(k){return '<button aria-pressed="'+(k===K)+'" data-k="'+k+'"><img alt="" src="'+NSB_IMG(NSB[k].i[0])+'">'+k+'<br>'+NSB[k].t.slice(0,22)+'</button>'}).join('');
- $('ph').textContent=Array.isArray(F[K])?'写真'+x.i.length+'枚を保存':'写真を準備中…';$('pr').textContent='発送方法：'+x.s+'　価格の目安：'+x.p.toLocaleString()+'円';
- var h=$('have').checked;$('a').classList.toggle('off',!h);$('b').classList.toggle('off',!h);if(h)load(K)}
-$('pk').onclick=function(e){var b=e.target.closest('button');if(b){K=b.dataset.k;$('have').checked=false;draw()}};
-$('have').onchange=draw;
-$('ph').onclick=function(){var f=F[K];if(!Array.isArray(f)){if(!f)load(K);return}
- if(navigator.canShare&&navigator.canShare({files:f}))navigator.share({files:f}).catch(function(){});
- else f.forEach(function(x){var a=document.createElement('a');a.href=URL.createObjectURL(x);a.download=x.name;a.click()})};
-$('tt').onclick=function(){cp(NSB[K].t.slice(0,40),this)};$('de').onclick=function(){cp(NSB[K].d,this)};$('no').onclick=function(){cp(K,this)};
+function hit(){var q=$('q').value.trim().toLowerCase().split(/\s+/).filter(Boolean);return L.filter(function(x){if(CAT!=='すべて'&&x.k!==CAT)return false;var h=(x.c+' '+x.n+' '+x.k).toLowerCase();return q.every(function(w){return h.indexOf(w)>=0})})}
+function list(){var h=hit();$('cnt').textContent=h.length.toLocaleString()+'件';$('ls').innerHTML=h.slice(0,SHOW).map(function(x,i){return '<button data-i="'+L.indexOf(x)+'"><b>'+esc(x.c)+'</b><span>'+esc(x.n||'(名前なし)')+'</span><i>'+esc(x.k)+'</i></button>'}).join('');$('more').hidden=h.length<=SHOW}
+function chips(){var n={};L.forEach(function(x){n[x.k]=(n[x.k]||0)+1});var ks=['すべて'].concat(Object.keys(n).sort(function(a,b){return n[b]-n[a]}));$('ch').innerHTML=ks.map(function(k){return '<button aria-pressed="'+(k===CAT)+'" data-k="'+esc(k)+'">'+esc(k)+'</button>'}).join('')}
+NSB_LIST().then(function(r){L=r;chips();list()}).catch(function(){$('cnt').textContent='商品リストを読み込めませんでした。開き直してください'});
+$('q').oninput=function(){SHOW=30;list()};
+$('ch').onclick=function(e){var b=e.target.closest('button');if(b){CAT=b.dataset.k;SHOW=30;chips();list()}};
+$('more').onclick=function(){SHOW+=30;list()};
+$('ls').onclick=function(e){var b=e.target.closest('button');if(b)open(L[+b.dataset.i])};
+$('bk').onclick=function(){$('sel').classList.remove('on');$('pick').hidden=false};
+function open(it){IT=it;X=null;FS=null;$('pick').hidden=true;$('sel').classList.add('on');scrollTo(0,0);
+ $('st').textContent=it.n;$('si').textContent=it.c+'・'+it.k;$('ph').innerHTML='<p class="n">写真と説明文を読み込み中…</p>';$('pr').textContent='';['sv','tt','de'].forEach(function(i){$(i).disabled=true});$('sv').textContent='写真を保存';
+ NSB_GET(it).then(function(x){if(IT!==it)return;X=x;$('st').textContent=x.t;$('ph').innerHTML=x.i.slice(0,8).map(function(y){return '<img alt="" loading="lazy" src="'+NSB_IMG(y)+'">'}).join('');
+  $('pr').textContent=(x.s?'発送方法：'+x.s+'　':'')+(x.p?'価格の目安：'+x.p.toLocaleString()+'円':'');['tt','de'].forEach(function(i){$(i).disabled=false});$('sv').textContent='写真を準備中…';
+  return NSB_FILES(it.c,x).then(function(f){if(IT!==it)return;FS=f;$('sv').disabled=false;$('sv').textContent='写真'+f.length+'枚を保存'})})
+ .catch(function(){if(IT!==it)return;$('ph').innerHTML='<p class="n">この商品は読み込めませんでした。もう一度選ぶか、別の商品を選んでください</p>'})}
+$('sv').onclick=function(){if(!FS)return;if(navigator.canShare&&navigator.canShare({files:FS}))navigator.share({files:FS}).catch(function(){});else FS.forEach(function(x){var a=document.createElement('a');a.href=URL.createObjectURL(x);a.download=x.name;a.click()})};
+$('tt').onclick=function(){if(X)cp(X.t.slice(0,40),this)};$('de').onclick=function(){if(X)cp(X.d,this)};
+$('no').onclick=function(){if(IT)cp(IT.c,this);else{this.textContent='先に上で商品を選んでください'}};
 $('bm').onclick=function(){cp("javascript:(function(){if(location.hostname!='jp.mercari.com'||location.pathname.indexOf('/sell/create')){location.href='https://jp.mercari.com/sell/create';return}var s=document.createElement('script');s.src='https://finbook888moneyplan.webflow.io/push/sell/m.js?'+Date.now();document.body.appendChild(s)})()",this)};
-draw();
 </script></body></html>

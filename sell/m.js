@@ -9,7 +9,7 @@ var I=B.querySelector('input'),G=B.querySelector('.g'),P=B.querySelector('p');
 B.querySelector('.x').onclick=function(){B.remove()};
 function set(el,v){if(!el)return false;var p=el.tagName==='TEXTAREA'?HTMLTextAreaElement:HTMLInputElement;Object.getOwnPropertyDescriptor(p.prototype,'value').set.call(el,v);['input','change','blur'].forEach(function(n){el.dispatchEvent(new Event(n,{bubbles:true}))});return true}
 function q(s){return document.querySelector(s)}
-function sc(){return new Promise(function(ok,ng){if(window.NSB)return ok();var s=document.createElement('script');s.src='https://finbook888moneyplan.webflow.io/push/sell/data.js?'+Date.now();s.onload=ok;s.onerror=ng;document.head.appendChild(s)})}
+function sc(){return new Promise(function(ok,ng){if(window.NSB_GET)return ok();var s=document.createElement('script');s.src='https://finbook888moneyplan.webflow.io/push/sell/lib.js?'+Date.now();s.onload=ok;s.onerror=ng;document.head.appendChild(s)})}
 function text(x){set(q('input[name=name]'),x.t.slice(0,40));set(q('textarea[name=description]'),x.d);set(q('input[name=price]'),String(x.p))}
 async function go(){
   G.disabled=true;
@@ -17,9 +17,11 @@ async function go(){
     var v=I.value.trim();
     if(!v){try{v=(await navigator.clipboard.readText()).trim()}catch(e){}}
     await sc();
-    var k=v.toUpperCase().replace(/^#?N?(?=[A-Z]+\d)/,function(m){return window.NSB[v.toUpperCase()]?m:''});
-    if(window.NSB[v.toUpperCase()])k=v.toUpperCase();
-    var x=window.NSB[k];if(!x){P.textContent='その番号は見つかりませんでした。図書館でもう一度コピーしてください';G.disabled=false;return}
+    var k=v.toUpperCase().replace(/[\s#]/g,'');
+    P.textContent='商品リストを探しています…';
+    var L=await window.NSB_LIST(),it=L.filter(function(z){return z.c.toUpperCase()===k||('N'+z.c.toUpperCase())===k})[0];
+    if(!it){P.textContent='その番号はスプレッドシートにありません。図書館でもう一度コピーしてください';G.disabled=false;return}
+    k=it.c;var x=await window.NSB_GET(it);
     I.value=k;P.textContent='写真を読み込んでいます…';
     /* メルカリは前の入力を覚えているので、残っている写真を先に消す（混ざるのを防ぐ） */
     var rest=function(){return document.querySelectorAll('[data-testid=photo-delete] button')};
@@ -27,7 +29,7 @@ async function go(){
     for(var z=0;z<20&&rest().length;z++){rest()[0].click();await new Promise(function(r){setTimeout(r,400)})}
     var lab=[].filter.call(document.querySelectorAll('input[type=checkbox]'),function(c){var p=c;for(var i=0;i<6&&p;i++){p=p.parentElement;if(p&&/商品名と説明文を自動入力/.test(p.textContent)&&p.textContent.length<80)return true}return false})[0];
     if(lab&&lab.checked)lab.click();
-    var fs=await window.NSB_FILES(k),dt=new DataTransfer();fs.forEach(function(f){dt.items.add(f)});
+    var fs=await window.NSB_FILES(k,x),dt=new DataTransfer();fs.forEach(function(f){dt.items.add(f)});
     var fi=q('input[type=file]');fi.files=dt.files;fi.dispatchEvent(new Event('change',{bubbles:true}));
     text(x);
     P.textContent='写真'+fs.length+'枚と文章を入れました。写真が全部出たら「次へ」を押し、カテゴリーを選んでください';
@@ -37,7 +39,7 @@ async function go(){
       if(Date.now()-t0>3e5)return clearInterval(iv);
       var open=[].some.call(document.querySelectorAll('[role=dialog]'),function(d){var r=d.getBoundingClientRect();return r.width>50&&r.height>50&&getComputedStyle(d).visibility!=='hidden'&&d.innerText.trim().length>3});
       gone=open?0:gone+1;
-      if(gone>=3){clearInterval(iv);text(x);if(document.body.contains(B))P.textContent='図書館の商品名・説明文・価格が入っています。状態と配送方法（'+x.s+'）を選び、内容を見てから自分で出品してください'}
+      if(gone>=3){clearInterval(iv);text(x);if(document.body.contains(B))P.textContent='図書館の商品名・説明文・価格が入っています。状態と配送方法（'+(x.s||'商品説明の最後に書いてあるもの')+'）を選び、内容を見てから自分で出品してください'}
     },500);
   }catch(e){P.textContent='うまく入りませんでした。もう一度押してください';G.disabled=false}
 }
