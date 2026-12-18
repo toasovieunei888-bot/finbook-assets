@@ -21,7 +21,7 @@ body.fh #scr-home .kp-row{margin:0!important}
 #fhBub{position:absolute;left:50%;top:0;transform:translateX(-50%);max-width:300px;background:#fff;border-radius:18px;padding:8px 14px;font:inherit;font-size:15px;font-weight:800;color:#4A3622;border:0;box-shadow:0 3px 8px rgba(0,0,0,.15);line-height:1.35;text-align:center;cursor:pointer;z-index:2}
 #fhBub:after{content:'';position:absolute;left:50%;bottom:-9px;margin-left:-9px;border:9px solid transparent;border-bottom:0;border-top-color:#fff}
 #fhBub small{display:block;font-size:12px;color:#E06A2C}
-#fhRow{display:flex;gap:10px;align-items:center;margin:14px 0 0;padding:8px 10px 14px;border-radius:40px;background:rgba(255,255,255,.55)}
+#fhRow{display:flex;gap:6px;justify-content:space-between;align-items:center;margin:14px 0 0;padding:8px 10px 14px;border-radius:40px;background:rgba(255,255,255,.55)}
 #fhRow button{flex:none;width:62px;border:0;background:none;padding:0;font:inherit;font-size:11px;font-weight:800;color:#fff;display:flex;flex-direction:column;align-items:center;gap:0;cursor:pointer}
 #fhRow i{width:56px;height:56px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 3px 0 rgba(0,0,0,.1)}
 #fhRow img{width:40px;height:40px}
@@ -79,6 +79,7 @@ function mini(k){var b=$('#nhome [data-nh='+k+'] img');return src(b)}
 function navImg(k){return src($('#nhNav [data-k='+k+'] img'))}
 function lineUrl(){var a=$('#nhLine a');return a?a.href:'https://lin.ee/N3bt3gB'}
 var OWL='';
+var OC='https://line.me/ti/g2/L7w_jCfRmJo83RhsmRSwkKOkuwMXG3-yN39kQQ'; /* オープンチャット「おかねの図書館【実績・情報シェア】」 */
 function build(){
   var h=$('#scr-home'),nh=$('#nhome'),nav=$('#nhNav');if(!h||!nh||!nav||$('#fhStage'))return false;
   OWL=src($('#nhLine img'))||src($('.kc-card img'));
@@ -105,6 +106,7 @@ function build(){
   rb(mini('ref')||mini('gift'),'友だち紹介',function(){var a=$('#scr-home>.ref');if(a&&a.href)location.href=a.href});
   rb(mini('quiz'),'タイプ診断',function(){hit('#kmap [data-a=redo]')||hit('#kmap [data-a=quiz]')||hit('#kmap [data-a=start]')});
   rb(mini('line'),'公式LINE',function(){window.open(lineUrl(),'_blank','noopener')});
+  rb('/push/hub/trophy.png','みんなの実績',function(){window.open(OC,'_blank','noopener')});
   s.after(r);
   /* 左右と真ん中（下のメニューの上） */
   var sd=el('div','','<button type="button" class="l"><img alt="" src="'+(OWL)+'">館長に相談<small id="fhKc">いつでも話せる</small></button><button type="button" class="r"><img alt="" src="'+navImg('mile')+'">マイル<small>ランキング</small></button>');sd.id='fhSide';
@@ -148,6 +150,7 @@ function sync(){
   var on=$('#fbapp>.screen.on'),id=on?on.id:'';
   document.body.classList.toggle('fh-home',id==='scr-home');
   var big=$('#fhBig');if(big)big.classList.toggle('on',id==='scr-fuku');
+  var tk=$('#scr-home .tick');if(tk&&!tk.__fh){tk.__fh=1;tk.style.cursor='pointer';tk.setAttribute('role','link');tk.title='みんなの実績を見る';tk.addEventListener('click',function(){window.open(OC,'_blank','noopener')})}
   var tp=$('#fhTop'),kp=$('#scr-home .kp-row');if(tp&&kp&&kp.parentNode!==tp)tp.appendChild(kp);
   var st=$('#fhStamp span');if(st&&st.textContent!==days())st.textContent=days();
   var kb=$('.kc-card b'),bub=$('#fhBub');
