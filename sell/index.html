@@ -23,12 +23,12 @@ details summary{font-size:17px;font-weight:900;min-height:44px;display:flex;alig
 <div class="s"><i>2</i><button class="b" id="tt">商品名をコピー</button></div>
 <div class="s"><i>3</i><a class="b r" href="https://jp.mercari.com/sell/create">メルカリの出品画面を開く</a></div>
 <div class="s"><i>4</i><button class="b" id="de">戻って、説明文をコピー</button></div>
-<p class="n" id="pr"></p></section>
+<p class="n" id="pr"></p><div style="margin-top:14px;border-top:2px dashed #EFE4C9;padding-top:12px"><p><b>ブックマークを作った人はこちら</b></p><button class="b r" id="go">Safariのメルカリで、全部入れる</button><p class="n">メルカリが開いたら、ブックマークの「図書館から出品」を1回押すだけです</p></div></section>
 <section class="c"><details><summary>全部まとめて自動で入れる（最初だけ準備）</summary>
 <p><b>準備（1回だけ）</b></p><button class="b" id="bm">ボタンのもとをコピー</button>
 <ol><li>Safariで好きなページを開き、共有 →「ブックマークを追加」</li><li>名前を「図書館から出品」にして保存</li><li>ブックマークの一覧で、それを長押し →「編集」</li><li>アドレスを全部消して、貼り付けて保存</li></ol>
 <p><b>毎回</b></p><button class="b" id="no">選んだ商品の管理番号をコピー</button>
-<ol><li>Safariでメルカリの出品画面を開く</li><li>ブックマークの「図書館から出品」を押す</li><li>番号を貼って「入れる」</li><li>中身を見て、自分で出品する</li></ol></details></section>
+<ol><li>Safariでメルカリの出品画面を開く</li><li>ブックマークの「図書館から出品」を押す</li><li>番号を貼って「入れる」（上の赤いボタンから開いた時は、貼らなくても自動で入ります）</li><li>中身を見て、自分で出品する</li></ol></details></section>
 </main><script src="/push/sell/lib.js"></script><script>
 var $=function(i){return document.getElementById(i)},L=[],CAT='すべて',SHOW=30,IT=null,X=null,FS=null;
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
@@ -50,6 +50,7 @@ function open(it){IT=it;X=null;FS=null;$('pick').hidden=true;$('sel').classList.
  .catch(function(){if(IT!==it)return;$('ph').innerHTML='<p class="n">この商品は読み込めませんでした。もう一度選ぶか、別の商品を選んでください</p>'})}
 $('sv').onclick=function(){if(!FS)return;if(navigator.canShare&&navigator.canShare({files:FS}))navigator.share({files:FS}).catch(function(){});else FS.forEach(function(x){var a=document.createElement('a');a.href=URL.createObjectURL(x);a.download=x.name;a.click()})};
 $('tt').onclick=function(){if(X)cp(X.t.slice(0,40),this)};$('de').onclick=function(){if(X)cp(X.d,this)};
+$('go').onclick=function(){if(!IT)return;location.href='https://jp.mercari.com/sell/create#fbsell='+encodeURIComponent(IT.c)};
 $('no').onclick=function(){if(IT)cp(IT.c,this);else{this.textContent='先に上で商品を選んでください'}};
 $('bm').onclick=function(){cp("javascript:(function(){if(location.hostname!='jp.mercari.com'||location.pathname.indexOf('/sell/create')){location.href='https://jp.mercari.com/sell/create';return}var s=document.createElement('script');s.src='https://finbook888moneyplan.webflow.io/push/sell/m.js?'+Date.now();document.body.appendChild(s)})()",this)};
 </script></body></html>

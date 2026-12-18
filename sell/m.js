@@ -1,6 +1,7 @@
 /* おかねの図書館：メルカリの出品画面に、写真・商品名・説明・価格を入れる。出品ボタンは押さない */
 (function(){
-if(location.hostname!=='jp.mercari.com'||location.pathname.indexOf('/sell/create')!==0){location.href='https://jp.mercari.com/sell/create';return}
+var HC=(location.hash.match(/fbsell=([A-Za-z0-9]+)/)||[])[1]||'';
+if(location.hostname!=='jp.mercari.com'||location.pathname.indexOf('/sell/create')!==0){location.href='https://jp.mercari.com/sell/create'+(HC?'#fbsell='+HC:'');return}
 var old=document.getElementById('fb-sell');if(old)old.remove();
 var B=document.createElement('div');B.id='fb-sell';
 B.innerHTML='<style>#fb-sell{position:fixed;left:10px;right:10px;top:10px;z-index:2147483647;max-width:420px;margin:auto;background:#FFFDF4;border:3px solid #2F8A36;border-radius:20px;padding:14px;font-family:sans-serif;color:#4A3622;box-shadow:0 8px 30px rgba(0,0,0,.35);box-sizing:border-box}#fb-sell b{font-size:17px}#fb-sell div{display:flex;gap:8px;margin-top:10px}#fb-sell input{flex:1;min-width:0;height:48px;box-sizing:border-box;border:2px solid #D9CDAF;border-radius:12px;padding:0 12px;font-size:18px;background:#fff;color:#222}#fb-sell button{height:48px;border:0;border-radius:24px;padding:0 18px;font-size:16px;font-weight:700;background:#2F8A36;color:#fff}#fb-sell .x{position:absolute;right:4px;top:4px;width:44px;height:44px;padding:0;background:none;color:#4A3622;font-size:22px}#fb-sell p{margin:8px 0 0;font-size:14px;line-height:1.5}</style><button class="x" aria-label="閉じる">×</button><b>図書館から入れる</b><div><input placeholder="管理番号（例 TE161）" autocapitalize="characters" autocomplete="off"><button class="g">入れる</button></div><p></p>';
@@ -25,7 +26,7 @@ async function go(){
     I.value=k;P.textContent='写真を読み込んでいます…';
     /* メルカリは前の入力を覚えているので、残っている写真を先に消す（混ざるのを防ぐ） */
     var rest=function(){return document.querySelectorAll('[data-testid=photo-delete] button')};
-    if(rest().length&&!go.ok){go.ok=1;P.textContent='前に入れた写真が'+rest().length+'枚残っています。もう一度「入れる」を押すと、消してから入れ直します';G.disabled=false;return}
+    if(rest().length&&!go.ok&&!HC){go.ok=1;P.textContent='前に入れた写真が'+rest().length+'枚残っています。もう一度「入れる」を押すと、消してから入れ直します';G.disabled=false;return}
     for(var z=0;z<20&&rest().length;z++){rest()[0].click();await new Promise(function(r){setTimeout(r,400)})}
     var lab=[].filter.call(document.querySelectorAll('input[type=checkbox]'),function(c){var p=c;for(var i=0;i<6&&p;i++){p=p.parentElement;if(p&&/商品名と説明文を自動入力/.test(p.textContent)&&p.textContent.length<80)return true}return false})[0];
     if(lab&&lab.checked)lab.click();
@@ -43,5 +44,7 @@ async function go(){
     },500);
   }catch(e){P.textContent='うまく入りませんでした。もう一度押してください';G.disabled=false}
 }
-G.onclick=go;I.onkeydown=function(e){if(e.key==='Enter')go()};
+G.onclick=go;
+if(HC){I.value=HC;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}setTimeout(go,300)}
+I.onkeydown=function(e){if(e.key==='Enter')go()};
 })();
