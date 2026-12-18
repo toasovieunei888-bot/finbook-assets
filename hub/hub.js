@@ -652,7 +652,7 @@ var CS='#fhNews{position:fixed;inset:0;z-index:2147480000;background:#F4F9FF;dis
 '#fhNews h3{margin:7px 0 6px;font-size:17px;line-height:1.4;font-weight:900}#fhNews ul{margin:0;padding:0}#fhNews li{list-style:none;position:relative;padding:3px 0 3px 16px;font-size:14px;line-height:1.55;font-weight:700}#fhNews li:before{content:"";position:absolute;left:3px;top:11px;width:7px;height:7px;border-radius:50%;background:#5BB4EE}'+
 '#fhNews .wd{margin-top:8px;background:#FFF7E0;border-radius:12px;padding:7px 10px;font-size:12.5px;line-height:1.5;color:#7A5A12}#fhNews .kc{display:flex;gap:8px;align-items:flex-start;margin-top:8px;background:#EEF6FF;border-radius:14px;padding:8px 10px;font-size:13px;line-height:1.5;color:#174C8C}#fhNews .kc img{width:30px;flex:none}'+
 '#fhNews .ft{display:flex;align-items:center;margin-top:9px;font-size:11px;color:#9AA8B8}#fhNews .ft a{margin-left:auto;color:#2A72C4;font-weight:900;text-decoration:none;font-size:12.5px}#fhNews .em{text-align:center;padding:40px 10px;color:#8A9BB0;font-size:14px}#fhNews .nt{margin:14px 4px 0;font-size:11px;line-height:1.6;color:#9AA8B8;text-align:center}'+
-'#fhNews .sg{flex:none;display:flex;gap:6px;padding:calc(10px + env(safe-area-inset-top,0px)) 12px 8px;background:#1E2A38}#fhNews .sg button{flex:1;border:0;border-radius:14px;padding:9px 4px;font:inherit;font-size:14px;font-weight:900;background:rgba(255,255,255,.12);color:#fff;cursor:pointer}#fhNews .sg button.on{background:#FFD45C;color:#4A3622}#fhNews.tab .hd{padding-top:10px}#fhNews.tab .x{display:none}#fhNews.tab .ls{padding-bottom:calc(110px + env(safe-area-inset-bottom,0px))}'+
+'#fhNews .sg{flex:none;display:flex;gap:6px;padding:calc(10px + env(safe-area-inset-top,0px)) 12px 8px;background:#1E2A38}#fhNews .sg button{flex:1;border:0;border-radius:14px;padding:9px 4px;font:inherit;font-size:14px;font-weight:900;background:rgba(255,255,255,.12);color:#fff;cursor:pointer}#fhNews .sg button.on{background:#FFD45C;color:#4A3622}#fhNews.tab{z-index:58}#fhNews.tab .hd{padding-top:10px}#fhNews.tab .x{display:none}#fhNews.tab .ls{padding-bottom:calc(110px + env(safe-area-inset-bottom,0px))}'+
 '#fhNewsBtn{position:relative}#fhNewsBtn .dot{position:absolute;top:-2px;right:4px;background:#E0402C;color:#fff;border-radius:8px;padding:0 5px;font-size:10px;font-weight:900;font-style:normal;border:2px solid #fff;line-height:1.5}';
 function css(){if(!document.getElementById('fh-news-css')){var st=document.createElement('style');st.id='fh-news-css';st.textContent=CS;document.head.appendChild(st)}}
 function load(){return fetch(API,{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){D=j;mark();return j}).catch(function(){return D})}
@@ -669,6 +669,7 @@ window.fbNews=function(opt){css();opt=opt||{};var el=document.getElementById('fh
   var show=function(){draw(el);var top=D&&D.items&&D.items[0];if(top)ls('fh_news_seen',String(Math.max(top.at,+ls('fh_news_seen')||0)));mark()};
   if(D)show();load().then(show)};
 setTimeout(function(){load()},4000);setInterval(load,15*6e4);setInterval(mark,2000);
+document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('#nhNav')){var n=document.querySelector('#fhNews.tab');if(n)n.remove()}},true);
 })();
 
 /* ===== まなぶ：「ショート／カテゴリー／ニュース」の3つに。知識の一覧にも経済ニュース ===== */
