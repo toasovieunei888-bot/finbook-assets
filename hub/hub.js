@@ -2,6 +2,9 @@
 (function(){
 if(window.__fbhub)return;window.__fbhub=1;
 if(/[?&]oldhub=1/.test(location.search))return;
+/* 組み立てが終わるまで元のホームを見せない（開いた瞬間にズレないように） */
+var pre=document.createElement('style');pre.id='fh-pre';pre.textContent='body.nh-on:not(.fh-ready) #scr-home,body.nh-on:not(.fh-ready) #nhNav{visibility:hidden!important}';(document.head||document.documentElement).appendChild(pre);
+function ready(){document.body&&document.body.classList.add('fh-ready')}setTimeout(ready,4000);
 var $=function(s,r){return (r||document).querySelector(s)},$$=function(s,r){return [].slice.call((r||document).querySelectorAll(s))};
 function el(t,c,h){var e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e}
 function src(e){return e?(e.currentSrc||e.src||''):''}
@@ -125,21 +128,21 @@ html.fh-lock #fhMap{flex:1 1 0;height:auto;min-height:0}
 #scr-home>.tick{background:rgba(40,25,10,.58)!important;border:0!important;box-shadow:none!important;border-radius:18px!important;color:#fff!important}
 #scr-home>.tick .win,#scr-home>.tick .tr{color:#fff!important}#scr-home>.tick .tr b{color:#FFD45C!important}
 #scr-home>.tick .lb{background:#F2733A!important;color:#fff!important}
-#fhBub{display:flex!important;align-items:center;gap:10px;padding:8px 8px 8px 14px!important;border-radius:22px!important;max-width:94%!important;box-shadow:0 5px 0 rgba(0,0,0,.12),0 8px 14px rgba(0,0,0,.2)!important;text-align:left!important}
+#fhBub{display:flex!important;align-items:center;gap:8px;padding:8px 8px 8px 12px!important;border-radius:22px!important;max-width:calc(100% - 164px)!important;box-shadow:0 5px 0 rgba(0,0,0,.12),0 8px 14px rgba(0,0,0,.2)!important;text-align:left!important}
 #fhBub:after{border-width:11px!important;bottom:-11px!important;margin-left:-11px!important}
 #fhBub .tx{display:block;min-width:0}
 #fhBub .tc{display:inline-block;color:#fff;font-size:12px;border-radius:10px;padding:1px 9px;margin-bottom:2px;background:var(--tc,#E06A2C)}
-#fhBub .tx b{display:block;font-size:16px;font-weight:900;line-height:1.3}
-#fhBub .go{flex:none;background:linear-gradient(#45B84E,#2F8A36);color:#fff;border-radius:16px;padding:9px 12px;font-size:14px;font-weight:900;box-shadow:0 4px 0 #1B5E22;white-space:nowrap}
+#fhBub .tx b{display:block;font-size:15px;font-weight:900;line-height:1.3}
+#fhBub .go{flex:none;background:linear-gradient(#45B84E,#2F8A36);color:#fff;border-radius:16px;padding:9px 10px;font-size:13px;font-weight:900;box-shadow:0 4px 0 #1B5E22;white-space:nowrap}
 #fhStage .bx{height:300px}
 #fhStage .pl{left:50px;right:50px;bottom:18px;height:90px;background:radial-gradient(ellipse at 50% 35%,#FFF6DC,#E3C98E 70%)!important;box-shadow:0 12px 0 #A8854A,0 24px 30px rgba(0,40,0,.45)!important}
 #fhStage .ow{width:236px;margin-left:-118px;bottom:44px}
-#fhStage .col{position:absolute;top:var(--ct,70px);display:flex;flex-direction:column;gap:12px;z-index:4;transform-origin:50% 0;transform:scale(var(--cs,1))}
-#fhStage .col.l{left:8px}#fhStage .col.r{right:8px}
-#fhStage .col button{all:unset;cursor:pointer;width:62px;display:flex;flex-direction:column;align-items:center;font-family:inherit;-webkit-tap-highlight-color:transparent}
+#fhStage .col{position:absolute;top:var(--ct,4px);width:72px;display:flex;flex-direction:column;align-items:center;gap:10px;z-index:4;transform-origin:50% 0;transform:scale(var(--cs,1))}
+#fhStage .col.l{left:6px}#fhStage .col.r{right:6px}
+#fhStage .col button{all:unset;cursor:pointer;width:72px;display:flex;flex-direction:column;align-items:center;font-family:inherit;-webkit-tap-highlight-color:transparent}
 #fhStage .col i{width:54px;height:54px;border-radius:17px;background:linear-gradient(#fff,#F1E8D2);display:grid;place-items:center;box-shadow:0 4px 0 #C9B27E,0 6px 10px rgba(0,0,0,.22);border:3px solid #fff;position:relative;box-sizing:border-box}
 #fhStage .col img{position:static!important;width:36px;height:36px;filter:none!important;animation:none!important}
-#fhStage .col span{margin-top:-8px;background:#4A3622;color:#fff;font-size:10.5px;font-weight:800;border-radius:8px;padding:1px 6px;white-space:nowrap;position:relative}
+#fhStage .col span{margin-top:-8px;background:#4A3622;color:#fff;font-size:10px;letter-spacing:-.2px;font-weight:800;border-radius:8px;padding:1px 6px;white-space:nowrap;position:relative}
 #fhStage .col button:active i{transform:translateY(3px)}
 #fhStage .col .ln{display:none}#fhTop.one~#fhStage .col .ln{display:flex}
 #fhRow{display:none!important}
@@ -222,6 +225,10 @@ function build(){
   document.body.classList.add('fh');
   window.addEventListener('resize',layout);
   sync();setInterval(sync,700);
+  /* 画像が読めたら位置を決め直して、それから見せる */
+  var imgs=$$('#fhStage img,#nhNav #fhBig img'),left=imgs.length,done=false;function fin(){if(done)return;done=true;sync();requestAnimationFrame(function(){sync();ready()})}
+  imgs.forEach(function(im){if(im.complete)--left;else im.addEventListener('load',function(){if(--left<=0)fin()},{once:true}),im.addEventListener('error',function(){if(--left<=0)fin()},{once:true})});if(left<=0)fin();setTimeout(fin,1500);
+  if(window.ResizeObserver){var ro=new ResizeObserver(function(){layout()});ro.observe($('#fhStage'))}
   return true;
 }
 function playIntro(sc){if(typeof window.fbPlayIntro==='function'){go('home');document.documentElement.classList.remove('fh-lock');window.fbPlayIntro();setTimeout(function(){var b=$('#introBox');if(b&&b.offsetHeight>20)b.scrollIntoView({block:'center',behavior:'smooth'})},250)}}
@@ -256,7 +263,7 @@ function layout(){
     var sb=$('#fhStage .sb'),bx=$('#fhStage .bx');
     if(sb&&bx){
       if(game){b.classList.remove('fh-short');if(sb.clientHeight<210)b.classList.add('fh-short')}else b.classList.remove('fh-short');
-      var s=Math.min(sb.clientWidth/380,(sb.clientHeight-36)/300,1.3);var bu=$('#fhBub'),stg=$('#fhStage');if(bu&&stg){stg.style.setProperty('--ct',(bu.offsetTop+bu.offsetHeight+16)+'px');stg.style.setProperty('--cs',Math.min(1,Math.max(.8,sb.clientHeight/300)).toFixed(3))}if(s>0)bx.style.setProperty('--s',s.toFixed(3));
+      var s=Math.min(sb.clientWidth/380,(sb.clientHeight-36)/300,1.3);var bu=$('#fhBub'),stg=$('#fhStage');if(bu&&stg){stg.style.setProperty('--ct',bu.offsetTop+'px');stg.style.setProperty('--cs',Math.min(1,Math.max(.8,sb.clientHeight/300)).toFixed(3))}if(s>0)bx.style.setProperty('--s',s.toFixed(3));
     }
   }
   if(id==='scr-fuku'){
