@@ -399,7 +399,7 @@ function num(){var e=document.getElementById('hdrCoin');if(!e)return null;var n=
 function today(){var d=new Date(Date.now()+9*36e5);return d.toISOString().slice(0,10)}
 function get(){try{return JSON.parse(localStorage.getItem('fh_coin')||'null')}catch(e){return null}}
 function put(v){try{localStorage.setItem('fh_coin',JSON.stringify({v:v,d:today()}))}catch(e){}}
-function busy(){return !!document.querySelector('.sheet.on,#smSheet.on,.km-ov.on,#kc.on,#kp.on,#fhSell.on,#fhCoinPop')}
+function busy(){return !!document.querySelector('.sheet.on,#smSheet.on,.km-ov.on,#kc.on,#kp.on,#fhSell.on,#fhCoinPop,#fhOb,#fhObResume')}
 var CS='#fhCoinPop{position:fixed;inset:0;z-index:2147482000;display:grid;place-items:center;background:rgba(10,30,60,.45);animation:fhcF .25s ease}#fhCoinPop .bx{width:min(320px,86vw);background:linear-gradient(#FFF8E1,#FFE7A6);border:4px solid #fff;border-radius:28px;box-shadow:0 10px 0 #D19A1C,0 20px 40px rgba(0,0,0,.35);text-align:center;padding:22px 18px 18px;font-family:"M PLUS Rounded 1c",sans-serif;color:#5A3A0A;animation:fhcP .45s cubic-bezier(.2,1.6,.4,1)}#fhCoinPop .cn{font-size:64px;line-height:1;display:inline-block;animation:fhcS 1.2s ease-in-out infinite}#fhCoinPop b{display:block;font-size:40px;font-weight:900;color:#E07A00;text-shadow:0 3px 0 #fff;margin-top:6px}#fhCoinPop p{margin:6px 0 0;font-size:15px;font-weight:900}#fhCoinPop small{display:block;margin-top:4px;font-size:12px;font-weight:800;color:#8A6420}#fhCoinPop button{margin-top:14px;width:100%;border:0;border-radius:18px;padding:13px;background:linear-gradient(#FFB020,#F08A24);color:#fff;font:inherit;font-size:17px;font-weight:900;box-shadow:0 5px 0 #B45A0A}'+
  '@keyframes fhcF{from{opacity:0}}@keyframes fhcP{from{transform:scale(.4);opacity:0}}@keyframes fhcS{50%{transform:translateY(-8px) rotate(-8deg)}}#hdrCoin.fh-up{animation:fhcU .9s ease 2}@keyframes fhcU{50%{transform:scale(1.35);color:#E07A00}}';
 function show(diff,first){if(!document.getElementById('fh-coin-css')){var s=document.createElement('style');s.id='fh-coin-css';s.textContent=CS;document.head.appendChild(s)}
@@ -431,4 +431,103 @@ setInterval(function(){var bp=document.getElementById('bp-top'),c=document.getEl
   c.querySelector('.go').onclick=function(){var b=document.querySelector('.kp-row button');if(b)b.click()};
   c.querySelector('.x').onclick=function(){try{localStorage.setItem('fh_pushask_x',String(Date.now()+3*864e5))}catch(e){}c.remove()};
 },1200);
+})();
+
+/* ===== はじめての流れ：動画 → 館長と目標づくり → 結果（型・今週やること）→ 通知 → 興味のあるもの ===== */
+(function(){
+var OWL='https://cdn.prod.website-files.com/69bcd664c814f802dfc1f9bc/6b24aaa28bf72b2e55b67e33_fbh-owl.webp';
+function $(s,r){return (r||document).querySelector(s)}
+function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function ls(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}}
+var CS='#fhOb{position:fixed;inset:0;z-index:2147481000;background:rgba(8,25,50,.6);display:flex;align-items:center;justify-content:center;padding:16px;font-family:"M PLUS Rounded 1c",sans-serif;font-weight:800;color:#4A3622;animation:fhoF .25s ease}@keyframes fhoF{from{opacity:0}}@keyframes fhoP{from{transform:translateY(20px) scale(.95);opacity:0}}'+
+'#fhOb .cd{position:relative;width:min(400px,100%);max-height:calc(100% - 20px);overflow:auto;background:#FFFDF6;border-radius:28px;border:4px solid #fff;box-shadow:0 10px 0 rgba(0,0,0,.18),0 20px 40px rgba(0,0,0,.35);padding:16px 16px 14px;animation:fhoP .35s cubic-bezier(.2,1.4,.4,1)}'+
+'#fhOb .ow{display:block;margin:0 auto -4px;width:92px;filter:drop-shadow(0 6px 5px rgba(0,0,0,.25))}#fhOb .dt{display:flex;gap:5px;justify-content:center;margin:6px 0 10px}#fhOb .dt i{width:7px;height:7px;border-radius:50%;background:#E6D9BC}#fhOb .dt i.on{background:#2F8A36;width:20px;border-radius:4px}'+
+'#fhOb h2{margin:0;font-size:21px;font-weight:900;text-align:center;line-height:1.35}#fhOb h2 em{font-style:normal;color:#E06A2C}#fhOb .s{margin:8px 0 0;text-align:center;font-size:14px;color:#7A6648;line-height:1.6}'+
+'#fhOb .bt{display:block;width:100%;margin-top:12px;border:0;border-radius:18px;padding:14px;font:inherit;font-size:17px;font-weight:900;color:#fff;background:linear-gradient(#45B84E,#2F8A36);box-shadow:0 5px 0 #1B5E22;cursor:pointer}#fhOb .bt.b{background:linear-gradient(#4FA3F0,#2A72C4);box-shadow:0 5px 0 #174C8C}#fhOb .bt.o{background:linear-gradient(#FFB020,#F08A24);box-shadow:0 5px 0 #B45A0A}#fhOb .bt:active{transform:translateY(4px);box-shadow:none}'+
+'#fhOb .gh{display:block;width:100%;margin-top:8px;border:0;background:none;font:inherit;font-size:13px;color:#9A876A;cursor:pointer;padding:6px}'+
+'#fhOb .vd{position:relative;margin-top:10px;border-radius:18px;overflow:hidden;aspect-ratio:16/9;background:#000 center/cover}#fhOb .vd i{position:absolute;left:50%;top:50%;width:64px;height:64px;margin:-32px;border-radius:50%;background:rgba(255,212,92,.95);border:4px solid #fff;display:grid;place-items:center;font-style:normal;font-size:24px}'+
+'#fhOb .top{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:900;color:#174C8C;margin-bottom:10px}#fhOb .top img{width:34px}#fhOb .top .br{flex:1;height:8px;border-radius:4px;background:#E6EEF6;overflow:hidden}#fhOb .top .br i{display:block;height:100%;background:#45B84E}'+
+'#fhOb .lg{display:flex;flex-direction:column;gap:8px;max-height:34vh;overflow:auto;margin-bottom:10px}#fhOb .m{display:flex;gap:8px;align-items:flex-end}#fhOb .m img{width:32px;flex:none}#fhOb .m p{margin:0;background:#EEF6FF;border-radius:16px 16px 16px 4px;padding:9px 12px;font-size:15px;line-height:1.5}#fhOb .me{align-self:flex-end;background:#2F8A36;color:#fff;border-radius:16px 16px 4px 16px;padding:8px 12px;font-size:14px}'+
+'#fhOb .ch{display:grid;grid-template-columns:1fr 1fr;gap:8px}#fhOb .ch button{border:3px solid #9CC7F2;background:#fff;border-radius:16px;padding:11px 6px;font:inherit;font-size:15px;font-weight:900;color:#174C8C;cursor:pointer;line-height:1.3}#fhOb .ch button small{display:block;font-size:11px;color:#7A6648;font-weight:800}#fhOb .ch button:active{background:#2A72C4;color:#fff}'+
+'#fhOb .rs{margin:-16px -16px 0;padding:18px 16px 12px;background:linear-gradient(#2E96E2,#7CC7F0);border-radius:24px 24px 0 0;text-align:center;color:#fff}#fhOb .rs small{display:inline-block;background:#fff;color:#2A72C4;border-radius:14px;padding:3px 12px;font-size:12px}#fhOb .rs b{display:block;font-size:28px;font-weight:900;text-shadow:0 3px 0 #174C8C;margin-top:6px}#fhOb .rs p{margin:2px 0 0;font-size:12px}'+
+'#fhOb .gl{margin-top:12px;background:#fff;border:2px solid #F2E4C4;border-radius:18px;padding:12px}#fhOb .gl .g{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#7A6648}#fhOb .gl .g b{font-size:21px;color:#E06A2C;font-weight:900}#fhOb .gl p{margin:8px 0 0;font-size:13px;line-height:1.6}'+
+'#fhOb .td{margin-top:10px;background:#fff;border:2px solid #F2E4C4;border-radius:18px;padding:10px 12px}#fhOb .td h4{margin:0 0 4px;font-size:14px;font-weight:900}#fhOb .td li{list-style:none;display:flex;gap:8px;align-items:center;padding:7px 0;border-top:1px dashed #EFE4C9;font-size:13px;line-height:1.4}#fhOb .td li:first-of-type{border-top:0}#fhOb .td li span{width:20px;height:20px;border-radius:50%;border:3px solid #9CC7F2;flex:none}#fhOb .td ul{margin:0;padding:0}'+
+'#fhOb .wy li{list-style:none;display:flex;gap:10px;padding:7px 0;font-size:14px;line-height:1.5}#fhOb .wy ul{margin:8px 0 0;padding:0}#fhOb .wy li i{font-style:normal;font-size:22px;flex:none}#fhOb .wy small{color:#7A6648;font-weight:700}'+
+'#fhOb .tg{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;justify-content:center}#fhOb .tg button{border-radius:20px;padding:9px 14px;font:inherit;font-size:14px;font-weight:900;background:#fff;border:3px solid #E6D9BC;color:#4A3622;cursor:pointer}#fhOb .tg button.on{background:#2F8A36;color:#fff;border-color:#2F8A36}'+
+'#fhObResume{position:fixed;left:50%;bottom:calc(120px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:2147481000;border:0;border-radius:24px;padding:14px 22px;background:linear-gradient(#45B84E,#2F8A36);color:#fff;font-family:"M PLUS Rounded 1c",sans-serif;font-size:16px;font-weight:900;box-shadow:0 5px 0 #1B5E22,0 10px 20px rgba(0,0,0,.3);white-space:nowrap}'+
+'body.fh-ob #kc,body.fh-ob #kp,body.fh-ob .km-ov,body.fh-ob #smSheet,body.fh-ob #fhCoinPop{display:none!important}'+
+'#fhGoalPill{display:flex;align-items:center;gap:8px;margin:0;background:#fff;border-radius:16px;padding:8px 12px;font-size:13px;font-weight:900;box-shadow:0 3px 0 rgba(0,0,0,.12);cursor:pointer}#fhGoalPill b{color:#E06A2C}#fhGoalPill span{margin-left:auto;font-size:11px;color:#2A72C4}#fhMap .rec{position:absolute;top:-12px;left:-6px;z-index:3;background:#E0402C;color:#fff;font-size:11px;font-weight:900;border-radius:10px;padding:2px 8px;border:2px solid #fff;font-style:normal}';
+/* 質問 */
+var Q=[
+ {k:'w',q:'お金がほしい一番の理由は？',o:[['生活','生活費の足しにしたい'],['借金','借金を返したい'],['貯金','貯金をふやしたい'],['趣味','旅行や趣味に使いたい'],['独立','いずれ独立したい']]},
+ {k:'a',q:'月にいくら増やしたい？',o:[['5000','5千円'],['10000','1万円'],['30000','3万円'],['50000','5万円'],['100000','10万円以上']]},
+ {k:'t',q:'いつまでに？',o:[['1','1か月'],['3','3か月'],['6','半年']]},
+ {k:'h',q:'1日に使える時間はどのくらい？',s:'正直に答えてね。あとから変えられるよ',o:[['10','10分','すきま時間だけ'],['30','30分','夜に少し'],['60','1時間','しっかり'],['0','休みの日だけ','平日はむり']]},
+ {k:'m',q:'最初に使えるお金は？',s:'なくても大丈夫だよ',o:[['0','0円'],['10000','1万円まで'],['50000','5万円まで'],['99999','それ以上']]},
+ {k:'l',q:'自分に近いのは？',o:[['sp','スマホをよく触る'],['te','手先が器用'],['ta','人と話すのが好き'],['ko','コツコツが得意']]}];
+var TYPES={
+ suki:{n:'すきま時間型',d:'短い時間で、元手なしで始める形',tr:['poi','buppan'],cap:20000},
+ sp:{n:'スマホ副業型',d:'スマホだけで、毎日少しずつ進める形',tr:['buppan','poi'],cap:50000},
+ te:{n:'手に職型',d:'ブランド品を直して、大きく稼ぐ形',tr:['repair','poi'],cap:300000},
+ mamo:{n:'まず守る型',d:'出ていくお金を減らしてから増やす形',tr:['kotei','poi'],cap:20000},
+ fu:{n:'育てる型',d:'余裕のお金を、教わりながら育てる形',tr:['trade','poi'],cap:0}};
+var TASK={poi:['お小遣い作り：美容モニターに申しこむ','poi'],buppan:['かんたん物販：まず3つ出品する','buppan'],kotei:['固定費見直し：スマホ代をチェックする','kotei'],repair:['ブランド品なおし：相場を見てみる','repair'],trade:['おかねを育てる：無料Zoomの日を決める','trade']};
+function capOf(ty,h){if(ty==='sp')return h>=60?50000:h>=30?30000:20000;return TYPES[ty].cap}
+function judge(A){var w=A.w,h=+A.h,m=+A.m,l=A.l;
+  if(m>=50000&&(w==='貯金'||w==='独立')&&l!=='te')return 'fu';
+  if(l==='te'&&(h>=60||h===0)&&m>=10000)return 'te';
+  if((w==='借金'||w==='生活')&&h<=10&&h!==0)return 'mamo';
+  if(h>=30||h===0)return 'sp';return 'suki'}
+function yen(n){n=+n;return n>=10000?(n/10000)+'万円':n.toLocaleString()+'円'}
+var S={step:0,A:{},log:[],tags:[]},EL=null;
+function dots(i){var h='';for(var j=0;j<5;j++)h+='<i'+(j===i?' class="on"':'')+'></i>';return '<div class="dt">'+h+'</div>'}
+function open(){if(!document.getElementById('fh-ob-css')){var st=document.createElement('style');st.id='fh-ob-css';st.textContent=CS;document.head.appendChild(st)}
+  if(!EL){EL=document.createElement('div');EL.id='fhOb';document.body.appendChild(EL);EL.addEventListener('click',act)}document.body.classList.add('fh-ob');draw()}
+function close(){if(EL){EL.remove();EL=null}document.body.classList.remove('fh-ob')}
+function draw(){var h='';var st=S.step;
+  if(st===0){var th=(function(){var i=document.querySelector('#introMini img');return i?i.currentSrc||i.src:''})();
+    h='<img class="ow" src="'+OWL+'" alt="">'+dots(0)+'<h2>ようこそ、<em>おかねの図書館</em>へ！</h2><p class="s">まずは2分の動画で、ここで何ができるかを見てみよう</p><div class="vd" data-a="vid" style="background-image:url('+th+')"><i>▶</i></div><button class="bt" data-a="vid">動画を見る（約2分）</button><button class="gh" data-a="next">見ないで進む</button>'}
+  else if(st===1){h='<img class="ow" src="'+OWL+'" alt="">'+dots(1)+'<h2>はじめまして！<br>館長のフクロウです</h2><p class="s">まずは <b style="color:#E06A2C">3分で「あなたの目標」</b> を<br>いっしょに決めよう。<br>決めると、毎週やることが出てくるよ</p><button class="bt" data-a="next">目標を決める（3分）</button><button class="gh" data-a="later">あとで（「館長に相談」からいつでも）</button>'}
+  else if(st===2){var qi=S.qi||0,q=Q[qi];
+    h='<div class="top"><img src="'+OWL+'" alt="">目標づくり<div class="br"><i style="width:'+Math.round(qi/Q.length*100)+'%"></i></div>'+(qi+1)+'/'+Q.length+'</div><div class="lg">'+S.log.map(function(x){return x[0]==='o'?'<div class="m"><img src="'+OWL+'" alt=""><p>'+x[1]+'</p></div>':'<div class="me">'+esc(x[1])+'</div>'}).join('')+
+     '<div class="m"><img src="'+OWL+'" alt=""><p>'+q.q+(q.s?'<br><small style="color:#7A6648">'+q.s+'</small>':'')+'</p></div></div><div class="ch">'+q.o.map(function(o,i){return '<button data-a="ans" data-i="'+i+'">'+o[1]+(o[2]?'<small>'+o[2]+'</small>':'')+'</button>'}).join('')+'</div>'+(qi?'<button class="gh" data-a="back">ひとつ戻る</button>':'')}
+  else if(st===3){var G=S.G,ty=TYPES[G.ty];
+    h='<img class="ow" src="'+OWL+'" alt=""><h2 style="font-size:18px">ちょっと待って！</h2><p class="s" style="text-align:left;color:#4A3622;font-size:15px">'+G.why+'</p><div class="ch" style="grid-template-columns:1fr;margin-top:12px"><button data-a="fix" data-v="down">目標を '+yen(G.cap)+' にする</button>'+(G.canTime?'<button data-a="fix" data-v="time">時間をふやす（1日1時間）</button>':'')+'<button data-a="fix" data-v="keep">このまま、長い目でやる</button></div>'}
+  else if(st===4){var G2=S.G,t2=TYPES[G2.ty],tasks=t2.tr.map(function(k){return TASK[k]});
+    h='<div class="rs"><small>あなたの型</small><b>'+t2.n+'</b><p>'+t2.d+'</p></div>'+
+     '<div class="gl"><div class="g">目標<b>'+(G2.ty==='fu'?'まずは相談から':(S.A.t==='1'?'1か月':S.A.t==='3'?'3か月':'半年')+'で 月'+yen(G2.a))+'</b></div><p>🦉 '+G2.msg+'</p></div>'+
+     '<div class="td"><h4>今週やること</h4><ul>'+tasks.map(function(x){return '<li><span></span>'+x[0]+'</li>'}).join('')+'<li><span></span>通知をオンにする（大事なことを取りこぼさない）</li></ul></div>'+
+     '<button class="bt" data-a="next">決定！ 次へ</button>'}
+  else if(st===5){h='<img class="ow" src="'+OWL+'" alt="">'+dots(3)+'<h2>通知をオンにしておくと<br><em>取りこぼさない</em></h2><div class="wy"><ul><li><i>📦</i><span><b>在庫が切れたらすぐ分かる</b><br><small>止め忘れて売れてしまうのを防げる</small></span></li><li><i>💰</i><span><b>もらえる案件が出たら届く</b><br><small>数が少ない案件は早い者勝ち</small></span></li><li><i>📅</i><span><b>今週やることを届ける</b><br><small>うるさくしません</small></span></li></ul></div><button class="bt b" data-a="push">通知をオンにする</button><button class="gh" data-a="next">いまはしない</button>'}
+  else if(st===6){var TG=['お小遣い作り','かんたん物販','ブランド品なおし','おかねを育てる','固定費見直し','お金の知識','節約・税金'];
+    h='<img class="ow" src="'+OWL+'" alt="">'+dots(4)+'<h2>気になるものを<br>えらんでね（いくつでも）</h2><p class="s">選んだものの新しい情報を、先に届けます</p><div class="tg">'+TG.map(function(t){return '<button data-a="tag" data-v="'+t+'"'+(S.tags.indexOf(t)>=0?' class="on"':'')+'>'+t+'</button>'}).join('')+'</div><button class="bt o" data-a="done">はじめる！</button>'}
+  EL.innerHTML='<div class="cd">'+h+'</div>';var lg=EL.querySelector('.lg');if(lg)lg.scrollTop=lg.scrollHeight}
+function pushOn(){return !!document.querySelector('.kp-row .sw')}
+function nextFrom(st){if(st===4){if(document.querySelector('.kp-row')&&!pushOn())return 5;return 6}return st+1}
+function finishGoal(){var A=S.A,ty=judge(A),cap=capOf(ty,+A.h),a=+A.a;S.G={ty:ty,a:a,cap:cap};
+  if(ty!=='fu'&&cap&&a>cap){S.G.why=(+A.h===0?'休みの日だけ':'1日'+(A.h==='60'?'1時間':A.h+'分'))+'だと、'+TYPES[ty].n+'で月'+yen(cap)+'くらいが現実的だよ。月'+yen(a)+'をめざすなら、時間をふやすか、長い目でやるのがいいかな。';S.G.canTime=A.h!=='60'&&ty!=='te';S.step=3}else{msg();S.step=4}}
+function msg(){var G=S.G,A=S.A,t=TYPES[G.ty],first=Math.max(5000,Math.round(G.a/(+A.t>=3?3:1)/5000)*5000);
+  G.msg=G.ty==='fu'?'余裕のお金を、まずは無料Zoomで「どう育てるか」相談しよう。いきなり大きく入れないのが大事だよ。':(t.tr.map(function(k){return {poi:'お小遣い作り',buppan:'かんたん物販',kotei:'固定費見直し',repair:'ブランド品なおし',trade:'おかねを育てる'}[k]}).join('＋')+' がいちばん近道。'+(+A.t>=3?'最初の1か月は月'+yen(Math.min(first,G.a))+'をめざそう。':'まずは1つ目からやってみよう。'))}
+function save(){var g={ty:S.G.ty,a:S.G.a,t:S.A.t,ans:S.A,tags:S.tags,at:Date.now()};ls('fh_goal',g);ls('fh_ob',{done:1});
+  var ms=window.$memberstackDom;if(ms&&ms.getMemberJSON&&ms.updateMemberJSON){ms.getMemberJSON().then(function(r){var j=(r&&r.data)||{};j.fhGoal=g;return ms.updateMemberJSON({json:j})}).catch(function(){})}}
+function act(e){var b=e.target.closest('[data-a]');if(!b)return;var a=b.getAttribute('data-a');
+  if(a==='vid'){close();ls('fh_ob_vid',1);if(typeof window.fbPlayIntro==='function'){var nav=document.querySelector('#nhNav [data-k=home]');if(nav)nav.click();document.documentElement.classList.remove('fh-lock');window.fbPlayIntro();setTimeout(function(){var bx=document.getElementById('introBox');if(bx&&bx.offsetHeight>20)bx.scrollIntoView({block:'center',behavior:'smooth'})},300)}
+    var r=document.createElement('button');r.id='fhObResume';r.type='button';r.textContent='▶ 見たら、次へ（目標づくり）';r.onclick=function(){r.remove();S.step=1;open()};document.body.appendChild(r);return}
+  if(a==='next'){S.step=nextFrom(S.step);if(S.step===2){S.qi=0;S.log=[]}draw();return}
+  if(a==='later'){var p=ls('fh_ob')||{};p.later=(p.later||0)+1;p.until=Date.now()+864e5;ls('fh_ob',p);close();return}
+  if(a==='back'){S.qi--;S.log.splice(-2,2);draw();return}
+  if(a==='ans'){var q=Q[S.qi],o=q.o[+b.getAttribute('data-i')];S.A[q.k]=o[0];S.log.push(['o',q.q],['u',o[1]]);S.qi++;if(S.qi>=Q.length)finishGoal();draw();return}
+  if(a==='fix'){var v=b.getAttribute('data-v');if(v==='down')S.G.a=S.G.cap;if(v==='time'){S.A.h='60';S.G.ty=judge(S.A);S.G.cap=capOf(S.G.ty,60);if(S.G.a>S.G.cap)S.G.a=S.G.cap}msg();S.step=4;draw();return}
+  if(a==='push'){close();var kb=document.querySelector('.kp-row button');if(kb)kb.click();var n=0,iv=setInterval(function(){n++;if((!document.querySelector('#kp.on')&&n>3)||n>120){clearInterval(iv);S.step=6;open()}},1000);return}
+  if(a==='tag'){var t=b.getAttribute('data-v'),i=S.tags.indexOf(t);if(i>=0)S.tags.splice(i,1);else S.tags.push(t);b.classList.toggle('on');return}
+  if(a==='done'){save();close();var first=TYPES[S.G.ty].tr[0];var tile=document.querySelector('#nhome [data-nh='+first+']');if(tile)setTimeout(function(){tile.click()},300);return}}
+/* 目標を、副業をえらぶ画面に出す（おすすめの印も） */
+setInterval(function(){var g=ls('fh_goal'),hub=document.getElementById('fhHub');if(!g||!hub)return;var ty=TYPES[g.ty];if(!ty)return;
+  if(!document.getElementById('fhGoalPill')){var p=document.createElement('div');p.id='fhGoalPill';p.innerHTML='🎯 <span style="margin:0;font-size:13px;color:#4A3622">'+ty.n+'</span><b>'+(g.ty==='fu'?'まずは相談':'月'+yen(g.a))+'</b><span>目標を見直す ›</span>';p.onclick=function(){S={step:2,qi:0,A:{},log:[],tags:g.tags||[]};open()};var vd=hub.querySelector('.vid');if(vd)hub.insertBefore(p,vd);}
+  ty.tr.forEach(function(k,i){var bt=document.querySelector('#fhMap [data-f='+k+']');if(bt&&!bt.querySelector('.rec')){var r=document.createElement('em');r.className='rec';r.textContent=i?'おすすめ':'あなたに一番';bt.appendChild(r)}})},1000);
+/* 始めるタイミング：ホームが出ていて、ほかの画面が開いていない時 */
+var t0=Date.now(),tm=setInterval(function(){var p=ls('fh_ob')||{};if(p.done||ls('fh_goal')){clearInterval(tm);return}if(p.later>=3||(p.until&&Date.now()<p.until)){clearInterval(tm);return}
+  if(Date.now()-t0<2500||!document.body.classList.contains('fh-ready'))return;var on=document.querySelector('#fbapp>.screen.on');if(!on||on.id!=='scr-home')return;
+  if(document.querySelector('.sheet.on,#smSheet.on,#kp.on,#fhCoinPop,#fhSell.on'))return;clearInterval(tm);S.step=ls('fh_ob_vid')?1:0;open()},1500);
+window.fbGoalStart=function(){S={step:1,qi:0,A:{},log:[],tags:[]};open()};
 })();
