@@ -73,7 +73,7 @@ body:not(.fh-home) #nhNav #fhSide{display:none}
 #nhNav #fhBig small{font-size:12px;font-weight:800;background:#1B5E22;border-radius:10px;padding:1px 9px;margin-top:3px}
 #nhNav #fhBig em{position:absolute;right:8px;top:10px;width:26px;height:26px;border-radius:50%;background:#E0402C;border:2px solid #fff;font-style:normal;font-weight:900;font-size:15px;display:grid;place-items:center}
 body:not(.fh-home) #nhNav #fhBig{width:104px;height:104px;margin-left:-52px;bottom:30px;border-width:5px;padding-bottom:10px}
-body:not(.fh-home) #nhNav #fhBig img{width:60px;top:-22px}body:not(.fh-home) #nhNav #fhBig b{font-size:22px}body:not(.fh-home) #nhNav #fhBig small,body:not(.fh-home) #nhNav #fhBig em{display:none}
+body:not(.fh-home) #nhNav #fhBig img{width:56px!important;top:-26px}body:not(.fh-home) #nhNav #fhBig b{font-size:22px}body:not(.fh-home) #nhNav #fhBig small,body:not(.fh-home) #nhNav #fhBig em{display:none}
 body.fh #nhNav{overflow:visible;grid-template-columns:1fr 1fr 140px 1fr 1fr!important}
 body.fh #nhNav .fh-gap{visibility:hidden}
 body.fh #nhNav button[data-k=learn]{background:#E1F4D8!important;border-radius:16px;color:#1B6E2A!important;box-shadow:inset 0 0 0 2px #8CCB6A}
@@ -145,7 +145,8 @@ html.fh-lock #fhMap{flex:1 1 0;height:auto;min-height:0}
 #fhRow{display:none!important}
 body.fh.fh-home #fbapp>.hd,body.fh.fh-fuku #fbapp>.hd{background:transparent!important;box-shadow:none!important;border-color:transparent!important}
 html.fh-hh{background:#2E96E2!important}html.fh-ff{background:#3C9BDA!important}
-#nhNav #fhBig img{top:-36px;width:70px}
+#nhNav #fhBig img{top:-40px;width:72px!important;height:auto!important;max-height:none!important;object-fit:contain!important}
+#nhNav #fhSide button img,#fhHub .bt img,#fhHub .p2 img{object-fit:contain!important}
 #fhStage .bx{bottom:36px}
 #fhTop>.kp-row .sw{width:54px!important;height:30px!important;min-height:30px!important;padding:0!important;border-radius:99px!important;background:#6BD45F!important;box-shadow:inset 0 0 0 2px rgba(255,255,255,.9)!important;position:relative!important;flex:none!important}
 #fhTop>.kp-row .sw:after{top:3px!important;right:3px!important;width:24px!important;height:24px!important}
