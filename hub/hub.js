@@ -460,6 +460,8 @@ var CS='#fhOb{position:fixed;inset:0;z-index:2147481000;background:rgba(8,25,50,
 '#fhOb .wy li{list-style:none;display:flex;gap:10px;padding:7px 0;font-size:14px;line-height:1.5}#fhOb .wy ul{margin:8px 0 0;padding:0}#fhOb .wy li i{font-style:normal;font-size:22px;flex:none}#fhOb .wy small{color:#7A6648;font-weight:700}'+
 '#fhOb .tg{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;justify-content:center}#fhOb .tg button{border-radius:20px;padding:9px 14px;font:inherit;font-size:14px;font-weight:900;background:#fff;border:3px solid #E6D9BC;color:#4A3622;cursor:pointer}#fhOb .tg button.on{background:#2F8A36;color:#fff;border-color:#2F8A36}'+
 '#fhObResume{position:fixed;left:50%;bottom:calc(120px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:2147481000;border:0;border-radius:24px;padding:14px 22px;background:linear-gradient(#45B84E,#2F8A36);color:#fff;font-family:"M PLUS Rounded 1c",sans-serif;font-size:16px;font-weight:900;box-shadow:0 5px 0 #1B5E22,0 10px 20px rgba(0,0,0,.3);white-space:nowrap}'+
+'#fhOb .lc-top{margin:-16px -16px 0;padding:12px;background:linear-gradient(#FFB020,#F08A24);border-radius:24px 24px 0 0;text-align:center;color:#fff}#fhOb .lc-top span{font-size:13px}#fhOb .lc-top b{display:block;font-size:30px;font-weight:900;text-shadow:0 3px 0 #B45A0A}'+
+'#fhOb .lc{display:flex;align-items:center;gap:10px;margin-top:10px;border-radius:18px;padding:12px;background:#fff;border:3px solid #CFE6C2;text-decoration:none;color:#4A3622}#fhOb .lc i{flex:none;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-style:normal;font-weight:900;color:#fff;font-size:12px}#fhOb .lc i.g{background:#06C755}#fhOb .lc i.o{background:#2A72C4;font-size:20px}#fhOb .lc span{flex:1;min-width:0}#fhOb .lc b{display:block;font-size:15px;font-weight:900}#fhOb .lc small{display:block;font-size:12px;color:#7A6648;font-weight:700}#fhOb .lc em{flex:none;font-style:normal;font-size:13px;font-weight:900;color:#fff;background:#06C755;border-radius:12px;padding:8px 10px;box-shadow:0 3px 0 #04762A}#fhOb .lc.ok{border-color:#06C755;background:#F0FBF3}#fhOb .lc.ok em{background:#fff;color:#06A73A;box-shadow:none;border:2px solid #06C755}'+
 'body.fh-ob #kc,body.fh-ob #kp,body.fh-ob .km-ov,body.fh-ob #smSheet,body.fh-ob #fhCoinPop{display:none!important}'+
 '#fhGoalPill{display:flex;align-items:center;gap:8px;margin:0;background:#fff;border-radius:16px;padding:8px 12px;font-size:13px;font-weight:900;box-shadow:0 3px 0 rgba(0,0,0,.12);cursor:pointer}#fhGoalPill b{color:#E06A2C}#fhGoalPill span{margin-left:auto;font-size:11px;color:#2A72C4}#fhMap .rec{position:absolute;top:-12px;left:-6px;z-index:3;background:#E0402C;color:#fff;font-size:11px;font-weight:900;border-radius:10px;padding:2px 8px;border:2px solid #fff;font-style:normal}';
 /* 質問 */
@@ -492,6 +494,11 @@ function close(){if(EL){EL.remove();EL=null}document.body.classList.remove('fh-o
 function draw(){var h='';var st=S.step;
   if(st===0){var th=(function(){var i=document.querySelector('#introMini img');return i?i.currentSrc||i.src:''})();
     h='<img class="ow" src="'+OWL+'" alt="">'+dots(0)+'<h2>ようこそ、<em>おかねの図書館</em>へ！</h2><p class="s">まずは2分の動画で、ここで何ができるかを見てみよう</p><div class="vd" data-a="vid" style="background-image:url('+th+')"><i>▶</i></div><button class="bt" data-a="vid">動画を見る（約2分）</button><button class="gh" data-a="next">見ないで進む</button>'}
+  else if(st===10){S.lj=S.lj||ls('fh_lj');S.oj=S.oj||ls('fh_oj');var L=S.lj,O=S.oj;
+    h='<div class="lc-top"><span>🎁 2つとも入ると</span><b>+10コイン</b></div><h2 style="margin-top:12px">まずはこの2つに<br><em>入っておこう</em></h2><p class="s">大事なお知らせ・お得な案件・みんなの実績は、ここに流れてきます</p>'+
+     '<a class="lc'+(L?' ok':'')+'" data-a="lj" href="'+LINEU+'" target="_blank" rel="noopener"><i class="g">LINE</i><span><b>公式LINE（フクロウ館長）</b><small>相談・大事なお知らせが届く</small></span><em>'+(L?'✓ 追加した':'友だち追加')+'</em></a>'+
+     '<a class="lc'+(O?' ok':'')+'" data-a="oj" href="'+OCU+'" target="_blank" rel="noopener"><i class="o">💬</i><span><b>オープンチャット</b><small>みんなの実績・お得な情報が流れる</small></span><em>'+(O?'✓ 参加した':'参加する')+'</em></a>'+
+     '<button class="bt o" data-a="claim"'+(L&&O?'':' disabled style="opacity:.45"')+'>'+(S.cl?S.cl:(L&&O?'2つとも入った！10コインもらう':'上の2つを押してから'))+'</button><button class="gh" data-a="next">あとで入る（コインはもらえません）</button>'}
   else if(st===1){h='<img class="ow" src="'+OWL+'" alt="">'+dots(1)+'<h2>はじめまして！<br>館長のフクロウです</h2><p class="s">まずは <b style="color:#E06A2C">3分で「あなたの目標」</b> を<br>いっしょに決めよう。<br>決めると、毎週やることが出てくるよ</p><button class="bt" data-a="next">目標を決める（3分）</button><button class="gh" data-a="later">あとで（「館長に相談」からいつでも）</button>'}
   else if(st===2){var qi=S.qi||0,q=Q[qi];
     h='<div class="top"><img src="'+OWL+'" alt="">目標づくり<div class="br"><i style="width:'+Math.round(qi/Q.length*100)+'%"></i></div>'+(qi+1)+'/'+Q.length+'</div><div class="lg">'+S.log.map(function(x){return x[0]==='o'?'<div class="m"><img src="'+OWL+'" alt=""><p>'+x[1]+'</p></div>':'<div class="me">'+esc(x[1])+'</div>'}).join('')+
@@ -508,7 +515,10 @@ function draw(){var h='';var st=S.step;
     h='<img class="ow" src="'+OWL+'" alt="">'+dots(4)+'<h2>気になるものを<br>えらんでね（いくつでも）</h2><p class="s">選んだものの新しい情報を、先に届けます</p><div class="tg">'+TG.map(function(t){return '<button data-a="tag" data-v="'+t+'"'+(S.tags.indexOf(t)>=0?' class="on"':'')+'>'+t+'</button>'}).join('')+'</div><button class="bt o" data-a="done">はじめる！</button>'}
   EL.innerHTML='<div class="cd">'+h+'</div>';var lg=EL.querySelector('.lg');if(lg)lg.scrollTop=lg.scrollHeight}
 function pushOn(){return !!document.querySelector('.kp-row .sw')}
-function nextFrom(st){if(st===4){if(document.querySelector('.kp-row')&&!pushOn())return 5;return 6}return st+1}
+var LINEU=(function(){var a=document.querySelector('#nhLine a');return a&&a.href?a.href:'https://lin.ee/N3bt3gB'})(),OCU='https://line.me/ti/g2/L7w_jCfRmJo83RhsmRSwkKOkuwMXG3-yN39kQQ';
+function lineDone(){return !!ls('fh_line')}
+function claimLine(){var ms=window.$memberstackDom;if(!ms||!ms.getCurrentMember)return Promise.reject();return ms.getCurrentMember().then(function(r){var id=r&&r.data&&r.data.id;if(!id)throw 0;return fetch('https://finbook-streak.toasovie-unei888.workers.dev',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({member_id:id,line:1})})}).then(function(r){return r.json()}).then(function(j){if(!j||!j.ok)throw 0;var got=(j.awarded||[]).some(function(x){return x.kind==='line'});if(j.coins!=null){try{var d=new Date(Date.now()+9*36e5).toISOString().slice(0,10);localStorage.setItem('fh_coin',JSON.stringify({v:+j.coins,d:d}))}catch(e){}if(window.setCoins)try{window.setCoins(j.coins)}catch(e){}var hc=document.getElementById('hdrCoin');if(hc&&!window.setCoins)hc.textContent=(+j.coins).toLocaleString()}return {got:got}})}
+function nextFrom(st){if(st===0)return lineDone()?1:10;if(st===10)return 1;if(st===4){if(document.querySelector('.kp-row')&&!pushOn())return 5;return 6}return st+1}
 function finishGoal(){var A=S.A,ty=judge(A),cap=capOf(ty,+A.h),a=+A.a;S.G={ty:ty,a:a,cap:cap};
   if(ty!=='fu'&&cap&&a>cap){S.G.why=(+A.h===0?'休みの日だけ':'1日'+(A.h==='60'?'1時間':A.h+'分'))+'だと、'+TYPES[ty].n+'で月'+yen(cap)+'くらいが現実的だよ。月'+yen(a)+'をめざすなら、時間をふやすか、長い目でやるのがいいかな。';S.G.canTime=A.h!=='60'&&ty!=='te';S.step=3}else{msg();S.step=4}}
 function msg(){var G=S.G,A=S.A,t=TYPES[G.ty],first=Math.max(5000,Math.round(G.a/(+A.t>=3?3:1)/5000)*5000);
@@ -517,7 +527,10 @@ function save(){var g={ty:S.G.ty,a:S.G.a,t:S.A.t,ans:S.A,tags:S.tags,at:Date.now
   var ms=window.$memberstackDom;if(ms&&ms.getMemberJSON&&ms.updateMemberJSON){ms.getMemberJSON().then(function(r){var j=(r&&r.data)||{};j.fhGoal=g;return ms.updateMemberJSON({json:j})}).catch(function(){})}}
 function act(e){var b=e.target.closest('[data-a]');if(!b)return;var a=b.getAttribute('data-a');
   if(a==='vid'){close();ls('fh_ob_vid',1);if(typeof window.fbPlayIntro==='function'){var nav=document.querySelector('#nhNav [data-k=home]');if(nav)nav.click();document.documentElement.classList.remove('fh-lock');window.fbPlayIntro();setTimeout(function(){var bx=document.getElementById('introBox');if(bx&&bx.offsetHeight>20)bx.scrollIntoView({block:'center',behavior:'smooth'})},300)}
-    var r=document.createElement('button');r.id='fhObResume';r.type='button';r.textContent='▶ 見たら、次へ（目標づくり）';r.onclick=function(){r.remove();S.step=1;open()};document.body.appendChild(r);return}
+    var r=document.createElement('button');r.id='fhObResume';r.type='button';r.textContent='▶ 見たら、次へ（目標づくり）';r.onclick=function(){r.remove();S.step=lineDone()?1:10;open()};document.body.appendChild(r);return}
+  if(a==='lj'){S.lj=1;ls('fh_lj',1);setTimeout(draw,600);return}
+  if(a==='oj'){S.oj=1;ls('fh_oj',1);setTimeout(draw,600);return}
+  if(a==='claim'){if(!(S.lj&&S.oj)||S.busy)return;S.busy=1;S.cl='受け取っています…';draw();claimLine().then(function(r){S.busy=0;ls('fh_line',1);S.cl=r.got?'🎉 10コインもらいました！':'✓ 受け取り済みです';draw();setTimeout(function(){S.cl='';S.step=1;draw()},1600)}).catch(function(){S.busy=0;S.cl='うまくいきませんでした。もう一度押してください';draw()});return}
   if(a==='next'){S.step=nextFrom(S.step);if(S.step===2){S.qi=0;S.log=[]}draw();return}
   if(a==='later'){var p=ls('fh_ob')||{};p.later=(p.later||0)+1;p.until=Date.now()+864e5;ls('fh_ob',p);close();return}
   if(a==='back'){S.qi--;S.log.splice(-2,2);draw();return}
@@ -533,7 +546,7 @@ setInterval(function(){var g=ls('fh_goal'),hub=document.getElementById('fhHub');
 /* 始めるタイミング：ホームが出ていて、ほかの画面が開いていない時 */
 var t0=Date.now(),tm=setInterval(function(){var p=ls('fh_ob')||{};if(p.done||ls('fh_goal')){clearInterval(tm);return}if(p.later>=3||(p.until&&Date.now()<p.until)){clearInterval(tm);return}
   if(Date.now()-t0<2500||!document.body.classList.contains('fh-ready'))return;var on=document.querySelector('#fbapp>.screen.on');if(!on||on.id!=='scr-home')return;
-  if(document.querySelector('.sheet.on,#smSheet.on,#kp.on,#fhCoinPop,#fhSell.on'))return;clearInterval(tm);S.step=ls('fh_ob_vid')?1:0;open()},1500);
+  if(document.querySelector('.sheet.on,#smSheet.on,#kp.on,#fhCoinPop,#fhSell.on'))return;clearInterval(tm);S.step=ls('fh_ob_vid')?(lineDone()?1:10):0;open()},1500);
 window.fbGoalStart=function(){S={step:1,qi:0,A:{},log:[],tags:[]};open()};
 })();
 
