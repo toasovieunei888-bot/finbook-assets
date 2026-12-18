@@ -1,6 +1,29 @@
 /* おかねの図書館：メルカリの出品画面に、写真・商品名・説明・価格を入れる。出品ボタンは押さない */
 (function(){
 var HC=(location.hash.match(/fbsell=([A-Za-z0-9]+)/)||[])[1]||'';
+/* 「出品した商品」の画面で押したとき：出品中の商品を全部読んで、図書館に知らせる */
+if(location.hostname==='jp.mercari.com'&&location.pathname.indexOf('/mypage/listings')===0&&location.pathname.indexOf('bulk')<0){sync();return}
+function sync(){
+  var old=document.getElementById('fb-sync');if(old)old.remove();
+  var B=document.createElement('div');B.id='fb-sync';
+  B.innerHTML='<div style="position:fixed;left:10px;right:10px;top:10px;z-index:2147483647;max-width:420px;margin:auto;background:#FFFDF4;border:3px solid #2A72C4;border-radius:20px;padding:14px 16px;font-family:sans-serif;color:#4A3622;box-shadow:0 8px 24px rgba(0,0,0,.3);font-weight:700;font-size:15px;line-height:1.6"><b style="font-size:17px">📦 出品中の商品を読み込み中</b><p style="margin:6px 0 0" id="fb-sy-p">出品した商品の一覧を集めています…</p><p style="margin:6px 0 0;font-size:12px;color:#9A876A">この画面のまま、少し待ってください</p></div>';
+  document.body.appendChild(B);var P=B.querySelector('#fb-sy-p');
+  function wait(ms){return new Promise(function(ok){setTimeout(ok,ms)})}
+  function links(){var m={};[].forEach.call(document.querySelectorAll('a[href*="/item/"]'),function(a){var h=(a.getAttribute('href')||'').split('?')[0],id=(h.match(/\/item\/(m[0-9A-Za-z]+)/)||[])[1];if(!id||m[id])return;var t=a.innerText||'';m[id]={id:id,t:t,n:t.split('\n')[0].trim().slice(0,40)}});return Object.keys(m).map(function(k){return m[k]})}
+  (async function(){
+    /* 下まで読み込む */
+    var n=-1,same=0;for(var i=0;i<60&&same<3;i++){window.scrollTo(0,document.body.scrollHeight);var mb=[].filter.call(document.querySelectorAll('button'),function(b){return /もっと見る/.test(b.textContent)&&b.offsetParent})[0];if(mb)mb.click();await wait(900);var c=links().length;if(c===n)same++;else{same=0;n=c}P.textContent='出品した商品 '+c+'件 を集めています…'}
+    window.scrollTo(0,0);
+    var all=links(),live=all.filter(function(x){return !/公開停止中|売り切れ|取引中|SOLD/.test(x.t)});
+    var out=[],done=0,F=[0,1].map(function(){var f=document.createElement('iframe');f.style.cssText='position:fixed;left:-3000px;top:0;width:420px;height:900px;border:0';document.body.appendChild(f);return f});
+    async function read(f,x){f.src='/item/'+x.id;var txt='';for(var j=0;j<24;j++){await wait(400);try{var d=f.contentDocument,de=d&&d.querySelector('[data-testid=description],pre');if(de&&de.textContent.length>5){txt=de.textContent;break}}catch(e){break}}
+      var m=txt.match(/#([A-Za-z]{1,4}[0-9]{1,6}[A-Za-z0-9]*)/);if(m)out.push([m[1].toUpperCase(),x.id,x.n]);done++;P.textContent='商品の中身を確認中… '+done+' / '+live.length}
+    var q=live.slice();await Promise.all(F.map(async function(f){while(q.length){await read(f,q.shift())}}));
+    F.forEach(function(f){f.remove()});
+    P.textContent='出品中 '+live.length+'件のうち、図書館の商品 '+out.length+'件。図書館に戻ります…';await wait(1200);
+    location.href='https://finbook888moneyplan.webflow.io/finbook-standard-member#mmsync='+encodeURIComponent(JSON.stringify({n:live.length,s:out}));
+  })().catch(function(){P.textContent='読み込めませんでした。もう一度ボタンを押してください'});
+}
 if(location.hostname!=='jp.mercari.com'||location.pathname.indexOf('/sell/create')!==0){location.href='https://jp.mercari.com/sell/create/'+(HC?'#fbsell='+HC:'');return}
 var old=document.getElementById('fb-sell');if(old)old.remove();
 var B=document.createElement('div');B.id='fb-sell';

@@ -65,5 +65,5 @@ function toast(t){var d=document.createElement('div');d.textContent=t;d.style.cs
 ['sv','tt','de','go'].forEach(function(i){$(i).addEventListener('click',mark)});
 [].forEach.call(document.querySelectorAll('#sel a.b.r'),function(a){a.addEventListener('click',mark)});
 $('no').onclick=function(){if(IT)cp(IT.c,this);else{this.textContent='先に上で商品を選んでください'}};
-$('bm').onclick=function(){cp("javascript:(function(){if(location.hostname!='jp.mercari.com'||location.pathname.indexOf('/sell/create')){location.href='https://jp.mercari.com/sell/create/';return}var s=document.createElement('script');s.src='https://finbook888moneyplan.webflow.io/push/sell/m.js?'+Date.now();document.body.appendChild(s)})()",this)};
+$('bm').onclick=function(){cp("javascript:(function(){if(location.hostname!='jp.mercari.com'){location.href='https://jp.mercari.com/sell/create/';return}var s=document.createElement('script');s.src='https://finbook888moneyplan.webflow.io/push/sell/m.js?'+Date.now();document.body.appendChild(s)})()",this)};
 </script></body></html>

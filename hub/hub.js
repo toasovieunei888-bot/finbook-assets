@@ -337,7 +337,7 @@ var CS='#fhMine{margin:10px 0 4px;background:#fff;border-radius:20px;padding:12p
 '#fhMine .bs{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}#fhMine .bs a,#fhMine .bs button{border:0;border-radius:12px;padding:7px 10px;font:inherit;font-size:12px;font-weight:900;text-decoration:none;cursor:pointer;white-space:nowrap}'+
 '#fhMine .stop{background:linear-gradient(#FF6B5C,#E0402C);color:#fff;box-shadow:0 3px 0 #A3281A}#fhMine .done{background:#2F8A36;color:#fff;box-shadow:0 3px 0 #1B5E22}#fhMine .lk,#fhMine .rm{background:#F2EAD6;color:#4A3622}'+
 '#fhMine .uf{display:flex;gap:6px;margin-top:6px}#fhMine .uf input,#fhMine .ad input{flex:1;min-width:0;border:2px solid #E6D9BC;border-radius:12px;padding:8px 10px;font:inherit;font-size:14px;background:#FFFDF6}#fhMine .uf button,#fhMine .ad button{border:0;border-radius:12px;background:#2A72C4;color:#fff;font:inherit;font-weight:900;font-size:13px;padding:0 12px;cursor:pointer}'+
-'#fhMine .uf[hidden]{display:none!important}#fhMine details{margin-top:10px}#fhMine summary{cursor:pointer;font-size:14px;color:#2A72C4}#fhMine .ad{display:flex;gap:6px;margin-top:10px}#fhMine .nt{margin:8px 0 0;font-size:11px;color:#9A876A;font-weight:700;line-height:1.5}';
+'#fhMine .uf[hidden]{display:none!important}#fhMine .sy{margin-top:12px;padding-top:10px;border-top:2px dashed #EFE4C9}#fhMine .syb{display:block;text-align:center;background:linear-gradient(#4FA3F0,#2A72C4);color:#fff;border-radius:16px;padding:12px;font-size:15px;font-weight:900;text-decoration:none;box-shadow:0 4px 0 #174C8C}#fhMine details{margin-top:10px}#fhMine summary{cursor:pointer;font-size:14px;color:#2A72C4}#fhMine .ad{display:flex;gap:6px;margin-top:10px}#fhMine .nt{margin:8px 0 0;font-size:11px;color:#9A876A;font-weight:700;line-height:1.5}';
 function img(i){return i?'https://wsrv.nl/?url=img.fril.jp/img/'+i+'.jpg&w=120':''}
 function row(x,z){var stop=x.u||'https://jp.mercari.com/mypage/listings';
   return '<div class="it" data-c="'+esc(x.c)+'">'+(x.i?'<img alt="" loading="lazy" src="'+img(x.i)+'">':'<span class="ph"></span>')+'<div class="tx"><b>'+esc(x.n||x.c)+'</b><span>'+esc(x.c)+(z?'　在庫ゼロ':'')+'</span>'+
@@ -351,7 +351,8 @@ function draw(){var bp=document.getElementById('bp-top');if(!bp)return;var c=doc
   if(z.length)h+='<div class="zb"><p>⚠️ 在庫ゼロ '+z.length+'件　メルカリの出品を止めてください</p>'+z.map(function(x){return row(x,true)}).join('')+'</div>';
   if(!it.length)h+='<p class="nt">「出品する」から商品を選んで、写真・商品名・説明文のどれかを使うと、ここに入ります。在庫が切れたら通知でお知らせします。</p>';
   if(n.length)h+='<details><summary>出品中の一覧を見る（'+n.length+'件）</summary>'+n.map(function(x){return row(x,false)}).join('')+'</details>';
-  h+='<div class="ad"><input type="text" placeholder="管理番号を足す（例 TE3）" autocapitalize="characters"><button type="button" data-a="add">足す</button></div><p class="nt">パソコン（フリマアシスト）で出した商品は、管理番号をここに足してください。10分ごとに在庫を確かめます。</p>';
+  h+='<div class="sy"><a class="syb" href="https://jp.mercari.com/mypage/listings" target="_blank" rel="noopener">🔄 メルカリの出品中を読み込む</a><p class="nt">メルカリの「出品した商品」が開いたら、ブックマークの「図書館から出品」を押すだけ。出品中の商品を全部読んで、ここに入れます（パソコンで出した分も）。'+(D&&D.sync?'前回：'+new Date(D.sync).toLocaleString('ja-JP',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}):'まだ読み込んでいません')+'</p></div>';
+  h+='<details class="mn"><summary>番号を手で足す</summary><div class="ad"><input type="text" placeholder="管理番号（例 TE3）" autocapitalize="characters"><button type="button" data-a="add">足す</button></div></details><p class="nt">10分ごとに在庫を確かめます。</p>';
   if(c.__h!==h){var open=c.querySelector('details')&&c.querySelector('details').open;c.__h=h;c.innerHTML=h;if(open&&c.querySelector('details'))c.querySelector('details').open=true}}
 function act(e){var b=e.target.closest('[data-a]');if(!b)return;var a=b.getAttribute('data-a'),r=b.closest('.it'),code=r&&r.getAttribute('data-c');
   if(a==='del'){b.disabled=true;post({del:code}).then(load)}
@@ -362,5 +363,11 @@ function alertBox(r,t){var p=r.querySelector('.er');if(!p){p=document.createElem
 window.fbOpenZero=function(){var t=document.querySelector('#nhome [data-nh=buppan]');if(t)t.click();var n=0,iv=setInterval(function(){var c=document.getElementById('fhMine');if(c||++n>20){clearInterval(iv);load();if(c)c.scrollIntoView({block:'start',behavior:'smooth'})}},250)};
 var last=0;setInterval(function(){var bp=document.getElementById('bp-top'),vis=bp&&bp.offsetParent;if(vis&&!document.getElementById('fhMine'))draw();var gap=vis?6e4:3e5;if(Date.now()-last>gap&&document.visibilityState!=='hidden'){last=Date.now();load()}},1500);
 if(/[?&]zero=1/.test(location.search))setTimeout(window.fbOpenZero,2500);
+/* メルカリの「出品した商品」から戻ってきたとき（#mmsync=…）：その内容で出品中の商品を入れ替える */
+(function(){var h=location.hash.match(/mmsync=([^&]+)/);if(!h)return;var j=null;try{j=JSON.parse(decodeURIComponent(h[1]))}catch(e){}
+  try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
+  if(!j||!Array.isArray(j.s))return;
+  var tries=0;(function go(){mid().then(function(m){if(!m){if(++tries<20)return setTimeout(go,500);return}
+    post({sync:j.s}).then(function(r){load().then(function(){window.fbOpenZero();var t=document.createElement('div');t.textContent=r&&r.ok?'メルカリの出品中 '+j.n+'件を読み込みました（図書館の商品 '+j.s.length+'件）':'読み込めませんでした。もう一度お試しください';t.style.cssText='position:fixed;left:12px;right:12px;top:calc(12px + env(safe-area-inset-top,0px));z-index:2147483000;background:'+(r&&r.ok?'#2F8A36':'#C8402F')+';color:#fff;font-weight:800;font-size:14px;border-radius:14px;padding:12px 14px;text-align:center;box-shadow:0 6px 16px rgba(0,0,0,.25)';document.body.appendChild(t);setTimeout(function(){t.remove()},5000)})})})})()})();
 if('serviceWorker' in navigator&&navigator.serviceWorker.addEventListener)navigator.serviceWorker.addEventListener('message',function(e){if(e.data==='fb-zero')window.fbOpenZero()});
 })();
