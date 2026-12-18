@@ -18,11 +18,11 @@ window.NSB_GET=function(it){
   return C[it.c]=fetch('https://r.jina.ai/'+it.u,{headers:{'X-Return-Format':'html'}}).then(function(r){if(!r.ok)throw new Error('get');return r.text()}).then(function(h){
     var d=new DOMParser().parseFromString(h,'text/html');
     var im=[];h.replace(/img\.fril\.jp\/img\/(\d+\/l\/\d+)/g,function(m,x){if(im.indexOf(x)<0)im.push(x)});
-    var de=[].filter.call(d.querySelectorAll('div,p'),function(e){return /#N|\(ゆうパ/.test(e.textContent)&&e.textContent.length>40}).sort(function(a,b){return a.textContent.length-b.textContent.length})[0];
+    var de=d.querySelector('.item__description__line-limited')||d.querySelector('.item__description')||[].filter.call(d.querySelectorAll('div,p'),function(e){return /#N|\(ゆうパ/.test(e.textContent)&&e.textContent.length>40}).sort(function(a,b){return a.textContent.length-b.textContent.length})[0];
     var tx=de?de.textContent.replace(/[ \t]+\n/g,'\n').replace(/^\s+|\s+$/g,''):'';
     var t=(d.title||'').split('の通販')[0].trim()||it.n;
     var p=+(((d.body&&d.body.textContent||'').match(/¥\s?([\d,]+)/)||[])[1]||'0').replace(/,/g,'');
-    var sh=(tx.match(/#N?\S+\s*\(?\s*(ゆうパ[^)\n]*|宅急便[^)\n]*)/)||[])[1]||'';
+    var sh=(tx.match(/(ゆうパケットポストmini|ゆうパケットポスト|ゆうパケットプラス|ゆうパケット|ゆうパック|宅急便コンパクト|宅急便|ネコポス)[^\n]*$/)||[])[1]||'';
     if(!im.length||!tx)throw new Error('empty');
     var x={t:t,d:tx,p:p,s:sh.trim(),i:im};
     try{sessionStorage.setItem('nsb:'+it.c,JSON.stringify(x))}catch(e){}
