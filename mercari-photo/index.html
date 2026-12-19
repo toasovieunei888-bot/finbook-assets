@@ -159,28 +159,52 @@ async function cutOut(it) {
 function keepMain(cut) {
   const W = 320, H = Math.round(320 * cut.height / cut.width), sm = document.createElement('canvas'); sm.width = W; sm.height = H;
   const sx = sm.getContext('2d', { willReadFrequently: true }); sx.drawImage(cut, 0, 0, W, H);
-  const d = sx.getImageData(0, 0, W, H).data, lab = new Int32Array(W * H), size = [0];
-  let n = 0;
-  for (let i = 0; i < W * H; i++) {
-    if (lab[i] || d[i * 4 + 3] < 64) continue;
+  const d = sx.getImageData(0, 0, W, H).data, N = W * H, m0 = new Uint8Array(N);
+  for (let i = 0; i < N; i++) m0[i] = d[i * 4 + 3] >= 64 ? 1 : 0;
+  // 少し削って、くっついて写った物を切り離す
+  const morph = (src, r, grow) => {
+    const out = new Uint8Array(N);
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      let v = grow ? 0 : 1;
+      for (let dy = -r; dy <= r && (grow ? !v : v); dy++) for (let dx = -r; dx <= r; dx++) {
+        const xx = x + dx, yy = y + dy, s2 = (xx < 0 || yy < 0 || xx >= W || yy >= H) ? 0 : src[yy * W + xx];
+        if (grow && s2) { v = 1; break; } if (!grow && !s2) { v = 0; break; }
+      }
+      out[y * W + x] = v;
+    }
+    return out;
+  };
+  const er = morph(m0, 5, false), lab = new Int32Array(N), size = [0]; let n = 0;
+  for (let i = 0; i < N; i++) {
+    if (lab[i] || !er[i]) continue;
     n++; size[n] = 0; const st = [i]; lab[i] = n;
     while (st.length) {
       const q = st.pop(); size[n]++; const x = q % W, y = (q / W) | 0;
       for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
         const xx = x + dx, yy = y + dy; if (xx < 0 || yy < 0 || xx >= W || yy >= H) continue;
-        const k = yy * W + xx; if (!lab[k] && d[k * 4 + 3] >= 64) { lab[k] = n; st.push(k); }
+        const k = yy * W + xx; if (!lab[k] && er[k]) { lab[k] = n; st.push(k); }
       }
     }
   }
-  if (n <= 1) return cut;
+  if (!n) return cut;
   let best = 1; for (let k = 2; k <= n; k++) if (size[k] > size[best]) best = k;
-  const m = sx.createImageData(W, H);
-  for (let i = 0; i < W * H; i++) { const keep = lab[i] === best || (lab[i] && size[lab[i]] > size[best] * .25); m.data[i * 4 + 3] = keep ? 255 : 0; }
-  // 塊のふちを少し広げる（細い持ち手が切れないように）
-  sx.clearRect(0, 0, W, H); sx.putImageData(m, 0, 0);
-  const g = document.createElement('canvas'); g.width = W; g.height = H; const gx = g.getContext('2d'); gx.filter = 'blur(2px)'; gx.drawImage(sm, 0, 0); gx.drawImage(sm, 0, 0);
+  // ほかの塊（箱・ボトルなど）のまわりには入らないようにして、商品から元の形をたどる（細い持ち手は残る）
+  const oth = new Uint8Array(N); for (let i = 0; i < N; i++) oth[i] = (lab[i] && lab[i] !== best && size[lab[i]] > 30) ? 1 : 0;
+  const block = morph(oth, 7, true), keep = new Uint8Array(N), st2 = [];
+  for (let i = 0; i < N; i++) if (lab[i] === best) { keep[i] = 1; st2.push(i); }
+  while (st2.length) {
+    const q = st2.pop(), x = q % W, y = (q / W) | 0;
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+      const xx = x + dx, yy = y + dy; if (xx < 0 || yy < 0 || xx >= W || yy >= H) continue;
+      const k = yy * W + xx; if (!keep[k] && m0[k] && !block[k]) { keep[k] = 1; st2.push(k); }
+    }
+  }
+  const grown = morph(keep, 1, true), img = sx.createImageData(W, H);
+  for (let i = 0; i < N; i++) img.data[i * 4 + 3] = grown[i] ? 255 : 0;
+  sx.clearRect(0, 0, W, H); sx.putImageData(img, 0, 0);
+  const g = document.createElement('canvas'); g.width = W; g.height = H; const gx = g.getContext('2d'); gx.filter = 'blur(1.5px)'; gx.drawImage(sm, 0, 0); gx.drawImage(sm, 0, 0);
   const out = document.createElement('canvas'); out.width = cut.width; out.height = cut.height; const ox = out.getContext('2d');
-  ox.drawImage(cut, 0, 0); ox.globalCompositeOperation = 'destination-in'; ox.imageSmoothingEnabled = true; ox.drawImage(g, 0, 0, cut.width, cut.height);
+  ox.drawImage(cut, 0, 0); ox.globalCompositeOperation = 'destination-in'; ox.drawImage(g, 0, 0, cut.width, cut.height);
   return out;
 }
 /* 全体の写真か、近い写真かを見分ける：写っている物が端に当たっている／小さすぎる → 近い写真 */
