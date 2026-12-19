@@ -207,6 +207,13 @@ function keepMain(cut) {
   ox.drawImage(cut, 0, 0); ox.globalCompositeOperation = 'destination-in'; ox.drawImage(g, 0, 0, cut.width, cut.height);
   return out;
 }
+/* リペア管理の枠の名前で決める（前・後ろ・横・底 → 背景を変える／アップ・中・ロゴ・シリアルなど → そのまま） */
+function bySlot(name) {
+  name = String(name || '');
+  if (/アップ|中身|中|ロゴ|シリアル|金具|ファスナー|角|内/.test(name)) return 'raw';
+  if (/^(前|後ろ|横|逆の横|底面|底|正面|背面)$/.test(name)) return 'bg';
+  return '';
+}
 /* 全体の写真か、近い写真かを見分ける：写っている物が端に当たっている／小さすぎる → 近い写真 */
 function judge(cut) {
   const w = 200, h = Math.round(200 * cut.height / cut.width), c = document.createElement('canvas'); c.width = w; c.height = h;
@@ -335,7 +342,7 @@ async function process(list) {
     prog('加工中 ' + (++n) + ' / ' + list.length + '（1枚5〜15秒）');
     try {
       if (!it.cut) it.cut = keepMain(await cutOut(it));
-      if (it.mode === 'auto') it.mode = judge(it.cut);
+      if (it.mode === 'auto') it.mode = bySlot(it.name) || judge(it.cut);
       it.out = renderOne(it); setThumb(it);
     } catch (e) { it.err = '加工できませんでした'; console.error(e); }
     it.busy = false; render();
