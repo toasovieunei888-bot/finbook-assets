@@ -869,7 +869,79 @@ function photoCard(it, def, noCmp) {
   return '<div class="rk-card"><div class="rk-chips"><button class="rk-chip' + (g === 'B' ? ' on' : '') + '" data-act="phTab" data-v="B">直す前（' + nb + '枚）</button>'
     + '<button class="rk-chip' + (g === 'A' ? ' on' : '') + '" data-act="phTab" data-v="A">直したあと（' + na + '枚）</button></div>'
     + slotGrid(it, g, !photoEditable(it)) + '<small style="color:var(--sub)">' + (photoEditable(it) ? '写真を押すと、大きく見る・撮り直す・選ぶ・入れ替える・消すができます' : '写真を押すと大きく見られます') + '</small>'
-    + (nb && na && !noCmp ? '<button class="rk-btn o w" data-act="openCompare">ビフォーアフターを並べて見る</button>' : '') + '</div>';
+    + (nb && na && !noCmp ? '<button class="rk-btn o w" data-act="openCompare">ビフォーアフターを並べて見る</button>' : '')
+    + bulkBtns(nb, na) + '</div>';
+}
+/* 写真をまとめて保存（直す前・直したあと・両方） */
+function bulkBtns(nb, na) {
+  var h = '';
+  if (nb) h += '<button class="rk-btn o w" data-act="bulkSave" data-v="B">' + ico('img', 16) + '直す前の写真をまとめて保存（' + nb + '枚）</button>';
+  if (na) h += '<button class="rk-btn o w" data-act="bulkSave" data-v="A">' + ico('img', 16) + '直したあとの写真をまとめて保存（' + na + '枚）</button>';
+  if (nb && na) h += '<button class="rk-btn o w" data-act="bulkSave" data-v="BA">' + ico('img', 16) + '前と後を全部まとめて保存（' + (nb + na) + '枚）</button>';
+  return h;
+}
+function bulkItems(it, v) {
+  var out = [];
+  if (v.indexOf('B') >= 0) galList(it, 'B').forEach(function (x, k) { out.push({ id: x.id, name: '前_' + (k + 1) + '_' + x.label }); });
+  if (v.indexOf('A') >= 0) galList(it, 'A').forEach(function (x, k) { out.push({ id: x.id, name: '後_' + (k + 1) + '_' + x.label }); });
+  return out;
+}
+function bulkLoad(id) {
+  return new Promise(function (res, rej) {
+    var im = new Image(); im.crossOrigin = 'anonymous';
+    im.onload = function () {
+      try {
+        var W = Math.min(im.naturalWidth || 1600, 2000), Hh = Math.round(W * im.naturalHeight / im.naturalWidth);
+        var cv = document.createElement('canvas'); cv.width = W; cv.height = Hh;
+        cv.getContext('2d').drawImage(im, 0, 0, W, Hh);
+        cv.toBlob(function (b) { b ? res(b) : rej(new Error('画像に変換できませんでした')); }, 'image/jpeg', 0.92);
+      } catch (e) { rej(e); }
+    };
+    im.onerror = function () { rej(new Error('読み込めませんでした')); };
+    im.src = 'https://lh3.googleusercontent.com/d/' + id + '=w2000';
+  });
+}
+function bulkCanShare(files) {
+  try { return !!(navigator.share && navigator.canShare && navigator.canShare({ files: files.length ? files : [new File([''], 'a.jpg', { type: 'image/jpeg' })] })); } catch (e) { return false; }
+}
+function startBulk(v) {
+  var it = S.cur; if (!it) return;
+  var list = bulkItems(it, v);
+  if (!list.length) { toast('保存できる写真がありません', true); return; }
+  var o = { type: 'bulk', v: v, id: it.ID, total: list.length, done: 0, files: [], ng: [], ready: false };
+  openOv(o);
+  var idx = 0, run = 0;
+  function safe(t) { return String(t).replace(/[\\/:*?"<>|\s]+/g, '_'); }
+  function next() {
+    if (S.ov !== o) return;
+    if (idx >= list.length) { if (run === 0) { o.ready = true; renderOv(); } return; }
+    var x = list[idx], k = idx; idx++; run++;
+    bulkLoad(x.id).then(function (b) {
+      o.files[k] = new File([b], safe(it.ID + '_' + x.name) + '.jpg', { type: 'image/jpeg' });
+    }, function () { o.ng.push(x.name); }).then(function () {
+      run--; o.done++; if (S.ov === o) renderOv(); next();
+    });
+  }
+  next(); next(); next();
+}
+function ovBulk(o) {
+  var label = o.v === 'B' ? '直す前の写真' : o.v === 'A' ? '直したあとの写真' : '直す前と直したあとの写真';
+  var h = '<div class="rk-next"><small>' + esc(o.id) + '</small><h2>' + label + 'をまとめて保存</h2></div>';
+  if (!o.ready) {
+    h += '<p style="font-weight:800">写真を準備中… ' + o.done + ' / ' + o.total + '</p><small style="color:var(--sub)">終わると保存ボタンが出ます。そのまま待ってください</small>';
+    return sheetWrap(h);
+  }
+  var files = o.files.filter(Boolean);
+  if (o.ng.length) h += '<div class="rk-info t-red">読み込めなかった写真：' + esc(o.ng.join('、')) + '</div>';
+  if (!files.length) return sheetWrap(h + '<p>保存できる写真がありませんでした</p>');
+  if (bulkCanShare(files)) {
+    h += '<button class="rk-btn p big w" data-act="bulkShare">' + ico('img', 20) + '写真アプリに保存する（' + files.length + '枚）</button>'
+      + '<small style="color:var(--sub)">出てきた画面で「' + files.length + '枚の画像を保存」を押すと、写真アプリにまとめて入ります。LINEやメルカリにそのまま送ることもできます</small>';
+  } else {
+    h += '<button class="rk-btn p big w" data-act="bulkDl">' + ico('img', 20) + 'まとめてダウンロードする（' + files.length + '枚）</button>'
+      + '<small style="color:var(--sub)">パソコンでは、1枚ずつ続けてダウンロードされます。「複数のファイルのダウンロード」の確認が出たら「許可」を押してください</small>';
+  }
+  return sheetWrap(h);
 }
 function slotGrid(it, g, ro) {
   var slots = allSlots(it), L = g === 'B' ? it.写真前 : it.写真後;
@@ -1286,7 +1358,7 @@ function renderOv() {
   var box = $('#rk-ov');
   var o = S.ov;
   if (!o) { box.innerHTML = ''; return; }
-  var f = { slotMenu: ovSlotMenu, rename: ovRename, photoCheck: ovPhotoCheck, marks: ovMarks, fixed: ovFixed, compare: ovCompare, model: ovModel, sold: ovSold, pause: ovPause, reject: ovReject, viewPhoto: ovViewPhoto, imp: ovImport, clean: ovClean, del: ovDel, assign: ovAssign }[o.type];
+  var f = { slotMenu: ovSlotMenu, rename: ovRename, photoCheck: ovPhotoCheck, marks: ovMarks, fixed: ovFixed, compare: ovCompare, model: ovModel, sold: ovSold, pause: ovPause, reject: ovReject, viewPhoto: ovViewPhoto, imp: ovImport, clean: ovClean, del: ovDel, assign: ovAssign, bulk: ovBulk }[o.type];
   box.innerHTML = f ? f(o) : '';
 }
 function ovHead(title, right) {
@@ -2256,6 +2328,26 @@ var H = {
       cleanCall(d.k, from[i++], d.v, d.b, next);
     })();
     });
+  },
+  bulkSave: function (d) { startBulk(d.v); },
+  bulkShare: function () {
+    var o = S.ov; if (!o || o.type !== 'bulk') return;
+    var files = o.files.filter(Boolean);
+    navigator.share({ files: files }).then(function () { toast(files.length + '枚を渡しました'); }, function (e) {
+      if (e && e.name === 'AbortError') return;
+      toast('保存できませんでした：' + ((e && e.message) || ''), true);
+    });
+  },
+  bulkDl: function () {
+    var o = S.ov; if (!o || o.type !== 'bulk') return;
+    o.files.filter(Boolean).forEach(function (f, i) {
+      setTimeout(function () {
+        var u = URL.createObjectURL(f), a = document.createElement('a');
+        a.href = u; a.download = f.name; document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function () { URL.revokeObjectURL(u); }, 4000);
+      }, i * 350);
+    });
+    toast('ダウンロードを始めました');
   },
   closeOv: function () { closeOv(); }
 };
