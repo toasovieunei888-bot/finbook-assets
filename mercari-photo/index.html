@@ -147,7 +147,17 @@ async function lib() {
   removeBg = (blob, progress) => m.removeBackground(blob, { model: 'isnet_fp16', output: { format: 'image/png' }, progress });
   return removeBg;
 }
+const CUT_API = 'https://photo-cut.toasovie-unei888.workers.dev/' + (new URLSearchParams(location.search).get('test') ? '?test=1' : '');
+async function cutPro(it) { // Photoroom（精度の高いAI）で背景を消す
+  const blob = await canvasBlob(it.img, 'image/jpeg', .92);
+  const r = await fetch(CUT_API, { method: 'POST', headers: { 'Content-Type': 'image/jpeg' }, body: blob });
+  if (!r.ok) throw new Error('pro ' + r.status);
+  const url = URL.createObjectURL(await r.blob()); const im = await loadImg(url); URL.revokeObjectURL(url);
+  const c = document.createElement('canvas'); c.width = it.img.width; c.height = it.img.height;
+  c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); it.pro = true; return c;
+}
 async function cutOut(it) {
+  try { return await cutPro(it); } catch (e) { console.warn('Photoroomが使えないので、端末のAIで処理します', e); }
   const f = await lib();
   const blob = await canvasBlob(it.img, 'image/jpeg', .95);
   const res = await f(blob, (key, cur, tot) => { if (key.indexOf('fetch') === 0 && tot) prog('初回だけ準備中（AIを読み込み中 ' + Math.round(cur / tot * 100) + '%）'); });
@@ -341,7 +351,7 @@ async function process(list) {
   for (const it of list) {
     prog('加工中 ' + (++n) + ' / ' + list.length + '（1枚5〜15秒）');
     try {
-      if (!it.cut) it.cut = keepMain(await cutOut(it));
+      if (!it.cut) { const c0 = await cutOut(it); it.cut = it.pro ? c0 : keepMain(c0); }
       if (it.mode === 'auto') it.mode = bySlot(it.name) || judge(it.cut);
       it.out = renderOne(it); setThumb(it);
     } catch (e) { it.err = '加工できませんでした'; console.error(e); }
