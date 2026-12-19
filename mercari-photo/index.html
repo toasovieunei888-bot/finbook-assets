@@ -155,6 +155,34 @@ async function cutOut(it) {
   const c = document.createElement('canvas'); c.width = it.img.width; c.height = it.img.height;
   c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); return c;
 }
+/* 一番大きい塊（＝商品）だけ残す：机の上の箱・ボトルなど、離れて写っている物を消す */
+function keepMain(cut) {
+  const W = 320, H = Math.round(320 * cut.height / cut.width), sm = document.createElement('canvas'); sm.width = W; sm.height = H;
+  const sx = sm.getContext('2d', { willReadFrequently: true }); sx.drawImage(cut, 0, 0, W, H);
+  const d = sx.getImageData(0, 0, W, H).data, lab = new Int32Array(W * H), size = [0];
+  let n = 0;
+  for (let i = 0; i < W * H; i++) {
+    if (lab[i] || d[i * 4 + 3] < 64) continue;
+    n++; size[n] = 0; const st = [i]; lab[i] = n;
+    while (st.length) {
+      const q = st.pop(); size[n]++; const x = q % W, y = (q / W) | 0;
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+        const xx = x + dx, yy = y + dy; if (xx < 0 || yy < 0 || xx >= W || yy >= H) continue;
+        const k = yy * W + xx; if (!lab[k] && d[k * 4 + 3] >= 64) { lab[k] = n; st.push(k); }
+      }
+    }
+  }
+  if (n <= 1) return cut;
+  let best = 1; for (let k = 2; k <= n; k++) if (size[k] > size[best]) best = k;
+  const m = sx.createImageData(W, H);
+  for (let i = 0; i < W * H; i++) { const keep = lab[i] === best || (lab[i] && size[lab[i]] > size[best] * .25); m.data[i * 4 + 3] = keep ? 255 : 0; }
+  // 塊のふちを少し広げる（細い持ち手が切れないように）
+  sx.clearRect(0, 0, W, H); sx.putImageData(m, 0, 0);
+  const g = document.createElement('canvas'); g.width = W; g.height = H; const gx = g.getContext('2d'); gx.filter = 'blur(2px)'; gx.drawImage(sm, 0, 0); gx.drawImage(sm, 0, 0);
+  const out = document.createElement('canvas'); out.width = cut.width; out.height = cut.height; const ox = out.getContext('2d');
+  ox.drawImage(cut, 0, 0); ox.globalCompositeOperation = 'destination-in'; ox.imageSmoothingEnabled = true; ox.drawImage(g, 0, 0, cut.width, cut.height);
+  return out;
+}
 /* 全体の写真か、近い写真かを見分ける：写っている物が端に当たっている／小さすぎる → 近い写真 */
 function judge(cut) {
   const w = 200, h = Math.round(200 * cut.height / cut.width), c = document.createElement('canvas'); c.width = w; c.height = h;
@@ -165,7 +193,7 @@ function judge(cut) {
     if (y === 0 || y === h - 1 || i === 0 || i === w - 1) { en++; if (a) edge++; }
   }
   const area = on / (w * h), border = edge / en;
-  return (border <= .03 && area >= .18) ? 'bg' : 'raw';
+  return (border <= .04 && area >= .12) ? 'bg' : 'raw';
 }
 function bbox(cut) {
   const ctx = cut.getContext('2d'), d = ctx.getImageData(0, 0, cut.width, cut.height).data, W = cut.width, H = cut.height;
@@ -282,7 +310,7 @@ async function process(list) {
   for (const it of list) {
     prog('加工中 ' + (++n) + ' / ' + list.length + '（1枚5〜15秒）');
     try {
-      if (!it.cut) it.cut = await cutOut(it);
+      if (!it.cut) it.cut = keepMain(await cutOut(it));
       if (it.mode === 'auto') it.mode = judge(it.cut);
       it.out = renderOne(it); setThumb(it);
     } catch (e) { it.err = '加工できませんでした'; console.error(e); }
