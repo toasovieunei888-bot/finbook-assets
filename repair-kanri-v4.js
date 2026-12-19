@@ -878,6 +878,7 @@ function bulkBtns(nb, na) {
   if (nb) h += '<button class="rk-btn o w" data-act="bulkSave" data-v="B">' + ico('img', 16) + '直す前の写真をまとめて保存（' + nb + '枚）</button>';
   if (na) h += '<button class="rk-btn o w" data-act="bulkSave" data-v="A">' + ico('img', 16) + '直したあとの写真をまとめて保存（' + na + '枚）</button>';
   if (nb && na) h += '<button class="rk-btn o w" data-act="bulkSave" data-v="BA">' + ico('img', 16) + '前と後を全部まとめて保存（' + (nb + na) + '枚）</button>';
+  if (nb || na) h += '<button class="rk-btn p w" data-act="mkMercari">✨ メルカリ用の画像を作る（' + (na ? '直したあと' : '直す前') + 'の写真で）</button>';
   return h;
 }
 function bulkItems(it, v) {
@@ -2330,6 +2331,14 @@ var H = {
     });
   },
   bulkSave: function (d) { startBulk(d.v); },
+  mkMercari: function () {
+    var it = S.cur; if (!it) return;
+    var na = filledCount(it.写真後, slotsOf(it)), L = galList(it, na ? 'A' : 'B');
+    if (!L.length) { toast('写真がありません', true); return; }
+    var u = 'https://toasovieunei888-bot.github.io/finbook-assets/mercari-photo/?item=' + encodeURIComponent(it.ID)
+      + '&ids=' + L.map(function (x) { return x.id; }).join(',') + '&l=' + encodeURIComponent(L.map(function (x) { return x.label; }).join(','));
+    var w = window.open(u, '_blank'); if (!w) location.href = u;
+  },
   bulkShare: function () {
     var o = S.ov; if (!o || o.type !== 'bulk') return;
     var files = o.files.filter(Boolean);

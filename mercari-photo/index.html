@@ -298,7 +298,7 @@ async function saveAll() {
   const outs = items.filter(x => x.out); if (!outs.length) return;
   prog('保存の準備中…');
   const files = [];
-  for (let i = 0; i < outs.length; i++) files.push(new File([await canvasBlob(outs[i].out, 'image/jpeg', .92)], 'mercari_' + String(i + 1).padStart(2, '0') + '.jpg', { type: 'image/jpeg' }));
+  for (let i = 0; i < outs.length; i++) files.push(new File([await canvasBlob(outs[i].out, 'image/jpeg', .92)], (ITEM ? ITEM + '_' : '') + 'mercari_' + String(i + 1).padStart(2, '0') + '.jpg', { type: 'image/jpeg' }));
   prog('');
   let can = false; try { can = !!(navigator.share && navigator.canShare && navigator.canShare({ files })); } catch (e) {}
   if (can) {
@@ -362,7 +362,32 @@ $('pair').onclick = () => makeMulti(2);
 $('quad').onclick = () => makeMulti(4);
 $('save').onclick = () => { if (pendingFiles) { const f = pendingFiles; pendingFiles = null; navigator.share({ files: f }).catch(() => {}); return; } saveAll(); };
 render();
-if (location.search.indexOf('demo') >= 0) (async () => { const fs = []; for (const n of ['1', '2']) { const b = await (await fetch('demo/' + n + '.jpg')).blob(); fs.push(new File([b], n + '.jpg', { type: 'image/jpeg' })); } addFiles(fs); })();
+const QP = new URLSearchParams(location.search), ITEM = QP.get('item') || '';
+function loadRemote(id) {
+  const urls = ['https://lh3.googleusercontent.com/d/' + id + '=w1600', 'https://drive.google.com/thumbnail?id=' + id + '&sz=w1600'];
+  return new Promise((ok, ng) => {
+    let i = 0;
+    const tryNext = () => {
+      if (i >= urls.length) { ng(new Error('load')); return; }
+      const im = new Image(); im.crossOrigin = 'anonymous';
+      im.onload = () => { try { const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; c.getContext('2d').drawImage(im, 0, 0); c.getContext('2d').getImageData(0, 0, 1, 1); ok(c); } catch (e) { tryNext(); } };
+      im.onerror = tryNext; im.src = urls[i++];
+    };
+    tryNext();
+  });
+}
+if (QP.get('ids')) (async () => {
+  const ids = QP.get('ids').split(',').filter(Boolean), labels = (QP.get('l') || '').split(',');
+  if (ITEM) document.querySelector('header p').textContent = ITEM + ' の写真を読み込んで、自動で作ります';
+  prog('リペア管理の写真を読み込み中…'); let ng = 0;
+  for (let k = 0; k < ids.length; k++) {
+    try { const img = await loadRemote(ids[k]); const it = { id: ++seq, name: labels[k] || String(k + 1), img, mode: 'auto', out: null }; setThumb(it); items.push(it); render(); }
+    catch (e) { ng++; }
+  }
+  if (ng) toast(ng + '枚の写真を読み込めませんでした', true);
+  if (items.length) process(); else prog('写真を読み込めませんでした。写真を選んで入れてください');
+})();
+else if (location.search.indexOf('demo') >= 0) (async () => { const fs = []; for (const n of ['1', '2']) { const b = await (await fetch('demo/' + n + '.jpg')).blob(); fs.push(new File([b], n + '.jpg', { type: 'image/jpeg' })); } addFiles(fs); })();
 window.__mp = { items, process, addFiles, makeMulti, renderOne };
 </script>
 </body>
