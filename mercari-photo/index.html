@@ -193,6 +193,9 @@ function drawCover(ctx, src, box) {
   ctx.drawImage(src, (src.width - sw) / 2, (src.height - sh) / 2, sw, sh, box.x, box.y, box.w, box.h);
 }
 function renderOne(it) {
+  if (!(it.mode === 'bg' && it.cut)) { // 近い写真は切らずにそのまま（シリアルなどが端で切れないように）
+    const c = document.createElement('canvas'); c.width = it.img.width; c.height = it.img.height; c.getContext('2d').drawImage(it.img, 0, 0); return c;
+  }
   const c = document.createElement('canvas'); c.width = c.height = S; const ctx = c.getContext('2d');
   if (it.mode === 'bg' && it.cut) { ctx.drawImage(getMarble(), 0, 0); drawBag(ctx, it.cut, { x: 0, y: 0, w: S, h: S }); }
   else drawCover(ctx, it.img, { x: 0, y: 0, w: S, h: S });
