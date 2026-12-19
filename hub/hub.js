@@ -684,3 +684,20 @@ setInterval(function(){
   if(g&&!g.querySelector('.fh-ncard')){var a=document.createElement('a');a.className='lg kv-card fh-ncard';a.href='#';a.innerHTML='<span class="th pic"><img src="/push/hub/news-thumb.jpg" alt=""></span><span class="bd"><span class="nm">経済ニュース</span><span class="ds">毎日ふえる・館長がやさしく要約</span><span class="pill">▶ 見る</span></span>';a.addEventListener('click',open,true);g.insertBefore(a,g.firstChild)}
 },800);
 })();
+
+/* ===== 売れたら：送る写真3枚の見本（名前・メール・受注番号は消してある） ===== */
+(function(){
+var IM='/push/hub/img/rei/',R=[
+ ['rei1.webp','メルカリの売れた画面','「SOLD」と売れた値段が見える画面'],
+ ['rei2.webp','DADAの原価の写真','商品名と値段（原価）が見える画面'],
+ ['rei3.webp','DADAの注文完了画面','受注番号が見える画面（番号は消してあります）']];
+var CS='#fhRei{margin:10px 0 4px;padding:10px;border-radius:16px;background:#FFF8E6;border:2px dashed #F2B36B}#fhRei p{margin:0 0 8px;font-size:13px;font-weight:900;color:#8A4B0F}#fhRei .r{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#fhRei button{position:relative;border:0;padding:0;background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 3px 0 rgba(0,0,0,.12);cursor:pointer;font:inherit;text-align:center}#fhRei img{display:block;width:100%;height:104px;object-fit:cover;object-position:top}#fhRei button em{position:absolute;top:4px;left:4px;background:#E0402C;color:#fff;font-style:normal;font-size:11px;font-weight:900;border-radius:8px;padding:1px 6px}#fhRei button span{display:block;padding:5px 3px 6px;font-size:11px;font-weight:900;color:#4A3622;line-height:1.3}'+
+'#fhReiV{position:fixed;inset:0;z-index:2147483100;background:rgba(0,0,0,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(env(safe-area-inset-top,0px) + 14px) 14px 18px;box-sizing:border-box}#fhReiV .h{color:#fff;text-align:center;margin-bottom:10px}#fhReiV .h b{display:block;font-size:18px;font-weight:900}#fhReiV .h small{font-size:13px;color:#FFE27A;font-weight:800}#fhReiV img{max-width:100%;max-height:68vh;border-radius:12px;background:#fff}#fhReiV .n{display:flex;gap:10px;margin-top:12px}#fhReiV .n button{border:0;border-radius:14px;padding:11px 16px;font:inherit;font-weight:900;font-size:15px;background:#fff;color:#4A3622;cursor:pointer}#fhReiV .n button.c{background:#E0402C;color:#fff}#fhReiV .n button:disabled{opacity:.35}';
+function view(i){var v=document.getElementById('fhReiV');if(!v){v=document.createElement('div');v.id='fhReiV';document.body.appendChild(v);v.onclick=function(e){var a=e.target.getAttribute('data-r');if(a==='x'||e.target===v)v.remove();else if(a)view(+a)}}
+  var x=R[i];v.innerHTML='<div class="h"><b>見本 '+(i+1)+'／3　'+x[1]+'</b><small>赤い枠のところが写っていればOK</small><br><small style="color:#fff">'+x[2]+'</small></div><img alt="" src="'+IM+x[0]+'"><div class="n"><button data-r="'+(i-1)+'"'+(i?'':' disabled')+'>‹ 前</button><button class="c" data-r="x">とじる</button><button data-r="'+(i+1)+'"'+(i<2?'':' disabled')+'>次 ›</button></div>'}
+setInterval(function(){var rp=document.getElementById('bp-rep');if(!rp||document.getElementById('fhRei'))return;var sh=rp.querySelector('.shots');if(!sh)return;
+  if(!document.getElementById('fh-rei-css')){var s=document.createElement('style');s.id='fh-rei-css';s.textContent=CS;document.head.appendChild(s)}
+  var d=document.createElement('div');d.id='fhRei';d.innerHTML='<p>📸 見本：この3枚を送ります（タップで大きく）</p><div class="r">'+R.map(function(x,i){return '<button type="button" data-i="'+i+'"><em>見本'+(i+1)+'</em><img alt="" loading="lazy" src="'+IM+x[0]+'"><span>'+x[1]+'</span></button>'}).join('')+'</div>';
+  d.onclick=function(e){var b=e.target.closest('button[data-i]');if(b)view(+b.getAttribute('data-i'))};
+  sh.parentNode.insertBefore(d,sh)},1000);
+})();
