@@ -108,7 +108,7 @@ var ROOM = 'GHzlP7wuYIFz1fbnnY7Z4Or6sewShEKG';
 var PEOPLE = [['はち', 'はち'], ['檜山大喜', '檜山'], ['ほーりー', 'ほーりー'], ['かごしま', 'かごしま']];
 var COLOR = { 'はち': 'var(--p0)', '檜山大喜': 'var(--p1)', 'ほーりー': 'var(--p2)', 'かごしま': 'var(--p3)' };
 /* リペア管理シートの状態 → この画面の分け方 */
-var GROUP = { '出品中': '販売中', '査定中': '販売中', '返送待ち': '販売中', '要検品': 'リペア確認', '作業中': 'リペア中', '未割当': 'リペア待ち' };
+var GROUP = { '出品中': '販売中', '査定中': '販売中', '返送待ち': '販売中', '要検品': 'リペア確認', '作業中': 'リペア中', '未割当': 'リペア待ち', '仕入済': '届いた', '購入済': 'まだ届いていない', '検討中': 'まだ届いていない', '保留': '保留' };
 var CIRC = '①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳';
 
 var S = { me: ls('mk.me') || '', items: [], take: {}, view: 'sort', q: '', loaded: false };
@@ -228,9 +228,9 @@ function whoBtns(x) {
     return '<button class="pb' + (on ? ' on' : '') + '" style="' + (on ? 'background:' + COLOR[p[0]] + ';border-color:' + COLOR[p[0]] : 'border-color:' + COLOR[p[0]] + ';color:' + COLOR[p[0]]) + '" data-a="setWho" data-v="' + esc(x.ID) + '" data-p="' + esc(on ? '' : p[0]) + '" aria-pressed="' + on + '">' + esc(p[1]) + '</button>';
   }).join('') + '</div>';
 }
-var SECT = [['販売中', ['販売中']], ['リペア確認', ['リペア確認']], ['リペア中', ['リペア中', 'リペア待ち']]];
+var SECT = [['販売中', ['販売中']], ['リペア確認', ['リペア確認']], ['リペア中', ['リペア中', 'リペア待ち']], ['届いた・保留', ['届いた', 'まだ届いていない', '保留']]];
 function baseItems() {
-  return S.items.filter(function (x) { return whoOf(x) || !!GROUP[x.ステータス]; })
+  return S.items.filter(function (x) { return x.ステータス !== '売却済' && x.ステータス !== '取消'; })
     .sort(function (a, b) { return String(a.ID).localeCompare(String(b.ID), 'ja', { numeric: true }); });
 }
 function render() {
@@ -247,7 +247,8 @@ function sortPage(base) {
   var q = S.q.trim().toLowerCase();
   var L = base.filter(function (x) { return !q || [x.ID, x.ブランド, x.型, x.商品名, x.シリアル].join(' ').toLowerCase().indexOf(q) >= 0; });
   var h = '<input class="search" id="q" type="search" placeholder="管理番号・モデル・シリアルで探す" value="' + esc(S.q) + '" aria-label="探す">';
-  h += '<div class="mt" style="margin:0 2px 6px">リペア管理シートから ' + S.items.length + '件読み込み。下の名前を押すと、その人が持っていく商品になります（もう一度押すと外れる）。</div>';
+  var nSold = S.items.filter(function (x) { return x.ステータス === '売却済'; }).length;
+  h += '<div class="mt" style="margin:0 2px 6px">まだ売れていない商品 <b style="color:var(--ink)">' + base.length + '点</b>（シートから ' + S.items.length + '件読み込み・売れた ' + nSold + '件は出さない）。下の名前を押すと、その人が持っていく商品になります（もう一度押すと外れる）。</div>';
   h += '<div class="chips">' + SECT.map(function (sc) {
     var n = L.filter(function (x) { return sc[1].indexOf(GROUP[x.ステータス]) >= 0; }).length;
     return '<button data-a="go" data-v="s-' + esc(sc[0]) + '">' + esc(sc[0]) + ' ' + n + '</button>';
