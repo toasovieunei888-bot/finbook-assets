@@ -269,11 +269,11 @@ function normId(t) { var m = /R\s*[-ー－‐―]?\s*0*(\d{1,4})/i.exec(String(t
 function zen2han(t) { return String(t || '').replace(/[０-９Ａ-Ｚａ-ｚ，．￥]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); }).replace(/ー(?=\d)/g, '-'); }
 function priceIn(line) {
   var t = zen2han(line).replace(/R\s*-?\s*\d{1,4}/ig, ' ');
-  var re = /[¥￥]?\s*(\d{1,3}(?:[,，]\d{3})+|\d{4,7})\s*(円)?/g, m, best = null;
+  var re = /[¥￥]?\s*(\d{1,3}(?:[,，.]\d{3})+|\d{4,7})\s*(円)?/g, m, best = null;
   while ((m = re.exec(t))) {
-    var n = Number(m[1].replace(/[,，]/g, ''));
+    var n = Number(m[1].replace(/[,，.]/g, ''));
     if (n < 1000 || n > 5000000) continue;
-    var score = (m[2] ? 3 : 0) + (/[,，]/.test(m[1]) ? 2 : 0) + (/[¥￥]/.test(m[0]) ? 2 : 0);
+    var score = (m[2] ? 3 : 0) + (/[,，.]/.test(m[1]) ? 2 : 0) + (/[¥￥]/.test(m[0]) ? 2 : 0);
     if (!best || score > best.s || (score === best.s && n > best.n)) best = { n: n, s: score };
   }
   return best ? best.n : null;
@@ -398,7 +398,7 @@ MK.addEventListener('change', function (e) {
   shrink(e.target.files[0], function (big, small) {
     SP.photo = big; SP.small = small; SP.rows = null; sateiPanel();
     busy(true, '写真の文字を読んでいます…（初回は30秒ほどかかります）');
-    ocr(big, function (t) { busy(false); SP.text = (SP.text ? SP.text + '\n' : '') + t.replace(/[ \t]+/g, ' ').replace(/\n{2,}/g, '\n').trim(); SA.sParse(); },
+    ocr(big, function (t) { busy(false); SP.text = (SP.text ? SP.text + '\n' : '') + t.replace(/([^\x00-\x7F])[ \t]+(?=[^\x00-\x7F])/g, '$1').replace(/[ \t]+/g, ' ').replace(/\n{2,}/g, '\n').trim(); SA.sParse(); },
       function (er) { busy(false); toast('読み取れませんでした。金額を文章で打ってください'); });
   });
 });
