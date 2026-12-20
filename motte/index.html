@@ -24,7 +24,7 @@ header{background:var(--deep);color:#fff;padding:calc(env(safe-area-inset-top) +
 header .in{display:flex;align-items:center;gap:8px}
 header h1{flex:1;margin:0;font-size:19px;font-weight:900;line-height:1.3}
 .hb{border:1px solid #4b6a8c;background:transparent;color:#fff;border-radius:18px;min-height:36px;padding:0 12px;font-size:14px;font-weight:700;text-decoration:none;display:inline-flex;align-items:center}
-.conn{font-size:12px;padding:6px 12px;background:#e8eef6;color:var(--deep);font-weight:700}
+.conn{font-size:13px;padding:6px 12px;background:#e8eef6;color:var(--deep);font-weight:700}
 .conn.ng{background:#fde8e1;color:#9a3412}
 h2{font-size:17px;font-weight:900;margin:18px 2px 8px;display:flex;align-items:center;gap:8px}
 .dot{width:14px;height:14px;border-radius:50%;flex:none}
@@ -61,6 +61,8 @@ h2{font-size:17px;font-weight:900;margin:18px 2px 8px;display:flex;align-items:c
 .chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:8px;scrollbar-width:none}
 .chips button{flex:none;min-height:40px;padding:0 14px;border-radius:20px;border:2px solid var(--line);background:#fff;font-weight:800;cursor:pointer;color:var(--ink)}
 .chips button[aria-pressed=true]{background:var(--deep);border-color:var(--deep);color:#fff}
+.fbar{position:sticky;top:var(--hh,56px);z-index:15;background:var(--bg);padding:10px 0 8px;margin:0;display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));overflow:visible!important}.fbar button{padding:0 4px!important}
+.chips button{min-height:46px;font-size:16px}
 .search{width:100%;min-height:46px;border:2px solid var(--line);border-radius:12px;padding:0 12px;margin-bottom:8px;background:#fff}
 .bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);box-shadow:0 -6px 20px rgba(0,0,0,.12);padding:10px 12px calc(10px + env(safe-area-inset-bottom));z-index:30}
 .bar .in{display:flex;flex-direction:column;gap:8px}
@@ -84,7 +86,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 </style>
 </head>
 <body>
-<header><div class="in"><h1>持っていく仕分け</h1><button class="hb" id="me" type="button" hidden></button><a class="hb" href="../menu/">メニュー</a></div></header>
+<header><div class="in"><h1>持っていく仕分け</h1><a class="hb" href="../menu/">メニュー</a></div></header>
 <div class="conn" id="conn">共有の準備中…</div>
 <main class="in" id="main"></main>
 <div id="bar"></div>
@@ -145,25 +147,15 @@ function api(fn, args, ok, ng, post) {
   document.head.appendChild(el);
 }
 function load() {
-  if (!S.me) { gate(); return; }
-  busy(true, 'リペア管理シートから読み込み中…');
+  /* パスワードなしで読む。前にこの端末で入ったことがあれば、その名前で読む（金額が出る） */
+  if (S.me && !ls('mk.tk.' + S.me)) S.me = '';
+  if (!S.loaded) busy(true, '読み込み中…');
   api('getAll', [S.me], function (d) {
     busy(false);
-    if (d.needPin) { pinGate(d.hasPin); return; }
-    S.items = d.items || []; S.loaded = true; S.money = !!(d.canMoney || d.owner);
+    if (d.needPin) { S.me = ''; ls('mk.me', null); load(); return; }
+    S.items = d.items || []; S.loaded = true;
     render();
-  }, function (e) { busy(false); $('#main').innerHTML = '<div class="gate"><h3>読み込めませんでした</h3><p>' + esc(e.message) + '</p><button class="btn p" data-a="reload">もう一度読む</button></div>'; });
-}
-function gate() {
-  $('#me').hidden = true;
-  $('#bar').innerHTML = '';
-  $('#main').innerHTML = '<div class="gate"><h3>あなたはだれですか？</h3><p class="mt">リペア管理シートと同じ名前・パスワードで入ります。</p><div class="names">'
-    + PEOPLE.map(function (p) { return '<button data-a="pickMe" data-v="' + esc(p[0]) + '">' + esc(p[1]) + '</button>'; }).join('') + '</div></div>';
-}
-function pinGate(has) {
-  $('#main').innerHTML = '<div class="gate"><h3>' + esc(short(S.me)) + 'さんのパスワード</h3><p class="mt">' + (has ? 'リペア管理シートで使っているパスワードを入れてください。' : 'まだパスワードがありません。リペア管理シートで先にパスワードを決めてから入ってください。') + '</p>'
-    + (has ? '<input id="pin" type="password" autocomplete="current-password" aria-label="パスワード"><button class="btn p" style="width:100%" data-a="pinGo">中に入る</button>' : '')
-    + '<button class="btn o" style="width:100%;margin-top:8px" data-a="other">別の名前にする</button></div>';
+  }, function (e) { busy(false); $('#main').innerHTML = '<div class="empty" style="margin-top:16px">読み込めませんでした（' + esc(e.message) + '）<br><br><button class="btn p" data-a="reload">もう一度読む</button></div>'; });
 }
 
 /* ===== 共有（だれが何を持っていくか） ===== */
@@ -174,7 +166,7 @@ function initShare() {
   if (typeof firebase === 'undefined') { cn.className = 'conn ng'; cn.textContent = '共有の機能が読み込めません（電波を確認）'; return; }
   try {
     firebase.initializeApp({ databaseURL: FB_URL }); db = firebase.database();
-    db.ref('.info/connected').on('value', function (s) { var ok = s.val() === true; cn.className = 'conn' + (ok ? '' : ' ng'); cn.textContent = ok ? '名前を押すとその人が持っていく。もう一度押すと外れる（4人で共有）' : 'つながり待ち…'; });
+    db.ref('.info/connected').on('value', function (s) { var ok = s.val() === true; cn.className = 'conn' + (ok ? '' : ' ng'); cn.textContent = ok ? '名前を押す＝その人が持っていく／もう一度押す＝外す' : 'つながり待ち…'; });
     R().on('value', function (s) { S.take = s.val() || {}; if (S.loaded) render(); }, function (e) { cn.className = 'conn ng'; cn.textContent = '共有を読めません：' + e.message; });
   } catch (e) { cn.className = 'conn ng'; cn.textContent = '共有を始められません：' + e.message; }
 }
@@ -221,13 +213,13 @@ function whoBtns(x) {
   }).join('') + '</div>';
 }
 function render() {
-  $('#me').hidden = false; $('#me').textContent = short(S.me) + '（変える）';
+  var y = window.scrollY, qf = document.activeElement && document.activeElement.id === 'q';
   var base = S.items.filter(function (x) { var g = GROUP[x.ステータス]; return whoOf(x) || g === '販売中' || g === 'リペア確認'; })
     .sort(function (a, b) { return String(a.ID).localeCompare(String(b.ID), 'ja', { numeric: true }); });
   var cnt = { '': 0 }; PEOPLE.forEach(function (p) { cnt[p[0]] = 0; });
   base.forEach(function (x) { var w = whoOf(x); cnt[w] = (cnt[w] || 0) + 1; });
   var F = [['*', '全部', base.length, 'var(--deep)']].concat(PEOPLE.map(function (p) { return [p[0], p[1], cnt[p[0]], COLOR[p[0]]]; })).concat([['', 'まだ', cnt[''], '#6b7280']]);
-  var h = '<div class="chips" style="margin-top:12px">' + F.map(function (f) {
+  var h = '<div class="chips fbar">' + F.map(function (f) {
     var on = S.f === f[0];
     return '<button data-a="f" data-v="' + esc(f[0]) + '" aria-pressed="' + on + '" style="' + (on ? 'background:' + f[3] + ';border-color:' + f[3] + ';color:#fff' : 'border-color:' + f[3] + ';color:' + f[3]) + '">' + esc(f[1]) + ' ' + f[2] + '</button>';
   }).join('') + '</div>';
@@ -243,6 +235,8 @@ function render() {
     return '<div class="card" style="border-left-color:' + (w ? COLOR[w] : 'var(--line)') + '"><div class="row">' + photoBtn(x) + infoHtml(x) + '</div>' + whoBtns(x) + '</div>';
   }).join('') : '<div class="empty">当てはまる商品がありません</div>';
   $('#main').innerHTML = h;
+  window.scrollTo(0, y);
+  if (qf) { var qq = $('#q'); if (qq) { qq.focus(); try { qq.setSelectionRange(qq.value.length, qq.value.length); } catch (x) {} } }
 }
 function zoom(id, i) {
   var x = byId(id); if (!x) return;
@@ -295,12 +289,13 @@ document.addEventListener('click', function (e) {
   f(t.dataset, e);
 });
 document.addEventListener('input', function (e) {
-  if (e.target.id === 'q') { S.q = e.target.value; var pos = e.target.selectionStart; render(); var q = $('#q'); if (q) { q.focus(); try { q.setSelectionRange(pos, pos); } catch (x) {} } }
+  if (e.target.id === 'q') { S.q = e.target.value; render(); }
 });
-$('#me').addEventListener('click', function () { A.other(); });
 
 initShare();
 load();
+function hh() { var hd = document.querySelector('header'), c = $('#conn'); document.documentElement.style.setProperty('--hh', hd.offsetHeight + 'px'); }
+hh(); window.addEventListener('resize', hh);
 })();
 </script>
 </body>
