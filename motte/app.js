@@ -7,7 +7,7 @@ var CSS = '#mk .pbar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));
 CSS = '#mk,#mk *{letter-spacing:normal;text-transform:none;font-family:-apple-system,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",Meiryo,sans-serif}#mk h1,#mk h2,#mk h3,#mk p{color:inherit;font-weight:900;margin:0}#mk h2{color:#111827;margin:18px 2px 8px}#mk img{max-width:none}#mk a{text-decoration:none}' + CSS;
 var st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
 var MK = document.createElement('div'); MK.id = 'mk';
-MK.innerHTML = '<header><div class="in"><h1>持っていく仕分け <small style="font-size:11px;font-weight:700;opacity:.7">12/20 19:00版</small></h1><a class="hb" href="https://toasovieunei888-bot.github.io/finbook-assets/menu/">← メニュー</a></div></header><div class="conn" id="conn">共有の準備中…</div><main class="in" id="main"></main><div id="bar"></div><div id="ov"></div>';
+MK.innerHTML = '<header><div class="in"><h1>持っていく仕分け <small style="font-size:11px;font-weight:700;opacity:.7">12/20 19:40版</small></h1><a class="hb" href="https://toasovieunei888-bot.github.io/finbook-assets/menu/">← メニュー</a></div></header><div class="conn" id="conn">共有の準備中…</div><main class="in" id="main"></main><div id="bar"></div><div id="ov"></div>';
 (document.getElementById('rk-root') || document.body).innerHTML = '';
 document.body.appendChild(MK);
 /* TOA SOVIE のパスワード（3日あいたら入れ直し） */
@@ -285,6 +285,8 @@ function priceIn(line) {
 function matchItem(line, base) {
   var id = normId(line);
   if (id) { for (var i = 0; i < base.length; i++) if (base[i].ID === id) return base[i]; }
+  var toks = zen2han(line).toUpperCase().split(/[^A-Z0-9]+/).filter(function (k) { return k.length >= 3 && /\d/.test(k); });
+  for (var ti = 0; ti < toks.length; ti++) { var sx = snMatch(base, toks[ti]); if (sx) return sx; }
   var L = zen2han(line).toUpperCase().replace(/[\s　]/g, '');
   var hit = base.filter(function (x) { var sn = normSn(x.シリアル); return sn && sn.length >= 4 && L.indexOf(sn) >= 0; });
   if (hit.length === 1) return hit[0];
@@ -325,7 +327,7 @@ function shrink(file, cb) {
   fr.onload = function () {
     var im = new Image();
     im.onload = function () {
-      var big = prepCanvas(im).toDataURL('image/png');
+      var pc = prepCanvas(im), big = pc.toDataURL('image/png'); SP.plain = (function () { var c = document.createElement('canvas'); c.width = pc.width; c.height = pc.height; var g = c.getContext('2d'); g.filter = 'grayscale(1)'; g.drawImage(im, 0, 0, pc.width, pc.height); return c.toDataURL('image/jpeg', 0.92); })();
       var r2 = Math.min(1, 480 / Math.max(im.width, im.height)), c2 = document.createElement('canvas');
       c2.width = Math.round(im.width * r2); c2.height = Math.round(im.height * r2);
       c2.getContext('2d').drawImage(im, 0, 0, c2.width, c2.height);
@@ -336,11 +338,84 @@ function shrink(file, cb) {
   };
   fr.readAsDataURL(file);
 }
+/* ==== 表の査定書を読む（金額・シリアルを位置で組み合わせる） ==== */
+function snKey(t) { return String(t || '').toUpperCase().replace(/[^A-Z0-9]/g, '').replace(/O/g, '0').replace(/[IL]/g, '1').replace(/B/g, '8').replace(/S/g, '5').replace(/Z/g, '2').replace(/G/g, '6'); }
+function lev(a, b) {
+  if (Math.abs(a.length - b.length) > 1) return 9;
+  var d = [], i, j; for (i = 0; i <= a.length; i++) { d[i] = [i]; } for (j = 0; j <= b.length; j++) d[0][j] = j;
+  for (i = 1; i <= a.length; i++) for (j = 1; j <= b.length; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+  return d[a.length][b.length];
+}
+function wordsOf(data) {
+  var out = [];
+  (data.blocks || []).forEach(function (b) { (b.paragraphs || []).forEach(function (p) { (p.lines || []).forEach(function (l) { (l.words || []).forEach(function (w) { out.push({ t: w.text, x0: w.bbox.x0, y0: w.bbox.y0, x1: w.bbox.x1, y1: w.bbox.y1, c: w.confidence }); }); }); }); });
+  return out;
+}
+function linesOf(data) {
+  var out = [];
+  (data.blocks || []).forEach(function (b) { (b.paragraphs || []).forEach(function (p) { (p.lines || []).forEach(function (l) { out.push({ t: l.text, x0: l.bbox.x0, y0: l.bbox.y0, x1: l.bbox.x1, y1: l.bbox.y1 }); }); }); });
+  return out;
+}
+function cy(w) { return (w.y0 + w.y1) / 2; }
+/* nums: 数字だけで読んだ単語 / sers: 英数字だけで読んだ単語 / lines: 日本語で読んだ行 */
+function tableRows(nums, sers, lines) {
+  var P = nums.map(function (w) {
+    var t = w.t.replace(/[.]/g, ','); if (!/^\d{1,3}(,\d{3})+$/.test(t)) return null;
+    var n = Number(t.replace(/,/g, '')); if (n < 1000 || n > 5000000) return null;
+    return { n: n, x: w.x0, y: cy(w), h: w.y1 - w.y0, w: w };
+  }).filter(Boolean);
+  if (!P.length) return null;
+  /* 合計：「合計」の行にある金額、または残りの合計と一致する金額 */
+  var total = null, tl = lines.filter(function (l) { return /合計|総額|小計/.test(l.t); });
+  P.forEach(function (p) { tl.forEach(function (l) { if (Math.abs(cy(l) - p.y) < Math.max(40, (l.y1 - l.y0))) total = p; }); });
+  if (!total && P.length > 2) { var mx = P.reduce(function (a, b) { return a.n > b.n ? a : b; }); var rest = P.reduce(function (s, p) { return p === mx ? s : s + p.n; }, 0); if (rest === mx.n) total = mx; }
+  var items = P.filter(function (p) { return p !== total; }).sort(function (a, b) { return a.y - b.y; });
+  var S = [];
+  function addToks(str, y, x) { String(str || '').toUpperCase().split(/[^A-Z0-9]+/).forEach(function (k) { if (k.length >= 3 && k.length <= 8 && /\d/.test(k)) S.push({ t: k, y: y, x: x }); }); }
+  sers.forEach(function (w) { addToks(w.t, cy(w), w.x0); });
+  lines.forEach(function (l) { addToks(zen2han(l.t).replace(/[\u30a0-\u30ff\uff61-\uff9f\u3040-\u309f\u4e00-\u9fff]/g, '/'), cy(l), l.x0); });
+  var rows = items.map(function (p, i) {
+    var next = items[i + 1] ? items[i + 1].y : p.y + 3 * p.h, prev = items[i - 1] ? items[i - 1].y : p.y - 3 * p.h;
+    var lo = (prev + p.y) / 2, hi = (p.y + next) / 2;
+    var toks = S.filter(function (s) { return s.x < p.x && s.y > lo && s.y < hi; }).map(function (s) { return s.t; });
+    var good = toks.filter(function (t) { return /^[A-Z]{2}\d{4}$|^\d{3}[A-Z]{2}$/.test(t); });
+    var txt = lines.filter(function (l) { var y = cy(l); return y > lo && y < hi; }).map(function (l) { return l.t.trim(); }).join(' ');
+    return { price: p.n, toks: toks, sn: good[0] || '', line: ((good[0] ? good[0] + ' ' : '') + txt.replace(/\s+/g, ' ')).trim().slice(0, 80) || yenStr(p.n) };
+  });
+  return { rows: rows, total: total ? total.n : null };
+}
+function yenStr(n) { return n.toLocaleString() + '円'; }
+function snMatch(base, sn) {
+  var k = snKey(sn); if (k.length < 3) return null;
+  var c = base.filter(function (x) { var s = snKey(x.シリアル); return s && (s === k || (k.length >= 5 && s.length >= 5 && lev(s, k) <= 1)); });
+  return c.length === 1 ? c[0] : (c.filter(function (x) { return snKey(x.シリアル) === k; })[0] || null);
+}
+
+function rowMatch(base, r) { for (var i = 0; i < r.toks.length; i++) { var x = snMatch(base, r.toks[i]); if (x) return x; } return null; }
+
 var OCR = null;
+var OCRE = null;
 function ocr(dataUrl, done, fail) {
+  function step(t) { var b = $('#busy'); if (b) b.textContent = t; }
   function run() {
-    (OCR || (OCR = window.Tesseract.createWorker('jpn+eng').then(function (w) { return w.setParameters({ tessedit_pageseg_mode: '6' }).then(function () { return w; }); }))).then(function (w) { return w.recognize(dataUrl); })
-      .then(function (r) { done(r.data.text || ''); }).catch(function (e) { OCR = null; fail(e); });
+    var T = window.Tesseract;
+    if (!OCR) OCR = T.createWorker('jpn+eng');
+    if (!OCRE) OCRE = T.createWorker('eng');
+    var we, wj, nums, sers = [], text;
+    OCRE.then(function (w) { we = w; step('金額を読んでいます…(1/4)'); return we.setParameters({ tessedit_pageseg_mode: '11', tessedit_char_whitelist: '0123456789,.' }); })
+      .then(function () { return we.recognize(dataUrl, {}, { blocks: true }); })
+      .then(function (r) { nums = wordsOf(r.data); step('シリアルを読んでいます…(2/4)'); return we.setParameters({ tessedit_pageseg_mode: '11', tessedit_char_whitelist: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/' }); })
+      .then(function () { return we.recognize(dataUrl, {}, { blocks: true }); })
+      .then(function (r) { sers = sers.concat(wordsOf(r.data)); step('シリアルを読んでいます…(3/4)'); return SP.plain ? we.recognize(SP.plain, {}, { blocks: true }) : null; })
+      .then(function (r) { if (r) sers = sers.concat(wordsOf(r.data)); step('文字を読んでいます…(4/4)'); return OCR; })
+      .then(function (w) { wj = w; return wj.setParameters({ tessedit_pageseg_mode: '6' }); })
+      .then(function () { return wj.recognize(dataUrl, {}, { blocks: true }); })
+      .then(function (r) {
+        text = r.data.text || '';
+        var tb = tableRows(nums, sers, linesOf(r.data));
+        done(text, tb);
+      })
+      .catch(function (e) { OCR = null; OCRE = null; fail(e); });
   }
   if (window.Tesseract) return run();
   var s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
@@ -411,8 +486,14 @@ MK.addEventListener('change', function (e) {
   SP.text = ($('#sText') || {}).value || SP.text;
   shrink(e.target.files[0], function (big, small) {
     SP.photo = big; SP.small = small; SP.rows = null; sateiPanel();
-    busy(true, '写真の文字を読んでいます…（初回は30秒ほどかかります）');
-    ocr(big, function (t) { busy(false); SP.text = (SP.text ? SP.text + '\n' : '') + t.replace(/([^\x00-\x7F])[ \t]+(?=[^\x00-\x7F])/g, '$1').replace(/[ \t]+/g, ' ').replace(/\n{2,}/g, '\n').trim(); SA.sParse(); },
+    busy(true, '写真を読む準備をしています…（初回は1分ほどかかります）');
+    ocr(big, function (t, tb) {
+      busy(false);
+      var add;
+      if (tb && tb.rows.length) add = tb.rows.map(function (r) { return (r.sn || r.toks.filter(function (k) { return /[A-Z]/.test(k) && k.length >= 5; })[0] || r.toks.filter(function (k) { return /^\d{3,4}$/.test(k); })[0] || '（商品を選ぶ）') + '　' + r.price.toLocaleString() + '円'; }).join('\n') + (tb.total != null ? '\n合計　' + tb.total.toLocaleString() + '円' : '');
+      else add = t.replace(/([^\x00-\x7F])[ \t]+(?=[^\x00-\x7F])/g, '$1').replace(/[ \t]+/g, ' ').replace(/\n{2,}/g, '\n').trim();
+      SP.text = (SP.text ? SP.text + '\n' : '') + add; SA.sParse();
+    },
       function (er) { busy(false); toast('読み取れませんでした。金額を文章で打ってください'); });
   });
 });
