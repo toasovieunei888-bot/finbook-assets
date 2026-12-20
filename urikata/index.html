@@ -84,6 +84,18 @@ summary small{display:block;font-size:14px;font-weight:500;color:var(--sub);marg
 .find{width:100%;min-height:46px;border:1px solid var(--line);border-radius:12px;padding:0 14px;font:inherit;font-size:16px;background:var(--card);color:var(--ink);margin-bottom:10px}
 .find:focus-visible{outline:3px solid var(--acc);outline-offset:0}
 .cnt{font-size:14px;color:var(--sub);margin:0 2px 4px}
+.rk{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px}
+.rk .h{display:flex;align-items:center;gap:10px}
+.rk .no{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:900;background:var(--soft);color:var(--sub)}
+.rk.up .no{background:var(--ok);color:#fff}.rk.low .no{background:var(--acc);color:#fff}
+.rk h3{font-size:18px;flex:1}
+.rk .sc{font-size:14px;font-weight:800;white-space:nowrap}
+.gb{display:flex;height:10px;border-radius:5px;overflow:hidden;background:var(--soft);margin:8px 0}
+.gb i{background:var(--ok)}.gb b{background:var(--acc)}
+.rk p{font-size:15px;margin-top:4px}
+.rk .lb{font-weight:800}.rk .lb.g{color:var(--ok)}.rk .lb.b{color:var(--acc)}
+.rk button{margin-top:8px;min-height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:14px;font-weight:700}
+.grp{font-size:16px;font-weight:800;margin:16px 2px 8px}
 .more{display:block;width:100%;min-height:48px;margin:4px 0 14px;border:0;border-radius:12px;background:var(--deep);color:#fff;font:inherit;font-weight:800;font-size:16px}
 </style>
 </head>
@@ -154,6 +166,12 @@ summary small{display:block;font-size:14px;font-weight:500;color:var(--sub);marg
 </section>
 
 <section class="view" id="v-kk" role="tabpanel" aria-labelledby="b-kk">
+ <div class="seg" role="group" aria-label="表示" id="kk-m">
+  <button type="button" aria-pressed="true" data-m="rank">店のランキング</button>
+  <button type="button" aria-pressed="false" data-m="list">口コミ一覧</button>
+ </div>
+ <div id="kk-rank"></div>
+ <div id="kk-list" hidden>
  <p class="lead">スクール生と自分の売却体験を、日付順に全部。</p>
  <div class="seg" role="group" aria-label="地域" id="kk-a">
   <button type="button" aria-pressed="true" data-k="">すべて</button>
@@ -176,6 +194,7 @@ summary small{display:block;font-size:14px;font-weight:500;color:var(--sub);marg
  <input class="find" id="kk-q" type="search" placeholder="店名・ブランドで探す" aria-label="口コミを検索">
  <p class="cnt" id="kk-c"></p>
  <div id="kk"></div>
+ </div>
  <p class="note">出典：LINE「Sonokoスクールコミュニティ」（2025/11/30〜2026/9/30）、「ハチさんチーム」、自分の査定記録（2026年10〜12月）。生徒の名前は出していません。金額は「仕入れ値→売れた額」。</p>
 </section>
 
@@ -357,6 +376,20 @@ function kkSeg(id,key){
 const setA=kkSeg('kk-a','a');kkSeg('kk-t','t');
 document.getElementById('kk-q').addEventListener('input',e=>{kkF.q=e.target.value;drawKK()});
 drawKK();
+const rkBox=document.getElementById('kk-rank'),lsBox=document.getElementById('kk-list');
+const qIn=document.getElementById('kk-q');
+let no=0;
+const card=r=>{const [n,g,b,q,gp,bp]=r;no++;const t=g+b,sc=g-b;
+ return '<article class="rk '+(sc>0?'up':sc<0?'low':'')+'"><div class="h"><span class="no">'+no+'</span><h3>'+esc(n)+'</h3><span class="sc">良 '+g+'・悪 '+b+'</span></div><div class="gb" aria-hidden="true"><i style="width:'+(g/t*100)+'%"></i><b style="width:'+(b/t*100)+'%"></b></div>'+(gp?'<p><span class="lb g">良かった：</span>'+esc(gp)+'</p>':'')+(bp?'<p><span class="lb b">良くなかった：</span>'+esc(bp)+'</p>':'')+'<button type="button" data-q="'+esc(q)+'">この店の口コミを見る</button></article>'};
+const R=RANK.slice().sort((a,b)=>(b[1]-b[2])-(a[1]-a[2])||b[1]-a[1]);
+rkBox.innerHTML='<p class="lead">口コミだけで数えた「良かった」と「良くなかった」の件数の順位。</p><p class="note" style="margin-bottom:8px">順位は「良かった件数−良くなかった件数」。件数が1〜2件の店は参考程度。</p>'
+ +'<h2 class="grp">良かった方が多い店</h2>'+R.filter(r=>r[1]>r[2]).map(card).join('')
+ +'<h2 class="grp">半々の店</h2>'+R.filter(r=>r[1]===r[2]).map(card).join('')
+ +'<h2 class="grp">良くなかった方が多い店</h2>'+R.filter(r=>r[1]<r[2]).map(card).join('');
+const mBs=[...document.querySelectorAll('#kk-m button')];
+function mode(m){mBs.forEach(x=>x.setAttribute('aria-pressed',x.dataset.m===m?'true':'false'));rkBox.hidden=m!=='rank';lsBox.hidden=m!=='list';}
+mBs.forEach(b=>b.addEventListener('click',()=>{mode(b.dataset.m);scrollTo(0,0)}));
+rkBox.addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(!b)return;setA('');qIn.value=b.dataset.q;kkF.q=b.dataset.q;drawKK();mode('list');scrollTo(0,0)});
 const tabs=[...document.querySelectorAll('.bar button')];
 function show(id){
  tabs.forEach(b=>b.setAttribute('aria-selected',b.dataset.v===id?'true':'false'));
@@ -372,7 +405,7 @@ function seg(sel,fn,key){
 seg('#v-shops .seg button',drawShops,'f');
 seg('#v-area .seg button',drawArea,'a');
 drawShops('');drawArea('fuk');
-ar.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;setA(b.dataset.go);drawKK();show('v-kk')});
+ar.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;setA(b.dataset.go);qIn.value='';kkF.q='';drawKK();mode('list');show('v-kk')});
 try{const t=localStorage.getItem('uri-tab');if(t&&document.getElementById(t))show(t)}catch(e){}
 }
 </script>
