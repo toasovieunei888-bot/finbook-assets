@@ -61,9 +61,18 @@ th{color:var(--sub);font-weight:700;font-size:12px}
   function toast(t){var d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(function(){d.remove();},1800);}
   function fail(){M.innerHTML='<div class="err">このリンクでは開けません。<br>送られてきたリンクをそのまま開いてください。</div>';}
 
-  function personHtml(d){
+  var today=new Date(); var ymd=function(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);};
+  var TD=ymd(today);
+  function cur(p){var c=p.plan[0];p.plan.forEach(function(x){if(x.since<=TD)c=x;});return c;}
+  function nextPlan(p){for(var i=0;i<p.plan.length;i++)if(p.plan[i].since>TD)return p.plan[i];return null;}
+  function nextPay(day){var y=today.getFullYear(),m=today.getMonth();if(today.getDate()>day){m++;if(m>11){m=0;y++;}}return (m+1)+'月'+day+'日';}
+  var mon=function(s){return (+String(s).split('-')[1])+'月';};
+  function personHtml(p){
+    var d=cur(p), nx=nextPlan(p);
+    d.name=p.name; d.updated=p.updated;
     var cls=d.profit>=0?'up':'down';
-    var h='<div class="card"><p class="who">'+esc(d.name)+' 様</p><div class="mt">お預かり額 '+yen(d.amount)+'</div></div>'
+    var h='<div class="card"><p class="who">'+esc(d.name)+' 様</p><div class="mt">お預かり額 <b style="color:var(--ink);font-size:16px">'+yen(d.amount)+'</b>'+(nx?'<br><span class="up" style="font-weight:800">'+mon(nx.since)+'から '+yen(nx.amount)+' での運用になります</span>':'')+'</div>'
+      +'<div class="grid"><div><small>運用開始</small><b>'+md(p.start)+'</b></div><div><small>お支払い</small><b>毎月'+p.payday+'日</b></div><div style="grid-column:1/3"><small>次回のお支払い日</small><b>'+nextPay(p.payday)+'</b></div></div></div>'
       +'<div class="card"><div class="mt">直近 '+d.n+'点の仕入れ・売却の実績（仕入れ '+md(d.from_)+'〜'+md(d.to)+'）</div>'
       +'<div class="big"><b class="'+cls+'">'+(d.rate>=0?'+':'')+d.rate+'</b><span>%</span></div>'
       +'<div class="mt">仕入れ額に対する粗利の割合</div>'
@@ -86,9 +95,9 @@ th{color:var(--sub);font-weight:700;font-size:12px}
       document.getElementById('ttl').textContent='運用レポート（管理用）';
       var base=location.href.split('#')[0];
       function list(){
-        var tot=d.people.reduce(function(s,p){return s+p.amount;},0);
-        var h='<div class="card"><div class="mt">お預かり合計（'+d.people.length+'人）</div><div class="big"><b>'+man(tot)+'</b></div><div class="mt">更新日 '+esc(d.updated)+'</div></div>';
-        d.people.forEach(function(p,i){h+='<button class="person" data-i="'+i+'"><span class="nm">'+esc(p.name)+'</span><span class="r"><b>'+man(p.amount)+'</b><div class="mt">直近'+p.n+'点・<span class="'+(p.rate>=0?'up':'down')+'">'+(p.rate>=0?'+':'')+p.rate+'%</span></div></span></button>';});
+        var tot=d.people.reduce(function(s,p){return s+cur(p).amount;},0);
+        var h='<div class="card"><div class="mt">お預かり合計（'+d.people.length+'人）</div><div class="big"><b>'+man(tot)+'</b></div><div class="mt">次回のお支払い日 '+nextPay(10)+'・更新日 '+esc(d.updated)+'</div></div>';
+        d.people.forEach(function(p,i){h+='<button class="person" data-i="'+i+'"><span class="nm">'+esc(p.name)+'</span><span class="r"><b>'+man(cur(p).amount)+'</b><div class="mt">'+md(p.start)+'開始・毎月'+p.payday+'日払い</div><div class="mt">直近'+cur(p).n+'点・<span class="'+(cur(p).rate>=0?'up':'down')+'">'+(cur(p).rate>=0?'+':'')+cur(p).rate+'%</span>'+(nextPlan(p)?'・<span class="up">'+mon(nextPlan(p).since)+'〜'+man(nextPlan(p).amount)+'</span>':'')+'</div></span></button>';});
         M.innerHTML=h;
         M.querySelectorAll('.person').forEach(function(b){b.onclick=function(){one(+b.dataset.i);};});
         scrollTo(0,0);
