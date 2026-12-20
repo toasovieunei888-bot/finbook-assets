@@ -95,6 +95,22 @@ summary small{display:block;font-size:14px;font-weight:500;color:var(--sub);marg
 .rk p{font-size:15px;margin-top:4px}
 .rk .lb{font-weight:800}.rk .lb.g{color:var(--ok)}.rk .lb.b{color:var(--acc)}
 .rk button{margin-top:8px;min-height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:14px;font-weight:700}
+.hk{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px}
+.hk h3{font-size:17px;margin:2px 0 8px}
+.hk .d{font-size:13px;color:var(--sub);font-weight:700}
+.hk .x,.hk .o{display:flex;gap:8px;font-size:15px;padding:8px 10px;border-radius:10px;line-height:1.55}
+.hk .x{background:rgba(226,85,45,.09)}.hk .o{background:rgba(47,125,79,.11);margin-top:6px}
+.hk .x b,.hk .o b{flex:none;font-weight:900}.hk .x b{color:var(--acc)}.hk .o b{color:var(--ok)}
+.hk .l{font-size:14px;color:var(--sub);margin-top:8px;font-weight:700}
+.cmp{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px}
+.cmp h3{font-size:17px}.cmp .c{font-size:14px;color:var(--sub);margin-bottom:6px}
+.cmp table{width:100%;border-collapse:collapse;font-size:15px}
+.cmp td{padding:6px 4px;border-top:1px solid var(--line)}
+.cmp td:nth-child(2){text-align:right;font-weight:800;white-space:nowrap}
+.cmp td:nth-child(3){text-align:right;font-size:13px;color:var(--sub);white-space:nowrap;width:3.5em}
+.cmp tr.best td:first-child{font-weight:800}.cmp tr.best td:first-child::after{content:"一番高い";font-size:11px;font-weight:800;margin-left:6px;padding:1px 6px;border-radius:8px;background:var(--deep);color:#fff}.cmp .pl{color:var(--ok)}.cmp .mi{color:var(--acc)}
+.mylist{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px 12px 34px;margin:0 0 10px}
+.mylist li{margin-bottom:8px;font-size:15.5px}.mylist small{color:var(--sub);font-weight:700}
 .grp{font-size:16px;font-weight:800;margin:16px 2px 8px}
 .more{display:block;width:100%;min-height:48px;margin:4px 0 14px;border:0;border-radius:12px;background:var(--deep);color:#fff;font:inherit;font-weight:800;font-size:16px}
 </style>
@@ -168,11 +184,15 @@ summary small{display:block;font-size:14px;font-weight:500;color:var(--sub);marg
 <section class="view" id="v-kk" role="tabpanel" aria-labelledby="b-kk">
  <div class="seg" role="group" aria-label="表示" id="kk-m">
   <button type="button" aria-pressed="true" data-m="rank">店のランキング</button>
+  <button type="button" aria-pressed="false" data-m="hk">店で差が出た話</button>
   <button type="button" aria-pressed="false" data-m="list">口コミ一覧</button>
+  <button type="button" aria-pressed="false" data-m="me">自分の記録</button>
  </div>
  <div id="kk-rank"></div>
+ <div id="kk-hk" hidden></div>
+ <div id="kk-me" hidden></div>
  <div id="kk-list" hidden>
- <p class="lead">スクール生と自分の売却体験を、日付順に全部。</p>
+ <p class="lead">スクール生の売却体験を、日付順に全部（自分の記録は「自分の記録」に分けています）。</p>
  <div class="seg" role="group" aria-label="地域" id="kk-a">
   <button type="button" aria-pressed="true" data-k="">すべて</button>
   <button type="button" aria-pressed="false" data-k="fuk">福岡・九州</button>
@@ -349,7 +369,7 @@ const RK={a:['','まず行く'],b:['b','次に行く'],c:['c','条件付き']};
 const ar=document.getElementById('area');
 function drawArea(k){
  const d=A[k];
- ar.innerHTML='<p class="lead">'+esc(d.lead)+'</p>'+(d.tip.length?'<div class="ans"><ul style="margin:0;padding-left:1.1em">'+d.tip.map(line).join('')+'</ul></div>':'')+d.list.map(([n,r,ad,h,u,p])=>'<article class="shop"><div class="h"><h3>'+esc(n)+'</h3><span class="rank '+RK[r][0]+'">'+RK[r][1]+'</span></div><p class="meta">'+esc(ad)+(h?'<br>'+esc(h):'')+'<br><a href="'+esc(u)+'" target="_blank" rel="noopener">公式・地図を開く</a></p><ul>'+p.map(line).join('')+'</ul></article>').join('')+'<button type="button" class="more" data-go="'+(GO[k])+'">この地域の口コミを見る（'+KK.filter(x=>x[1]===(GO[k])).length+'件）</button>'+'<p class="note">「まず行く／次に行く／条件付き」はスクールの情報と自分の記録からの目安。住所・営業時間は公式サイト等で確認した内容（2026年12月時点）。</p>';
+ ar.innerHTML='<p class="lead">'+esc(d.lead)+'</p>'+(d.tip.length?'<div class="ans"><ul style="margin:0;padding-left:1.1em">'+d.tip.map(line).join('')+'</ul></div>':'')+d.list.map(([n,r,ad,h,u,p])=>'<article class="shop"><div class="h"><h3>'+esc(n)+'</h3><span class="rank '+RK[r][0]+'">'+RK[r][1]+'</span></div><p class="meta">'+esc(ad)+(h?'<br>'+esc(h):'')+'<br><a href="'+esc(u)+'" target="_blank" rel="noopener">公式・地図を開く</a></p><ul>'+p.map(line).join('')+'</ul></article>').join('')+'<button type="button" class="more" data-go="'+(GO[k])+'">この地域の口コミを見る（'+KK.filter(x=>x[5]!=='m'&&x[1]===(GO[k])).length+'件）</button>'+'<p class="note">「まず行く／次に行く／条件付き」はスクールの情報と自分の記録からの目安。住所・営業時間は公式サイト等で確認した内容（2026年12月時点）。</p>';
 }
 
 const KA={fuk:'福岡・九州',osa:'大阪',kyo:'京都',tok:'東京',kan:'神奈川',chi:'地方・出張',fri:'フリマ',tak:'宅配・ウリドキ',etc:'その他'};
@@ -358,7 +378,7 @@ const kkF={a:'',t:'',q:''};
 const kkBox=document.getElementById('kk'),kkC=document.getElementById('kk-c');
 function drawKK(){
  const q=kkF.q.trim();
- const L=KK.filter(x=>(!kkF.a||x[1]===kkF.a)&&(!kkF.t||x[2]===kkF.t)&&(!q||(x[3]+x[4]).includes(q))).sort((a,b)=>a[0]<b[0]?1:a[0]>b[0]?-1:0);
+ const L=KK.filter(x=>x[5]!=='m'&&(!kkF.a||x[1]===kkF.a)&&(!kkF.t||x[2]===kkF.t)&&(!q||(x[3]+x[4]).includes(q))).sort((a,b)=>a[0]<b[0]?1:a[0]>b[0]?-1:0);
  kkC.textContent=L.length+'件';
  let h='',m='';
  L.forEach(([d,a,t,sh,tx,sr])=>{
@@ -382,12 +402,21 @@ let no=0;
 const card=r=>{const [n,g,b,q,gp,bp]=r;no++;const t=g+b,sc=g-b;
  return '<article class="rk '+(sc>0?'up':sc<0?'low':'')+'"><div class="h"><span class="no">'+no+'</span><h3>'+esc(n)+'</h3><span class="sc">良 '+g+'・悪 '+b+'</span></div><div class="gb" aria-hidden="true"><i style="width:'+(g/t*100)+'%"></i><b style="width:'+(b/t*100)+'%"></b></div>'+(gp?'<p><span class="lb g">良かった：</span>'+esc(gp)+'</p>':'')+(bp?'<p><span class="lb b">良くなかった：</span>'+esc(bp)+'</p>':'')+'<button type="button" data-q="'+esc(q)+'">この店の口コミを見る</button></article>'};
 const R=RANK.slice().sort((a,b)=>(b[1]-b[2])-(a[1]-a[2])||b[1]-a[1]);
-rkBox.innerHTML='<p class="lead">口コミだけで数えた「良かった」と「良くなかった」の件数の順位。</p><p class="note" style="margin-bottom:8px">順位は「良かった件数−良くなかった件数」。件数が1〜2件の店は参考程度。</p>'
+rkBox.innerHTML='<p class="lead">口コミだけで数えた「良かった」と「良くなかった」の件数の順位。</p><p class="note" style="margin-bottom:8px">スクールの口コミだけで集計（自分の記録は入れていません）。順位は「良かった件数−良くなかった件数」。件数が1〜2件の店は参考程度。</p>'
  +'<h2 class="grp">良かった方が多い店</h2>'+R.filter(r=>r[1]>r[2]).map(card).join('')
  +'<h2 class="grp">半々の店</h2>'+R.filter(r=>r[1]===r[2]).map(card).join('')
  +'<h2 class="grp">良くなかった方が多い店</h2>'+R.filter(r=>r[1]<r[2]).map(card).join('');
+const hkBox=document.getElementById('kk-hk'),meBox=document.getElementById('kk-me');
+hkBox.innerHTML='<p class="lead">同じ品でも「この店はダメ、別の店なら利益」と分かれた話。</p>'+HK.slice().sort((a,b)=>a[0]<b[0]?1:-1).map(([d,sr,t,x,o,l])=>'<article class="hk"><span class="d">'+(+d.slice(0,4))+'年'+(+d.slice(5,7))+'月'+(+d.slice(8,10))+'日</span>'+chip(sr)+'<h3>'+esc(t)+'</h3><div class="x"><b>×</b><span>'+esc(x)+'</span></div><div class="o"><b>○</b><span>'+esc(o)+'</span></div><p class="l">→ '+esc(l)+'</p></article>').join('')+'<p class="note">スクールのLINEの会話から拾った話です。</p>';
+const yen=n=>n===0?'0円（買取不可）':n.toLocaleString()+'円';
+const myKK=KK.filter(x=>x[5]==='m').sort((a,b)=>a[0]<b[0]?1:-1);
+meBox.innerHTML='<p class="lead">自分の売却・査定の記録（2026年10〜12月、福岡）。</p>'
+ +'<h2 class="grp">良かった点</h2><ul class="mylist">'+MYGOOD.map(([t,d])=>'<li>'+esc(t)+' <small>'+d+'</small></li>').join('')+'</ul>'
+ +'<h2 class="grp">反省した点</h2><ul class="mylist">'+MYBAD.map(([t,d])=>'<li>'+esc(t)+' <small>'+d+'</small></li>').join('')+'</ul>'
+ +'<h2 class="grp">同じ品を店ごとに比べた額</h2>'+MYCMP.map(([n,c,L,m])=>{const mx=Math.max(...L.map(x=>x[1]));return '<article class="cmp"><h3>'+esc(n)+'</h3><p class="c">仕入れ '+c.toLocaleString()+'円</p><table>'+L.map(([st,v,d])=>'<tr'+(v===mx?' class="best"':'')+'><td>'+esc(st)+'</td><td class="'+(v>=c?'pl':'mi')+'">'+yen(v)+'</td><td>'+d+'</td></tr>').join('')+'</table><p class="note">'+esc(m)+'</p></article>'}).join('')
+ +'<h2 class="grp">記録（日付順）</h2>'+myKK.map(([d,a,t,sh,tx])=>'<article class="kk '+t+'"><div class="top2"><span>'+(+d.slice(5,7))+'/'+(+d.slice(8,10))+'</span><span class="mark '+t+'">'+KT[t]+'</span></div><h3>'+esc(sh)+'</h3><p>'+esc(tx)+'</p></article>').join('');
 const mBs=[...document.querySelectorAll('#kk-m button')];
-function mode(m){mBs.forEach(x=>x.setAttribute('aria-pressed',x.dataset.m===m?'true':'false'));rkBox.hidden=m!=='rank';lsBox.hidden=m!=='list';}
+function mode(m){mBs.forEach(x=>x.setAttribute('aria-pressed',x.dataset.m===m?'true':'false'));rkBox.hidden=m!=='rank';lsBox.hidden=m!=='list';hkBox.hidden=m!=='hk';meBox.hidden=m!=='me';}
 mBs.forEach(b=>b.addEventListener('click',()=>{mode(b.dataset.m);scrollTo(0,0)}));
 rkBox.addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(!b)return;setA('');qIn.value=b.dataset.q;kkF.q=b.dataset.q;drawKK();mode('list');scrollTo(0,0)});
 const tabs=[...document.querySelectorAll('.bar button')];
