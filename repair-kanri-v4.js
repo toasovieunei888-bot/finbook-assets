@@ -467,9 +467,9 @@ function shell() {
 
 /* ========== 合言葉と名前 ========== */
 function gate() {
-  var ok = store('pwOK') === '1';
-  if (ok) { S.me = store('actor') || ''; load(); return; }
-  $('#rk-gate').innerHTML = '<div class="rk-pick"><h3>リペア＆仕入れ管理</h3><p>合言葉を入れてください。一度入れれば、この端末では次から聞かれません。</p>'
+  var pv = store('pwOK'), ok = pv === '1' || (Number(pv) > 1 && Date.now() - Number(pv) < 3 * 864e5);
+  if (ok) { store('pwOK', String(Date.now())); S.me = store('actor') || ''; load(); return; }
+  $('#rk-gate').innerHTML = '<div class="rk-pick"><h3>リペア＆仕入れ管理</h3><p>合言葉を入れてください。一度入れれば、この端末では3日以内に開けばそのまま見られます。</p>'
     + '<label class="rk-f"><span>合言葉</span><input id="rk-pw" type="password" autocomplete="off"></label>'
     + '<div id="rk-pwng" class="rk-warn" style="display:none">合言葉がちがいます</div>'
     + '<button class="rk-btn p big w" data-act="pw">中に入る</button></div>';
@@ -1930,7 +1930,7 @@ var H = {
   pw: function () {
     var v = ($('#rk-pw').value || '').trim();
     if (v !== PASSWORD) { $('#rk-pwng').style.display = 'block'; return; }
-    store('pwOK', '1'); $('#rk-gate').innerHTML = ''; S.me = store('actor') || ''; load();
+    store('pwOK', String(Date.now())); $('#rk-gate').innerHTML = ''; S.me = store('actor') || ''; load();
   },
   pickMe: function (d) { navPop('who'); S.me = d.v; store('actor', d.v); S.view = 'home'; $('#rk-gate').innerHTML = ''; load(); },
   rmName: function (d) {

@@ -7,9 +7,13 @@ var CSS = '#mk .pbar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));
 CSS = '#mk,#mk *{letter-spacing:normal;text-transform:none;font-family:-apple-system,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",Meiryo,sans-serif}#mk h1,#mk h2,#mk h3,#mk p{color:inherit;font-weight:900;margin:0}#mk h2{color:#111827;margin:18px 2px 8px}#mk img{max-width:none}#mk a{text-decoration:none}' + CSS;
 var st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
 var MK = document.createElement('div'); MK.id = 'mk';
-MK.innerHTML = '<header><div class="in"><h1>持っていく仕分け <small style="font-size:11px;font-weight:700;opacity:.7">12/20 18:10版</small></h1><a class="hb" href="https://toasovieunei888-bot.github.io/finbook-assets/menu/">メニュー</a></div></header><div class="conn" id="conn">共有の準備中…</div><main class="in" id="main"></main><div id="bar"></div><div id="ov"></div>';
+MK.innerHTML = '<header><div class="in"><h1>持っていく仕分け <small style="font-size:11px;font-weight:700;opacity:.7">12/20 18:40版</small></h1><a class="hb" href="https://toasovieunei888-bot.github.io/finbook-assets/menu/">メニュー</a></div></header><div class="conn" id="conn">共有の準備中…</div><main class="in" id="main"></main><div id="bar"></div><div id="ov"></div>';
 (document.getElementById('rk-root') || document.body).innerHTML = '';
 document.body.appendChild(MK);
+/* TOA SOVIE のパスワード（3日あいたら入れ直し） */
+MK.style.visibility = 'hidden';
+function gateOpen() { window.TSGate(function () { MK.style.visibility = ''; }); }
+if (window.TSGate) gateOpen(); else { var gs = document.createElement('script'); gs.src = 'https://toasovieunei888-bot.github.io/finbook-assets/gate.js?v=' + Math.floor(Date.now() / 600000); gs.onload = gateOpen; gs.onerror = function () { MK.style.visibility = ''; }; document.head.appendChild(gs); }
 var SC = MK;
 function need(src, cb) { if (src.indexOf('app-compat') >= 0 && window.firebase) return cb(); if (src.indexOf('database-compat') >= 0 && window.firebase && firebase.database) return cb(); var e = document.createElement('script'); e.src = src; e.onload = cb; e.onerror = cb; document.head.appendChild(e); }
 
