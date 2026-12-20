@@ -249,6 +249,8 @@ function sortPage(base) {
   var h = '<input class="search" id="q" type="search" placeholder="管理番号・モデル・シリアルで探す" value="' + esc(S.q) + '" aria-label="探す">';
   var nSold = S.items.filter(function (x) { return x.ステータス === '売却済'; }).length;
   h += '<div class="mt" style="margin:0 2px 6px">まだ売れていない商品 <b style="color:var(--ink)">' + base.length + '点</b>（シートから ' + S.items.length + '件読み込み・売れた ' + nSold + '件は出さない）。下の名前を押すと、その人が持っていく商品になります（もう一度押すと外れる）。</div>';
+  if (!S.me) h += '<div class="card" style="border-left-color:var(--acc);background:#fff7f3"><b>今はパスワードなしで読んでいるので、シートの一部しか出ていません。</b><div class="mt" style="margin:4px 0 8px">全部出すには、4人のだれかが<b>この端末で1回だけ</b>パスワードを入れてください。次からは聞かれません。</div><div class="who">' + PEOPLE.map(function (p) { return '<button class="pb" style="border-color:' + COLOR[p[0]] + ';color:' + COLOR[p[0]] + '" data-a="login" data-v="' + esc(p[0]) + '">' + esc(p[1]) + '</button>'; }).join('') + '</div></div>';
+  else h += '<div class="mt" style="margin:0 2px 6px">' + esc(short(S.me)) + 'のパスワードで全部読んでいます。<button data-a="logout" style="border:0;background:none;color:var(--deep);text-decoration:underline;font:inherit;cursor:pointer">やめる</button></div>';
   h += '<div class="chips">' + SECT.map(function (sc) {
     var n = L.filter(function (x) { return sc[1].indexOf(GROUP[x.ステータス]) >= 0; }).length;
     return '<button data-a="go" data-v="s-' + esc(sc[0]) + '">' + esc(sc[0]) + ' ' + n + '</button>';
@@ -325,6 +327,15 @@ var A = {
     api('ownerLogin', [S.me, v], function (r) { busy(false); ls('mk.tk.' + S.me, r.token); load(); }, function (e) { busy(false); toast(e.message); }, true);
   },
   reload: function () { load(); },
+  login: function (d) {
+    var v = prompt(short(d.v) + 'さんのパスワード（リペア管理シートと同じ）を入れてください。この端末では次から聞かれません。', '');
+    if (!v) return;
+    busy(true, '確認中…');
+    var prev = S.me; S.me = d.v;
+    api('ownerLogin', [d.v, v.trim()], function (r) { busy(false); ls('mk.tk.' + d.v, r.token); ls('mk.me', d.v); toast('入りました。全部読み込みます'); load(); },
+      function (e) { busy(false); S.me = prev; toast('入れませんでした：' + e.message); }, true);
+  },
+  logout: function () { ls('mk.tk.' + S.me, null); ls('mk.me', null); S.me = ''; load(); },
   view: function (d) { S.view = d.v; render(); window.scrollTo(0, 0); },
   go: function (d) { var el = document.getElementById(d.v); if (el) window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - (document.querySelector('header').offsetHeight + 70)); },
   setWho: function (d) { setWho(key(d.v), d.p); },
