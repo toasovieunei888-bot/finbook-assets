@@ -65,36 +65,36 @@ function api(fn, args, ok, ng, post) {
   el.onerror = function () { clean(); ng(new Error('サーバーに繋がらなかった')); };
   document.head.appendChild(el);
 }
-function load() {
+function load(silent) {
   /* パスワードなしで読む。前にこの端末で入ったことがあれば、その名前で読む（金額が出る） */
   if (S.me && !(TOOL && S.me === ls('actor')) && !ls('mk.tk.' + S.me)) S.me = '';
-  if (!S.loaded) busy(true, '読み込み中…');
+  if (!S.loaded && !silent) busy(true, '読み込み中…');
   api('getAll', [S.me], function (d) {
     busy(false);
     if (d.needPin) { if (TOOL) { TOOL = false; } S.me = ''; ls('mk.me', null); load(); return; }
     S.items = d.items || []; S.loaded = true;
     render();
-  }, function (e) { busy(false); $('#main').innerHTML = '<div class="empty" style="margin-top:16px">読み込めませんでした（' + esc(e.message) + '）<br><br><button class="btn p" data-a="reload">もう一度読む</button></div>'; });
+  }, function (e) { busy(false); if (silent) return; $('#main').innerHTML = '<div class="empty" style="margin-top:16px">読み込めませんでした（' + esc(e.message) + '）<br><br><button class="btn p" data-a="reload">もう一度読む</button></div>'; });
 }
 
 /* ===== 共有（だれが何を持っていくか） ===== */
-var db = null;
-function R(p) { return db.ref('rooms/' + ROOM + '/mochikomi' + (p ? '/' + p : '')); }
+/* ===== 共有：だれが持っていくかは、リペア管理シートの「査定先」の欄に「持っていく：ほーりー」と書く ===== */
+var MARK = /^持っていく：([^｜]*)｜?/;
 function initShare() {
   var cn = $('#conn');
-  if (typeof firebase === 'undefined') { cn.className = 'conn ng'; cn.textContent = '共有の機能が読み込めません（電波を確認）'; return; }
-  try {
-    firebase.initializeApp({ databaseURL: FB_URL }); db = firebase.database();
-    db.ref('.info/connected').on('value', function (s) { var ok = s.val() === true; cn.className = 'conn' + (ok ? '' : ' ng'); cn.textContent = ok ? '名前を押す＝その人が持っていく／もう一度押す＝外す' : 'つながり待ち…'; });
-    R().on('value', function (s) { S.take = s.val() || {}; if (S.loaded) render(); }, function (e) { cn.className = 'conn ng'; cn.textContent = '共有を読めません：' + e.message; });
-  } catch (e) { cn.className = 'conn ng'; cn.textContent = '共有を始められません：' + e.message; }
+  cn.className = 'conn'; cn.textContent = '名前を押す＝その人が持っていく／もう一度押す＝外す（リペア管理シートに保存・4人で共有）';
+  setInterval(function () { if (!document.hidden && S.loaded && !S.saving) load(true); }, 20000);
 }
 function setWho(id, who) {
-  if (!db) { toast('共有につながっていません'); return; }
-  var rec = who ? { who: who, by: S.me, t: Date.now() } : null;
-  var cur = S.take[id];
-  if (rec && cur && cur.went) { rec.went = cur.went; rec.shop = cur.shop || ''; }
-  R(id).set(rec).catch(function (e) { toast('保存できませんでした：' + e.message); });
+  var x = byId(id); if (!x) return;
+  if (!S.me) { toast('保存するには、リペア管理シートに入っている端末で開いてください'); return; }
+  var old = String(x.査定先 || ''), base = old.replace(MARK, '');
+  var val = who ? '持っていく：' + who + (base ? '｜' + base : '') : base;
+  var keep = x.査定先; x.査定先 = val; render();
+  S.saving = (S.saving || 0) + 1;
+  api('saveItem', [{ ID: x.ID, 査定先: val }, S.me], function (it) {
+    S.saving--; if (it && it.ID) { for (var i = 0; i < S.items.length; i++) if (S.items[i].ID === it.ID) S.items[i] = it; } render();
+  }, function (e) { S.saving--; x.査定先 = keep; render(); toast('保存できませんでした：' + e.message); }, true);
 }
 function key(id) { return String(id).replace(/[.#$\[\]\/]/g, '_'); }
 
@@ -105,7 +105,7 @@ function takenOf(p) {
     .map(function (k) { var x = byId(S.take[k].id || k) || byId(k); return x ? { x: x, r: S.take[k] } : null; }).filter(Boolean)
     .sort(function (a, b) { return String(a.x.ID).localeCompare(String(b.x.ID), 'ja', { numeric: true }); });
 }
-function whoOf(x) { var r = S.take[key(x.ID)]; return r ? r.who : ''; }
+function whoOf(x) { var m = MARK.exec(String(x.査定先 || '')); return m ? m[1] : ''; }
 function sameModel(x) {
   var m = (x.型 || x.商品名 || '').trim(); if (!m) return [];
   return S.items.filter(function (y) { return y !== x && (y.型 || y.商品名 || '').trim() === m && whoOf(y); });
@@ -253,7 +253,7 @@ var A = {
   logout: function () { ls('mk.tk.' + S.me, null); ls('mk.me', null); S.me = ''; load(); },
   view: function (d) { S.view = d.v; render(); SC.scrollTop = 0; },
   go: function (d) { var el = document.getElementById(d.v); if (el) SC.scrollTop = el.getBoundingClientRect().top - SC.getBoundingClientRect().top + SC.scrollTop - (MK.querySelector('header').offsetHeight + 70); },
-  setWho: function (d) { setWho(key(d.v), d.p); },
+  setWho: function (d) { setWho(d.v, d.p); },
   zoom: function (d) { zoom(d.v, 0); },
   zoomAt: function (d) { zoom(d.v, Number(d.i)); },
   close: function () { $('#ov').innerHTML = ''; }
@@ -272,5 +272,5 @@ function start() { initShare(); load(); hh(); }
 function hh() { var hd = MK.querySelector('header'), c = $('#conn'); MK.style.setProperty('--hh', hd.offsetHeight + 'px'); }
 window.addEventListener('resize', hh);
 
-need('https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js', function () { need('https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js', start); });
+start();
 })();
