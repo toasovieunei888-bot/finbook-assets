@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>売り方ガイド</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#2b1a10">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="売り方ガイド">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{--bg:#f6f1ea;--card:#fff;--ink:#22160e;--sub:#6e5d50;--deep:#2b1a10;--tan:#c98a4b;--acc:#e2552d;--ok:#2f7d4f;--line:#eadfd2;--soft:#f3e8db;--blue:#2f5d8a}
+@media (prefers-color-scheme:dark){:root{--bg:#15100c;--card:#211812;--ink:#f3ebe3;--sub:#bfae9f;--line:#3a2a1e;--soft:#2a1e15;--blue:#8fb8e0}}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 -apple-system,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",Meiryo,sans-serif;overflow-x:clip;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+h1,h2,h3,h4{margin:0;line-height:1.3;font-weight:800}
+p{margin:0}
+a{color:var(--blue)}
+.in{max-width:760px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left)) 0 max(16px,env(safe-area-inset-right))}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.top{background:var(--deep);color:#fff;padding:calc(env(safe-area-inset-top) + 14px) 0 14px}
+.top .in{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.top h1{font-size:22px}
+.top a{color:#f2c590;font-size:15px;font-weight:700;text-decoration:none;border:1px solid #6b4a33;border-radius:20px;padding:6px 12px;white-space:nowrap}
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom)}
+.bar button{border:0;background:none;color:var(--sub);font:inherit;font-size:12px;font-weight:700;min-height:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;line-height:1.2}
+.bar button svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.bar button[aria-selected=true]{color:var(--acc)}
+.bar button:focus-visible,.seg button:focus-visible,summary:focus-visible{outline:3px solid var(--acc);outline-offset:-3px}
+.view{display:none;padding:16px 0 10px}
+.view.on{display:block}
+.lead{font-size:20px;font-weight:800;line-height:1.45;margin:4px 0 12px}
+.ans{background:var(--soft);border-left:5px solid var(--acc);border-radius:10px;padding:12px 14px;font-weight:700;margin:0 0 12px}
+.src{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:9px;margin:0 2px 0 4px;vertical-align:2px;white-space:nowrap;line-height:1.6}
+.s-t{background:var(--deep);color:#fff}.s-s{background:var(--tan);color:#2b1a10}.s-m{background:var(--ok);color:#fff}.s-w{background:#2f5d8a;color:#fff}
+@media (prefers-color-scheme:dark){.s-t{background:#5a3b26}}
+.legend{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:14px;color:var(--sub);margin-bottom:12px}
+.legend div{margin-top:4px}
+details{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:10px}
+summary{list-style:none;cursor:pointer;padding:14px 44px 14px 16px;font-weight:800;font-size:18px;position:relative;min-height:52px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"";position:absolute;right:18px;top:50%;width:10px;height:10px;border-right:2.5px solid var(--sub);border-bottom:2.5px solid var(--sub);transform:translateY(-70%) rotate(45deg)}
+details[open] summary::after{transform:translateY(-30%) rotate(-135deg)}
+summary small{display:block;font-size:14px;font-weight:500;color:var(--sub);margin-top:2px}
+.body{padding:0 16px 16px}
+.body ul,.body ol{margin:0;padding-left:1.2em}
+.body li{margin-bottom:8px}
+.body h4{font-size:16px;margin:12px 0 6px;color:var(--sub)}
+.nums{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 12px}
+.nums div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+.nums strong{display:block;font-size:26px;line-height:1.15;color:var(--acc);font-weight:900}
+.nums span{font-size:14px;color:var(--sub)}
+.seg{display:flex;gap:8px;overflow-x:auto;margin:0 -16px 12px;padding:0 16px 4px;scrollbar-width:none}
+.seg::-webkit-scrollbar{display:none}
+.seg button{flex:none;min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:15px;font-weight:700}
+.seg button[aria-pressed=true]{background:var(--deep);border-color:var(--deep);color:#fff}
+.shop{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px}
+.shop .h{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.shop h3{font-size:18px}
+.rank{flex:none;font-size:13px;font-weight:800;padding:3px 10px;border-radius:10px;background:var(--acc);color:#fff}
+.rank.b{background:var(--tan);color:#2b1a10}.rank.c{background:var(--soft);color:var(--sub);border:1px solid var(--line)}
+.meta{font-size:14px;color:var(--sub);margin:6px 0 8px;line-height:1.6}
+.meta a{font-weight:700}
+.bd{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.bd span{font-size:13px;font-weight:700;padding:2px 10px;border-radius:10px;background:var(--soft);color:var(--sub)}
+.bd .ok{background:var(--ok);color:#fff}.bd .ng{background:var(--acc);color:#fff}
+.shop ul{margin:0;padding-left:1.1em;font-size:16px}.shop li{margin-bottom:4px}
+.note{font-size:14px;color:var(--sub);margin-top:8px}
+.bar{grid-template-columns:repeat(6,minmax(0,1fr))}
+.mon{font-size:15px;font-weight:800;color:var(--sub);margin:16px 2px 8px;position:sticky;top:0;background:var(--bg);padding:6px 0;z-index:2}
+.kk{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px}
+.kk.g{border-left-color:var(--ok)}.kk.b{border-left-color:var(--acc)}.kk.n{border-left-color:var(--tan)}
+.kk .top2{display:flex;justify-content:space-between;gap:8px;align-items:baseline;font-size:13px;color:var(--sub);font-weight:700}
+.kk h3{font-size:16px;margin:2px 0 2px}
+.kk p{font-size:15.5px;line-height:1.65}
+.mark{font-size:12px;font-weight:800;padding:1px 8px;border-radius:9px;color:#fff;white-space:nowrap}
+.mark.g{background:var(--ok)}.mark.b{background:var(--acc)}.mark.n{background:var(--tan);color:#2b1a10}
+.find{width:100%;min-height:46px;border:1px solid var(--line);border-radius:12px;padding:0 14px;font:inherit;font-size:16px;background:var(--card);color:var(--ink);margin-bottom:10px}
+.find:focus-visible{outline:3px solid var(--acc);outline-offset:0}
+.cnt{font-size:14px;color:var(--sub);margin:0 2px 4px}
+.rk{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px}
+.rk .h{display:flex;align-items:center;gap:10px}
+.rk .no{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:900;background:var(--soft);color:var(--sub)}
+.rk.up .no{background:var(--ok);color:#fff}.rk.low .no{background:var(--acc);color:#fff}
+.rk h3{font-size:18px;flex:1}
+.rk .sc{font-size:14px;font-weight:800;white-space:nowrap}
+.gb{display:flex;height:10px;border-radius:5px;overflow:hidden;background:var(--soft);margin:8px 0}
+.gb i{background:var(--ok)}.gb b{background:var(--acc)}
+.rk p{font-size:15px;margin-top:4px}
+.rk .lb{font-weight:800}.rk .lb.g{color:var(--ok)}.rk .lb.b{color:var(--acc)}
+.rk button{margin-top:8px;min-height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:14px;font-weight:700}
+.hk{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px}
+.hk h3{font-size:17px;margin:2px 0 8px}
+.hk .d{font-size:13px;color:var(--sub);font-weight:700}
+.hk .x,.hk .o{display:flex;gap:8px;font-size:15px;padding:8px 10px;border-radius:10px;line-height:1.55}
+.hk .x{background:rgba(226,85,45,.09)}.hk .o{background:rgba(47,125,79,.11);margin-top:6px}
+.hk .x b,.hk .o b{flex:none;font-weight:900}.hk .x b{color:var(--acc)}.hk .o b{color:var(--ok)}
+.hk .l{font-size:14px;color:var(--sub);margin-top:8px;font-weight:700}
+.cmp{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px}
+.cmp h3{font-size:17px}.cmp .c{font-size:14px;color:var(--sub);margin-bottom:6px}
+.cmp table{width:100%;border-collapse:collapse;font-size:15px}
+.cmp td{padding:6px 4px;border-top:1px solid var(--line)}
+.cmp td:nth-child(2){text-align:right;font-weight:800;white-space:nowrap}
+.cmp td:nth-child(3){text-align:right;font-size:13px;color:var(--sub);white-space:nowrap;width:3.5em}
+.cmp tr.best td:first-child{font-weight:800}.cmp tr.best td:first-child::after{content:"一番高い";font-size:11px;font-weight:800;margin-left:6px;padding:1px 6px;border-radius:8px;background:var(--deep);color:#fff}.cmp .pl{color:var(--ok)}.cmp .mi{color:var(--acc)}
+.mylist{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px 12px 34px;margin:0 0 10px}
+.mylist li{margin-bottom:8px;font-size:15.5px}.mylist small{color:var(--sub);font-weight:700}
+.grp{font-size:16px;font-weight:800;margin:16px 2px 8px}
+.more{display:block;width:100%;min-height:48px;margin:4px 0 14px;border:0;border-radius:12px;background:var(--deep);color:#fff;font:inherit;font-weight:800;font-size:16px}
+
+/* 口コミの切り替え（2×2の大きいボタン） */
+.modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 14px}
+.modes button{min-height:52px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:16px;font-weight:800;box-shadow:0 1px 0 rgba(0,0,0,.04)}
+.modes button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff;box-shadow:0 3px 10px rgba(226,85,45,.3)}
+.modes button:focus-visible{outline:3px solid var(--deep);outline-offset:2px}
+/* 下のタブ：目立つ形に */
+.bar{background:var(--deep);border-top:0;box-shadow:0 -4px 16px rgba(0,0,0,.18);padding:6px 4px calc(6px + env(safe-area-inset-bottom));gap:2px}
+.bar button{color:#e9d8c6;font-size:12.5px;min-height:58px;border-radius:14px;gap:3px}
+.bar button svg{width:26px;height:26px;stroke-width:2.2}
+.bar button[aria-selected=true]{background:#f2c590;color:#2b1a10}
+.bar button:active{transform:scale(.96)}
+body{padding-bottom:calc(86px + env(safe-area-inset-bottom))}
+</style>
+</head>
+<body>
+
+<header class="top"><div class="in"><h1>売り方ガイド</h1><a href="../repair/">リペアの方法 →</a></div></header>
+
+<main class="in">
+
+<section class="view on" id="v-basic" role="tabpanel" aria-labelledby="b-basic">
+ <p class="lead">数をさばくのは業者、高額品と財布はフリマ。最初の査定額では売らない。</p>
+ <div class="legend">各項目の後ろの色ラベルが情報の出どころです。
+  <div><span class="src s-t">先生</span>スクールの先生の回答</div>
+  <div><span class="src s-s">生徒</span>スクール生（ハチさんチーム含む）の体験談</div>
+  <div><span class="src s-m">自分</span>自分の売却記録</div>
+  <div><span class="src s-w">公式</span>店の公式サイト・口コミサイト（リンクは各店のカードに）</div>
+ </div>
+ <div class="nums">
+  <div><strong>＋17万円</strong><span>業者でトントンのボリードを、フリマで売った利益<span class="src s-s">生徒</span></span></div>
+  <div><strong>5〜6万円</strong><span>13万円仕入れの新品同様の財布を業者に売った場合<span class="src s-t">先生</span></span></div>
+ </div>
+ <details open><summary>売るときの4つの鉄則</summary><div class="body"><ol>
+  <li><b>最初の査定額では売らない。</b>業者は一番低い額から出してくる。<span class="src s-t">先生</span></li>
+  <li><b>5点以上まとめて、5社ほどで比べる。</b><span class="src s-t">先生</span></li>
+  <li><b>リペアは薄く自然に。</b>塗ったと分かると減額か買取不可。<span class="src s-s">生徒</span></li>
+  <li><b>高額品と財布はフリマ。</b>数をさばくのは業者。<span class="src s-s">生徒</span></li>
+ </ol></div></details>
+ <details><summary>売り方の比べ方<small>店頭・出張・宅配・フリマ</small></summary><div class="body">
+  <h4>店頭</h4><ul><li>その場で現金。激戦区を1日で数軒回る。<span class="src s-s">生徒</span></li><li>同じ店でも担当者が違う日を狙う。<span class="src s-s">生徒</span></li></ul>
+  <h4>出張</h4><ul><li>バイセル・おたからや・大吉が来る。都市部の担当者が回ってくるので地方でも高値が出ることがある。<span class="src s-s">生徒</span></li><li>同じバイセルで店頭より出張が高かった（京都）。<span class="src s-s">生徒</span></li><li>出張予約中に同じ会社の店頭へ行くと記録で分かる。<span class="src s-s">生徒</span></li></ul>
+  <h4>宅配・ビデオ</h4><ul><li>最低額の保証はほぼなく、届いてから大きく下げられた例あり。<span class="src s-s">生徒</span></li><li>ビデオ査定はなんぼや・ブランディアBell。<span class="src s-w">公式</span></li></ul>
+  <h4>フリマ</h4><ul><li>高額品、財布、業者で値が付かなかった品。<span class="src s-s">生徒</span><span class="src s-t">先生</span></li></ul>
+ </div></details>
+ <details><summary>ウリドキ経由でボーナスをもらう<small>出張買取の申し込み方</small></summary><div class="body">
+  <div class="nums"><div><strong>2万円</strong><span>利益3万円のバッグ2点で<span class="src s-s">生徒</span></span></div><div><strong>10万円</strong><span>買取総額100万円超えで<span class="src s-s">生徒</span></span></div></div>
+  <ul>
+   <li>出張買取をウリドキ経由で申し込み、売れたら申請する。<span class="src s-s">生徒</span></li>
+   <li><b>先にエントリー。</b>しないと特典なし。<span class="src s-s">生徒</span></li>
+   <li><b>査定員の名刺と買取明細</b>を申請に添付。ボーナスは翌月末。<span class="src s-s">生徒</span></li>
+   <li>通知を何度も放置すると買取店から依頼が来なくなる。<span class="src s-s">生徒</span></li>
+   <li>ヒカカク・おいくらも使う。個人の良心的な店が見つかることがある。<span class="src s-s">生徒</span></li>
+  </ul>
+ </div></details>
+</section>
+
+<section class="view" id="v-area" role="tabpanel" aria-labelledby="b-area">
+ <div class="seg" role="group" aria-label="地域">
+  <button type="button" aria-pressed="true" data-a="fuk">福岡</button>
+  <button type="button" aria-pressed="false" data-a="osa">大阪</button>
+  <button type="button" aria-pressed="false" data-a="tok">東京</button>
+  <button type="button" aria-pressed="false" data-a="yok">横浜</button>
+  <button type="button" aria-pressed="false" data-a="etc">その他</button>
+ </div>
+ <div id="area"></div>
+</section>
+
+<section class="view" id="v-shops" role="tabpanel" aria-labelledby="b-shops">
+ <p class="lead">同じ店でも担当者で倍近く変わる。補色への厳しさは店ごとに違う。</p>
+ <div class="seg" role="group" aria-label="絞り込み">
+  <button type="button" aria-pressed="true" data-f="">すべて</button>
+  <button type="button" aria-pressed="false" data-f="ok">補色に甘い</button>
+  <button type="button" aria-pressed="false" data-f="ng">補色に厳しい</button>
+  <button type="button" aria-pressed="false" data-f="出張">出張あり</button>
+  <button type="button" aria-pressed="false" data-f="宅配">宅配・ビデオ</button>
+ </div>
+ <div id="shops"></div>
+ <p class="note">店・担当者・時期で結果は変わります。</p>
+</section>
+
+<section class="view" id="v-kk" role="tabpanel" aria-labelledby="b-kk">
+ <div class="modes" role="group" aria-label="表示" id="kk-m">
+  <button type="button" aria-pressed="true" data-m="rank">店のランキング</button>
+  <button type="button" aria-pressed="false" data-m="hk">店で差が出た話</button>
+  <button type="button" aria-pressed="false" data-m="list">口コミ一覧</button>
+  <button type="button" aria-pressed="false" data-m="me">自分の記録</button>
+ </div>
+ <div id="kk-rank"></div>
+ <div id="kk-hk" hidden></div>
+ <div id="kk-me" hidden></div>
+ <div id="kk-list" hidden>
+ <p class="lead">スクール生の売却体験を、日付順に全部（自分の記録は「自分の記録」に分けています）。</p>
+ <div class="seg" role="group" aria-label="地域" id="kk-a">
+  <button type="button" aria-pressed="true" data-k="">すべて</button>
+  <button type="button" aria-pressed="false" data-k="fuk">福岡・九州</button>
+  <button type="button" aria-pressed="false" data-k="osa">大阪</button>
+  <button type="button" aria-pressed="false" data-k="kyo">京都</button>
+  <button type="button" aria-pressed="false" data-k="tok">東京</button>
+  <button type="button" aria-pressed="false" data-k="kan">神奈川</button>
+  <button type="button" aria-pressed="false" data-k="chi">地方・出張</button>
+  <button type="button" aria-pressed="false" data-k="fri">フリマ</button>
+  <button type="button" aria-pressed="false" data-k="tak">宅配・ウリドキ</button>
+  <button type="button" aria-pressed="false" data-k="etc">その他</button>
+ </div>
+ <div class="seg" role="group" aria-label="種類" id="kk-t">
+  <button type="button" aria-pressed="true" data-k="">全部</button>
+  <button type="button" aria-pressed="false" data-k="g">良かった</button>
+  <button type="button" aria-pressed="false" data-k="b">失敗・注意</button>
+  <button type="button" aria-pressed="false" data-k="n">気づき</button>
+ </div>
+ <input class="find" id="kk-q" type="search" placeholder="店名・ブランドで探す" aria-label="口コミを検索">
+ <p class="cnt" id="kk-c"></p>
+ <div id="kk"></div>
+ </div>
+ <p class="note">出典：LINE「Sonokoスクールコミュニティ」（2025/11/30〜2026/9/30）、「ハチさんチーム」、自分の査定記録（2026年10〜12月）。生徒の名前は出していません。金額は「仕入れ値→売れた額」。</p>
+</section>
+
+<section class="view" id="v-nego" role="tabpanel" aria-labelledby="b-nego">
+ <p class="lead">交渉して決まった額が本当の買取額。</p>
+ <p class="ans">15万円の提示が、交渉で35万円になった例がある。<span class="src s-t">先生</span></p>
+ <details open><summary>交渉の6つの手順</summary><div class="body"><ol>
+  <li><b>まとめて出す。</b>5点以上で総額を上げてもらう。少ないときは家の不用品も一緒に。<span class="src s-t">先生</span><span class="src s-s">生徒</span></li>
+  <li><b>希望額を紙で渡す。</b>1点ずつより総額の希望を最初に伝える。<span class="src s-t">先生</span><span class="src s-s">生徒</span></li>
+  <li><b>他社と競わせる。</b>「〇〇が△円だった。上ならここで全部売る」。<span class="src s-t">先生</span></li>
+  <li><b>理由を聞いてメモする。</b>値が付かない理由（状態・人気・リペア）と額をメモ。どこも超えなければ最高値の店へ。<span class="src s-s">生徒</span></li>
+  <li><b>良い担当者を指名する。</b>同じ品で9万円と18万円の差。名刺をもらう。<span class="src s-s">生徒</span></li>
+  <li><b>利益が出ない品は置いてこない。</b>持ち込みが多すぎると業者を疑われる。<span class="src s-s">生徒</span></li>
+ </ol></div></details>
+ <details><summary>言い方の例</summary><div class="body"><ul>
+  <li>店を褒めて期待を伝える：「友達がここは高く買ってくれると言っていた」<span class="src s-t">先生</span></li>
+  <li>他社の額を出す：「〇〇店が△円だったので、それより上ならこちらで全部売りたい」<span class="src s-t">先生</span></li>
+  <li>査定員と雑談して距離を縮める。出張の担当者は成約額の歩合なので、高く売れるほど本人も得。<span class="src s-s">生徒</span></li>
+ </ul></div></details>
+ <details><summary>入手経路を聞かれたら</summary><div class="body"><ul>
+  <li>実際の経路をそのまま話す（例：業者オークションで中古を仕入れた）。説明が食い違うと盗品を疑われ買取不可になる。<span class="src s-m">自分</span></li>
+  <li>おたからやは経路を細かく聞く決まり。地方の店ほど厳しく、購入証明を求められた例も。<span class="src s-s">生徒</span></li>
+  <li>名刺を出すと引き下がった例あり。<span class="src s-s">生徒</span></li>
+ </ul></div></details>
+</section>
+
+<section class="view" id="v-flea" role="tabpanel" aria-labelledby="b-flea">
+ <p class="lead">リペア品はメルカリの「あんしん鑑定」を付けない。</p>
+ <p class="ans">2025年9月に鑑定元が変わってから、塗った品が「鑑定不通過」で戻る例が続いている。ラクマ・Yahoo!フリマで売る。<span class="src s-s">生徒</span></p>
+ <details open><summary>出品のコツ</summary><div class="body"><ul>
+  <li>よく売れている出品者のページをまねる。1枚目は実物の写真。<span class="src s-s">生徒</span></li>
+  <li>相場は個人・ショップを分けず、同じ状態で平均いくらで売れたかを見る。<span class="src s-t">先生</span></li>
+  <li>出品当日に売れたら安すぎ。次は少し上げる。<span class="src s-s">生徒</span></li>
+  <li>一度鑑定で戻った品は、ヤフオクや業者オークションへ。<span class="src s-s">生徒</span></li>
+ </ul></div></details>
+ <details><summary>アカウントとお金</summary><div class="body"><ul>
+  <li>表示されなくなったら1〜2日あけて再出品。<span class="src s-t">先生</span></li>
+  <li>1日に何十点、短期間の再出品くり返しは業者扱いされやすい。<span class="src s-s">生徒</span></li>
+  <li>売上はすぐ出金。メルカリはみんなの銀行、ヤフオクはPayPay銀行で手数料無料。<span class="src s-s">生徒</span></li>
+  <li>売れた後に状態を変えない。<span class="src s-s">生徒</span></li>
+ </ul></div></details>
+ <details><summary>買取後に戻される品<small>数週間〜3か月後に「基準外」で返金</small></summary><div class="body"><ul>
+  <li><b>補色で刻印が薄い</b>→3か月後に返品連絡。刻印・ロゴの上は塗らない。<span class="src s-s">生徒</span></li>
+  <li><b>内側が別の色</b>→数週間後に返金。仕入れ時に内装を確認。<span class="src s-s">生徒</span></li>
+  <li><b>中のロゴが消えている</b>→どの店でも不可。仕入れない。<span class="src s-s">生徒</span></li>
+  <li><b>プラスネジ</b>→買取拒否。使わない。<span class="src s-s">生徒</span></li>
+  <li><b>シリアル・ICタグが読めない</b>→3軒続けて不可。購入前に出品者へ確認。<span class="src s-t">先生</span><span class="src s-s">生徒</span></li>
+ </ul></div></details>
+ <details><summary>そのほかの注意</summary><div class="body"><ul>
+  <li>バイセルは業者と判断されると月2回までになる。<span class="src s-s">生徒</span></li>
+  <li>偽物をつかんだら、ヤフオク・Yahoo!フリマの事務局に何度も連絡。お見舞い金で戻った例あり。<span class="src s-s">生徒</span></li>
+  <li>1店舗で偽物と言われても決めつけない。鑑定士の基準外ということもある。<span class="src s-s">生徒</span></li>
+ </ul></div></details>
+ <p class="note">出典：スクールのLINEトーク（Sonokoスクールコミュニティ・ハチさんチーム、2025年11月〜2026年12月）。数字はすべて生徒・先生が報告した実例。</p>
+</section>
+
+</main>
+
+<nav class="bar" role="tablist" aria-label="画面の切り替え">
+ <button type="button" role="tab" id="b-basic" aria-selected="true" data-v="v-basic"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>基本</button>
+ <button type="button" role="tab" id="b-area" aria-selected="false" data-v="v-area"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>地域別</button>
+ <button type="button" role="tab" id="b-shops" aria-selected="false" data-v="v-shops"><svg viewBox="0 0 24 24"><path d="M4 9h16l-1.5 11h-13z"/><path d="M8 9V7a4 4 0 0 1 8 0v2"/></svg>業者</button>
+ <button type="button" role="tab" id="b-kk" aria-selected="false" data-v="v-kk"><svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.1 1.2 6-5.4-3-5.4 3 1.2-6L3.3 9.3l6.1-.7z"/></svg>口コミ</button>
+ <button type="button" role="tab" id="b-nego" aria-selected="false" data-v="v-nego"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>交渉</button>
+ <button type="button" role="tab" id="b-flea" aria-selected="false" data-v="v-flea"><svg viewBox="0 0 24 24"><path d="M12 3l9 16H3z"/><path d="M12 10v4M12 17v.5"/></svg>注意</button>
+</nav>
+
+<script>
+/* 画面の切り替えだけを先に動かす（ほかで問題が起きても止まらないように） */
+var NAV=['b-basic','b-area','b-shops','b-kk','b-nego','b-flea'];
+function show(id){
+ var bs=document.querySelectorAll('.bar button');
+ for(var i=0;i<bs.length;i++)bs[i].setAttribute('aria-selected',bs[i].getAttribute('data-v')===id?'true':'false');
+ var vs=document.querySelectorAll('.view');
+ for(var j=0;j<vs.length;j++){if(vs[j].id===id)vs[j].classList.add('on');else vs[j].classList.remove('on');}
+ window.scrollTo(0,0);
+}
+function mode(m){
+ var bs=document.querySelectorAll('#kk-m button');
+ for(var i=0;i<bs.length;i++)bs[i].setAttribute('aria-pressed',bs[i].getAttribute('data-m')===m?'true':'false');
+ var ids={rank:'kk-rank',hk:'kk-hk',list:'kk-list',me:'kk-me'};
+ for(var k in ids){var el=document.getElementById(ids[k]);if(el)el.hidden=(k!==m);}
+}
+(function(){
+ var bs=document.querySelectorAll('.bar button');
+ for(var i=0;i<bs.length;i++)bs[i].addEventListener('click',function(){show(this.getAttribute('data-v'))});
+ var ms=document.querySelectorAll('#kk-m button');
+ for(var j=0;j<ms.length;j++)ms[j].addEventListener('click',function(){mode(this.getAttribute('data-m'));window.scrollTo(0,0)});
+})();
+</script>
+<script>
+/* 口コミ：[日付, 地域, 種類, 店・場面, 内容, 出どころ]
+   地域 fuk=福岡・九州 osa=大阪 kyo=京都 tok=東京 kan=神奈川 chi=地方 fri=フリマ tak=宅配・LINE etc=その他
+   種類 g=良かった b=失敗・注意 n=気づき
+   出どころ t=先生 s=生徒 m=自分 */
+var KK=[
+// ===== 自分の記録（福岡） =====
+["2026.12.19","fuk","b","セカスト 福岡天神店","6点で16.4万円。仕入れ値を大きく割った","m"],
+["2026.12.19","fuk","b","高山質店 天神店","入手経路の説明が前の話と食い違い、「警察が厳しいので」と買取を断られた","m"],
+["2026.12.19","fuk","n","買取大吉","これまで29件・利益率14.3%で一番の売り先。ただ仮査定から入金まで約15日かかり、最近は利益が出ない品もある","m"],
+["2026.10.28","fuk","g","セカスト 福岡天神店","キーポル50 エピ赤 50,000円／トゥルーヴィル 45,000円／スフロ（ポーチ付）43,000円／コロンビーヌ（持ち手割れ）33,000円、合計17.1万円。天神は安いと思っていたが意外と高かった。スピーディ25・プチバケットPM・エピ プチノエは0円（買取不可）","m"],
+["2026.10.26","fuk","b","大黒屋","モンスリGMの提示は2.7万〜3万円。同じくらいの状態の品をメルカリに5.8万円で出したら一瞬で売れた。査定員は「相場検索」の画面を見て額を出していた","m"],
+["2026.10.16","fuk","b","高山質店 天神店","仕入値→査定額：モンスリGM 39,600→40,000／ポシェットエム 24,200→27,000／カルトシエール 33,000→25,000／ドーヴィル 28,000→20,000／サックデポール 36,000→15,000／エピ スピーディ35 48,400→15,000／フランドリン 110,000→45,000","m"],
+["2026.10.16","fuk","n","高山質店 天神店","査定員は5,000円刻みで額を出し、パソコンでエコリングの相場を見ていた","m"],
+["2026.10.13","fuk","n","セカスト 福岡天神店","モンスリ 42,000／エルメス ドゴンGM 30,000／サックデポール エピ 20,000／カルトシエールMM（擦れ・割れ）14,000／ドーヴィル 5,000、合計11.1万円。Luecaチャージを選ぶとチャージ分が1割上乗せ","m"],
+["2026.10.12","fuk","n","大吉・ブラリバ・大黒屋","フランドリン：大吉 75,000（仕入11万）。カルトシエール852：大吉 23,000。サックデポール：ブラリバ 30,000、大黒屋は買取不可。ドーヴィル：大吉 38,000で買取","m"],
+["2026.10.12","fuk","g","大黒屋 ブランド館","アルマ（仕入5万）を5万円、カルトシエールを3.5万円で売却","m"],
+
+// ===== 2026年9月 =====
+["2026.09.26","fuk","g","おたからや（出張・下関）","担当者に来てもらい24点を査定、10点を買取。利益43万円。前日と合わせて2日で約90万円","s"],
+["2026.09.19","fri","b","メルカリ あんしん鑑定","シャネルが売れたが「加工されている」で返品。先生：一度戻った品はメルカリに再出品せず、ヤフオクの1円スタートか業者オークションへ。ロゴ部分は触らない","t"],
+["2026.09.19","fri","b","メルカリ あんしん鑑定","エルメス ボリード31が2回続けて鑑定ではじかれ返品。以前は通っていた。メルカリはやめてエコリングなど業者オークション中心に切り替え（リペアしていても問題なく売れる）","s"],
+["2026.09.04","tak","n","ウリドキ","バイセル・大吉の担当者はウリドキのキャンペーンをほぼ知らない。事前にエントリーしていないと特典なし。申請には査定員の名刺と買取明細が必要","s"],
+["2026.09.04","tak","b","ウリドキ","エントリーせずにバイセルと成約し、キャンペーンが使えなかった","s"],
+
+// ===== 2026年8月 =====
+["2026.08.27","fri","b","ヤフオク","エルメス リンディが39.8万円で売れたが、鑑定で弾かれて返品。買取店もリペアにかなり厳しくなっている","s"],
+["2026.08.27","fri","b","メルカリ あんしん鑑定","正規品なのに立て続けに鑑定不可。理由は「加工や修理がされていて重要な鑑定箇所を確認できない」","s"],
+["2026.08.27","etc","n","時期","5個販売で売上42万・利益9.1万円。毎年この時期は売れ行きが落ち、10月ごろから戻る","t"],
+["2026.08.14","fuk","b","ブラリバ","10点ほど持ち込んだら、オークションで仕入れた品のシリアルを照合され「オークションで購入しましたよね？調べればわかる」と買取拒否。店舗・担当者による","s"],
+["2026.08.13","fuk","n","福岡で利益が出た店","おたからや・エコリング・ブックオフスーパーバザール・バイセル・なんぼや（下関の生徒）","s"],
+["2026.08.13","fuk","b","コメ兵（福岡）","リペア品の査定がびっくりするほど低い","s"],
+["2026.08.13","fuk","b","なんぼや（福岡）","もう高値を付けなくなっていて、時間の無駄になるかもしれない（下関の生徒）","s"],
+["2026.08.13","fuk","g","なんぼや（出張）","2回とも、なんぼやの出張買取が一番高く付けてくれて売却した（別の生徒）","s"],
+["2026.08.13","fuk","n","高山質店","リペアなしの綺麗な品なら最強。ただしリペアは絶対に見破られる","s"],
+["2026.08.13","fuk","g","福岡市","福岡市で、買取部門だけで月60万円以上の利益を継続して出している生徒がいる","s"],
+["2026.08.13","fuk","n","どの地域でも","おたからやの「頑張ってくれる査定員」を何人か作っておくと助かる","s"],
+["2026.08.12","fuk","n","Zoom勉強会","「福岡の買取店が熱い」という話が出ていた","s"],
+
+// ===== 2026年7月 =====
+["2026.07.17","etc","g","リペア","ボロボロで返品も断られた品を裏張りで直し、社外リペア扱いにならず査定に出せた。利益率21%で売れた","s"],
+["2026.07.16","tok","b","おたからや 目黒店","前回大きく利益が出た店に行ったら、1つも売れなかった","s"],
+["2026.07.16","tok","g","銀座パリス","ヒカカクに写真を出したら反応してきた店。2人がかりでルーペ査定されたが、どこでも売れなかった「シール一部読取不可・ロゴ消え」のマトラッセを利益が出る額で買取。この回は21点中18点売却、損切り2点、利益58万円","s"],
+["2026.07.16","fri","b","Yahoo!フリマ","欲を出して買ったココハンドルが偽物判定。Yahoo!フリマは鑑定がない","s"],
+["2026.07.16","fri","n","Yahoo!フリマ","偽物などで揉めたら事務局に何度も問い合わせ、相手に売上金が入らないようにする。3回とも相手が取引キャンセルに応じた","s"],
+["2026.07.07","fri","g","フリマ","1週間家を離れていても、フリマだけで6点・利益23万円。1点はあんしん鑑定で補色を指摘されるリスクあり","s"],
+["2026.07.06","kan","n","おたからや 伊勢佐木モール店・横浜西口店","伊勢佐木モール店を普段使い（担当者は九州に転勤）。交渉できれば頑張ってくれるおたからやならどこでも利益が出る","s"],
+["2026.07.06","kan","n","バイセル 元町店","頑張ってくれるが担当者でムラがある","s"],
+["2026.07.06","kan","n","コメ兵 横浜西口買取センター","月末に目標に届いていない時に頑張る店。ただしリペアにはうるさい","s"],
+["2026.07.06","kan","n","エコリング（横浜）","東口の店は閉店。みなとみらいか白楽へ。白楽の店長は交渉で頑張ってくれた","s"],
+["2026.07.05","chi","b","地方の生徒","近くの店は仕入れ割れ、出張でもトントン、ウリドキのボーナス2万円でやっとトントン。フリマ・ヤフオクもいいねは付くが売れない","s"],
+["2026.07.05","chi","g","スーパーに来た出張買取","近所のスーパーに来ていた出張買取に10点持ち込み、交渉して約50万円の利益","s"],
+["2026.07.05","fri","n","フリマ1本","2021年からの生徒。店回りがストレスでやめ、メルカリ・Yahoo!フリマ・ラクマ（たまにヤフオク）だけに。よく売れる出品者の画面をまねる。AIのイメージ画像は1枚目に使わない。シャネルを月6〜8点出品して、地方の正社員の月給くらい","s"],
+["2026.07.03","tok","g","おたからや 目黒駅前","新規開拓で大きく利益。担当は数か月に一度だけ目黒店に来る査定員だった。この出張は利益95万円","s"],
+["2026.07.03","tok","n","バイセル 恵比寿","大きな利益ではないが、それなりに頑張ってくれる。セカンドオピニオン向け","s"],
+
+// ===== 2026年6月 =====
+["2026.06.30","tok","g","東京（新規開拓）","17点販売で利益81.6万円。新しく良い査定員に出会えた","s"],
+["2026.06.25","fri","n","メルカリ","すぐ購入して「キャンセルして、理由は〇〇で」と指定してくる人がいる。言いなりにせず保留にしてメルカリに相談","t"],
+["2026.06.24","tak","g","ブックオフ 宅配","30%アップキャンペーン中に出して、困っていた品がトントン〜利益になった","s"],
+["2026.06.24","tak","n","ブックオフ LINE査定","LINE査定から下がった経験はほぼない（3回中0回）。1回だけ基準外で返却→他店で普通に売れた","s"],
+["2026.06.17","kan","g","横浜・川崎","13点で利益75.8万円。売れ残り3点はリペアをやりきれなかった品。横浜は隠れた激戦区","s"],
+["2026.06.17","kan","n","横浜の回り方","直営のおたからや・大吉は預けられない。バイセル、直営でないおたからや・大吉、なんぼや、ロデオドライブ、コメ兵、大黒屋、スーパーバザールに5〜6点ずつ預けながら電車で回る","s"],
+["2026.06.16","fri","g","メルカリ","シャネル（シリアルなし）、仕入れ29.04万円。買取店はどこも20万前後→メルカリで即決40万円、手数料を引いて約7万円の利益","s"],
+["2026.06.08","etc","n","ヌメ革","カスカス塗りは色が合わないと段差とテカリで余計に目立つ。ヌメ革の品は「誰に査定してもらうか」決めておく。ベテラン査定員は避けた方がいい","s"],
+["2026.06.05","tok","g","東京","14点中10点売却、利益40.4万円。値が付かなかった白系バッグは「持ち込み→安値→再リペア→次の店」を繰り返して売れた","s"],
+["2026.06.02","chi","g","おたからや（出張・ウリドキ経由）","購入先は聞かれなかった。査定前に同意書を書かされた","s"],
+["2026.06.01","chi","b","おたからや（広島の直営店）","帰省中に高値が出たが、最終確認で「なぜ遠方に持ってくるのか、明細がないと買取不可」。熊本の地元店に同じ額で引き継いでもらったが、そこでも最後に上の人がNG","s"],
+["2026.06.01","fuk","g","おたからや（出張・熊本）","店頭で断られた後、月末におたからやの出張を呼んだら明細なしですんなり売れた","s"],
+["2026.06.01","etc","n","おたからや","最近数回、入手経路を聞かれた。名刺を出したら引き下がってくれたこともある","s"],
+
+// ===== 2026年5月 =====
+["2026.05.31","chi","b","おたからや","いつも通り持ち込んだら、初めて「全部の購入証明を見せて」と言われ、覚えていないと答えたら監査が厳しいとして全部買取不可","s"],
+["2026.05.31","fuk","n","おたからや（九州）","地方ほど厳しくなっている。九州では購入証明や自宅での写真を求められたことがある。横浜・東京の行きつけでは言われない。下関に新しくできた店（直営ではなさそう）では何も言われなかった","s"],
+["2026.05.23","fri","n","メルカリの返品","説明にないダメージで返品を断られても、何度かやり取りした後に運営へ問い合わせると介入してくれる。Yahoo!は当事者間で解決が方針","s"],
+["2026.05.23","fri","b","エコリング（仕入れの返品）","返品申請したら最初「ダメージはない、虚偽なら着払いで送り返す」と来た。写真を添えて再申請したら認められたが、返金まで1か月以上","s"],
+["2026.05.20","fri","g","メルカリ","削れのあるワイルドステッチを埋めて出品→即売れ。「新品と変わらない」とコメントをもらった","s"],
+["2026.05.19","tok","g","東京","13点売れて利益65.6万円","s"],
+["2026.05.19","etc","b","リペアバレ","前回売ったピコタンがリペアバレで返され、5万円のマイナス。業者ではと疑われることも増えた。業者には頑張らない店もある","s"],
+["2026.05.16","fri","g","ラクマ","刻印が見えないエルメス ピコタン（ロックではない）。メルカリでは反応はあるが売れず、ラクマに出したら1週間以内に32万円で売れ、鑑定も通過","s"],
+["2026.05.16","fri","b","メルカリ あんしん鑑定","メルカリで仕入れたヴィトンが鑑定不可で取引キャンセル。先生：すぐ再出品せず、業者で見てもらうか真贋アプリのスクショを足す","t"],
+["2026.05.14","tok","g","東京","シャネル・エルメス・ヴィトン19個中18個売れ、総額391万円・利益71万円","s"],
+["2026.05.14","etc","b","中ロゴが消えたマトラッセ","何店舗回っても買取基準に届かず。フリマで買った品だったので出品者に返品をお願いし、応じてもらえた","s"],
+["2026.05.14","kan","n","ブックオフ 湘南辻堂店","シャネル8点のうち6点が「規格外」で売れず（理由は言われない）。復刻ラムスキントート 102,300→115,000円、ハーフムーン 124,300→155,000円で買取","s"],
+["2026.05.14","etc","n","ブックオフ","中ロゴが消えていると基本は買ってくれない。シリアルシールがない品は売るのが大変","s"],
+["2026.05.14","etc","n","オークション仕入れ","エコリングで仕入れた品を買取店に出したら「これオークションで買いましたよね？」と言われたことがある。一方でブックオフで買った品をブックオフで高く売れたこともある","s"],
+["2026.05.06","fri","g","メルカリ・バイセル出張","エブリン2PM 160,600→260,000（メルカリ）、ピコタンロックPM 207,900→260,000（メルカリ）、シャネル フリンジショルダー 119,000→140,000（バイセル出張）。合計11.8万円","s"],
+["2026.05.06","fri","b","仕入れの失敗","説明文をよく読まずにリカラー品のシャネルを買ってしまった","s"],
+["2026.05.06","chi","g","隣の県","9点買い取ってもらい約40.7万円の利益。エルメスのリカラーは厳しい店が多いが、ほかのブランドはそこまで厳しくない","s"],
+["2026.05.05","osa","g","ブックオフプラス","新規の2軒は仕入れの半値・上から目線。最後にブックオフプラスへ行くと、パームスプリング 88,000→160,000円。残りも仕入れを少し上回った","s"],
+["2026.05.02","osa","n","難波・心斎橋","出張では仕入れの半額と言われていた品を店頭で粘った。エルメス ベアン 37,700→40,000（最初3万。出張は1.4〜1.8万）、シャネル チョコバー 64,580→65,000（最初6万）","s"],
+["2026.05.02","kyo","b","エルメス ピコタンロックGM","仕入れ27.8万円。関西のリサイクルマート、バイセル出張、松井山手のトレジャーハンターで16〜20万円の提示","s"],
+
+// ===== 2026年4月 =====
+["2026.04.27","etc","b","ロゴを消してしまった","ロゴ付近のアルファベットが見えないと値段が付けられず、5社ほどに断られた。最後は他の品とまとめて買い取ってもらい、7万円仕入れ→7万円","s"],
+["2026.04.21","fri","g","メルカリ","シャネル マトラッセショルダー 10万円仕入れ→19万円、約7万円の利益。年末はオークション仕入れの失敗で10万円の赤字だった","s"],
+["2026.04.21","fri","n","メルカリ","1日に10〜20点も出品しなければ業者認定はされにくい。ショップ登録はハイブランドだと条件が厳しい","s"],
+["2026.04.05","kyo","b","銀座屋 山科店","バイセルで見送った3点のうち2点で補色を指摘され減額。在庫状況もあると言われた","s"],
+["2026.04.03","kyo","n","バイセル 四条（出張）","在庫の関係で相場が下がっていると言われたが、6点で8万円の利益が出る額を提示された（この時は見送り）","s"],
+["2026.04.02","etc","g","バイセル","ヴィトン パームスプリング 99,000→130,000、89,000→108,000（×2）など。売上45万・利益9.2万円（20.5%）。リペアはほぼしていない品。リペアした物はトントンだった","t"],
+["2026.04.02","osa","n","おたからや なんば","ブランドオフ梅田で盗難があった直後で、いつどこで買ったか普段より細かく聞かれた","s"],
+["2026.04.01","kyo","g","銀座屋 山科店（1日目）","カンボン 141,780→160,000／シャネル キャビアトート 165,660→200,000／ドーヴィル 154,205→200,000。3点で利益98,355円","s"],
+["2026.04.01","kyo","g","銀座屋 山科店（2日目）","ガーデンパーティ 216,390→300,000／フランドリン 107,200→140,000／ヴィーナス 112,400→130,000／ピンクトート 109,100→130,000／ドーヴィル紺 162,130→132,000（損）／マカサー 51,000→40,000（損）。6点で利益113,780円。店長がよく頑張ってくれた","s"],
+
+// ===== 2026年3月 =====
+["2026.03.27","kyo","n","バイセル 四条烏丸","女性の店長が対応。同じバイセルでも出張の時の方が高かった。まねきや・おたからやは予約でいっぱいで当日不可","s"],
+["2026.03.27","kyo","b","大吉 三条・エコリング 丸太町","どちらもかなり低い査定","s"],
+["2026.03.27","kyo","g","コメ兵 新京極・銀座屋 山科","ヴィトンは新京極のコメ兵、シャネルは山科の銀座屋で良い値が付いた","s"],
+["2026.03.27","osa","g","総合買取TSR（枚方・出張）","出張で来てもらい利益が出た。ただし別の生徒は上手くいかなかった（3/30）","s"],
+["2026.03.27","etc","b","大黒屋（近所）","商品の扱いが雑。袋に入れて渡したのに、最後は裸で返された。売らずに帰った","s"],
+["2026.03.16","chi","b","最初の失敗","近場の大吉・ハードオフ・質屋で仕入れの半額。おたからや出張では仕入れ360万円の品を280万円で売り80万円の赤字。先生に聞いて見直し、翌月は80万円の利益、その後は毎月100万円以上","s"],
+["2026.03.16","etc","n","担当者","業者は担当者と最初の交渉でほぼ決まる。おたからやと大吉は、同じ店でも違う担当者の日を狙う。査定額は必ずメモ","s"],
+["2026.03.16","osa","b","大阪（3か月目）","1月は−50万円、2月は−10万円。おすすめのおたからやでも仕入れ割れ。届いた品が前の持ち主に補色されていて、上手く直せず減額されることも","s"],
+["2026.03.15","tak","g","エコスタイル（宅配）","シャネルとヴィトンで高値が付いた","s"],
+["2026.03.15","tak","b","ブックオフ（宅配）","シャネルが仕入れ割れで着払い返品。申込時に「納得いかない品だけ返品」を選ばないと返品されない","s"],
+["2026.03.15","tak","g","エステメ 銀座（宅配）","ウリドキ経由で送り、良い値。表示額より下がったが、他社の額を伝えると本部と相談して上げてくれた。2点一緒に送っていたのが効いた。不成立なら先方負担で返送","s"],
+["2026.03.15","tak","n","宅配の上限額","比較サイトの上限額を超えることはあまりない。希望に近ければ売り、低ければ返してもらってフリマへ","s"],
+["2026.03.15","tak","b","ブックオフ LINE査定","仕入れより大きく下。理由は「過去の同じ状態の買取額まで。買取後は海外の業者オークションに出すので、それ以上は無理」。白っぽいバッグはうっすらした汚れで減点","s"],
+["2026.03.15","etc","g","バイセル","パームスプリング（リペアなし）5万円の利益、ダミエ ブレラ1万円、エブリン5万円。売上37万・利益10万円（27%）","t"],
+["2026.03.15","fuk","n","九州の生徒","出張買取（おたからや・大吉・バイセル）とフリマが中心。2〜3か月に1度、福岡の買取店を回る","s"],
+["2026.03.14","tok","n","東京のおすすめ","エルメス：恵比寿のバイセル、おたからや。シャネル・ヴィトン：Rehello by BOOKOFF 恵比寿南店、恵比寿のバイセル、BOOKOFF SUPER BAZAAR 西友大森店、ベストライフ 新宿マルイアネックス店","s"],
+["2026.03.14","etc","b","ブックオフ系","エルメスの塗りは大きく減額。真贋のため本部に送るので時間もかかる","s"],
+["2026.03.09","fri","g","ヤフオク","ヴィトン アマゾンが即売れ、利益約4万円","s"],
+["2026.03.05","osa","b","おたからや なんば","他県から7点。1時間かかった後、本部が許可しない可能性が高いと断られた。金券の盗難品持ち込みが増えて神経質になっていた","s"],
+["2026.03.05","osa","b","ブランドギャラリー","7点。ヴィトンは希望額−1万円程度、エルメスは在庫があり仕入れ割れ、シャネルも厳しい。合計で仕入れ−9万円","s"],
+["2026.03.05","osa","b","バイセル なんばCITY","預けた荷物を店長が査定、合計約80万円（−28万円）。「業績が伸びて在庫が豊富なので安くなる」。見せる予定のなかった古物市場のタグ付き財布を見られ、業者認定された可能性","s"],
+["2026.03.05","osa","n","おたからや 難波本店","店長は希望額で何度も交渉してくれる。心斎橋商店街に大黒屋・こやし屋・ブランドハンズが並び、手前のマルイの中になんぼや","s"],
+["2026.03.05","osa","n","まねきや・ブックオフ（難波）","まねきやは希望額を伝えるとオークションにかけてくれ、その間に席を外して他の店へ行けた。難波のブックオフも席を外せた","s"],
+["2026.03.05","osa","n","ブランドオフ 心斎橋","おたからや・バイセルより高かった。日本語の上手な中国人スタッフが多く、その場合は交渉しにくいこともある","s"],
+["2026.03.05","osa","n","大黒屋 心斎橋","前はかなり高く買ってくれたが、バッグの四つ角のリペアに厳しい","s"],
+["2026.03.05","osa","n","回る順番","難波ならバイセル・おたからや・ブックオフプラス。心斎橋はブランドギャラリー（査定が早い）→商店街を南へ→おたからや→最後にバイセル。点数が多い日はどちらかのエリアに絞る","s"],
+["2026.03.05","etc","n","値段の差","「5万円」と言われた次の店で25万円はよくある。同じ品で40万〜90万円の差も。バイセルは店頭ではなくオンライン査定の担当者次第で大きく上下する","s"],
+["2026.03.05","etc","n","おたからや","近県以外からの持ち込みは盗難品の恐れがあるとして、仕入れルートを厳しく聞かれる。関東でも同じ","s"],
+["2026.03.03","chi","n","おたからや（静岡西部）","店頭10店の相見積もりはどこも低い。1人の査定員だけ13万円を付けた。別の日の別スタッフは8万、別店舗のエリアマネージャーは9万。「あの人と同じ額は出せない」と言われ、その査定員に頼んで12.5万円で売却","s"],
+["2026.03.03","chi","g","大吉（出張・ウリドキ経由）","ヴィトン10点。おたからや・バイセルは仕入れ−10万程度。大吉は74→76→78→82→84→88万円と5回交渉してくれ、夕方6時半から夜9時半まで粘って88万円で成立","s"],
+["2026.03.03","chi","n","出張の査定員","査定員それぞれが独自の売り先を持っていて、人によって査定力が違う。歩合は成約額の何%かなので、高く売れるほど本人も得","s"],
+["2026.03.03","tak","n","ウリドキ","キャンペーンは一年中やっている。2月上旬は最大10万円分、2月下旬からは1万円分に変わっていた。ボーナスは翌月末まで","s"],
+["2026.03.02","chi","g","おたからや・バイセル（出張・愛媛）","2月は21個・利益67万円（エルメス・シャネル中心）。地元の店は状態が良くても激安。遠くから来る査定員は何か持ち帰りたい気持ちが強い","s"],
+["2026.03.02","chi","n","おたからや（愛媛）","同じエブリンを同じおたからやに出し、1人目の査定員は9万が限界、別の査定員は18万を提示","s"],
+["2026.03.02","fri","g","メルカリ・PayPayフリマ","11万円で仕入れた角スレ・色ムラのシャネル チェーンウォレットを綺麗にして約6万円の利益","s"],
+["2026.03.02","chi","g","バイセル（出張・ウリドキ経由・愛媛）","地元の店は驚くほど安かったが、ウリドキからバイセルを呼ぶとわりと良い値。ウリドキのボーナスも2万円","s"],
+["2026.03.02","chi","n","出張の担当エリア（新潟）","バイセル・おたからや・大吉の出張は、本部の営業が1〜3週間ずつローテーションで回ってくる","s"],
+["2026.03.02","chi","n","松本・長野","松本近郊ならおたからや・さすがやがまずまず。大黒屋はあまり。松本のブックオフスーパーバザールは値が付かなかった","s"],
+["2026.03.01","chi","g","バイセル・おたからや（出張・長野）","実践1か月目、バッグ14点で利益30.7万円（ウリドキのボーナス込み）。シャネル6点はすべて利益（エヴリンTPM 19.8→24万など）。ヴィトン8点のうち2点は損切り","s"],
+["2026.03.01","chi","b","長野市・大宮の店頭","長野市の店（さすがや・なんぼや）は「他社で売った方がいい」。大宮駅の買取むすび・おたからやは希望額を鼻で笑われた","s"],
+["2026.03.01","tak","b","宅配買取","最低額を保証してくれる店はなく、届いてから大きく下げられ送り返してもらった","s"],
+["2026.03.01","chi","n","出張の2回目","バイセル3回・おたからや2回呼んだ。どちらも1回目の査定員は頑張らず、2〜3回目は上がった。買取むすびの出張を頼んだら、同じグループのバイセルが来た","s"],
+
+// ===== 2026年2月 =====
+["2026.02.25","etc","g","エコリング（店頭）","初の業者買取。希望価格を出し、家の不用品もまとめて出した。シャネル ドーヴィル 176,000→260,000、チョコバー 86,000→98,400、ヴィトン フランドリン 100,310→111,600","s"],
+["2026.02.25","fri","g","フリマで粘る","業者では仕入れ以下だった品を、フリマで粘って利益にできた","s"],
+["2026.02.24","fri","g","フリマ","シャネルのバッグで利益約7.4万円（利益率43%）。出品当日に売れたので、もう少し高くてもよかった。仕入れはエコリングオークション","t"],
+["2026.02.22","osa","b","おたからや（初めての店）","11点持ち込んだら業者と疑われ、尋問のような聞き方。全部仕入れ以下の額で、持ち帰れない雰囲気になり売ってしまった。次は少なめに持ち込む","s"],
+["2026.02.22","osa","g","バイセル","同じ日に5点。1点だけ売って4点持ち帰っても感じが良かった","s"],
+["2026.02.22","chi","g","おたからや（地方）","交渉しないと高値にならない。140万円→170万円に上がった","t"],
+["2026.02.22","etc","n","おたからや","何回行っても色々聞き取る決まりになっている。利益が出ないのに品物を置いて帰るのはやめる","s"],
+["2026.02.21","tok","g","業者買取","シャンティの中ポケットのベタつきをPVC生地（新宿オカダヤ）で張り替え。2.5万円仕入れ→4万円で売れ、業者に全く気付かれなかった","s"],
+["2026.02.21","etc","n","買取店のキャンペーン","おたからやの紹介カードで1割増しなどがあるが、交渉次第で毎回キャンペーン以上に上げられる","s"],
+["2026.02.20","tak","g","ウリドキ","買取額100万円を超えて10万円もらえた。おいくら・ウリドキ経由で良心的な個人の買取店も見つかった","s"],
+["2026.02.20","etc","g","バイセル（出張）","トリプルココ白 9.5万→10.5万、黒 13.2万→15万。届いたその日に家から出ずに約3万円の利益","s"],
+["2026.02.20","etc","b","バイセル（出張予約中）","出張の日まで待てずバイセルの店舗にも行ったら「この前も来て、出張も予約されてますよね？」と怪しまれた。記録はシステムで共有されている","s"],
+["2026.02.20","etc","n","バイセル","業者と判断されると月2回までに制限される。バイセルと傘下のタイムレスのLINEは、店舗ではなく一括の窓口に変わった","s"],
+["2026.02.18","osa","g","心斎橋のバイセル・おたからや","補色が分かる程度でも買い取ってくれる（心斎橋のバイセルはその後閉店）","s"],
+["2026.02.18","osa","g","バイセル なんばCITY","リペアについて何も言われたことがない。店長を指名。他のスタッフとは額が違ったことがある","s"],
+["2026.02.18","osa","b","コメ兵（出張・梅田）","補色には触れなかったが、買取額が大きく下がった","s"],
+["2026.02.18","osa","b","エコリング（出張）","補色したバッグはかなり低かった（担当者によるかも）","s"],
+["2026.02.18","osa","b","ブラリバ 梅田茶屋町","補色している品は本社に送らないと査定できない","s"],
+["2026.02.18","osa","g","おたからや 心斎橋・難波","査定額が良かった。リペア前に一度持ち込み、補色してから持ち込んだ方が額が上がった","s"],
+["2026.02.18","osa","g","こやし屋 難波店・まねきや 天王寺店","補色について何も言われず、おたからや・バイセルと同じくらいの額","s"],
+["2026.02.18","osa","b","大黒屋 難波店・心斎橋","難波店は補色がバレた。心斎橋は最初気付かれず良い値だったが、本社でバレたらしく次は仕入れ以下","s"],
+["2026.02.18","osa","b","エルメス（四隅に補色済みの中古）","本物とは言われたが「補色している」で買取不可","s"],
+["2026.02.18","etc","g","近くの買取店","シャネル ダイアナ マトラッセ 33万→37万、トリプルココ黒 12.7万→15万。2点で5.3万円の利益","s"],
+["2026.02.17","etc","n","シャネルのネジ","ネジ1本なら大きく影響しない。プラスネジにすると基準外や減額になる。持ち運び中にネジがなくなり大きく減額された例も","s"],
+["2026.02.17","etc","b","プラスネジ","仕入れた品にプラスネジが付いていたのに気付かず、査定で指摘されて買取拒否","s"],
+["2026.02.15","fri","g","メルカリ・ラクマ","エルメス ボリード 約26万円仕入れ（角スレ・シミ）→エアブラシと筆で薄塗り→約50万円で販売。経費約7万円で利益約17万円。業者ならトントンがやっとの品","s"],
+["2026.02.15","etc","n","業者とフリマの使い分け","業者は毎回10〜15点を持ち歩き、1回20〜30万円の利益。1点の利益を最大にするならフリマ、量をさばくなら業者","s"],
+["2026.02.14","fri","g","メルカリ","状態がかなり悪いエルメス ドゴンを直して売り、利益1.8万円。買った人から喜びのメッセージ","s"],
+["2026.02.12","fri","g","Yahoo!フリマ","エルメス ガーデンパーティー 12万円仕入れ→20万円","s"],
+["2026.02.12","tak","g","ウリドキ経由の出張","ヴィトン2点でそれぞれ3万円の利益。さらにウリドキから2万円","s"],
+["2026.02.02","fri","b","ラクマ","正規品のヴィトン財布が売れた3日後に偽物判定で取引キャンセル","s"],
+
+// ===== 2026年1月 =====
+["2026.01.26","osa","b","バイセル（出張）","ヴィトン7点。近年モデル（ロックミー・エピアルマBB・フランドリン・パームスプリング）はいけると思ったが、利益はパームスプリング1点（2万円）だけ","s"],
+["2026.01.26","osa","n","ブランドオフ 難波・おたからや","ブランドオフは査定に1.5時間。近年モデルは全滅、マカサーは「リペア跡がある」で仕入れの半値以下。ヴィンテージのマレ・アマゾンは高値で2点3.5万円の利益。おたからやでマカサー・ハムステッドが利益、フランドリンは損切り。2日で約8万円の利益（高速・駐車場・食事代を引いて約7万円）","s"],
+
+// ===== 2025年12月 =====
+["2025.12.23","etc","g","業者買取（交渉）","最初が安すぎたので希望額のメモを渡し交渉。テュイルリー 84,000→131,000／アルマBB 132,000→171,000（ヌメ革を全部削った）／モンスリ 56,000→71,000／アマゾン 30,000→45,000／ガーデンパーティー（ボロボロ）41,000→47,000。合計12.2万円の利益。付属品がほぼそろっていた","s"],
+["2025.12.20","osa","g","バイセル（出張）","ICタグが読めないオンザゴーが3軒で不可→バイセル出張で約22万→20万（損だがキャンセル料よりまし）。アンプラント ネオノエ 約10万→15万。5点で約4.5万円の利益","s"],
+["2025.12.18","fri","b","メルカリ あんしん鑑定","エルメス ベアン（業者では1.2万円）が売れたが、鑑定で返品","s"],
+["2025.12.18","fri","b","メルカリ あんしん鑑定","38.9万円で売れたヴィンテージ品が「鑑定不通過」。買取店でも塗装品は鑑定できないと言われたが、担当者が海外の買い手を探してくれて売れた","s"],
+["2025.12.18","fri","g","メルカリ","鑑定不可で戻った品を、鑑定なしで再出品したら売れた","s"],
+["2025.12.18","fri","n","あんしん鑑定","9月に鑑定元が変わってから、使用感のある品は鑑定不可が多い。11月から鑑定を付けるのをやめた生徒も。リペア感の強い品はメルカリを避ける","t"],
+["2025.12.11","etc","b","モノループ","9月にエルメスのヴィンテージ財布を20,500円で売却→12月に「刻印が本社で基準外」と返品連絡","s"],
+["2025.12.11","etc","b","なんぼや","シャネル復刻トート黒（中が白）を売却→数週間後に基準外で返金。最後はおたからやで売れた","s"],
+["2025.12.11","etc","n","補色と刻印","補色で刻印が薄くなっているのを厳しく判定する業者がある。基準外は粘らず、他の店へ","s"],
+["2025.12.11","etc","n","偽物と言われたら","1店舗で偽物と言われても決めつけない。鑑定士の知識の基準外ということも多い","s"],
+["2025.12.09","etc","g","先生おすすめの店","ヴィトンのヴィンテージのヌメ革品。最初は赤字ばかりで値が付かなかったが、おすすめ店で利益。店で結果が全然違う","s"],
+["2025.12.06","fri","g","Yahoo!フリマ","返品後に商品が戻ってこなかったが、事務局に何度も連絡してお見舞い金で購入額が戻った","s"],
+["2025.12.02","etc","g","業者買取（2店）","ヴィトン マレ 36,300→45,000。値が付かなかった残りを別の店へ→シャネル コココクーン 92,400→140,000。店ごとに「うちはシャネルが強い」など得意がある。合計約5.5万円の利益","s"],
+["2025.11.30","osa","n","難波","激戦区の難波に何度も通い、数軒で諦めず次へ次へと回ったことで業者販売がうまく回り始めた","s"]
+];
+
+/* 口コミだけで集計した買取店ランキング：[店, 良かった件数, 良くなかった件数, 検索語, 良かった点, 良くなかった点]
+   件数はスクールの口コミだけ（自分の記録は除く）から店ごとに数えたもの（1件の口コミに複数店が出てくる時は店ごとに数える） */
+var RANK=[
+ ["バイセル",16,5,"バイセル","補色について何も言われない（難波）。出張で高値、届いた日に現金化。ウリドキ経由で良い値＋ボーナス。愛媛・長野など地方の出張でも利益","在庫が多い時期は安い（難波で−28万円）。近年モデルのヴィトンが全滅した回あり。業者と判断されると月2回まで"],
+ ["おたからや",15,9,"おたからや","交渉すると大きく上がる（140万→170万）。補色した後の方が上がった（心斎橋・難波）。目黒・下関・熊本の出張で大きく利益","入手経路・購入証明で断られる例が多い（なんば・広島・九州）。11点持ち込んで業者扱い。査定員で9万と18万の差"],
+ ["銀座屋（京都 山科）",3,1,"銀座屋","店長がよく頑張り、2日で計約21万円の利益。シャネルが強い","補色を指摘されて減額された回あり"],
+ ["エコリング",3,2,"エコリング","初めての店頭で大きく上がった（ドーヴィル 17.6万→26万）。横浜 白楽の店長は交渉で頑張る","補色品は出張だとかなり低い。京都 丸太町は低い"],
+ ["ブランドオフ",2,1,"ブランドオフ","心斎橋でおたからや・バイセルより高かった。ヴィンテージに強い","近年モデルは弱い。マカサーは「リペア跡」で半値以下。査定に1.5時間"],
+ ["銀座パリス",1,0,"パリス","どこでも売れなかったロゴ消えのマトラッセを、利益が出る額で買い取った",""],
+ ["エコスタイル（宅配）",1,0,"エコスタイル","宅配でシャネル・ヴィトンに高値",""],
+ ["エステメ（宅配）",1,0,"エステメ","他社の額を伝えると本部と相談して上げてくれた。不成立なら返送料は先方負担",""],
+ ["こやし屋・まねきや（大阪）",1,0,"まねきや","補色について何も言われず、おたからや・バイセルと同じくらいの額",""],
+ ["ブックオフ",5,5,"ブックオフ","ブックオフプラスでパームスプリング 8.8万→16万。LINE査定から下がらない。30%アップのキャンペーン","エルメスの塗りは大きく減額。中ロゴ消え・規格外で断られる（湘南辻堂は8点中6点）。LINE査定が仕入れより大きく下"],
+ ["買取大吉",1,2,"大吉","出張で5回交渉して88万円まで上げてくれた（静岡）","京都 三条はかなり低い。近場の大吉で仕入れの半額と言われた"],
+ ["さすがや",1,1,"さすがや","松本近郊ではまずまずの値","長野市では「他社で売った方がいい」と言われた"],
+ ["なんぼや",2,3,"なんぼや","出張買取が2回とも一番高かった","福岡ではもう高値を付けないという声。買取の数週間後に基準外で返金"],
+ ["コメ兵",1,2,"コメ兵","京都 新京極でヴィトンに良い値","リペア品の査定がかなり低い（福岡・梅田からの出張）"],
+ ["ブランドギャラリー",0,1,"ブランドギャラリー","査定は早い","エルメスは在庫で仕入れ割れ、シャネルも厳しく、合計で仕入れ−9万円"],
+ ["買取むすび",0,1,"むすび","","大宮駅の店で希望額を鼻で笑われた"],
+ ["モノループ",0,1,"モノループ","","買取の3か月後に「刻印が基準外」で返品連絡"],
+ ["ブラリバ",0,2,"ブラリバ","","補色品は本社送りでないと査定できない。10点持ち込んだらシリアルを照合され買取拒否"],
+ ["大黒屋",0,4,"大黒屋","","補色がバレる・本社で見抜かれて次は仕入れ以下（難波・心斎橋）。四つ角のリペアに厳しい。松本ではあまり。近所の店は扱いが雑"]
+];
+
+/* 店で差が出た話（スクールの口コミ）：[日付, 出どころ, 見出し, ダメだった方, 良かった方, ひとこと] */
+var HK=[
+ ["2026.07.16","s","どこでも売れなかったマトラッセ","シール一部読取不可・ロゴ消えで、どの店でも買取不可","銀座パリス（ヒカカク経由）で利益が出る額で買取","断られ続けた品も、新しい店に当てると売れることがある"],
+ ["2026.07.16","s","同じ店でも回によって違う","前回大きく利益が出たおたからや目黒店で、今回は1つも売れず","（同じ出張の別の店で18点売却・利益58万円）","同じ店でも担当者・時期で変わる"],
+ ["2026.06.24","s","ブックオフの宅配で基準外","ブックオフで基準外として返却","別の買取店で普通に売れた","基準は店ごとに違う"],
+ ["2026.06.16","s","シリアルなしのシャネル（仕入29.04万）","買取店はどこも20万円前後","メルカリで即決40万円、約7万円の利益","業者でダメならフリマへ"],
+ ["2026.06.05","s","値が付かない白系バッグ","持ち込み→安値","再リペアして次の店へ、を繰り返して値が付いた","どこまで直せば値が付くかを店で確かめる"],
+ ["2026.06.01","s","おたからやで明細を求められた品","広島の直営店・熊本の店頭で「明細がないと買取不可」","月末におたからやの出張を呼んだら明細なしで売れた（別の品）","同じ会社でも店頭と出張で対応が違う"],
+ ["2026.05.16","s","刻印が見えないエルメス ピコタン","メルカリでは反応があるのに売れない","ラクマで1週間以内に32万円、鑑定も通過","フリマもアプリを変えると売れる"],
+ ["2026.05.14","s","シャネル8点（湘南）","バイセル出張は仕入れに届かず。ブックオフ辻堂でも6点は規格外","ブックオフで残り2点は利益（トート 10.2万→11.5万、ハーフムーン 12.4万→15.5万）","店によって買える品・買えない品が違う"],
+ ["2026.05.05","s","パームスプリング（仕入8.8万）","新規の2軒は仕入れの半値、上から目線","ブックオフプラスで16万円","最後の1軒で大きく変わる"],
+ ["2026.05.02","s","エルメス ベアン（仕入3.77万）","出張は1.4〜1.8万円","難波・心斎橋の店頭で粘って4万円","出張より店頭が良い品もある"],
+ ["2026.04.05","s","バイセルで見送った3点","（バイセル四条の出張は6点で8万円の利益が出る提示だった）","銀座屋 山科に持って行ったら2点で補色を指摘され減額","良い提示を見送ると、次の店で下がることもある"],
+ ["2026.03.27","s","京都の店","大吉 三条・エコリング 丸太町はかなり低い","銀座屋 山科（シャネル）、コメ兵 新京極（ヴィトン）で良い値","京都は店でかなり差がある"],
+ ["2026.03.27","s","バイセル 四条烏丸","店頭","同じバイセルの出張の方が高値","店頭と出張で額が違う"],
+ ["2026.03.03","s","ヴィトン10点（静岡・出張）","おたからや・バイセルは仕入れ−10万円程度","大吉は5回交渉して88万円で成立","同じ品でも出張の会社で大きく違う"],
+ ["2026.03.03","s","同じバッグ（静岡のおたからや）","別のスタッフ8万円、別の店のエリアマネージャー9万円","最初の査定員に指名して12.5万円","査定員で大きく変わる"],
+ ["2026.03.02","s","同じエブリン（愛媛のおたからや）","1人目の査定員は9万円が限界","別の査定員は18万円","査定員で倍の差"],
+ ["2026.02.25","s","業者で仕入れ以下の品","業者は仕入れ値以下","フリマで粘って利益","業者とフリマの両方を使う"],
+ ["2026.02.15","s","エルメス ボリード（仕入約26万）","業者だと利益トントンがやっと","フリマで約50万円、利益約17万円","高額品はフリマ"],
+ ["2026.01.26","s","ヴィトン7点（関西）","バイセル出張は近年モデルが全滅、利益1点だけ","翌日ブランドオフでヴィンテージのマレ・アマゾンが高値、おたからやでマカサー・ハムステッドが利益","店で強い年代・モデルが違う"],
+ ["2025.12.20","s","ICタグが読めないオンザゴー","3軒で買取不可","バイセルの出張で買い取ってもらえた","断られても出張なら通ることがある"],
+ ["2025.12.18","s","あんしん鑑定で戻った品","メルカリのあんしん鑑定で不通過","鑑定なしで再出品したら売れた","鑑定を付けない"],
+ ["2025.12.11","s","シャネル復刻トート黒（中が白）","なんぼやで売却後、数週間で基準外として返金","最後はおたからやで売れた","基準外は粘らず別の店へ"],
+ ["2025.12.09","s","ヴィトンのヴィンテージのヌメ革品","最初の店は赤字ばかりで値が付かない","先生おすすめの店で利益","店で結果が全然違う"],
+ ["2025.12.02","s","1店目で値が付かなかった品","1店目では全く値が付かず","別の店でシャネル コココクーン 9.24万→14万","店ごとに得意ブランドがある（「うちはシャネルが強い」）"]
+];
+
+/* 自分の記録：同じ品を店ごとに出した額 [品, 仕入値, [[店, 額, 日付]], メモ] */
+var MYCMP=[
+ ["フランドリン",110000,[["大吉",75000,"10/12"],["高山質店",45000,"10/16"]],"どちらも仕入れ割れ。大吉が3万円高い"],
+ ["サックデポール エピ",36000,[["ブラリバ",30000,"10/12"],["セカスト天神",20000,"10/13"],["高山質店",15000,"10/16"],["大黒屋",0,"10/12"]],"全部仕入れ割れ。ブラリバが一番高く、大黒屋は買取不可"],
+ ["カルトシエール（852）",33000,[["高山質店",25000,"10/16"],["大吉",23000,"10/12"]],"どちらも仕入れ割れ。ほぼ同じ"],
+ ["ドーヴィル",28000,[["大吉（同じ型の別の個体）",38000,"10/12"],["高山質店",20000,"10/16"],["セカスト天神",5000,"10/13"]],"大吉だけ仕入れを超えた（別の個体）"],
+ ["モンスリGM",39600,[["メルカリ（同じくらいの状態の品）",58000,"10/26"],["セカスト天神",42000,"10/13"],["高山質店",40000,"10/16"],["大黒屋",28500,"10/26"]],"業者はほぼトントン。メルカリなら約1.8万円上。大黒屋の提示は2.7〜3万円"]
+];
+var MYGOOD=[
+ ["買取大吉で29件・利益率14.3%。一番の売り先","12/19"],
+ ["普段の流れ（エコオクで仕入れ→リペア→買取業者）で平均20〜25%の利益","10/28"],
+ ["大黒屋ブランド館でアルマ（仕入5万）を5万円、カルトシエールを3.5万円で売却","10/12"],
+ ["セカスト天神で4点17.1万円。天神は安いと思っていたが意外と高かった","10/28"],
+ ["モンスリGMをメルカリに5.8万円で出したら一瞬で売れた（大黒屋は2.7〜3万円）","10/26"]
+];
+var MYBAD=[
+ ["仕入れ値を高く入れすぎた。最近利益が出なかった一番の原因","12/19"],
+ ["仕組み化が弱かった","12/19"],
+ ["利益をエコオクのBとBCのランク差で取っていて、利益の根拠が弱い。もっと安く仕入れたい","12/19"],
+ ["大吉は仮査定から入金まで約15日かかる。その前に早く現金にできる売り先がない","12/19"],
+ ["高山質店で入手経路の説明が前の話と食い違い、「警察が厳しいので」と買取を断られた","12/19"],
+ ["セカスト天神で6点16.4万円、仕入れを大きく割った（10月は高かった店）","12/19"],
+ ["高山質店ではリペア品7点中5点が仕入れ割れ（フランドリン 11万→4.5万など）","10/16"]
+];
+
+</script>
+<script>
+try{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const SRC={t:['s-t','先生'],s:['s-s','生徒'],m:['s-m','自分'],w:['s-w','公式']};
+const chip=k=>'<span class="src '+SRC[k][0]+'">'+SRC[k][1]+'</span>';
+const line=([t,ks])=>'<li>'+esc(t)+ks.split('').map(chip).join('')+'</li>';
+const map=q=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q);
+
+/* 業者ごとの特徴：[名前, 補色, 区分, [[文, 出どころ]]] */
+const S=[
+ ["バイセル","ok",["出張"],[["難波の店は補色について何も言われなかった","s"],["担当者で差が大きい。良い店長を指名している生徒も","s"],["出張の方が店頭より高かった例（京都）","s"],["業者と判断されると月2回まで。在庫が多い時期は安い","s"],["タイムレスも同じグループ","s"],["先生が「強い業者」に挙げた","t"]]],
+ ["おたからや","ok",["出張"],[["交渉すれば上がる。140万円→170万円の例","s"],["補色後の方が査定が上がった例（心斎橋・難波）","s"],["同じ品で担当者により9万円と18万円","s"],["入手経路を細かく聞く。地方の店ほど厳しい","s"],["銀座の店を先生が「一押し」に挙げた","t"]]],
+ ["買取大吉","",["出張"],[["これまで29件・利益率14.3%で一番の売り先。入金まで約15日","m"],["出張で5回交渉を重ねてくれた例","s"],["担当者で差が大きい。違う担当の日を狙う","s"]]],
+ ["ブックオフ系","",["宅配"],[["ブックオフプラスで8.8万円→16万円の例","s"],["エルメスの塗りは大きく減額。本部送りで時間がかかる","s"],["LINE査定から大きく下がらない","s"],["スーパーバザールを先生が「強い業者」に挙げた","t"]]],
+ ["ブランドオフ","",[],[["心斎橋でおたからや・バイセルより高かった例","s"],["ヴィンテージに強く、近年モデルは弱かった例","s"],["査定に1.5時間かかったことがある","s"]]],
+ ["コメ兵","ng",["出張"],[["出張で補色品が大きく下がった（梅田）","s"],["リペアが目立たなければ頑張ることも（横浜）","s"]]],
+ ["エコリング","ng",["出張","宅配"],[["出張で補色品はかなり低かった","s"],["初めての店頭持ち込みで大きく上がった例も","s"],["LINE査定は土曜でも返ってきた","m"],["先生が「強い業者」に挙げた","t"]]],
+ ["ブラリバ","ng",["宅配"],[["補色品は本社に送らないと査定できない（梅田）","s"],["宅配は翌日振込","w"]]],
+ ["大黒屋","ng",[],[["四隅のリペアに厳しい","s"],["一度通っても本社で見抜かれ、次から仕入れ以下に","s"],["4件で合計−5,000円","m"]]],
+ ["こやし屋・まねきや","ok",[],[["補色に触れられず、おたからや・バイセル並みの額（大阪）","s"]]],
+ ["ブランドギャラリー","",[],[["査定が早い。最初に回る店に向く（心斎橋）","s"]]],
+ ["なんぼや","",["宅配"],[["ビデオ査定あり","w"],["買取の数週間後に基準外で返金になった例","s"]]],
+ ["モノループ","",[],[["買取の3か月後に刻印が基準外として返品連絡","s"],["先生が「強い業者」に挙げた（名古屋）","t"]]],
+ ["セカスト","",[],[["天神の大型店で6点16.4万円。仕入れを大きく割った","m"],["ブランド館を先生が「強い業者」に挙げた","t"]]],
+ ["エステメ","",["宅配"],[["比較サイト経由で表示額より良い額に。不成立時の返送料は先方負担","s"],["相見積もりで一番高かったという口コミ","w"]]],
+ ["ブランディアBell","",["宅配"],[["ビデオ査定で確定すれば先払い","w"],["値段は安いという口コミが多い。早く現金にしたい品向け","w"]]]
+];
+const box=document.getElementById('shops');
+function drawShops(f){
+ box.innerHTML=S.filter(([n,c,k])=>!f||c===f||k.includes(f)).map(([n,c,k,p])=>{
+  const b=(c==='ok'?'<span class="ok">補色に甘い</span>':c==='ng'?'<span class="ng">補色に厳しい</span>':'')+k.map(x=>'<span>'+esc(x)+'</span>').join('');
+  return '<article class="shop"><h3>'+esc(n)+'</h3>'+(b?'<div class="bd">'+b+'</div>':'')+'<ul>'+p.map(line).join('')+'</ul></article>';
+ }).join('');
+}
+
+/* 地域：[店名, 目安, 住所, 営業時間, リンク, [[文, 出どころ]]] */
+const A={
+ fuk:{lead:"天神に集まっている。まず大吉、次にタイムレス・バイセル・おたからやを回って比べる。",tip:[["福岡の生徒は出張買取（おたからや・大吉・バイセル）とフリマが中心。2〜3か月に1回、天神の店を回る","s"],["九州のおたからやは入手経路の確認が厳しい","s"],["大吉は天神駅直結、なんぼやは西鉄福岡駅から徒歩6分。天神の店は歩いて回れる距離に集まっている","w"]],list:[
+  ["買取大吉 ONE FUKUOKA BLDG.店","a","中央区天神1-11-1 ONE FUKUOKA BLDG. 地下2階（天神駅直結）","10:00〜20:00・年中無休","https://www.kaitori-daikichi.jp/",[["先生が福岡天神の業者として挙げた","t"],["大吉は29件・利益率14.3%で一番の売り先。入金まで約15日","m"],["出張買取もある","w"]]],
+  ["タイムレス 岩田屋本店","a","中央区天神2-5-35 岩田屋本店 本館7階","10:00〜20:00（受付19:30まで）","https://prtimes.jp/main/html/rd/p/000000083.000146306.html",[["先生が挙げた（三越から岩田屋に移った）","t"],["2026年5月15日開店。福岡三越の店からの移転は公式に書かれていない","w"],["バイセルと同じグループ","s"]]],
+  ["バイセル 天神地下街店","a","中央区天神 天神地下街内","10:00〜20:00（地下街の営業時間）",map("バイセル 天神地下街店"),[["先生が福岡天神の業者として挙げた","t"],["Google評価4.9（902件）","w"],["大阪のバイセルは補色について何も言わなかった","s"]]],
+  ["おたからや 福岡天神本店","b","中央区今泉1-21-12（西鉄福岡駅から国体道路沿い）","公式で確認","https://www.otakaraya.jp/brand/shop/fukuokatenjin/",[["交渉すれば上がる店。補色後に上がった例も","s"],["近くにイオンショッパーズ福岡店（天神4-4-11 4階、10:00〜19:00）もある","w"]]],
+  ["なんぼや 福岡天神店","b","中央区大名2-1-58 モンブランビル2階","10:30〜19:00・予約可（予約なしも可）","https://nanboya.com/bag-kaitori/shop/fukuoka-brandshop/",[["ブランドバッグの買取を強化していると公式に記載。完全個室","w"],["数週間後に基準外で返金になった例","s"]]],
+  ["BRING 福岡天神店","b","天神・大名周辺（地図で確認）","",map("BRING 福岡天神店"),[["先生が福岡天神の業者として挙げた","t"],["ストリート・メンズに強い店。バッグは他と比べる","w"]]],
+  ["エステメ 福岡天神店","b","天神（地図で確認）","",map("エステメ 福岡天神"),[["相見積もりで一番高かったという口コミ","w"],["宅配で良い額が出た生徒も","s"]]],
+  ["ブラリバ 福岡天神店","c","中央区大名2-1-9 シンクロ福岡大名ビル2階","10:00〜20:00（電話）・定休なし","https://uridoki.net/shops/6129",[["宅配は翌日振込","w"],["補色品は本社送りでないと査定できない（梅田）","s"]]],
+  ["コメ兵 福岡天神店","c","中央区大名1-12-60 FPG links DAIMYOⅡ 1・2階","11:00〜20:00","https://komehyo.jp/kaitori/shop/fukuoka-tenjin",[["出張で補色品が大きく下がった（梅田）","s"]]],
+  ["大黒屋 質天神店","c","天神（地図で確認）","",map("大黒屋 質 天神店"),[["4件で合計−5,000円","m"],["四隅のリペアに厳しい","s"]]],
+  ["セカスト FLAGSHIP 福岡天神店","c","中央区大名1-12-49","",map("セカンドストリート FLAGSHIP 福岡天神"),[["6点16.4万円で仕入れを大きく割った（12/19）","m"],["宅配の振込は5〜17日","w"]]]
+ ]},
+ osa:{lead:"難波・心斎橋を1日で回る。補色に甘いのはおたからや・バイセル・こやし屋。",tip:[["回る順番の例：ブランドギャラリー（早い）→商店街を南へ→おたからや→最後にバイセル","s"]],list:[
+  ["バイセル なんばCITY店","a","大阪市中央区難波（なんばCITY）","",map("バイセル なんばCITY店"),[["補色について何も言われなかった。店長指名の生徒も","s"],["在庫が多い時期は安い提示","s"],["先生のおすすめリストにある","t"]]],
+  ["おたからや 難波本店・心斎橋・戎橋・上本町","a","大阪市中央区ほか","",map("おたからや 難波本店"),[["補色後の方が上がった例","s"],["難波本店の店長は何度も交渉してくれる","s"],["先生のおすすめリストにある","t"]]],
+  ["ブランドオフ 心斎橋","b","大阪市中央区心斎橋","",map("ブランドオフ 心斎橋"),[["おたからや・バイセルより高かった例","s"],["ヴィンテージが強い。査定に1.5時間","s"]]],
+  ["ブランドギャラリー 心斎橋","b","大阪市中央区心斎橋","",map("ブランドギャラリー 心斎橋"),[["査定が早い。最初に回る店","s"]]],
+  ["ブックオフプラス（難波）","b","大阪市中央区難波","",map("ブックオフ 難波 ブランド買取"),[["パームスプリング8.8万円→16万円","s"]]],
+  ["こやし屋 難波店・まねきや 天王寺店","b","大阪市","",map("こやし屋 難波店"),[["補色に触れられず、おたからや・バイセル並み","s"]]],
+  ["大黒屋 難波・心斎橋","c","大阪市中央区","",map("大黒屋 心斎橋"),[["補色がばれた。四隅のリペアに厳しい","s"]]],
+  ["ブラリバ 梅田茶屋町","c","大阪市北区","",map("ブランドリバリュー 梅田"),[["補色品は本社送りでないと査定できない","s"]]]
+ ]},
+ tok:{lead:"恵比寿のバイセルとブックオフ系、銀座のおたからや。",tip:[],list:[
+  ["バイセル 恵比寿","a","渋谷区恵比寿","",map("バイセル 恵比寿"),[["エルメス・シャネル・ヴィトンで高値","s"],["先生のおすすめリストにある","t"]]],
+  ["おたからや 銀座","a","中央区銀座","",map("おたからや 銀座"),[["先生の「一押し」","t"]]],
+  ["Rehello by BOOKOFF 恵比寿南店","a","渋谷区恵比寿南","",map("Rehello by BOOKOFF 恵比寿南店"),[["シャネル・ヴィトンで高値","s"]]],
+  ["BOOKOFF SUPER BAZAAR 西友大森店","b","大田区大森","",map("BOOKOFF SUPER BAZAAR 西友大森店"),[["シャネル・ヴィトンで高値","s"]]],
+  ["ベストライフ 新宿マルイアネックス店","b","新宿区","",map("ベストライフ 新宿マルイアネックス"),[["シャネル・ヴィトンで高値","s"]]],
+  ["買取むすび・銀座屋・ブランドコレクト（銀座）","b","中央区銀座","",map("買取むすび 銀座"),[["先生のおすすめリストにある","t"]]],
+  ["エステメ 銀座（宅配）","b","中央区銀座","",map("エステメ 銀座"),[["宅配で良い額。不成立時の返送料は先方負担","s"]]]
+ ]},
+ yok:{lead:"おたからやの伊勢佐木モール店・横浜西口店、バイセル元町店。",tip:[],list:[
+  ["おたからや 伊勢佐木モール店・横浜西口店","a","横浜市中区・西区","",map("おたからや 横浜西口店"),[["交渉できれば利益が出る。行きつけにしている生徒あり","s"]]],
+  ["バイセル 元町店","b","横浜市中区元町","",map("バイセル 元町店"),[["頑張ってくれるが担当者でムラ","s"]]],
+  ["コメ兵 横浜西口","b","横浜市西区","",map("コメ兵 横浜西口"),[["リペアが目立たなければ頑張ることも","s"]]]
+ ]},
+ etc:{lead:"地方は出張買取とフリマが中心。年に数回、都市部を回る。",tip:[],list:[
+  ["名古屋：モノループ・かいえもん・愛知ブランド買取","b","名古屋周辺","",map("モノループ 名古屋"),[["先生のおすすめリストにある","t"],["モノループは3か月後に基準外の返品連絡が来た例","s"]]],
+  ["京都：バイセル 四条烏丸","b","京都市","",map("バイセル 四条烏丸"),[["店頭より出張の方が高かった","s"],["三条の大吉・丸太町のエコリングはかなり低かった","s"]]],
+  ["札幌：ブックオフ・ブラリバ・さすがや・バイセル・イープレシャス・買取むすび・よろず","b","札幌市","",map("札幌 ブランド買取"),[["先生のおすすめリストにある","t"]]],
+  ["長野・松本：さすがや・おたからや","c","長野県","",map("さすがや 長野"),[["地元の店は渋い。出張でバイセル・おたからやを呼んで利益","s"]]]
+ ]}
+};
+const GO={fuk:'fuk',osa:'osa',tok:'tok',yok:'kan',etc:'chi'};
+const RK={a:['','まず行く'],b:['b','次に行く'],c:['c','条件付き']};
+const ar=document.getElementById('area');
+function drawArea(k){
+ const d=A[k];
+ ar.innerHTML='<p class="lead">'+esc(d.lead)+'</p>'+(d.tip.length?'<div class="ans"><ul style="margin:0;padding-left:1.1em">'+d.tip.map(line).join('')+'</ul></div>':'')+d.list.map(([n,r,ad,h,u,p])=>'<article class="shop"><div class="h"><h3>'+esc(n)+'</h3><span class="rank '+RK[r][0]+'">'+RK[r][1]+'</span></div><p class="meta">'+esc(ad)+(h?'<br>'+esc(h):'')+'<br><a href="'+esc(u)+'" target="_blank" rel="noopener">公式・地図を開く</a></p><ul>'+p.map(line).join('')+'</ul></article>').join('')+'<button type="button" class="more" data-go="'+(GO[k])+'">この地域の口コミを見る（'+KK.filter(x=>x[5]!=='m'&&x[1]===(GO[k])).length+'件）</button>'+'<p class="note">「まず行く／次に行く／条件付き」はスクールの情報と自分の記録からの目安。住所・営業時間は公式サイト等で確認した内容（2026年12月時点）。</p>';
+}
+
+const KA={fuk:'福岡・九州',osa:'大阪',kyo:'京都',tok:'東京',kan:'神奈川',chi:'地方・出張',fri:'フリマ',tak:'宅配・ウリドキ',etc:'その他'};
+const KT={g:'良かった',b:'失敗・注意',n:'気づき'};
+const kkF={a:'',t:'',q:''};
+const kkBox=document.getElementById('kk'),kkC=document.getElementById('kk-c');
+function drawKK(){
+ const q=kkF.q.trim();
+ const L=KK.filter(x=>x[5]!=='m'&&(!kkF.a||x[1]===kkF.a)&&(!kkF.t||x[2]===kkF.t)&&(!q||(x[3]+x[4]).includes(q))).sort((a,b)=>a[0]<b[0]?1:a[0]>b[0]?-1:0);
+ kkC.textContent=L.length+'件';
+ let h='',m='';
+ L.forEach(([d,a,t,sh,tx,sr])=>{
+  const mm=d.slice(0,7);
+  if(mm!==m){m=mm;h+='<h2 class="mon">'+(+mm.slice(0,4))+'年'+(+mm.slice(5,7))+'月</h2>';}
+  h+='<article class="kk '+t+'"><div class="top2"><span>'+(+d.slice(5,7))+'/'+(+d.slice(8,10))+'・'+esc(KA[a])+'</span><span class="mark '+t+'">'+KT[t]+'</span></div><h3>'+esc(sh)+chip(sr)+'</h3><p>'+esc(tx)+'</p></article>';
+ });
+ kkBox.innerHTML=h||'<p class="note">当てはまる口コミがありません。</p>';
+}
+function kkSeg(id,key){
+ const bs=[...document.querySelectorAll('#'+id+' button')];
+ bs.forEach(b=>b.addEventListener('click',()=>{bs.forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));kkF[key]=b.dataset.k;drawKK()}));
+ return v=>{bs.forEach(x=>x.setAttribute('aria-pressed',x.dataset.k===v?'true':'false'));kkF[key]=v;};
+}
+const setA=kkSeg('kk-a','a');kkSeg('kk-t','t');
+document.getElementById('kk-q').addEventListener('input',e=>{kkF.q=e.target.value;drawKK()});
+drawKK();
+const rkBox=document.getElementById('kk-rank'),lsBox=document.getElementById('kk-list');
+const qIn=document.getElementById('kk-q');
+let no=0;
+const card=r=>{const [n,g,b,q,gp,bp]=r;no++;const t=g+b,sc=g-b;
+ return '<article class="rk '+(sc>0?'up':sc<0?'low':'')+'"><div class="h"><span class="no">'+no+'</span><h3>'+esc(n)+'</h3><span class="sc">良 '+g+'・悪 '+b+'</span></div><div class="gb" aria-hidden="true"><i style="width:'+(g/t*100)+'%"></i><b style="width:'+(b/t*100)+'%"></b></div>'+(gp?'<p><span class="lb g">良かった：</span>'+esc(gp)+'</p>':'')+(bp?'<p><span class="lb b">良くなかった：</span>'+esc(bp)+'</p>':'')+'<button type="button" data-q="'+esc(q)+'">この店の口コミを見る</button></article>'};
+const R=RANK.slice().sort((a,b)=>(b[1]-b[2])-(a[1]-a[2])||b[1]-a[1]);
+rkBox.innerHTML='<p class="lead">口コミだけで数えた「良かった」と「良くなかった」の件数の順位。</p><p class="note" style="margin-bottom:8px">スクールの口コミだけで集計（自分の記録は入れていません）。順位は「良かった件数−良くなかった件数」。件数が1〜2件の店は参考程度。</p>'
+ +'<h2 class="grp">良かった方が多い店</h2>'+R.filter(r=>r[1]>r[2]).map(card).join('')
+ +'<h2 class="grp">半々の店</h2>'+R.filter(r=>r[1]===r[2]).map(card).join('')
+ +'<h2 class="grp">良くなかった方が多い店</h2>'+R.filter(r=>r[1]<r[2]).map(card).join('');
+const hkBox=document.getElementById('kk-hk'),meBox=document.getElementById('kk-me');
+hkBox.innerHTML='<p class="lead">同じ品でも「この店はダメ、別の店なら利益」と分かれた話。</p>'+HK.slice().sort((a,b)=>a[0]<b[0]?1:-1).map(([d,sr,t,x,o,l])=>'<article class="hk"><span class="d">'+(+d.slice(0,4))+'年'+(+d.slice(5,7))+'月'+(+d.slice(8,10))+'日</span>'+chip(sr)+'<h3>'+esc(t)+'</h3><div class="x"><b>×</b><span>'+esc(x)+'</span></div><div class="o"><b>○</b><span>'+esc(o)+'</span></div><p class="l">→ '+esc(l)+'</p></article>').join('')+'<p class="note">スクールのLINEの会話から拾った話です。</p>';
+const yen=n=>n===0?'0円（買取不可）':n.toLocaleString()+'円';
+const myKK=KK.filter(x=>x[5]==='m').sort((a,b)=>a[0]<b[0]?1:-1);
+meBox.innerHTML='<p class="lead">自分の売却・査定の記録（2026年10〜12月、福岡）。</p>'
+ +'<h2 class="grp">良かった点</h2><ul class="mylist">'+MYGOOD.map(([t,d])=>'<li>'+esc(t)+' <small>'+d+'</small></li>').join('')+'</ul>'
+ +'<h2 class="grp">反省した点</h2><ul class="mylist">'+MYBAD.map(([t,d])=>'<li>'+esc(t)+' <small>'+d+'</small></li>').join('')+'</ul>'
+ +'<h2 class="grp">同じ品を店ごとに比べた額</h2>'+MYCMP.map(([n,c,L,m])=>{const mx=Math.max(...L.map(x=>x[1]));return '<article class="cmp"><h3>'+esc(n)+'</h3><p class="c">仕入れ '+c.toLocaleString()+'円</p><table>'+L.map(([st,v,d])=>'<tr'+(v===mx?' class="best"':'')+'><td>'+esc(st)+'</td><td class="'+(v>=c?'pl':'mi')+'">'+yen(v)+'</td><td>'+d+'</td></tr>').join('')+'</table><p class="note">'+esc(m)+'</p></article>'}).join('')
+ +'<h2 class="grp">記録（日付順）</h2>'+myKK.map(([d,a,t,sh,tx])=>'<article class="kk '+t+'"><div class="top2"><span>'+(+d.slice(5,7))+'/'+(+d.slice(8,10))+'</span><span class="mark '+t+'">'+KT[t]+'</span></div><h3>'+esc(sh)+'</h3><p>'+esc(tx)+'</p></article>').join('');
+rkBox.addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(!b)return;setA('');qIn.value=b.dataset.q;kkF.q=b.dataset.q;drawKK();mode('list');scrollTo(0,0)});
+function seg(sel,fn,key){
+ const bs=[...document.querySelectorAll(sel)];
+ bs.forEach(b=>b.addEventListener('click',()=>{bs.forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));fn(b.dataset[key])}));
+}
+seg('#v-shops .seg button',drawShops,'f');
+seg('#v-area .seg button',drawArea,'a');
+drawShops('');drawArea('fuk');
+ar.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;setA(b.dataset.go);qIn.value='';kkF.q='';drawKK();mode('list');show('v-kk')});
+}catch(err){console.error(err)}
+</script>
+</body>
+</html>
