@@ -40,6 +40,10 @@ h2{font-size:17px;font-weight:900;margin:18px 2px 8px;display:flex;align-items:c
 .ph{width:112px;height:112px;border-radius:12px;background:#eef1f5;flex:none;object-fit:cover;cursor:zoom-in;border:0;padding:0;display:grid;place-items:center;font-size:12px;color:var(--sub)}
 .ph img{width:112px;height:112px;object-fit:cover;border-radius:12px;display:block}
 .info{flex:1}
+.strip{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -10px 8px;padding:0 10px 4px;-webkit-overflow-scrolling:touch}
+.sp{flex:none;width:150px;border:0;padding:0;background:none;cursor:zoom-in;scroll-snap-align:start;text-align:left}
+.sp img{width:150px;height:150px;object-fit:cover;border-radius:12px;display:block;background:#eef1f5}
+.sp span{display:block;font-size:12px;color:var(--sub);font-weight:700;margin-top:2px}
 .id{display:inline-block;font-size:20px;font-weight:900;letter-spacing:.02em;background:#111827;color:#fff;border-radius:8px;padding:0 8px;line-height:1.5}
 .nm{font-size:17px;font-weight:900;margin-top:4px;line-height:1.35}
 .mt{font-size:14px;color:var(--sub);line-height:1.5}
@@ -124,7 +128,8 @@ function front(x) {
 }
 function allPhotos(x) {
   var out = [], f = front(x); if (f) out.push(f);
-  (x.写真後 || []).concat(x.写真前 || []).forEach(function (p) { if (p && p.id && out.indexOf(p) < 0 && !/^エコ/.test(p.s || '')) out.push(p); });
+  var rest = (x.写真後 || []).concat(x.写真前 || []).filter(function (p) { return p && p.id && out.indexOf(p) < 0; });
+  rest.filter(function (p) { return !/^エコ/.test(p.s || ''); }).concat(rest.filter(function (p) { return /^エコ/.test(p.s || ''); })).forEach(function (p) { out.push(p); });
   return out;
 }
 
@@ -195,6 +200,17 @@ function photoBtn(x) {
   var f = front(x);
   return '<button class="ph" data-a="zoom" data-v="' + esc(x.ID) + '" aria-label="' + esc(x.型 || x.ID) + 'の写真を大きく見る">' + (f ? '<img loading="lazy" src="' + thumb(f.id, 400) + '" alt="">' : '写真なし') + '</button>';
 }
+function plabel(x, p) {
+  if (/^エコ/.test(p.s || '')) return 'エコオク';
+  return ((x.写真後 || []).indexOf(p) >= 0 ? '直した後・' : '直す前・') + (p.s || '');
+}
+function strip(x) {
+  var P = allPhotos(x);
+  if (!P.length) return '<div class="strip"><span class="ph">写真なし</span></div>';
+  return '<div class="strip" aria-label="写真（横にスクロール）">' + P.map(function (p, k) {
+    return '<button class="sp" data-a="zoomAt" data-v="' + esc(x.ID) + '" data-i="' + k + '" aria-label="' + esc((p.s || '写真') + 'を大きく見る') + '"><img loading="lazy" src="' + thumb(p.id, 400) + '" alt=""><span>' + esc(p.s || '') + '</span></button>';
+  }).join('') + '</div>' + (P.length > 2 ? '<div class="mt" style="margin:-2px 0 6px">写真 ' + P.length + '枚（横にスクロール）</div>' : '');
+}
 function infoHtml(x) {
   var p = num(x.仕入値);
   var same = sameModel(x);
@@ -232,7 +248,7 @@ function render() {
   });
   h += L.length ? L.map(function (x) {
     var w = whoOf(x);
-    return '<div class="card" style="border-left-color:' + (w ? COLOR[w] : 'var(--line)') + '"><div class="row">' + photoBtn(x) + infoHtml(x) + '</div>' + whoBtns(x) + '</div>';
+    return '<div class="card" style="border-left-color:' + (w ? COLOR[w] : 'var(--line)') + '">' + strip(x) + infoHtml(x) + whoBtns(x) + '</div>';
   }).join('') : '<div class="empty">当てはまる商品がありません</div>';
   $('#main').innerHTML = h;
   window.scrollTo(0, y);
@@ -244,7 +260,7 @@ function zoom(id, i) {
   var w = whoOf(x);
   $('#ov').innerHTML = '<div class="ov" role="dialog" aria-label="写真"><button class="x" data-a="close">閉じる</button>'
     + (P[i] ? '<img class="big" src="' + thumb(P[i].id, 1400) + '" alt="">' : '<div class="cap">写真がありません</div>')
-    + '<div class="cap"><b style="font-size:20px">' + esc(x.ID) + '</b>　' + esc([x.ブランド, x.型 || x.商品名].filter(Boolean).join(' ')) + (P[i] && P[i].s ? '（' + esc(P[i].s) + '）' : '')
+    + '<div class="cap"><b style="font-size:20px">' + esc(x.ID) + '</b>　' + esc([x.ブランド, x.型 || x.商品名].filter(Boolean).join(' ')) + (P[i] ? '（' + esc(plabel(x, P[i])) + '）' : '')
     + '<br>' + (num(x.仕入値) != null ? '仕入れ ' + yen(num(x.仕入値)) + '　' : '') + 'シリアル ' + esc(x.シリアル || 'なし') + (w ? '　持っていく人：' + esc(short(w)) : '') + '</div>'
     + '<div class="th">' + P.map(function (p, k) { return '<img src="' + thumb(p.id, 200) + '" alt="' + esc(p.s || '') + '" class="' + (k === i ? 'on' : '') + '" data-a="zoomAt" data-v="' + esc(x.ID) + '" data-i="' + k + '">'; }).join('') + '</div></div>';
 }
