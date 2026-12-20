@@ -8,6 +8,13 @@
 
 /* ========== 設定 ========== */
 var API_URL = window.KANRI_URL || '';
+/* URLの最後が #shiwake のときは「持っていく仕分け」の画面を出す（この管理画面は出さない） */
+if (/shiwake/.test(location.hash)) {
+  var mkS = document.createElement('script');
+  mkS.src = 'https://toasovieunei888-bot.github.io/finbook-assets/motte/app.js?v=' + Math.floor(Date.now() / 60000);
+  document.body.appendChild(mkS);
+  return;
+}
 var PASSWORD = 'toasovie';
 var FUNDERS = ['はち', '高下', '内場'];
 var FUND_SELF = ['はち', 'はーち'];
