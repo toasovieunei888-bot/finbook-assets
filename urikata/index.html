@@ -113,6 +113,19 @@ summary small{display:block;font-size:14px;font-weight:500;color:var(--sub);marg
 .mylist li{margin-bottom:8px;font-size:15.5px}.mylist small{color:var(--sub);font-weight:700}
 .grp{font-size:16px;font-weight:800;margin:16px 2px 8px}
 .more{display:block;width:100%;min-height:48px;margin:4px 0 14px;border:0;border-radius:12px;background:var(--deep);color:#fff;font:inherit;font-weight:800;font-size:16px}
+
+/* 口コミの切り替え（2×2の大きいボタン） */
+.modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 14px}
+.modes button{min-height:52px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:16px;font-weight:800;box-shadow:0 1px 0 rgba(0,0,0,.04)}
+.modes button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff;box-shadow:0 3px 10px rgba(226,85,45,.3)}
+.modes button:focus-visible{outline:3px solid var(--deep);outline-offset:2px}
+/* 下のタブ：目立つ形に */
+.bar{background:var(--deep);border-top:0;box-shadow:0 -4px 16px rgba(0,0,0,.18);padding:6px 4px calc(6px + env(safe-area-inset-bottom));gap:2px}
+.bar button{color:#e9d8c6;font-size:12.5px;min-height:58px;border-radius:14px;gap:3px}
+.bar button svg{width:26px;height:26px;stroke-width:2.2}
+.bar button[aria-selected=true]{background:#f2c590;color:#2b1a10}
+.bar button:active{transform:scale(.96)}
+body{padding-bottom:calc(86px + env(safe-area-inset-bottom))}
 </style>
 </head>
 <body>
@@ -182,7 +195,7 @@ summary small{display:block;font-size:14px;font-weight:500;color:var(--sub);marg
 </section>
 
 <section class="view" id="v-kk" role="tabpanel" aria-labelledby="b-kk">
- <div class="seg" role="group" aria-label="表示" id="kk-m">
+ <div class="modes" role="group" aria-label="表示" id="kk-m">
   <button type="button" aria-pressed="true" data-m="rank">店のランキング</button>
   <button type="button" aria-pressed="false" data-m="hk">店で差が出た話</button>
   <button type="button" aria-pressed="false" data-m="list">口コミ一覧</button>
@@ -282,7 +295,7 @@ summary small{display:block;font-size:14px;font-weight:500;color:var(--sub);marg
  <button type="button" role="tab" id="b-flea" aria-selected="false" data-v="v-flea"><svg viewBox="0 0 24 24"><path d="M12 3l9 16H3z"/><path d="M12 10v4M12 17v.5"/></svg>注意</button>
 </nav>
 
-<script src="kuchikomi.js"></script>
+<script src="kuchikomi.js?v=20261220c"></script>
 <script>
 {
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
