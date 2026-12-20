@@ -7,7 +7,7 @@ var CSS = '#mk .pbar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));
 CSS = '#mk,#mk *{letter-spacing:normal;text-transform:none;font-family:-apple-system,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",Meiryo,sans-serif}#mk h1,#mk h2,#mk h3,#mk p{color:inherit;font-weight:900;margin:0}#mk h2{color:#111827;margin:18px 2px 8px}#mk img{max-width:none}#mk a{text-decoration:none}' + CSS;
 var st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
 var MK = document.createElement('div'); MK.id = 'mk';
-MK.innerHTML = '<header><div class="in"><h1>持っていく仕分け <small style="font-size:11px;font-weight:700;opacity:.7">12/20 18:40版</small></h1><a class="hb" href="https://toasovieunei888-bot.github.io/finbook-assets/menu/">← メニュー</a></div></header><div class="conn" id="conn">共有の準備中…</div><main class="in" id="main"></main><div id="bar"></div><div id="ov"></div>';
+MK.innerHTML = '<header><div class="in"><h1>持っていく仕分け <small style="font-size:11px;font-weight:700;opacity:.7">12/20 19:00版</small></h1><a class="hb" href="https://toasovieunei888-bot.github.io/finbook-assets/menu/">← メニュー</a></div></header><div class="conn" id="conn">共有の準備中…</div><main class="in" id="main"></main><div id="bar"></div><div id="ov"></div>';
 (document.getElementById('rk-root') || document.body).innerHTML = '';
 document.body.appendChild(MK);
 /* TOA SOVIE のパスワード（3日あいたら入れ直し） */
@@ -270,7 +270,7 @@ function sateiAll() { try { return JSON.parse(ls(SKEY) || '{}') || {}; } catch (
 function sateiSave(o) { try { localStorage.setItem(SKEY, JSON.stringify(o)); return true; } catch (e) { toast('この端末の保存場所がいっぱいです。古い査定の写真を消してください'); return false; } }
 function sateiOf(id) { return sateiAll()[id] || null; }
 function normId(t) { var m = /R\s*[-ー－‐―]?\s*0*(\d{1,4})/i.exec(String(t || '')); return m ? 'R-' + ('0000' + m[1]).slice(-4) : ''; }
-function zen2han(t) { return String(t || '').replace(/[０-９Ａ-Ｚａ-ｚ，．￥]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); }).replace(/ー(?=\d)/g, '-'); }
+function zen2han(t) { return String(t || '').replace(/[０-９Ａ-Ｚａ-ｚ，．￥]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); }).replace(/ー(?=\d)/g, '-').replace(/[\\＼](?=\s*\d)/g, '¥'); }
 function priceIn(line) {
   var t = zen2han(line).replace(/R\s*-?\s*\d{1,4}/ig, ' ');
   var re = /[¥￥]?\s*(\d{1,3}(?:[,，.]\d{3})+|\d{4,7})\s*(円)?/g, m, best = null;
@@ -307,15 +307,25 @@ function parseSatei(text) {
   });
   return { rows: rows, total: total };
 }
+/* 写真を読みやすくする：大きくして白黒にし、明るさの幅を広げる（影や薄い文字に強くなる） */
+function prepCanvas(im) {
+  var sc = Math.min(3, Math.max(1, 2000 / Math.max(im.width, im.height)));
+  var W = Math.round(im.width * sc), H = Math.round(im.height * sc), c = document.createElement('canvas');
+  c.width = W; c.height = H; var g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(im, 0, 0, W, H);
+  var d = g.getImageData(0, 0, W, H), p = d.data, n = W * H, hist = new Array(256), gr = new Uint8Array(n), i, lo, hi, acc;
+  for (i = 0; i < 256; i++) hist[i] = 0;
+  for (i = 0; i < n; i++) { var v = Math.round(0.299 * p[i * 4] + 0.587 * p[i * 4 + 1] + 0.114 * p[i * 4 + 2]); gr[i] = v; hist[v]++; }
+  for (lo = 0, acc = 0; lo < 255; lo++) { acc += hist[lo]; if (acc > n * 0.02) break; }
+  for (hi = 255, acc = 0; hi > 0; hi--) { acc += hist[hi]; if (acc > n * 0.3) break; }
+  for (i = 0; i < n; i++) { var w = (gr[i] - lo) * 255 / Math.max(1, hi - lo); w = w < 0 ? 0 : w > 255 ? 255 : w; p[i * 4] = p[i * 4 + 1] = p[i * 4 + 2] = w; }
+  g.putImageData(d, 0, 0); return c;
+}
 function shrink(file, cb) {
   var fr = new FileReader();
   fr.onload = function () {
     var im = new Image();
     im.onload = function () {
-      var W = 1600, r = Math.min(1, W / Math.max(im.width, im.height)), c = document.createElement('canvas');
-      c.width = Math.round(im.width * r); c.height = Math.round(im.height * r);
-      c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
-      var big = c.toDataURL('image/jpeg', 0.85);
+      var big = prepCanvas(im).toDataURL('image/png');
       var r2 = Math.min(1, 480 / Math.max(im.width, im.height)), c2 = document.createElement('canvas');
       c2.width = Math.round(im.width * r2); c2.height = Math.round(im.height * r2);
       c2.getContext('2d').drawImage(im, 0, 0, c2.width, c2.height);
@@ -329,7 +339,7 @@ function shrink(file, cb) {
 var OCR = null;
 function ocr(dataUrl, done, fail) {
   function run() {
-    (OCR || (OCR = window.Tesseract.createWorker('jpn+eng'))).then(function (w) { return w.recognize(dataUrl); })
+    (OCR || (OCR = window.Tesseract.createWorker('jpn+eng').then(function (w) { return w.setParameters({ tessedit_pageseg_mode: '6' }).then(function () { return w; }); }))).then(function (w) { return w.recognize(dataUrl); })
       .then(function (r) { done(r.data.text || ''); }).catch(function (e) { OCR = null; fail(e); });
   }
   if (window.Tesseract) return run();
@@ -342,7 +352,7 @@ function sateiPanel() {
   var opts = function (sel) { return '<option value="">（どの商品か選ぶ）</option>' + base.map(function (x) { return '<option value="' + esc(x.ID) + '"' + (x.ID === sel ? ' selected' : '') + '>' + esc(x.ID + ' ' + (x.型 || x.商品名 || '') + (whoOf(x) ? '（' + short(whoOf(x)) + '）' : '')) + '</option>'; }).join(''); };
   var one = SP.one ? byId(SP.one) : null;
   var h = '<div class="ov sat" role="dialog" aria-label="査定を貼る"><div class="sbox"><div class="shd"><b>' + (one ? esc(one.ID) + ' の査定' : '査定を貼る') + '</b><button class="x" data-a="sClose">閉じる</button></div>'
-    + '<p class="mt">査定書・計算書の写真か、LINE査定のスクショ、査定の文章を貼ってください。この端末だけに保存し、リペア管理シートには入れません。</p>'
+    + '<p class="mt">査定書・計算書の写真か、LINE査定のスクショ、査定の文章を貼ってください。この端末だけに保存し、リペア管理シートには入れません。</p><p class="mt" style="background:#fef3c7;border-radius:10px;padding:8px 10px;margin-top:6px"><b>一番正確なのは：</b>スマホの写真アプリで査定書の写真を開き、文字を長押し→「すべてを選択」→コピーして、下の枠に貼る方法です（iPhoneもAndroidもできます）。写真から読むのは、まっすぐ・明るく・金額が大きく写っているほど正確です。</p>'
     + '<label class="btn p sfile">写真から読む<input type="file" accept="image/*" id="sPhoto" hidden></label>'
     + (SP.small ? '<img class="sthumb" src="' + SP.small + '" alt="貼った写真">' : '')
     + '<textarea id="sText" class="stext" placeholder="例）&#10;① キーポル50 68,200円 R-56&#10;② アルマ 31,900円 R-50&#10;合計 100,100円">' + esc(SP.text) + '</textarea>'
