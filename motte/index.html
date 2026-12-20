@@ -230,7 +230,7 @@ function whoBtns(x) {
 }
 function render() {
   var y = window.scrollY, qf = document.activeElement && document.activeElement.id === 'q';
-  var base = S.items.filter(function (x) { var g = GROUP[x.ステータス]; return whoOf(x) || g === '販売中' || g === 'リペア確認'; })
+  var base = S.items.filter(function (x) { return whoOf(x) || !!GROUP[x.ステータス]; })
     .sort(function (a, b) { return String(a.ID).localeCompare(String(b.ID), 'ja', { numeric: true }); });
   var cnt = { '': 0 }; PEOPLE.forEach(function (p) { cnt[p[0]] = 0; });
   base.forEach(function (x) { var w = whoOf(x); cnt[w] = (cnt[w] || 0) + 1; });
@@ -239,6 +239,8 @@ function render() {
     var on = S.f === f[0];
     return '<button data-a="f" data-v="' + esc(f[0]) + '" aria-pressed="' + on + '" style="' + (on ? 'background:' + f[3] + ';border-color:' + f[3] + ';color:#fff' : 'border-color:' + f[3] + ';color:' + f[3]) + '">' + esc(f[1]) + ' ' + f[2] + '</button>';
   }).join('') + '</div>';
+  var gc = {}; base.forEach(function (x) { var g = GROUP[x.ステータス] || 'その他'; gc[g] = (gc[g] || 0) + 1; });
+  h += '<div class="mt" style="margin:0 2px 6px">' + ['販売中', 'リペア確認', 'リペア中', 'リペア待ち', 'その他'].filter(function (g) { return gc[g]; }).map(function (g) { return g + ' ' + gc[g] + '点'; }).join('・') + '（リペア管理シートから ' + S.items.length + '件読み込み）</div>';
   h += '<input class="search" id="q" type="search" placeholder="管理番号・モデル・シリアルで探す" value="' + esc(S.q) + '" aria-label="探す">';
   var q = S.q.trim().toLowerCase();
   var L = base.filter(function (x) {
