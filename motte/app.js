@@ -421,6 +421,11 @@ function ocr(dataUrl, done, fail) {
   var s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
   s.onload = run; s.onerror = function () { fail(new Error('読み取りの準備ができませんでした')); }; document.head.appendChild(s);
 }
+window.__mkOcrTest = function (url, cb) {
+  var im = new Image(); im.onload = function () { var pc = prepCanvas(im); SP.plain = (function () { var c = document.createElement('canvas'); c.width = pc.width; c.height = pc.height; c.getContext('2d').drawImage(im, 0, 0, pc.width, pc.height); return c.toDataURL('image/jpeg', 0.92); })();
+    var t0 = Date.now(); ocr(pc.toDataURL('image/png'), function (t, tb) { cb({ sec: (Date.now() - t0) / 1000, tb: tb, text: t }); }, function (e) { cb({ err: String(e && e.message || e) }); }); };
+  im.src = url;
+};
 var SP = { text: '', rows: null, total: null, photo: '', small: '', one: '' };
 function sateiPanel() {
   var base = baseItems();
