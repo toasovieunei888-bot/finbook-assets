@@ -47,7 +47,7 @@ def slice_for(cap):
                 rate=round(tp / tb * 100, 1) if tb else 0,
                 items=[dict(name=x['name'], brand=x['brand'], buy=x['buy'], sell=x['sell'], profit=x['profit']) for x in sel])
 
-UPD = (datetime.datetime.utcnow() + datetime.timedelta(hours=9)).strftime('%Y-%m-%d')
+UPD = (datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=9)).strftime('%Y-%m-%d')
 
 def b64u(b): return base64.urlsafe_b64encode(b).decode().rstrip('=')
 def kb(s): return base64.urlsafe_b64decode(s + '=' * (-len(s) % 4))

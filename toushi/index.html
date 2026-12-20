@@ -96,7 +96,7 @@ th{color:var(--sub);font-weight:700;font-size:12px}
       var base=location.href.split('#')[0];
       function list(){
         var tot=d.people.reduce(function(s,p){return s+cur(p).amount;},0);
-        var h='<div class="card"><div class="mt">お預かり合計（'+d.people.length+'人）</div><div class="big"><b>'+man(tot)+'</b></div><div class="mt">次回のお支払い日 '+nextPay(10)+'・更新日 '+esc(d.updated)+'</div></div>';
+        var h='<div class="card"><div class="mt">お預かり合計（'+d.people.length+'人）</div><div class="big"><b>'+man(tot)+'</b></div><div class="mt">次回のお支払い日 '+nextPay(10)+'・更新日 '+esc(d.updated)+'</div><div class="mt" style="margin-top:6px">3時間ごとに自動で更新／<a href="https://github.com/toasovieunei888-bot/finbook-assets/actions/workflows/toushi.yml" target="_blank" rel="noopener">今すぐ更新する</a></div></div>';
         d.people.forEach(function(p,i){h+='<button class="person" data-i="'+i+'"><span class="nm">'+esc(p.name)+'</span><span class="r"><b>'+man(cur(p).amount)+'</b><div class="mt">'+md(p.start)+'開始・毎月'+p.payday+'日払い</div><div class="mt">'+(cur(p).mode==='since'?'開始後':'直近')+cur(p).n+'点・<span class="'+(cur(p).rate>=0?'up':'down')+'">'+(cur(p).rate>=0?'+':'')+cur(p).rate+'%</span>'+(nextPlan(p)?'・<span class="up">'+mon(nextPlan(p).since)+'〜'+man(nextPlan(p).amount)+'</span>':'')+'</div></span></button>';});
         M.innerHTML=h;
         M.querySelectorAll('.person').forEach(function(b){b.onclick=function(){one(+b.dataset.i);};});
