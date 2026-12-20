@@ -73,14 +73,14 @@ th{color:var(--sub);font-weight:700;font-size:12px}
     var cls=d.profit>=0?'up':'down';
     var h='<div class="card"><p class="who">'+esc(d.name)+' 様</p><div class="mt">お預かり額 <b style="color:var(--ink);font-size:16px">'+yen(d.amount)+'</b>'+(nx?'<br><span class="up" style="font-weight:800">'+mon(nx.since)+'から '+yen(nx.amount)+' での運用になります</span>':'')+'</div>'
       +'<div class="grid"><div><small>運用開始</small><b>'+md(p.start)+'</b></div><div><small>お支払い</small><b>毎月'+p.payday+'日</b></div><div style="grid-column:1/3"><small>次回のお支払い日</small><b>'+nextPay(p.payday)+'</b></div></div></div>'
-      +'<div class="card"><div class="mt">直近 '+d.n+'点の仕入れ・売却の実績（仕入れ '+md(d.from_)+'〜'+md(d.to)+'）</div>'
+      +'<div class="card"><div class="mt">'+(d.mode==='since'?'<b style="color:var(--ink)">運用開始（'+md(p.start)+'）からの実績</b>　'+d.n+'点（仕入れ '+md(d.from_)+'〜'+md(d.to)+'）':'<b style="color:var(--ink)">参考：直近の実績</b>　'+d.n+'点（仕入れ '+md(d.from_)+'〜'+md(d.to)+'）<br>運用開始後に仕入れた商品がまだ売れていないため、直近の実績を表示しています')+'</div>'
       +'<div class="big"><b class="'+cls+'">'+(d.rate>=0?'+':'')+d.rate+'</b><span>%</span></div>'
       +'<div class="mt">仕入れ額に対する粗利の割合</div>'
       +'<div class="grid"><div><small>仕入れ点数</small><b>'+d.n+'点</b></div><div><small>仕入れ合計</small><b>'+man(d.buy)+'</b></div>'
       +'<div><small>売上合計</small><b>'+man(d.sell)+'</b></div><div><small>粗利</small><b class="'+cls+'">'+(d.profit>=0?'+':'')+man(d.profit)+'</b></div></div></div>';
     h+='<h2>内訳（'+d.n+'点）</h2><div class="tbl"><table><tr><th>商品</th><th>仕入れ</th><th>売値</th><th>差額</th></tr>';
     d.items.forEach(function(x){h+='<tr><td>'+esc(x.name)+'<div class="mt">'+esc(x.brand)+'・'+md(x.bd)+'仕入れ</div></td><td>'+yen(x.buy)+'</td><td>'+yen(x.sell)+'</td><td class="'+(x.profit>=0?'up':'down')+'">'+(x.profit>=0?'+':'')+x.profit.toLocaleString('ja-JP')+'</td></tr>';});
-    h+='</table></div><p class="note">・粗利＝売上−仕入れ−フリマの手数料・送料です。リペアの材料費・交通費などは含みません。<br>・仕入れ日が新しい順に、お預かり額の分まで実績を積み上げて計算しています。<br>・過去の実績で、今後の利益を約束するものではありません。<br>・更新日 '+esc(d.updated)+'</p>';
+    h+='</table></div><p class="note">・粗利＝売上−仕入れ−フリマの手数料・送料です。リペアの材料費・交通費などは含みません。<br>・運用開始日以降に仕入れて売れた商品を、お預かり額の分まで積み上げて計算しています。まだ売れた商品がない場合は、直近の実績を参考として表示します。<br>・過去の実績で、今後の利益を約束するものではありません。<br>・更新日 '+esc(d.updated)+'</p>';
     return h;
   }
 
@@ -97,7 +97,7 @@ th{color:var(--sub);font-weight:700;font-size:12px}
       function list(){
         var tot=d.people.reduce(function(s,p){return s+cur(p).amount;},0);
         var h='<div class="card"><div class="mt">お預かり合計（'+d.people.length+'人）</div><div class="big"><b>'+man(tot)+'</b></div><div class="mt">次回のお支払い日 '+nextPay(10)+'・更新日 '+esc(d.updated)+'</div></div>';
-        d.people.forEach(function(p,i){h+='<button class="person" data-i="'+i+'"><span class="nm">'+esc(p.name)+'</span><span class="r"><b>'+man(cur(p).amount)+'</b><div class="mt">'+md(p.start)+'開始・毎月'+p.payday+'日払い</div><div class="mt">直近'+cur(p).n+'点・<span class="'+(cur(p).rate>=0?'up':'down')+'">'+(cur(p).rate>=0?'+':'')+cur(p).rate+'%</span>'+(nextPlan(p)?'・<span class="up">'+mon(nextPlan(p).since)+'〜'+man(nextPlan(p).amount)+'</span>':'')+'</div></span></button>';});
+        d.people.forEach(function(p,i){h+='<button class="person" data-i="'+i+'"><span class="nm">'+esc(p.name)+'</span><span class="r"><b>'+man(cur(p).amount)+'</b><div class="mt">'+md(p.start)+'開始・毎月'+p.payday+'日払い</div><div class="mt">'+(cur(p).mode==='since'?'開始後':'参考・直近')+cur(p).n+'点・<span class="'+(cur(p).rate>=0?'up':'down')+'">'+(cur(p).rate>=0?'+':'')+cur(p).rate+'%</span>'+(nextPlan(p)?'・<span class="up">'+mon(nextPlan(p).since)+'〜'+man(nextPlan(p).amount)+'</span>':'')+'</div></span></button>';});
         M.innerHTML=h;
         M.querySelectorAll('.person').forEach(function(b){b.onclick=function(){one(+b.dataset.i);};});
         scrollTo(0,0);
