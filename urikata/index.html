@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>売り方ガイド</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#2b1a10">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="売り方ガイド">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{--bg:#f6f1ea;--card:#fff;--ink:#22160e;--sub:#6e5d50;--deep:#2b1a10;--tan:#c98a4b;--acc:#e2552d;--ok:#2f7d4f;--line:#eadfd2;--soft:#f3e8db}
+@media (prefers-color-scheme:dark){:root{--bg:#15100c;--card:#211812;--ink:#f3ebe3;--sub:#bfae9f;--line:#3a2a1e;--soft:#2a1e15}}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:16px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.75 -apple-system,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",Meiryo,sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom)}
+h1,h2,h3{margin:0;line-height:1.3;font-weight:800}
+p{margin:0}
+b{color:var(--acc)}
+.in{max-width:760px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left)) 0 max(16px,env(safe-area-inset-right))}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+
+/* 上の帯 */
+.top{background:var(--deep);color:#fff;padding:calc(env(safe-area-inset-top) + 28px) 0 28px}
+.top .small{font-size:14px;color:#e9cdb0}
+.top h1{font-size:32px;margin:6px 0 18px}
+.rules{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.rules li{display:flex;gap:12px;align-items:flex-start;background:#3c2617;border-radius:14px;padding:14px}
+.rules .n{flex:none;width:34px;height:34px;border-radius:50%;background:var(--tan);color:var(--deep);font-weight:900;display:grid;place-items:center;font-size:18px}
+.rules p{font-size:17px;line-height:1.6;color:#fff}
+.rules small{display:block;color:#e9cdb0;font-size:14px;margin-top:2px}
+
+/* 目次 */
+.menu{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:20px 0 6px}
+.menu a{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:4px;min-height:72px;padding:10px 12px;background:var(--card);border:1px solid var(--line);border-radius:14px;color:var(--ink);text-decoration:none;font-weight:700;font-size:16px;line-height:1.35}
+.menu a span{flex:none;width:28px;height:28px;border-radius:8px;background:var(--soft);display:grid;place-items:center;font-size:14px;color:var(--sub)}
+.menu a:active{background:var(--soft)}
+
+/* 各セクション */
+section{padding:28px 0 4px}
+.sec{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px 18px}
+.sec h2{font-size:24px;display:flex;gap:10px;align-items:center}
+.sec h2 i{font-style:normal;flex:none;width:32px;height:32px;border-radius:9px;background:var(--deep);color:#fff;display:grid;place-items:center;font-size:16px}
+.ans{margin:14px 0 16px;background:var(--soft);border-left:5px solid var(--acc);border-radius:10px;padding:12px 14px;font-weight:700;font-size:18px;line-height:1.6}
+.pts{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.pts li{padding-left:22px;position:relative}
+.pts li::before{content:"";position:absolute;left:4px;top:.7em;width:8px;height:8px;border-radius:50%;background:var(--tan)}
+.sub{font-size:15px;color:var(--sub)}
+h3{font-size:18px;margin:20px 0 10px}
+
+/* 比較の行 */
+.rows{display:grid;gap:10px}
+.row{border:1px solid var(--line);border-radius:14px;padding:14px}
+.row .h{display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap}
+.row .h b{color:var(--ink);font-size:18px}
+.row .h em{font-style:normal;font-size:14px;font-weight:700;padding:2px 10px;border-radius:10px;background:var(--soft);color:var(--sub)}
+.row p{margin-top:6px;font-size:16px}
+
+/* 数字 */
+.nums{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:4px 0 16px}
+.nums div{background:var(--soft);border-radius:14px;padding:14px}
+.nums strong{display:block;font-size:28px;line-height:1.15;color:var(--acc);font-weight:900}
+.nums span{font-size:14px;color:var(--sub)}
+
+/* 業者カード */
+.tabs{display:flex;gap:8px;overflow-x:auto;margin:14px -18px 14px;padding:0 18px 4px;scrollbar-width:none}
+.tabs button{flex:none;min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:15px;font-weight:700}
+.tabs button[aria-pressed=true]{background:var(--deep);border-color:var(--deep);color:#fff}
+.tabs button:focus-visible,.menu a:focus-visible,.toTop:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.shops{display:grid;gap:10px}
+.shop{border:1px solid var(--line);border-radius:14px;padding:14px}
+.shop .h{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
+.shop h4{margin:0;font-size:18px}
+.bd{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.bd span{font-size:13px;font-weight:700;padding:3px 10px;border-radius:10px;background:var(--soft);color:var(--sub)}
+.bd .ok{background:var(--ok);color:#fff}.bd .ng{background:var(--acc);color:#fff}
+.shop ul{margin:0;padding-left:1.1em;font-size:16px}.shop li{margin-bottom:4px}
+
+/* 表 */
+.tbl{display:grid;gap:10px}
+.tbl div{border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.tbl strong{display:block;font-size:17px}
+.tbl p{font-size:15px;color:var(--sub);margin-top:2px}
+.tbl p b{color:var(--ink)}
+
+.btn{display:flex;justify-content:center;align-items:center;min-height:52px;border-radius:14px;background:var(--acc);color:#fff;text-decoration:none;font-weight:800;margin-top:16px}
+footer{padding:28px 0 40px;font-size:14px;color:var(--sub)}
+.toTop{display:none;position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));width:52px;height:52px;border-radius:50%;border:0;background:var(--deep);color:#fff;font-size:22px;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+</style>
+</head>
+<body>
+
+<header class="top">
+ <div class="in">
+  <p class="small">ブランドバッグの</p>
+  <h1>売り方ガイド</h1>
+  <ol class="rules">
+   <li><span class="n">1</span><p>最初の査定額では売らない<small>最初に出るのは一番安い額。交渉が前提</small></p></li>
+   <li><span class="n">2</span><p>5点以上まとめて、3〜5社で比べる<small>他社の額を伝えて競わせる</small></p></li>
+   <li><span class="n">3</span><p>リペアは薄く自然に<small>塗ったと分かると減額か買取不可</small></p></li>
+   <li><span class="n">4</span><p>高額品と財布はフリマで売る<small>業者でトントンの品が、フリマだと大きな利益に</small></p></li>
+  </ol>
+ </div>
+</header>
+
+<main class="in">
+ <nav class="menu" aria-label="目次">
+  <a href="#s1"><span>1</span>売り先</a>
+  <a href="#s2"><span>2</span>業者の特徴</a>
+  <a href="#s3"><span>3</span>交渉のコツ</a>
+  <a href="#s4"><span>4</span>出張と宅配</a>
+  <a href="#s5"><span>5</span>ボーナス</a>
+  <a href="#s6"><span>6</span>フリマ</a>
+  <a href="#s7"><span>7</span>戻される品</a>
+  <a href="#s8"><span>8</span>福岡</a>
+  <a href="#s9"><span>9</span>リペア</a>
+ </nav>
+
+ <section id="s1"><div class="sec">
+  <h2><i>1</i>業者かフリマか</h2>
+  <p class="ans">早く現金にするなら業者、1点で大きく取るならフリマ。</p>
+  <div class="nums">
+   <div><strong>＋17万円</strong><span>業者でトントンのボリードを、フリマで売った生徒の利益</span></div>
+   <div><strong>5〜6万円</strong><span>13万円で仕入れた新品同様の財布の業者売り。財布はフリマ向き</span></div>
+  </div>
+  <div class="rows">
+   <div class="row"><div class="h"><b>業者・店頭</b><em>その場で現金</em></div><p>数が多いとき。状態の良い定番品。</p></div>
+   <div class="row"><div class="h"><b>業者・出張</b><em>その場で現金</em></div><p>10点以上たまったとき。比較サイト経由ならボーナスが付く。</p></div>
+   <div class="row"><div class="h"><b>業者・宅配</b><em>届いてから査定</em></div><p>近くに強い店がないとき。最低額はほぼ保証されない。</p></div>
+   <div class="row"><div class="h"><b>フリマ</b><em>売れてから数日</em></div><p>高額品、財布、業者で値が付かなかった品。</p></div>
+  </div>
+ </div></section>
+
+ <section id="s2"><div class="sec">
+  <h2><i>2</i>業者ごとの特徴</h2>
+  <p class="ans">同じ店でも担当者で査定が倍近く変わる。補色への厳しさは店ごとに違う。</p>
+  <p class="sub">スクール内の体験談のまとめです。店・担当者・時期で結果は変わります。</p>
+  <div class="tabs" role="group" aria-label="絞り込み">
+   <button type="button" id="t-all" aria-pressed="true" data-f="">すべて</button>
+   <button type="button" id="t-ok" aria-pressed="false" data-f="ok">補色に甘い</button>
+   <button type="button" id="t-ng" aria-pressed="false" data-f="ng">補色に厳しい</button>
+   <button type="button" id="t-visit" aria-pressed="false" data-f="出張">出張あり</button>
+   <button type="button" id="t-mail" aria-pressed="false" data-f="宅配">宅配・ビデオ</button>
+  </div>
+  <div class="shops" id="shops"></div>
+ </div></section>
+
+ <section id="s3"><div class="sec">
+  <h2><i>3</i>交渉のコツ</h2>
+  <p class="ans">交渉して決まった額が本当の買取額。15万円の提示が35万円になった例もある。</p>
+  <ol class="pts">
+   <li><b>まとめて出す。</b>5点以上で総額を上げてもらう。点数が少ないときは家の不用品も一緒に。</li>
+   <li><b>希望額を紙で渡す。</b>1点ずつより、総額の希望を最初に伝える。</li>
+   <li><b>他社と競わせる。</b>「〇〇が△円だった。それより上ならここで全部売る」と伝える。</li>
+   <li><b>理由を聞いてメモする。</b>値が付かない理由（状態・人気・リペア）を聞き、額はメモして帰る。どこも超えなければ最高値の店で売る。</li>
+   <li><b>良い担当者を指名する。</b>同じ品で9万円と18万円の差が出た例も。頑張ってくれた人の名刺をもらう。</li>
+   <li><b>利益が出ない品は置いてこない。</b>持ち込みが多すぎると業者を疑われて渋くなるので点数は加減する。</li>
+  </ol>
+ </div></section>
+
+ <section id="s4"><div class="sec">
+  <h2><i>4</i>店頭・出張・宅配</h2>
+  <p class="ans">出張は都市部の担当者が回ってくるので、地方でも高値が出ることがある。</p>
+  <h3>店頭</h3>
+  <ul class="pts"><li>激戦区（難波・心斎橋・恵比寿など）で1日に数軒回る。</li><li>査定が早い店から回る。担当者が違う日を狙う。</li></ul>
+  <h3>出張</h3>
+  <ul class="pts"><li>バイセル・おたからや・大吉が来る。</li><li>同じ店でも店頭より出張が高かった例あり。</li><li>出張予約中に同じ会社の店頭へ行くと記録で分かる。</li></ul>
+  <h3>宅配・ビデオ</h3>
+  <ul class="pts"><li>届いてから大きく下げられた例あり。返送料をどちらが持つか先に確認。</li><li>ビデオ査定はなんぼや・ブランディアBell。</li></ul>
+ </div></section>
+
+ <section id="s5"><div class="sec">
+  <h2><i>5</i>ボーナスをもらう</h2>
+  <p class="ans">出張買取はウリドキ経由で申し込むと、売れたあとボーナスがもらえる。</p>
+  <div class="nums">
+   <div><strong>2万円</strong><span>利益3万円のバッグ2点を売った生徒</span></div>
+   <div><strong>10万円</strong><span>買取総額が100万円を超えた生徒</span></div>
+  </div>
+  <ul class="pts">
+   <li><b>先にエントリーする。</b>しないと特典は付かない。</li>
+   <li><b>査定員の名刺と買取明細をもらう。</b>申請に添付する。ボーナスは翌月末。</li>
+   <li><b>通知を放置しない。</b>何度も放置すると買取店から依頼が来なくなる。</li>
+   <li><b>ヒカカク・おいくらも使う。</b>個人の良心的な店が見つかることがある。</li>
+  </ul>
+ </div></section>
+
+ <section id="s6"><div class="sec">
+  <h2><i>6</i>フリマの売り方</h2>
+  <p class="ans">リペア品はメルカリの「あんしん鑑定」を付けない。ラクマ・Yahoo!フリマで売る。</p>
+  <p class="sub">2025年9月に鑑定元が変わってから、塗った品が「鑑定不通過」で戻る例が続いています。</p>
+  <h3>出品</h3>
+  <ul class="pts">
+   <li>よく売れている出品者のページをまねる。1枚目は実物の写真。</li>
+   <li>相場は「同じ状態で平均いくらで売れたか」で見る。</li>
+   <li>出品当日に売れたら安すぎ。次は少し上げる。</li>
+  </ul>
+  <h3>アカウントとお金</h3>
+  <ul class="pts">
+   <li>表示されなくなったら1〜2日あけて再出品。</li>
+   <li>1日に何十点、短期間の再出品くり返しは業者扱いされやすい。</li>
+   <li>売上はすぐ出金。メルカリはみんなの銀行、ヤフオクはPayPay銀行で手数料無料。</li>
+   <li>売れた後に状態を変えない。</li>
+  </ul>
+ </div></section>
+
+ <section id="s7"><div class="sec">
+  <h2><i>7</i>戻される品</h2>
+  <p class="ans">買取の数週間〜3か月後に「基準外」で返金になる例がある。原因は仕入れで防ぐ。</p>
+  <div class="tbl">
+   <div><strong>補色で刻印が薄くなった</strong><p>3か月後に返品の連絡。<b>刻印とロゴの上は塗らない。</b></p></div>
+   <div><strong>内側が別の色だった</strong><p>数週間後に返金。<b>仕入れ時に内装の色を確認。</b></p></div>
+   <div><strong>中のロゴが消えている</strong><p>どの店でも買取不可。<b>仕入れない。</b></p></div>
+   <div><strong>プラスネジに替わっている</strong><p>買取を断られた。<b>プラスネジは使わない。</b></p></div>
+   <div><strong>シリアル・ICタグが読めない</strong><p>3軒続けて買取不可。<b>購入前に出品者へ確認。</b></p></div>
+   <div><strong>入手経路の説明が食い違う</strong><p>盗品を疑われ買取不可。<b>実際の経路をそのまま話す。</b></p></div>
+  </div>
+  <h3>ほかに気をつけること</h3>
+  <ul class="pts">
+   <li>バイセルは業者と判断されると月2回までになる。</li>
+   <li>おたからやは入手経路を細かく聞く。遠方や地方の店ほど厳しい。</li>
+   <li>偽物をつかんだら、ヤフオク・Yahoo!フリマの事務局に何度も連絡する。お見舞い金で戻った例あり。</li>
+  </ul>
+ </div></section>
+
+ <section id="s8"><div class="sec">
+  <h2><i>8</i>福岡で売る</h2>
+  <p class="ans">まず天神の4軒と大吉。大吉はこれまで一番利益が出ている売り先。</p>
+  <h3>スクールで挙がった天神の業者</h3>
+  <ul class="pts">
+   <li>買取大吉 ONE FUKUOKA BLDG.店</li>
+   <li>BRING 福岡天神店</li>
+   <li>バイセル 天神地下街店</li>
+   <li>タイムレス（福岡三越店。岩田屋8階に移ったとの情報あり。行く前に確認）</li>
+  </ul>
+  <h3>自分の記録</h3>
+  <div class="tbl">
+   <div><strong>買取大吉</strong><p>29件・<b>利益率14.3%</b>。入金まで約15日。</p></div>
+   <div><strong>大黒屋</strong><p>4件で<b>合計−5,000円</b>。四隅のリペアに厳しいという声とも合う。</p></div>
+   <div><strong>セカスト天神（12/19）</strong><p>6点で16.4万円。<b>仕入れを大きく割った。</b></p></div>
+  </div>
+  <p class="sub" style="margin-top:12px">九州の生徒は出張買取（おたからや・大吉・バイセル）とフリマが中心で、2〜3か月に1回福岡の店を回っています。</p>
+ </div></section>
+
+ <section id="s9"><div class="sec">
+  <h2><i>9</i>リペアの要点</h2>
+  <p class="ans">厚塗りは見抜かれる。薄く重ねて、全体を同じ状態にそろえる。</p>
+  <ul class="pts">
+   <li><b>ヌメ革は削って艶を出す。</b>補色クリームは使わない。部分だけ深く削らない。</li>
+   <li><b>色は薄く何回も。</b>色と艶の両方を周りに合わせる。</li>
+   <li><b>割れはボンドで閉じてから塗る。</b></li>
+   <li><b>ロゴ・刻印・シリアルは塗らない。</b></li>
+   <li><b>直せない品は仕入れない。</b>ヌメ革のひび割れ・穴、内装全体のベタつき、底鋲の欠け、中ロゴの消えた品。</li>
+  </ul>
+ </div></section>
+
+ <footer>出典：スクールのLINEトーク（2025年11月〜2026年12月）とスクール内の体験談。数字はすべて生徒が報告した実例です。</footer>
+</main>
+
+<button class="toTop" type="button" id="toTop" aria-label="いちばん上へ">↑</button>
+
+<script>
+{
+const S=[
+ ["バイセル","ok",["出張"],["難波の店は補色について何も言われなかった","担当者で差が大きい。良い店長を指名している生徒も","出張の方が店頭より高かった例","業者と判断されると月2回まで"]],
+ ["おたからや","ok",["出張"],["交渉すれば上がる。140万円→170万円の例","補色後の方が査定が上がった例","同じ品で担当者により9万円と18万円","入手経路を細かく聞く"]],
+ ["買取大吉","",["出張"],["出張で5回交渉を重ねてくれた例","担当者で差が大きい","業者の持ち込みに慣れている"]],
+ ["ブックオフ系","",["宅配"],["8.8万円→16万円になった例","エルメスの塗りは大きく減額。本部送りで時間がかかる","LINE査定から大きく下がらない"]],
+ ["ブランドオフ","",[],["おたからや・バイセルより高かった例","ヴィンテージに強い。近年モデルは弱かった","査定に1.5時間かかったことがある"]],
+ ["コメ兵","ng",["出張"],["出張で補色品が大きく下がった","リペアが目立たなければ頑張ることも"]],
+ ["エコリング","ng",["出張","宅配"],["出張で補色品はかなり低かった","初めての店頭持ち込みで大きく上がった例も"]],
+ ["ブラリバ","ng",[],["補色品は本社に送らないと査定できない"]],
+ ["大黒屋","ng",[],["四隅のリペアに厳しい","一度通っても本社で見抜かれ、次から仕入れ以下に"]],
+ ["こやし屋・まねきや","ok",[],["補色に触れられず、おたからや・バイセル並みの額"]],
+ ["ブランドギャラリー","",[],["査定が早い。最初に回る店に向く"]],
+ ["なんぼや","",["宅配"],["ビデオ査定あり","買取の数週間後に基準外で返金になった例"]],
+ ["モノループ","",[],["買取の3か月後に刻印が基準外として返品の連絡"]],
+ ["エステメ（宅配）","",["宅配"],["比較サイト経由で表示額より良い額に","不成立のとき返送料を先方が負担"]],
+ ["エコスタイル（宅配）","",["宅配"],["宅配が良かったという声"]],
+ ["ブランディアBell","",["宅配"],["ビデオ査定で確定すれば先払い","値段は高くない。早く現金にしたい品向け"]]
+];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const box=document.getElementById('shops');
+function draw(f){
+ box.innerHTML=S.filter(([n,c,k])=>!f||c===f||k.includes(f)).map(([n,c,k,p])=>{
+  const b=(c==='ok'?'<span class="ok">補色に甘い</span>':c==='ng'?'<span class="ng">補色に厳しい</span>':'')+k.map(x=>'<span>'+esc(x)+'</span>').join('');
+  return '<article class="shop"><h4>'+esc(n)+'</h4>'+(b?'<div class="bd">'+b+'</div>':'')+'<ul>'+p.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></article>';
+ }).join('');
+}
+const bs=[...document.querySelectorAll('.tabs button')];
+bs.forEach(b=>b.addEventListener('click',()=>{bs.forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));draw(b.dataset.f)}));
+draw('');
+const tt=document.getElementById('toTop');addEventListener('scroll',()=>{tt.style.display=scrollY>600?'block':'none'},{passive:true});tt.addEventListener('click',()=>scrollTo({top:0,behavior:'smooth'}));
+}
+</script>
+</body>
+</html>
