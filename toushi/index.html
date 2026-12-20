@@ -78,7 +78,9 @@ th{color:var(--sub);font-weight:700;font-size:12px}
       +'<div class="mt">仕入れ額に対する粗利の割合</div>'
       +'<div class="grid"><div><small>仕入れ点数</small><b>'+d.n+'点</b></div><div><small>仕入れ合計</small><b>'+man(d.buy)+'</b></div>'
       +'<div><small>売上合計</small><b>'+man(d.sell)+'</b></div><div><small>粗利</small><b class="'+cls+'">'+(d.profit>=0?'+':'')+man(d.profit)+'</b></div></div></div>';
-    h+='<p class="note">・粗利＝売上−仕入れ−フリマの手数料・送料です。リペアの材料費・交通費などは含みません。<br>・直近に仕入れて売れた商品を、お預かり額と同じ金額分まで積み上げて計算しています。<br>・過去の実績で、今後の利益を約束するものではありません。<br>・更新日 '+esc(d.updated)+'</p>';
+    h+='<h2>内訳（'+d.n+'点）</h2><div class="tbl"><table><tr><th>商品</th><th>仕入れ</th><th>売値</th><th>差額</th></tr>';
+    d.items.forEach(function(x){h+='<tr><td>'+esc(x.name)+'<div class="mt">'+esc(x.brand)+'</div></td><td>'+yen(x.buy)+'</td><td>'+yen(x.sell)+'</td><td class="'+(x.profit>=0?'up':'down')+'">'+(x.profit>=0?'+':'')+x.profit.toLocaleString('ja-JP')+'</td></tr>';});
+    h+='</table></div><p class="note">・粗利＝売上−仕入れ−フリマの手数料・送料です。リペアの材料費・交通費などは含みません。<br>・直近に仕入れて売れた商品を、お預かり額と同じ金額分まで積み上げて計算しています。<br>・過去の実績で、今後の利益を約束するものではありません。<br>・更新日 '+esc(d.updated)+'</p>';
     return h;
   }
 
