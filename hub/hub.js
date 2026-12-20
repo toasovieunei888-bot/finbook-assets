@@ -730,7 +730,8 @@ function send(kind,id){var k=kind+id;if(busy[k])return;busy[k]=1;var t=tok();if(
     if(!j||!j.ok)return;if(S&&j.people){if(j.people>S.people){S.people=j.people;S.__up=1}S.rank=S.rank||{};if(kind==='start'&&j.fresh)S.rank[id]=j.n}
     if(j.add>0)pop(j.add,kind==='start'?'やると決めたボーナス！':'申し込みおつかれさま！');draw()}).catch(function(){})}
 var ORDER=['p1','pmon','p1e','p2','p8'],MON={pmon:['pmon','モニターを、Zoomでまとめて申し込む','合計 25,000〜150,000円',25000,3,1]};
-function item(id){return MON[id]||by(id)}
+var NM={p2:'FX（XM・HFM）：Zoomで説明を聞いて進めるだけ',p8:'FX：アプリに8つ登録するだけ',p1e:'保険の人の話を聞くだけ'};
+function item(id){var x=MON[id]||by(id);if(x&&NM[id]){x=x.slice();x[1]=NM[id]}return x}
 function rankList(){return ORDER.map(item).filter(Boolean)}
 function draw(){var pk=document.getElementById('pk3');if(!pk)return;plan();
   if(!document.getElementById('fh-poi-css')){var s=document.createElement('style');s.id='fh-poi-css';s.textContent=CS;document.head.appendChild(s)}
