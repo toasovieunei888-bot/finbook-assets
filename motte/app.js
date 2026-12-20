@@ -7,7 +7,7 @@ var CSS = '#mk .pbar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));
 CSS = '#mk,#mk *{letter-spacing:normal;text-transform:none;font-family:-apple-system,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",Meiryo,sans-serif}#mk h1,#mk h2,#mk h3,#mk p{color:inherit;font-weight:900;margin:0}#mk h2{color:#111827;margin:18px 2px 8px}#mk img{max-width:none}#mk a{text-decoration:none}' + CSS;
 var st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
 var MK = document.createElement('div'); MK.id = 'mk';
-MK.innerHTML = '<header><div class="in"><h1>持っていく仕分け <small style="font-size:11px;font-weight:700;opacity:.7">12/20 16:40版</small></h1><a class="hb" href="https://toasovieunei888-bot.github.io/finbook-assets/menu/">メニュー</a></div></header><div class="conn" id="conn">共有の準備中…</div><main class="in" id="main"></main><div id="bar"></div><div id="ov"></div>';
+MK.innerHTML = '<header><div class="in"><h1>持っていく仕分け <small style="font-size:11px;font-weight:700;opacity:.7">12/20 17:40版</small></h1><a class="hb" href="https://toasovieunei888-bot.github.io/finbook-assets/menu/">メニュー</a></div></header><div class="conn" id="conn">共有の準備中…</div><main class="in" id="main"></main><div id="bar"></div><div id="ov"></div>';
 (document.getElementById('rk-root') || document.body).innerHTML = '';
 document.body.appendChild(MK);
 var SC = MK;
@@ -25,7 +25,7 @@ var GROUP = { '出品中': '販売中', '査定中': '販売中', '返送待ち'
 var CIRC = '①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳';
 
 var TOOL = !!(ls('actor') && ls('tk_' + ls('actor')));
-var S = { me: TOOL ? ls('actor') : (ls('mk.me') || ''), items: [], take: {}, person: '', st: '', q: '', loaded: false };
+var S = { saving: 0, me: TOOL ? ls('actor') : (ls('mk.me') || ''), items: [], take: {}, person: '', st: '', q: '', loaded: false };
 function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } }
 function $(s) { return MK.querySelector(s); }
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -83,7 +83,9 @@ var MARK = /^持っていく：([^｜]*)｜?/;
 function initShare() {
   var cn = $('#conn');
   cn.className = 'conn'; cn.textContent = '名前を押す＝その人が持っていく／もう一度押す＝外す（リペア管理シートに保存・4人で共有）';
-  setInterval(function () { if (!document.hidden && S.loaded && !S.saving) load(true); }, 20000);
+  setInterval(function () { if (!document.hidden && S.loaded && !S.saving) load(true); }, 5000);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && S.loaded && !S.saving) load(true); });
+  window.addEventListener('focus', function () { if (S.loaded && !S.saving) load(true); });
 }
 function setWho(id, who) {
   var x = byId(id); if (!x) return;
@@ -91,7 +93,7 @@ function setWho(id, who) {
   var old = String(x.査定先 || ''), base = old.replace(MARK, '');
   var val = who ? '持っていく：' + who + (base ? '｜' + base : '') : base;
   var keep = x.査定先; x.査定先 = val; render();
-  S.saving = (S.saving || 0) + 1;
+  S.saving++;
   api('saveItem', [{ ID: x.ID, 査定先: val }, S.me], function (it) {
     S.saving--; if (it && it.ID) { for (var i = 0; i < S.items.length; i++) if (S.items[i].ID === it.ID) S.items[i] = it; } render();
   }, function (e) { S.saving--; x.査定先 = keep; render(); toast('保存できませんでした：' + e.message); }, true);
