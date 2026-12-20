@@ -33,7 +33,7 @@ function channelOf(it) { var c = CHANNELS.filter(function (x) { return x[1] === 
 var S = {
   items: [], masters: {}, types: [], config: {}, stats: {}, requests: [], today: '',
   me: '', role: '', job: '', canMoney: false, admin: false, known: false,
-  view: window.RK_START || 'home', stack: [], filter: 'all', q: '',
+  view: 'home', stack: [], filter: 'all', q: '',
   cur: null,      /* 開いている商品 */
   ov: null,       /* 上に重ねて出す画面 */
   loading: false
@@ -523,7 +523,6 @@ function renderCore() {
   else if (v === 'new') renderNew();
   else if (v === 'eco') renderEco();
   else if (v === 'book') renderBook();
-  else if (v === 'take') renderTake();
   renderOv();
   var fc = $('#rk-bottom').firstElementChild; $('#rk-main').style.paddingBottom = ((fc ? fc.offsetHeight : 0) + 20) + 'px';
   window.scrollTo(0, S._keepScroll || 0);
@@ -616,8 +615,6 @@ function renderHome() {
   var DS = S.owner && S.stats && S.stats.代理;
   if (DS && DS.件数) h += '<div class="rk-info t-blue"><b>ほかの人の商品（代理で仕入れ）' + DS.件数 + '件</b><br>手元・販売中 ' + DS.在庫件数 + '件・代行料 ' + yen(DS.代行料) + '（今月 ' + yen(DS.今月代行料) + '）・持ち主の利益 ' + yen(DS.持ち主利益) + '<br><small>うちの在庫・利益には入れていません</small></div>';
   h += '<button class="rk-btn p big w rk-addbtn" data-act="go" data-v="new">' + ico('plus', 22) + '買った商品を登録する</button>';
-  var ntake = S.items.filter(isTake).length;
-  h += '<button class="rk-task" data-act="go" data-v="take"><span class="n t-blue">' + ico('list', 22) + '</span><span style="flex:1;min-width:0"><b>買取店に持っていく商品</b><small>持っていく商品を選ぶ・写真で確認・一覧の文をコピー・持っていったにする</small></span><span class="cnt t-blue">' + ntake + '件</span><span style="color:#6B7280;font-size:22px" aria-hidden="true">›</span></button>';
   h += '<label class="rk-search">' + ico('search', 20) + '<input data-in="q" placeholder="ブランド・モデル・IDで探す" value="' + esc(S.q) + '" aria-label="探す"></label>';
   if (S.admin && S.requests.length) {
     h += '<div class="rk-info t-blue"><b>モデルの登録依頼 ' + S.requests.length + '件</b><br>' + S.requests.slice(-3).map(function (r) { return esc(r.by + '：' + r.brand + ' ' + r.name); }).join('<br>') + '<br><button class="rk-btn o" style="margin-top:8px" data-act="openModelReq">登録する</button></div>';
@@ -716,9 +713,6 @@ function renderItem() {
   h += '<div class="rk-card" style="flex-direction:row;align-items:center;gap:10px"><div style="flex:1;min-width:0"><small style="color:var(--sub)">ブランド・モデル</small><div style="font-weight:900;font-size:16px">' + esc([it.ブランド, it.型].filter(String).join(' ') || '未入力') + '</div>'
     + (it.商品名 && norm(it.商品名) !== norm(it.型) ? '<small style="color:var(--sub);display:block;line-height:1.4">元の名前：' + esc(it.商品名) + '</small>' : '') + '</div>'
     + '<button class="rk-btn o" style="flex:none" data-act="openRename">' + ico('edit', 16) + '名前を変える</button></div>';
-  if (it.ステータス !== '売却済') h += isTake(it)
-    ? '<div class="rk-info t-blue" style="display:flex;align-items:center;gap:10px"><b style="flex:1">買取店に持っていく商品に入っています</b><button class="rk-btn o" style="flex:none" data-act="takeToggle" data-v="' + esc(it.ID) + '">外す</button></div>'
-    : '<button class="rk-btn o w" data-act="takeToggle" data-v="' + esc(it.ID) + '">' + ico('list', 16) + '買取店に持っていく商品に入れる</button>';
   if (mon(it) || costEdit(it)) {
     var sp = sellPrice(it), pf = sp[0] !== '' ? sp[0] - n0(it.仕入値) - n0(it.材料費) - n0(it.手数料) - n0(it.送料) : '';
     h += '<div class="rk-card" style="gap:8px"><div style="display:flex;align-items:center;gap:10px"><div style="flex:1;display:grid;grid-template-columns:1fr 1fr;gap:8px">'
@@ -1042,7 +1036,7 @@ function moreForm(it) {
     var v = it[k];
     var input;
     if (Array.isArray(t)) input = '<select data-field="' + k + '">' + opts([''].concat(t), v) + '</select>';
-    else if (t === 'places') input = '<select data-field="' + k + '">' + opts([''].concat(['自分の手元', 'リペアの人が持ってる', '発送中', 'メルカリに出品中', 'ヤフオクに出品中', '持っていく予定', '買取業者にある', '売れて発送ずみ']), v) + '</select>';
+    else if (t === 'places') input = '<select data-field="' + k + '">' + opts([''].concat(['自分の手元', 'リペアの人が持ってる', '発送中', 'メルカリに出品中', 'ヤフオクに出品中', '買取業者にある', '売れて発送ずみ']), v) + '</select>';
     else if (t === 'area') input = '<textarea data-field="' + k + '">' + esc(v) + '</textarea>';
     else input = '<input ' + (t === 'date' ? 'type="date"' : (t === 'num' ? 'inputmode="numeric"' : '')) + ' data-field="' + k + '" value="' + esc(t === 'num' ? toN(v) : v) + '">';
     h += '<label class="rk-f"><span>' + k + '</span>' + input + '</label>';
@@ -1180,136 +1174,6 @@ function bookCard(it) {
     + '<label class="rk-f" style="flex:1.4"><span>メルカリの商品URL</span><input data-book="メルカリURL" data-id="' + esc(it.ID) + '" inputmode="url" placeholder="https://jp.mercari.com/item/m…" value="' + esc(it.メルカリURL || '') + '"></label></div>';
   return h + '</div>';
 }
-/* ---------- 買取店に持っていく商品（人ごとに仕分け） ---------- */
-var TAKE = '持っていく予定';
-function isTake(x) { return !!x && String(x.所在 || '').indexOf(TAKE) === 0 && x.ステータス !== '売却済'; }
-function carrierOf(x) { var m = /^持っていく予定（(.+)）$/.exec(String(x.所在 || '')); return m ? m[1] : ''; }
-function takeVal(name) { return TAKE + (name ? '（' + name + '）' : ''); }
-function frontPhoto(x) {
-  return photo(x.写真後, '前') || photo(x.写真前, '前') || (x.写真後 && x.写真後[0]) || (x.写真前 && x.写真前[0]) || null;
-}
-var CIRC = '①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳';
-function takeList(who) {
-  return S.items.filter(function (x) { return isTake(x) && (who === undefined || carrierOf(x) === who); })
-    .sort(function (a, b) { return String(a.ID).localeCompare(String(b.ID), 'ja', { numeric: true }); });
-}
-function takePeople() {
-  var P = []; try { P = JSON.parse(store('takePeople') || '[]'); } catch (x) { P = []; }
-  takeList().forEach(function (x) { var c = carrierOf(x); if (c && P.indexOf(c) < 0) P.push(c); });
-  return P;
-}
-function setTakePeople(P) { store('takePeople', JSON.stringify(P)); }
-function takeText(who) {
-  var L = takeList(who), sum = 0, brands = [];
-  L.forEach(function (x) { if (x.ブランド && brands.indexOf(x.ブランド) < 0) brands.push(x.ブランド); });
-  var t = '【' + (brands.length === 1 ? brands[0] + ' ' : '') + '買取一覧' + (who ? '（' + who + '）' : '') + '】\n';
-  L.forEach(function (x, i) {
-    var no = i < 20 ? CIRC.charAt(i) : '(' + (i + 1) + ')';
-    t += '\n' + no + ' ' + (x.型 || x.商品名 || '') + (brands.length > 1 && x.ブランド ? '（' + x.ブランド + '）' : '') + '\n';
-    var parts = [];
-    if (mon(x) && toN(x.仕入値) !== '') { parts.push(n0(x.仕入値).toLocaleString() + '円'); sum += n0(x.仕入値); }
-    if (x.シリアル) parts.push(x.シリアル);
-    parts.push(x.ID);
-    t += parts.join('　') + '\n';
-  });
-  t += '\n合計：' + L.length + '点';
-  if (sum) t += '\n合計金額：' + sum.toLocaleString() + '円';
-  return t;
-}
-function takeImg(x, size) {
-  var ph = frontPhoto(x);
-  var st = 'width:' + size + 'px;height:' + size + 'px;border-radius:12px;flex:none;background:#F3F4F6';
-  return ph ? '<img loading="lazy" src="' + thumb(ph.id, 500) + '" alt="' + esc(x.型 || '') + 'の正面" style="' + st + ';object-fit:cover">' : '<span style="' + st + ';display:grid;place-items:center;font-size:12px;color:var(--sub)">写真なし</span>';
-}
-function takeMeta(x) {
-  var meta = [];
-  if (mon(x) && toN(x.仕入値) !== '') meta.push('仕入れ ' + yen(n0(x.仕入値)));
-  if (x.シリアル) meta.push(esc(x.シリアル));
-  meta.push(esc(x.ID));
-  return '<div style="font-size:13px;color:var(--sub);line-height:1.5;margin-top:2px">' + esc(x.ブランド || '') + '<br>' + meta.join('／') + '</div><div style="margin-top:4px"><span class="rk-st t-' + (TONE[x.ステータス] || 'gray') + '">' + lb(x.ステータス) + '</span></div>';
-}
-function takeCard(x, no, P) {
-  var c = carrierOf(x), on = !!(S.tsel && S.tsel[x.ID]);
-  var chips = [''].concat(P).map(function (n) {
-    var cur = n === c;
-    return '<button class="rk-chip' + (cur ? ' on' : '') + '" style="min-height:36px;padding:0 12px" data-act="takeSet" data-v="' + esc(x.ID) + '" data-p="' + esc(n) + '"' + (cur ? ' aria-pressed="true"' : '') + '>' + (n ? esc(n) : 'まだ決めない') + '</button>';
-  }).join('');
-  return '<div class="rk-card" style="gap:8px;padding:10px;' + (on ? 'outline:3px solid var(--blue);outline-offset:-3px' : '') + '">'
-    + '<div style="display:flex;align-items:center;gap:10px">'
-    + '<label style="flex:none;display:grid;place-items:center;width:40px;height:96px;cursor:pointer"><input type="checkbox" data-act="takeCheck" data-v="' + esc(x.ID) + '"' + (on ? ' checked' : '') + ' style="width:24px;height:24px" aria-label="' + esc(x.型 || x.ID) + 'を選ぶ"></label>'
-    + '<span data-act="openItem" data-v="' + esc(x.ID) + '" style="cursor:pointer;display:flex">' + takeImg(x, 96) + '</span>'
-    + '<div style="flex:1;min-width:0"><b style="color:var(--blue)">' + no + '</b> <b style="font-size:16px">' + esc(x.型 || x.商品名 || '名前なし') + '</b>' + takeMeta(x) + '</div>'
-    + '<button class="rk-icon" style="flex:none" data-act="takeToggle" data-v="' + esc(x.ID) + '" aria-label="持っていく商品から外す">' + ico('x', 20) + '</button></div>'
-    + '<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><small style="color:var(--sub);font-weight:700">持っていく人</small>' + chips + '</div></div>';
-}
-function candCard(x) {
-  return '<div class="rk-card" style="flex-direction:row;align-items:center;gap:12px;padding:10px">'
-    + '<span data-act="openItem" data-v="' + esc(x.ID) + '" style="cursor:pointer;display:flex">' + takeImg(x, 80) + '</span>'
-    + '<div style="flex:1;min-width:0"><b style="font-size:16px">' + esc(x.型 || x.商品名 || '名前なし') + '</b>' + takeMeta(x) + '</div>'
-    + '<button class="rk-btn p" style="flex:none;padding:0 12px" data-act="takeToggle" data-v="' + esc(x.ID) + '">＋入れる</button></div>';
-}
-function renderTake() {
-  topBar('買取店に持っていく商品', !window.RK_START, window.RK_START ? meBtn() : '');
-  navBar('home');
-  if (!S.tsel) S.tsel = {};
-  var P = takePeople(), all = takeList(), sumAll = 0;
-  all.forEach(function (x) { if (mon(x)) sumAll += n0(x.仕入値); });
-  var money = S.canMoney || S.owner;
-  var h = '<div class="rk-kpis"><div class="rk-kpi"><span>持っていく</span><b>' + all.length + '点</b></div>'
-    + (money ? '<div class="rk-kpi"><span>仕入れの合計</span><b>' + yen(sumAll) + '</b></div>' : '') + '</div>';
-  /* 持っていく人 */
-  var names = (S.masters.担当 || []).filter(function (n) { return P.indexOf(n) < 0; });
-  h += '<div class="rk-card" style="gap:8px"><b style="font-size:15px">持っていく人</b>'
-    + '<div style="display:flex;gap:6px;flex-wrap:wrap">' + (P.length ? P.map(function (n) { return '<span class="rk-chip on" style="display:inline-flex;align-items:center;gap:6px">' + esc(n) + '<button data-act="takeRmPerson" data-v="' + esc(n) + '" aria-label="' + esc(n) + 'を外す" style="border:0;background:none;color:inherit;font-size:18px;line-height:1;padding:0 2px;cursor:pointer">×</button></span>'; }).join('') : '<small style="color:var(--sub)">まだいません。下で足してください</small>') + '</div>'
-    + '<div style="display:flex;gap:8px"><select data-take-person style="flex:1;min-height:44px;border-radius:10px;border:1px solid var(--line);padding:0 10px;font:inherit">' + '<option value="">名前を選ぶ</option>' + names.map(function (n) { return '<option>' + esc(n) + '</option>'; }).join('') + '<option value="__new">＋ 名前を入れる</option></select>'
-    + '<button class="rk-btn o" style="flex:none" data-act="takeAddPerson">足す</button></div></div>';
-  /* 人ごと */
-  var groups = P.concat(['']);
-  groups.forEach(function (g) {
-    var L = takeList(g);
-    if (!L.length && g === '') return;
-    var sum = 0; L.forEach(function (x) { if (mon(x)) sum += n0(x.仕入値); });
-    h += '<h2 class="rk-h2">' + (g ? esc(g) + 'さんが持っていく' : 'まだ決めていない') + '　' + L.length + '点' + (money && L.length ? '・' + yen(sum) : '') + '</h2>';
-    if (!L.length) { h += '<div class="rk-empty" style="padding:14px">まだありません。商品の「持っていく人」で ' + esc(g) + ' を押すと入ります</div>'; return; }
-    h += L.map(function (x, i) { return takeCard(x, i < 20 ? CIRC.charAt(i) : String(i + 1), P); }).join('');
-    h += '<div class="rk-two"><button class="rk-btn o" style="flex:1" data-act="takeCopy" data-v="' + esc(g) + '">' + ico('list', 16) + 'この分の文をコピー</button>'
-      + '<button class="rk-btn g" style="flex:1" data-act="takeDone" data-v="' + esc(g) + '">持っていった</button></div>';
-  });
-  if (all.length) h += '<button class="rk-btn o w" style="margin-top:10px" data-act="takeCopy" data-v="*">' + ico('list', 16) + '全部の文をコピー（LINEに貼れる形）</button>'
-    + '<button class="rk-btn d w" style="margin-top:4px" data-act="takeClear">全部外す（持っていくのをやめた）</button>';
-  else h += '<div class="rk-empty">まだ入っていません。下の商品から「＋入れる」を押してください。</div>';
-  /* 候補 */
-  var fo = S.tf || 'sell';
-  var C = S.items.filter(function (x) {
-    if (isTake(x) || x.ステータス === '売却済' || x.ステータス === '取消') return false;
-    if (fo === 'sell') return stageOf(x.ステータス) >= 4;
-    if (fo === 'hand') return x.所在 === '自分の手元' || !x.所在;
-    return true;
-  });
-  var q = norm(S.q);
-  if (q) C = C.filter(function (x) { return norm([x.ID, x.ブランド, x.型, x.商品名, x.シリアル].join(' ')).indexOf(q) >= 0; });
-  h += '<h2 class="rk-h2">ここから選んで入れる</h2>';
-  h += '<label class="rk-search">' + ico('search', 20) + '<input data-in="q" placeholder="ブランド・モデル・ID・シリアルで探す" value="' + esc(S.q) + '" aria-label="探す"></label>';
-  h += '<div class="rk-chips">' + [['sell', 'リペア確認・販売中'], ['hand', '手元にある'], ['all', '全部']].map(function (c) { return '<button class="rk-chip' + (fo === c[0] ? ' on' : '') + '" data-act="takeFilter" data-v="' + c[0] + '">' + c[1] + '</button>'; }).join('') + '</div>';
-  h += C.length ? C.slice(0, 80).map(candCard).join('') + (C.length > 80 ? '<div class="rk-empty">ほかに ' + (C.length - 80) + '件。探す欄で絞ってください</div>' : '') : '<div class="rk-empty">当てはまる商品がありません</div>';
-  $('#rk-main').innerHTML = h;
-  /* チェックした商品をまとめて動かす */
-  var ids = Object.keys(S.tsel).filter(function (k) { return S.tsel[k] && isTake(findItem(k)); });
-  if (ids.length) {
-    foot('home', '<div style="display:flex;flex-direction:column;gap:6px;width:100%"><b style="font-size:14px">チェックした ' + ids.length + '点を</b><div style="display:flex;gap:6px;flex-wrap:wrap">'
-      + P.map(function (n) { return '<button class="rk-btn p" style="flex:1 1 auto" data-act="takeMove" data-p="' + esc(n) + '">' + esc(n) + 'へ</button>'; }).join('')
-      + '<button class="rk-btn o" style="flex:1 1 auto" data-act="takeMove" data-p="">まだ決めないへ</button><button class="rk-btn" style="flex:none" data-act="takeUncheck">選ぶのをやめる</button></div></div>');
-  }
-}
-function takeSaveMany(L, patchOf, done) {
-  var i = 0; busy(true, '送信中');
-  (function next() {
-    if (i >= L.length) { busy(false); done && done(); render(); return; }
-    var x = L[i++];
-    call('saveItem', [patchOf(x), S.me], function (r) { putItem(r); next(); }, function (e) { busy(false); toast(x.ID + ' で止まりました：' + e.message, true); render(); });
-  })();
-}
-
 function renderBook() {
   topBar('売れた商品のビフォーアフター', true, '');
   navBar('home');
@@ -2061,7 +1925,7 @@ var H = {
     if (v !== PASSWORD) { $('#rk-pwng').style.display = 'block'; return; }
     store('pwOK', '1'); $('#rk-gate').innerHTML = ''; S.me = store('actor') || ''; load();
   },
-  pickMe: function (d) { navPop('who'); S.me = d.v; store('actor', d.v); S.view = window.RK_START || 'home'; $('#rk-gate').innerHTML = ''; load(); },
+  pickMe: function (d) { navPop('who'); S.me = d.v; store('actor', d.v); S.view = 'home'; $('#rk-gate').innerHTML = ''; load(); },
   rmName: function (d) {
     ask('「' + d.v + '」を名前の一覧から消しますか？\n（商品の記録に残っている名前はそのままです）', function () {
     busy(true, '消しています');
@@ -2114,55 +1978,6 @@ var H = {
   },
   filter: function (d) { S.filter = d.v; S.view = 'list'; render(); },
   chip: function (d) { S.filter = d.v; render(); },
-  takeFilter: function (d) { S.tf = d.v; S._keepScroll = window.scrollY; render(); },
-  takeToggle: function (d) {
-    var it = findItem(d.v); if (!it) return;
-    var on = isTake(it);
-    if (S.tsel) delete S.tsel[it.ID];
-    busy(true, '送信中'); S._keepScroll = window.scrollY;
-    save({ ID: it.ID, 所在: on ? '自分の手元' : TAKE }, function () { busy(false); toast(on ? '持っていく商品から外しました' : '持っていく商品に入れました'); });
-  },
-  takeSet: function (d) {
-    var it = findItem(d.v); if (!it || carrierOf(it) === d.p) return;
-    busy(true, '送信中'); S._keepScroll = window.scrollY;
-    save({ ID: it.ID, 所在: takeVal(d.p) }, function () { busy(false); toast(d.p ? d.p + 'さんの分にしました' : 'まだ決めないにしました'); });
-  },
-  takeCheck: function (d, e) { if (!S.tsel) S.tsel = {}; S.tsel[d.v] = !S.tsel[d.v]; S._keepScroll = window.scrollY; render(); },
-  takeUncheck: function () { S.tsel = {}; S._keepScroll = window.scrollY; render(); },
-  takeMove: function (d) {
-    var L = Object.keys(S.tsel || {}).filter(function (k) { return S.tsel[k]; }).map(findItem).filter(isTake);
-    if (!L.length) return;
-    S._keepScroll = window.scrollY;
-    takeSaveMany(L, function (x) { return { ID: x.ID, 所在: takeVal(d.p) }; }, function () { S.tsel = {}; toast(L.length + '点を' + (d.p ? d.p + 'さんの分' : 'まだ決めない') + 'にしました'); });
-  },
-  takeAddPerson: function () {
-    var el = root.querySelector('[data-take-person]'), v = el ? el.value : '';
-    var add = function (n) { n = String(n || '').trim(); if (!n) return; var P = takePeople(); if (P.indexOf(n) < 0) P.push(n); setTakePeople(P); render(); };
-    if (v === '__new' || !v) { askText('持っていく人の名前を入れてください', '', add); return; }
-    add(v);
-  },
-  takeRmPerson: function (d) {
-    var L = takeList(d.v);
-    var go = function () { var P = takePeople().filter(function (n) { return n !== d.v; }); setTakePeople(P);
-      if (L.length) takeSaveMany(L, function (x) { return { ID: x.ID, 所在: TAKE }; }, function () { toast(d.v + 'さんの分を「まだ決めない」に戻しました'); });
-      else render(); };
-    if (L.length) ask(d.v + 'さんの ' + L.length + '点は「まだ決めない」に戻します。いいですか？', go); else go();
-  },
-  takeCopy: function (d) { copyText(takeText(d.v === '*' ? undefined : d.v)); },
-  takeClear: function () {
-    var L = takeList(); if (!L.length) return;
-    ask(L.length + '点を全部「持っていく商品」から外しますか？', function () {
-      S.tsel = {};
-      takeSaveMany(L, function (x) { return { ID: x.ID, 所在: '自分の手元' }; }, function () { toast('全部外しました'); });
-    });
-  },
-  takeDone: function (d) {
-    var L = takeList(d.v); if (!L.length) return;
-    askText((d.v ? d.v + 'さんの分 ' : '') + L.length + '点を「買取業者にある・査定中」にします。\nどこに持っていきましたか？（例：大吉、セカスト天神）', '', function (shop) {
-      if (shop === null || shop === undefined) return;
-      takeSaveMany(L, function (x) { var p = { ID: x.ID, 所在: '買取業者にある', ステータス: '査定中' }; if (shop) p.査定先 = shop; return p; }, function () { toast(L.length + '点を「持っていった」にしました'); });
-    });
-  },
   openItem: function (d) { var it = findItem(d.v); if (!it) return; if (S.ov) { navPop('ov'); S.ov = null; renderOv(); } navPush('item'); S.stack.push(S.view); S.cur = it; S.view = 'item'; S.more = false; S._hist = null; S._histFor = null; S._sim = null; render(); },
   open: function (d) { H.openItem(d); },
   toggleMore: function () { S.more = !S.more; S._keepScroll = window.scrollY; render(); },
