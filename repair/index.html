@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>リペアの方法</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#2b1a10">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="リペアの方法">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{--bg:#f6f1ea;--card:#fff;--ink:#22160e;--sub:#6e5d50;--deep:#2b1a10;--tan:#c98a4b;--acc:#e2552d;--ok:#2f7d4f;--line:#eadfd2;--soft:#f3e8db}
+@media (prefers-color-scheme:dark){:root{--bg:#15100c;--card:#211812;--ink:#f3ebe3;--sub:#bfae9f;--line:#3a2a1e;--soft:#2a1e15}}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 -apple-system,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",Meiryo,sans-serif;overflow-x:clip;padding-bottom:calc(30px + env(safe-area-inset-bottom))}
+h1,h2,h3{margin:0;line-height:1.3;font-weight:800}
+p{margin:0}
+.in{max-width:760px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left)) 0 max(16px,env(safe-area-inset-right))}
+.top{background:var(--deep);color:#fff;padding:calc(env(safe-area-inset-top) + 14px) 0 0;position:sticky;top:0;z-index:10}
+.top .row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-bottom:10px}
+.top h1{font-size:22px}
+.top a{color:#f2c590;font-size:15px;font-weight:700;text-decoration:none;border:1px solid #6b4a33;border-radius:20px;padding:6px 12px;white-space:nowrap}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:0 16px 10px;margin:0 -16px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:none;min-height:42px;padding:0 15px;border-radius:21px;border:1px solid #5a3b26;background:transparent;color:#f3e3d2;font:inherit;font-size:15px;font-weight:700}
+.tabs button[aria-selected=true]{background:#f2c590;border-color:#f2c590;color:#2b1a10}
+.tabs button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.view{display:none;padding:16px 0}
+.view.on{display:block}
+.lead{font-size:20px;font-weight:800;line-height:1.45;margin:0 0 12px}
+.ans{background:var(--soft);border-left:5px solid var(--acc);border-radius:10px;padding:12px 14px;font-weight:700;margin:0 0 12px}
+.src{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:9px;margin:0 2px 0 4px;vertical-align:2px;white-space:nowrap;line-height:1.6}
+.s-t{background:var(--deep);color:#fff}.s-s{background:var(--tan);color:#2b1a10}
+@media (prefers-color-scheme:dark){.s-t{background:#5a3b26}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:10px}
+.card h2{font-size:18px;margin-bottom:8px}
+.card ul,.card ol{margin:0;padding-left:1.2em}
+.card li{margin-bottom:8px}
+.card li:last-child{margin-bottom:0}
+.item{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:8px}
+.item h3{font-size:17px;margin-bottom:4px}
+.item p{font-size:16px}
+.item .sm{font-size:14px;color:var(--sub);margin-top:4px}
+.ng{border-left:5px solid var(--acc)}
+.note{font-size:14px;color:var(--sub);margin-top:10px}
+.legend{font-size:14px;color:var(--sub);margin-bottom:12px}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+ <div class="row"><h1>リペアの方法</h1><a href="../urikata/">売り方ガイド →</a></div>
+ <nav class="tabs" role="tablist" aria-label="作業の種類">
+  <button type="button" role="tab" aria-selected="true" data-v="v1">道具</button>
+  <button type="button" role="tab" aria-selected="false" data-v="v2">ヌメ革</button>
+  <button type="button" role="tab" aria-selected="false" data-v="v3">色の補修</button>
+  <button type="button" role="tab" aria-selected="false" data-v="v4">ハンドル・角</button>
+  <button type="button" role="tab" aria-selected="false" data-v="v5">生地・内側</button>
+  <button type="button" role="tab" aria-selected="false" data-v="v6">金具</button>
+  <button type="button" role="tab" aria-selected="false" data-v="v7">仕入れで外す</button>
+ </nav>
+</div></header>
+
+<main class="in">
+
+<section class="view on" id="v1" role="tabpanel">
+ <p class="legend">出どころ：<span class="src s-t">先生</span>スクールの先生の回答　<span class="src s-s">生徒</span>スクール生（ハチさんチーム含む）の実践談</p>
+ <p class="lead">薄く、重ねて、塗った感を出さない。厚塗りは査定でバレる。</p>
+ <div id="tools"></div>
+</section>
+
+<section class="view" id="v2" role="tabpanel">
+ <p class="lead">ヌメ革にサフィールは使わない。削って汚れを取り、全体を同じ状態にそろえる。</p>
+ <div class="card"><h2>基本の手順（アルマ・モンスリなど広い面）</h2><ol>
+  <li>消しゴムと激落ちくんで黒ずみを軽くこする。濃い所はヤスリ。広い面は電動ヤスリ。<span class="src s-t">先生</span></li>
+  <li>削った粉をブラシで落として削り残しを確かめる。毛穴の黒い点はヤスリを折って角で削る。<span class="src s-s">生徒</span></li>
+  <li>粗いヤスリ→1000→2000→3000番→激落ちくんで表面をすべすべに。毛羽立つと艶が出ない。<span class="src s-s">生徒</span></li>
+  <li>コロニルを少しずつ数回に分けて塗る。布は「少し湿っているかな」程度。<span class="src s-s">生徒</span></li>
+  <li>仕上げにヌメ革クリーム・モウブレイ艶出しクリームを使ってもよい。<span class="src s-t">先生</span></li>
+ </ol></div>
+ <div class="card"><h2>判断のポイント</h2><ul>
+  <li>部分だけ深く削る・ムラ・手触りの違いは査定員に気づかれる。全体を同じ状態に。<span class="src s-s">生徒</span></li>
+  <li>濃いベージュに仕上がる個体もある。シミが取れていれば美品で売れる（ドーヴィル・アルマ・スピーディー・エリプスなど古いモデル）。<span class="src s-t">先生</span></li>
+  <li>目立つシミがなければ削らない。<span class="src s-t">先生</span></li>
+  <li>一部を削って、下の黒ずみが取れるか確かめてから全体を進める。<span class="src s-t">先生</span></li>
+  <li>取れない濃いシミ（中まで染みた油ジミ・赤カビ）は深追いしない。仕上げクリームで全体を濃くしてなじませる。<span class="src s-s">生徒</span></li>
+ </ul></div>
+ <div class="item ng"><h3>ひび割れがある</h3><p>削らない・こすらない。亀裂が広がる。クリーナーだけで、ひび以外をきれいにする。<span class="src s-t">先生</span></p></div>
+ <div class="item ng"><h3>ロゴがある所</h3><p>削るとロゴが消える。モウブレイのサドルソープをおしりナップに付けてクルクル→メイク用スポンジでこする→おしりナップで拭く、を繰り返す。<span class="src s-t">先生</span></p></div>
+ <div class="item"><h3>細い部分・パイピングのシミ</h3><p>消しゴムかメラミンで削る→コロニル。<span class="src s-t">先生</span></p></div>
+ <div class="item"><h3>ステッチ際・コバ</h3><p>糸が傷みそうな所はマスキングテープで保護。コバは基本的に削らない。<span class="src s-s">生徒</span></p></div>
+ <div class="item"><h3>削り過ぎて段差ができた</h3><p>そこで止める。パテやアドベースで埋めると逆に目立つ。水分を切ったサフィールで端だけカスカス塗り。<span class="src s-t">先生</span></p></div>
+</section>
+
+<section class="view" id="v3" role="tabpanel">
+ <p class="lead">色と艶の両方を合わせる。合わないと段差とテカリで余計に目立つ。</p>
+ <div class="item"><h3>指塗り（クルクル塗り）</h3><p>乾いたおしりナップにサフィールを付け、指で高速回転させて塗る。回転が弱いとムラ。革をピーンと張る。乾いたらコロニル。<span class="src s-t">先生</span></p></div>
+ <div class="item"><h3>カスカス塗り（筆）</h3><p>筆のサフィールを一度軽く拭き取り、かすれた感じで塗る。点のシミ・生地の取れない汚れ用。<span class="src s-t">先生</span></p></div>
+ <div class="item"><h3>エアブラシ</h3><p>サフィールをお湯で溶かしてシャバシャバにし、薄く重ね吹き。広い面・生地・ナイロン・キャンバス、クルクル塗りのムラの上から。吹きすぎて固まったらクリーナーで落としてやり直す。<span class="src s-t">先生</span></p><p class="sm">長時間使うときはマスクをする。<span class="src s-s">生徒</span></p></div>
+ <div class="card"><h2>色合わせ</h2><ul>
+  <li>ベースにほかの色をごく微量ずつ足す。紙コップの色と革に乗せた色は変わるので、目立たない所で試し塗り。<span class="src s-t">先生</span></li>
+  <li>色の相談は、商品ページのリンク（なければ同じ商品の画像）と現物の写真を送ると先生が色を指定してくれる。<span class="src s-t">先生</span></li>
+  <li>濃いシミの上に明るい色を乗せるときは、一度白で下地を塗る。<span class="src s-s">生徒</span></li>
+ </ul></div>
+ <div class="card"><h2>先生が指定した色<span class="src s-t">先生</span></h2><div id="colors"></div></div>
+ <div class="card"><h2>塗料の使い分け<span class="src s-s">生徒</span></h2><ul>
+  <li><b>水で溶いたクリーム：</b>小傷、色ムラ</li>
+  <li><b>ボンドを混ぜたクリーム：</b>削れ、剥がれ、パイピングの埋め</li>
+  <li><b>レザーローションで溶いたクリーム：</b>塗った所と革の境目をぼかす</li>
+ </ul></div>
+</section>
+
+<section class="view" id="v4" role="tabpanel">
+ <p class="lead">割れ・裂けは「ボンドで接着→平らに→サフィールで色合わせ→コロニル」。</p>
+ <div id="handle"></div>
+</section>
+
+<section class="view" id="v5" role="tabpanel">
+ <p class="lead">水性の汚れは洗えば取れる。油性インクと変色は色をかぶせて目立たなくする。</p>
+ <div class="card"><h2>内側の生地の洗い方<span class="src s-t">先生</span></h2><ol>
+  <li>生地を引っ張り出し、霧吹きの熱湯で汚れを濡らす。</li>
+  <li>色柄用の漂白剤（ハイター）かウタマロ石けんを歯ブラシに付けてこする。必ず色柄用。</li>
+  <li>霧吹きとおしりナップで洗剤を取る。シミがましになるまで繰り返す。</li>
+  <li>ドライヤーの熱風で乾かす。</li>
+  <li>取れないシミは同じ色のサフィールを筆でカスカス塗り。無地ならエアブラシでも。</li>
+ </ol><p class="note">お湯や洗剤がレザー部分に付くとシミになる。</p></div>
+ <div id="fabric"></div>
+</section>
+
+<section class="view" id="v6" role="tabpanel">
+ <p class="lead">金具の傷は直らない。直せるのはサビ・くすみ・カビと色あせ。</p>
+ <div id="metal"></div>
+</section>
+
+<section class="view" id="v7" role="tabpanel">
+ <p class="lead">直せないか、手間とリスクに合わないもの。先生が「パスしましょう」と言ったもの。</p>
+ <div id="skip"></div>
+</section>
+
+<p class="note">出典：LINEトーク「ハチさんチーム」（2025/12/29〜2026/12/20）、「Sonokoスクールコミュニティ」（2025/11/30〜2026/12/4）。先生の回答の多くはYouTubeの勉強会動画を指しており、動画の中身は入っていない。</p>
+</main>
+
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const C={t:'<span class="src s-t">先生</span>',s:'<span class="src s-s">生徒</span>'};
+const items=(id,arr,cls)=>{document.getElementById(id).innerHTML=arr.map(([h,p,k,sm])=>'<div class="item'+(cls?' '+cls:'')+'"><h3>'+esc(h)+'</h3><p>'+esc(p)+(C[k]||'')+'</p>'+(sm?'<p class="sm">'+esc(sm)+'</p>':'')+'</div>').join('')};
+
+items('tools',[
+ ["サフィール（補色クリーム）","色の補修全般。04ブラウン、ブラック、ナチュラルレザー、ベージュ、オレンジ、グレー、44番など。混ぜて色を作る。ヌメ革には使わない","t"],
+ ["エアブラシ","広い面・生地・ナイロン・キャンバスの補色。サフィールをお湯で溶かして吹く","t"],
+ ["おしりナップ（おしりふき）","指でクルクル塗る、ふき取り。高速で回さないとムラになる","t"],
+ ["ヤスリ（粗い〜細かい番手）","ヌメ革の削り、ハンドルのガタガタを平らに。広い面は電動ヤスリ","t"],
+ ["消しゴム、激落ちくん","ヌメ革の汚れ取り、削った後の仕上げ","t"],
+ ["錆び取り消しゴム（SK11 青・細目、オレンジ）","金具のサビ、ヌメ革のシミ取り。「万能消しゴム」。ファスナーの金属は青","t"],
+ ["コロニル（1909など）","ヌメ革の艶出し・保湿。万能タイプ","t"],
+ ["ヌメ革クリーナー、モウブレイ艶出しクリーム","ヌメ革の手入れ・艶出し。ひび割れがある革はクリーナーだけ","t"],
+ ["モウブレイ サドルソープ","削れないヌメ革（ロゴ付近）の汚れ落とし。代用不可。メイク用スポンジと使う","t"],
+ ["モウブレイ レザーマニキュア","黒い部分の補修。艶あり用とマット用がある","t"],
+ ["レザーライトスプレー","サフィールに混ぜて亀裂に擦り込み、平らにする","t"],
+ ["ボンド、まち針","亀裂・裂け・ステッチの固定。まち針で隙間にボンドを入れる","t"],
+ ["アドベース","凹み・大きい傷の埋め。埋めてからサフィールで着色","t"],
+ ["UVレジン（ハード）、UVライト","ボタンの欠け、ハンドルの剥がれ。薄く塗れば硬くならない","t"],
+ ["ピカール（液・クロス）","金具のくすみ・サビ・カビ。やり過ぎるとメッキの下地が出る","t"],
+ ["メッキ工房（金・銀のメッキ液）","色あせた金具のメッキ。銀は別売りの液。値段に響かない所はやらない","t"],
+ ["毛玉取り器","生地の毛羽立ち。洋服用で可","t"],
+ ["キャラ弁用ハサミ","ほつれ・ささくれのカット","t"],
+ ["色柄用漂白剤（ハイター）、ウタマロ石けん、歯ブラシ、霧吹き","内側の生地の洗浄。必ず色柄用","t"],
+ ["高密度スポンジ、メイク用パフ","叩いて薄く塗る。エアブラシ並みに薄く塗れる","s"]
+]);
+
+document.getElementById('colors').innerHTML=[
+ ["ヴィトンのベルト・ハンドルの凹み（焦茶）","04ブラウン＋ブラック"],
+ ["ヴィトンのハンドルの塗り直し","04ブラウン＋エルメスレッド微量"],
+ ["内側の汚れ（サフィールが明るすぎた時）","ベージュ＋ナチュラルレザー＋ブラックをごま塩程度"],
+ ["内ポケットの白っぽい変色","ナチュラルレザー＋オレンジ＋04ブラウン。塗る→ドライヤー→重ね塗り"],
+ ["黒系の内側の生地","ブラック＋グレー"],
+ ["シャネルのナイロン（パリビアリッツ）、ニュートラベルラインのキャンバス","ブラックをエアブラシ"],
+ ["ロゴ周りのリカラー","マスキングは四角の境目が出る。先生の動画（12分あたり）のやり方で"]
+].map(([a,b])=>'<div class="item"><h3>'+esc(a)+'</h3><p>'+esc(b)+'</p></div>').join('');
+
+items('handle',[
+ ["ハンドルの割れ・亀裂（ダミエなど）","亀裂の隙間にまち針でボンドを入れて接着し、折れを直す。上からサフィールで目立たなくする","t"],
+ ["傷が大きくボンドで塞がらない","アドベースで凹みを埋め、焦茶（04ブラウン＋ブラック）で塗る","t"],
+ ["ハンドルのガタガタ・ボコボコ","ヤスリで平らにしてからサフィールを塗り直す","t"],
+ ["ハンドル表面の艶がなくガサガサ","サフィールをクルクル塗りでリカラーし、コロニルで艶出し","t"],
+ ["細かい亀裂が入った革","サフィールにレザーライトスプレーを混ぜ、亀裂に擦り込んで平らに。ムラは上からエアブラシ","t"],
+ ["ハンドルのコバの剥がれ","隙間にボンドを付けて塞ぎ、色あせをサフィールで補色","t"],
+ ["ヌメ革のコバ","艶がなければ透明のコバコート。良い状態ならコバコート＋サフィールで赤茶色に。完璧にしすぎるとリペアがバレる","s"],
+ ["ハンドル表面の膜の剥がれ","UVレジンを薄く塗る。薄ければ硬くならない（2月の勉強会）","t"],
+ ["シャネル復刻トートの持ち手折れ","付け根のステッチをほどき、ハンドルを2cmほど内側の芯がある位置で縫い直す。難しければお直し工房（生徒の革職人で8,000円）","t"],
+ ["角スレ・角のコーティング剥がれ","サフィールで同じ色を作って塗る。パイピングは勉強会動画「パイピングダメージメンテ」","t"],
+ ["ヌメ革の角破れ","パイピング破れと同じ工程。色合わせと艶合わせがポイント","s"],
+ ["ステッチのほつれ","ボンドで糸をピンと整え、針穴にまち針で入れ込む。乾けば定着","t"],
+ ["持ち手の糸が切れて中が見える","同じ色・太さの糸で針穴に沿って縫い、めくれをボンドで貼る","t"],
+ ["ほつれ・ささくれ・毛羽立ち","キャラ弁用ハサミでカット。生地の毛羽立ちは毛玉取り器","t"]
+]);
+
+items('fabric',[
+ ["ナイロン・キャンバスの色あせ、底のスレ","サフィールブラックでエアブラシ。スレは消えないので全体に吹いてムラをなくす","t"],
+ ["ナイロンの破れ（トラベルラインなど）","中の芯を先に黒く塗る。裂けた両側にボンドを付けて手繰り寄せる","t"],
+ ["ナイロンのカビ臭","ナイロンなら洗える。洗わない消臭法もある（先生に確認）","t"],
+ ["ナイロンのベタつき","1月の勉強会動画「ナイロン・キャンバスメンテ」。サフィールをお湯で溶かして塗るとサラサラになった","s"],
+ ["エルメス ガーデンパーティーのシミ","酸素系漂白剤で洗ってからエアブラシ。漂白剤で取れたのは2割ほどで、残りはエアブラシ10回ほどで明るくした。シリアル・ロゴには塗らない","s"],
+ ["ダミエ・キャンバスの白いシミ","洗浄で取れた例あり","s"],
+ ["ボールペン・油性インク","洗っても落ちない。エアブラシかカスカス塗り。落ちない前提で仕入れ値を決める","t","例：そのまま7〜8万円、整えれば8〜10万円"],
+ ["内側の黒い汚れ（がま口など）","エタノールで取れなければサフィールで補色。無水エタノール＋激落ちくん、除光液、落書き消しを少しずつ試す手も","s"],
+ ["ポケット内の加水分解（ベタ剥がれ）","張り替えて直す。シリアル・ロゴに触らず直せるので仕入れてよい。12月勉強会動画「ポケットベタ剥がれ修理」","t","PVC生地は新宿オカダヤで手に入る（生徒）"],
+ ["内装全体の加水分解","張り替えるとロゴとシリアルが消えて価値がなくなる。メーカー修理は約4万円。応急処置はサフィール44番に少しボンドを混ぜ筆で塗り、1週間は面同士がくっつかないよう何かを挟む","t"],
+ ["型崩れ（財布など）","リカラーの前に蒸しタオルで挟んで平らにし、冷風ドライヤーで乾かす。重しをして保管","t"],
+ ["キャンバス生地の浮き","ボンドが染み出すので触らないか、当て布してアイロン","s"]
+]);
+
+items('metal',[
+ ["サビ","錆び取り消しゴム（青）だけでかなり取れる。ファスナーの金属も青（赤では落ちなかった）","t"],
+ ["くすみ・黒ずみ","ピカールを綿棒に付けて磨く→おしりナップで拭く→ティッシュでさらに磨く","t"],
+ ["カビ","綿棒にピカールを付けて磨く","t"],
+ ["浅い傷","ピカールクロスで消えることがある。やり過ぎると下地が出る。出たら再メッキ","s"],
+ ["色あせ・メッキ剥げ","メッキ工房でメッキ。やり方は先生の動画の真ん中あたり。銀は銀メッキ液を別に買う","t"],
+ ["ボタンの塗装剥げ","売値にほぼ影響しない。メッキ工房がなければやらなくてよい","t"],
+ ["ボタン金具の欠け","UVレジンで埋めてUVライトで固める","t"],
+ ["ネジの欠損（シャネルなど）","近いサイズ・色のネジを買い、必要なら全部同じネジにそろえる。プラスネジは買取拒否された例あり","s"],
+ ["ファスナーの穴あき・引手の欠損","ルイヴィトンでファスナー交換。自分では直さない","t"]
+]);
+
+items('skip',[
+ ["ヌメ革に穴・破れ・ひび割れ","削ると亀裂が広がる。摩擦でぼろぼろになりそうなハンドルも避ける","t"],
+ ["ヌメ革が茶色すぎる","削っても明るくならない（モンスリの「ヌメ革選びポイント」動画）","t"],
+ ["目立つ濃いシミで手間がかかる","油ジミ、接着剤こぼしでカチカチなものは無難にパス","t"],
+ ["内装全体の加水分解","ポケット内だけなら仕入れてよい","t"],
+ ["シャネル ニュートラベルラインの底鋲欠損・底板の折れ","直せない。底鋲4つがそろったものを選ぶ","t","小さい穴は直らないが、ハンドルと角を整えれば2.5万円ほどで売れる"],
+ ["純正チャームの欠損・別物への交換","","t"],
+ ["中の革がはがされ、真贋ポイントがない","","t"],
+ ["シリアルが読めない・シールがない・刻印が擦れている","正規品でも買取を断られるか下がる。購入前に出品者へ確認。届いたら記載どおりか・付属品・シリアルを検品してから受取評価","t"],
+ ["ロゴが消えかかっている","ロゴには触らない。中ロゴが消えたマトラッセはどこも基準に届かなかった","s"]
+],'ng');
+
+const tabs=[...document.querySelectorAll('.tabs button')];
+function show(id){
+ tabs.forEach(b=>b.setAttribute('aria-selected',b.dataset.v===id?'true':'false'));
+ document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id===id));
+ scrollTo(0,0);
+ try{localStorage.setItem('rp-tab',id)}catch(e){}
+}
+tabs.forEach(b=>b.addEventListener('click',()=>{show(b.dataset.v);b.scrollIntoView({inline:'center',block:'nearest'})}));
+try{const t=localStorage.getItem('rp-tab');if(t&&document.getElementById(t))show(t)}catch(e){}
+}
+</script>
+</body>
+</html>
