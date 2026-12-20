@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>TOA SOVIE 運用レポート</title>
+<style>
+:root{--ink:#16202c;--sub:#5d6876;--line:#e4e8ee;--bg:#f5f6f8;--card:#fff;--acc:#1f3b5c;--up:#1f7a4a;--down:#b42318}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",Meiryo,sans-serif;-webkit-text-size-adjust:100%}
+header{background:var(--acc);color:#fff;padding:18px 18px 16px;padding-top:calc(18px + env(safe-area-inset-top))}
+header small{display:block;font-size:12px;opacity:.75;letter-spacing:.08em}
+header h1{margin:4px 0 0;font-size:20px;font-weight:800}
+main{max-width:640px;margin:0 auto;padding:16px 14px 40px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}
+.who{font-size:22px;font-weight:900;margin:0 0 4px}
+.mt{color:var(--sub);font-size:13px;line-height:1.6}
+.big{display:flex;align-items:baseline;gap:6px;margin:6px 0 2px}
+.big b{font-size:40px;font-weight:900;letter-spacing:-.02em}
+.big span{font-size:16px;font-weight:800}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.grid div{background:var(--bg);border-radius:12px;padding:10px 12px}
+.grid small{display:block;color:var(--sub);font-size:12px}
+.grid b{font-size:18px;font-weight:800}
+.up{color:var(--up)}.down{color:var(--down)}
+h2{font-size:15px;margin:18px 4px 8px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left;white-space:normal}
+th{color:var(--sub);font-weight:700;font-size:12px}
+.tbl{background:#fff;border:1px solid var(--line);border-radius:16px;padding:6px 10px;overflow-x:auto}
+.person{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:10px;font:inherit;color:inherit;cursor:pointer}
+.person .nm{font-size:20px;font-weight:900;flex:1}
+.person .r{text-align:right}
+.person .r b{font-size:18px}
+.btn{display:block;width:100%;min-height:48px;border:0;border-radius:12px;background:var(--acc);color:#fff;font:inherit;font-weight:800;font-size:15px;cursor:pointer;margin-top:10px}
+.btn.o{background:#fff;color:var(--acc);border:2px solid var(--acc)}
+.note{font-size:12px;color:var(--sub);line-height:1.7;margin-top:14px}
+.err{text-align:center;padding:60px 20px;color:var(--sub)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#16202c;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;font-weight:700}
+</style>
+</head>
+<body>
+<header><small>TOA SOVIE リペア事業</small><h1 id="ttl">運用レポート</h1></header>
+<main id="m"><div class="err">読み込み中…</div></main>
+<script>
+(function(){
+  var M=document.getElementById('m');
+  var yen=function(n){return Number(n).toLocaleString('ja-JP')+'円';};
+  var man=function(n){var v=n/10000;return (Math.round(v*10)/10).toLocaleString('ja-JP')+'万円';};
+  var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});};
+  var md=function(d){var p=String(d).split('-');return +p[1]+'/'+(+p[2]);};
+  function b64u(s){s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';var b=atob(s),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u;}
+  function dec(key,blob){
+    return crypto.subtle.importKey('raw',b64u(key),'AES-GCM',false,['decrypt'])
+      .then(function(k){return crypto.subtle.decrypt({name:'AES-GCM',iv:b64u(blob.iv)},k,b64u(blob.ct));})
+      .then(function(buf){return JSON.parse(new TextDecoder().decode(buf));});
+  }
+  function toast(t){var d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(function(){d.remove();},1800);}
+  function fail(){M.innerHTML='<div class="err">このリンクでは開けません。<br>送られてきたリンクをそのまま開いてください。</div>';}
+
+  function personHtml(d){
+    var cls=d.profit>=0?'up':'down';
+    var h='<div class="card"><p class="who">'+esc(d.name)+' 様</p><div class="mt">お預かり額 '+yen(d.amount)+'</div></div>'
+      +'<div class="card"><div class="mt">直近 '+d.n+'点の仕入れ・売却の実績（仕入れ '+md(d.from_)+'〜'+md(d.to)+'）</div>'
+      +'<div class="big"><b class="'+cls+'">'+(d.rate>=0?'+':'')+d.rate+'</b><span>%</span></div>'
+      +'<div class="mt">仕入れ額に対する粗利の割合</div>'
+      +'<div class="grid"><div><small>仕入れ点数</small><b>'+d.n+'点</b></div><div><small>仕入れ合計</small><b>'+man(d.buy)+'</b></div>'
+      +'<div><small>売上合計</small><b>'+man(d.sell)+'</b></div><div><small>粗利</small><b class="'+cls+'">'+(d.profit>=0?'+':'')+man(d.profit)+'</b></div></div></div>';
+    h+='<h2>内訳（'+d.n+'点）</h2><div class="tbl"><table><tr><th>商品</th><th>仕入れ</th><th>売値</th><th>差額</th></tr>';
+    d.items.forEach(function(x){h+='<tr><td>'+esc(x.name)+'<div class="mt">'+esc(x.brand)+'・'+md(x.bd)+'仕入れ</div></td><td>'+yen(x.buy)+'</td><td>'+yen(x.sell)+'</td><td class="'+(x.profit>=0?'up':'down')+'">'+(x.profit>=0?'+':'')+x.profit.toLocaleString('ja-JP')+'</td></tr>';});
+    h+='</table></div><p class="note">・粗利＝売上−仕入れ−フリマの手数料・送料です。リペアの材料費・交通費などは含みません。<br>・仕入れ日が新しい順に、お預かり額の分まで実績を積み上げて計算しています。<br>・過去の実績で、今後の利益を約束するものではありません。<br>・更新日 '+esc(d.updated)+'</p>';
+    return h;
+  }
+
+  var hash=location.hash.replace(/^#/,''), dot=hash.indexOf('.');
+  if(dot<1){fail();return;}
+  var id=hash.slice(0,dot), key=hash.slice(dot+1);
+  fetch('d.json?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(all){
+    var isOwner=id==='o', blob=all[isOwner?'owner':id];
+    if(!blob){fail();return;}
+    return dec(key,blob).then(function(d){
+      if(!isOwner){M.innerHTML=personHtml(d);return;}
+      document.getElementById('ttl').textContent='運用レポート（管理用）';
+      var base=location.href.split('#')[0];
+      function list(){
+        var tot=d.people.reduce(function(s,p){return s+p.amount;},0);
+        var h='<div class="card"><div class="mt">お預かり合計（'+d.people.length+'人）</div><div class="big"><b>'+man(tot)+'</b></div><div class="mt">更新日 '+esc(d.updated)+'</div></div>';
+        d.people.forEach(function(p,i){h+='<button class="person" data-i="'+i+'"><span class="nm">'+esc(p.name)+'</span><span class="r"><b>'+man(p.amount)+'</b><div class="mt">直近'+p.n+'点・<span class="'+(p.rate>=0?'up':'down')+'">'+(p.rate>=0?'+':'')+p.rate+'%</span></div></span></button>';});
+        M.innerHTML=h;
+        M.querySelectorAll('.person').forEach(function(b){b.onclick=function(){one(+b.dataset.i);};});
+        scrollTo(0,0);
+      }
+      function one(i){
+        var p=d.people[i], link=base+'#'+p.id+'.'+p.key;
+        M.innerHTML='<button class="btn o" id="bk">← 一覧に戻る</button><div style="height:12px"></div>'+personHtml(p)
+          +'<div class="card"><b>'+esc(p.name)+'さんに送るリンク</b><div class="mt" style="word-break:break-all;margin-top:6px">'+esc(link)+'</div><button class="btn" id="cp">リンクをコピー</button></div>';
+        document.getElementById('bk').onclick=list;
+        document.getElementById('cp').onclick=function(){(navigator.clipboard?navigator.clipboard.writeText(link):Promise.reject()).then(function(){toast('コピーしました');},function(){prompt('このリンクをコピーしてください',link);});};
+        scrollTo(0,0);
+      }
+      list();
+    });
+  }).catch(fail);
+})();
+</script>
+</body>
+</html>
