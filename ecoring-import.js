@@ -133,6 +133,8 @@
         .filter(function (u) { if (seen[u]) return false; seen[u] = 1; return true; });
     });
   var ALL = [];
+  /* ブランドバッグだけ扱う。靴・服・財布・小物などは送らない */
+  function isBag(name) { name = String(name || ''); return /バッグ|ﾊﾞｯｸﾞ|リュック|ボストン|クラッチ|ショルダー|トート|ハンド/.test(name) && !/靴|シューズ|スニーカー|ブーツ|サンダル|財布|ウォレット|時計|ネックレス|リング|アクセサリー|ベルト|スカーフ|衣類|服/.test(name); }
   pageList.then(function (urls) {
     var i = 0;
     return new Promise(function (done) {
@@ -144,7 +146,7 @@
     });
   }).then(function () {
     var seen = {};
-    ALL = ALL.filter(function (x) { if (seen[x.落札番号]) return false; seen[x.落札番号] = 1; return true; });
+    ALL = ALL.filter(function (x) { if (seen[x.落札番号]) return false; seen[x.落札番号] = 1; return isBag(x.商品名); });
     return call('ecoKnown', [ALL.map(function (x) { return x.落札番号; })]);
   }).then(function (known) {
     var k = {}; (known || []).forEach(function (n) { k[String(n)] = 1; });

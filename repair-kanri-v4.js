@@ -1260,9 +1260,11 @@ function ecoPoolLoad() {
   call('ecoPending', [S.me], function (r) { S._poolLoading = false; S.ecoPool = r; if (S.view === 'new') softRender(); },
     function () { S._poolLoading = false; S.ecoPool = { wait: [] }; });
 }
+/* ブランドバッグだけ候補に出す（靴・財布・小物などは出さない） */
+function ecoIsBag(name) { name = String(name || ''); return /バッグ|ﾊﾞｯｸﾞ|リュック|ボストン|クラッチ|ショルダー|トート|ハンド/.test(name) && !/靴|シューズ|スニーカー|ブーツ|サンダル|財布|ウォレット|時計|ネックレス|リング|アクセサリー|ベルト|スカーフ|衣類|服/.test(name); }
 function ecoArrived() {
   if (!S.ecoPool) { ecoPoolLoad(); return '<div class="rk-card"><small style="color:var(--sub)">エコオクで落札した商品を読み込んでいます…</small></div>'; }
-  var W = S.ecoPool.wait || []; if (!W.length) return '';
+  var W = (S.ecoPool.wait || []).filter(function (x) { return ecoIsBag(x.商品名); }); if (!W.length) return '';
   var days = {}; W.forEach(function (x) { (days[x.仕入日] = days[x.仕入日] || []).push(x); });
   var h = '<div class="rk-card" style="border:2px solid var(--blue)"><b style="font-size:16px">エコオクで落札した商品から選ぶ</b>'
     + '<small style="color:var(--sub)">エコオクで仕入れた商品は入力しなくていいです。自分が仕入れた商品を押して「登録する」を押すと、写真・仕入れ値・ランクが入ります。</small>';
