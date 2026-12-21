@@ -1106,22 +1106,25 @@ function fmtDay(k) { var p = String(k || '').split('-'); return p.length === 3 ?
 function ecoKey(s) { return norm(String(s || '').split(/[\s　(（]/)[0]).replace(/ー/g, ''); }
 function ecoBase(k) { return k.replace(/[0-9a-z]+$/, ''); }
 function ecoMatchAll(E) {
-  var used = {}, pick = {};
+  /* 候補が1件にしぼれたときだけ「つなげる」にする。2件以上あるときは取り違えないよう「うちの商品」のままにして、登録画面で写真を見比べてもらう */
+  var pick = {}, done = {};
   var list = E.wait.slice().sort(function (a, b) { return String(a.仕入日).localeCompare(String(b.仕入日)); });
   [false, true].forEach(function (loose) {
+    var want = {}, claim = {};
     list.forEach(function (x) {
-      if (pick[x.落札番号]) return;
-      var nn = norm(x.商品名).replace(/ー/g, ''), best = null, bg = 999;
+      if (done[x.落札番号]) return;
+      var nn = norm(x.商品名).replace(/ー/g, ''), hits = [];
       E.cands.forEach(function (c) {
-        if (used[c.ID] || !c.仕入日 || !x.仕入日) return;
+        if (!c.仕入日 || !x.仕入日) return;
         var g = dayDiff(x.仕入日, c.仕入日); if (g < -3 || g > 30) return;
         var k = ecoKey(c.型); if (loose) k = ecoBase(k);
         if (k.length < 2 || nn.indexOf(k) < 0) return;
-        var score = Math.abs(g) + (/エコ/.test(c.仕入先 || '') ? 0 : 10);
-        if (score < bg) { bg = score; best = c; }
+        hits.push(c.ID);
       });
-      if (best) { used[best.ID] = 1; pick[x.落札番号] = 'l:' + best.ID; }
+      if (hits.length) done[x.落札番号] = 1;
+      if (hits.length === 1) { want[x.落札番号] = hits[0]; claim[hits[0]] = (claim[hits[0]] || 0) + 1; }
     });
+    Object.keys(want).forEach(function (n) { if (claim[want[n]] === 1) pick[n] = 'l:' + want[n]; });
   });
   E.wait.forEach(function (x) { if (!pick[x.落札番号]) pick[x.落札番号] = 'own'; });
   return pick;
@@ -1272,10 +1275,43 @@ function ecoArrived() {
     var sel = days[k].filter(function (x) { return x.落札番号 === S.ecoSel; })[0];
     if (sel) h += '<div class="rk-card" style="background:var(--soft,#F3F6FB)"><b>' + esc(String(sel.商品名).replace(/^\s*[\(（][^)）]*[\)）]\s*/, '')) + '</b>'
       + '<small style="color:var(--sub)">' + esc(fmtDay(sel.仕入日)) + ' 落札・ランク ' + esc(sel.ランク) + (sel.仕入値 !== '' ? '・仕入れ ' + yen(sel.仕入値) : '') + '・写真 ' + sel.写真数 + '枚</small>'
-      + '<label class="rk-f"><span>だれの商品？</span>' + ownerSel('data-eco-owner="1"', S.ecoOwner || '') + '</label>'
-      + '<button class="rk-btn p big w" data-act="ecoReg">この商品を登録する</button></div>';
+      + ecoCompare(sel)
+      + '<label class="rk-f"><span>新しい商品として登録する場合：だれの商品？</span>' + ownerSel('data-eco-owner="1"', S.ecoOwner || '') + '</label>'
+      + '<button class="rk-btn p big w" data-act="ecoReg">新しい商品として登録する</button></div>';
   });
   return h + '</div>';
+}
+/* エコオクの写真と、手で登録ずみの商品の写真を並べて見比べる。同じならその商品につなげる（二重登録・取り違え防止） */
+function ecoPhotoUrls(x) {
+  var a = (x.写真 && x.写真.length ? x.写真 : (x.サムネ ? [x.サムネ] : [])).slice(0, 4);
+  return a.map(function (u) { return String(u).split('?')[0].replace('assets.ecoauc.com', 'resize.ecoauc.com') + '?w=400&h=400'; });
+}
+function ownPhotoUrls(it) {
+  return (it.写真前 || []).filter(function (p) { return p && p.id && !/^エコ/.test(p.s || ''); }).slice(0, 4)
+    .map(function (p) { return 'https://lh3.googleusercontent.com/d/' + p.id + '=w400'; });
+}
+function ecoCompare(x) {
+  var nn = norm(x.商品名).replace(/ー/g, '');
+  var c = (S.items || []).filter(function (it) {
+    if (it.落札番号 || it.ステータス === '取消' || !it.型) return false;
+    if (it.仕入先 && !/エコ/.test(it.仕入先)) return false;
+    var k = ecoBase(ecoKey(it.型)); return k.length >= 2 && nn.indexOf(k) >= 0;
+  }).map(function (it) {
+    var df = x.仕入値 !== '' && it.仕入値 !== '' && it.仕入値 != null ? Math.abs(Number(it.仕入値) - Number(x.仕入値)) : 1e9, same = df <= 2200;
+    return { it: it, same: same, g: Math.abs(dayDiff(x.仕入日, it.仕入日 || x.仕入日)) };
+  }).sort(function (a, b) { return (b.same - a.same) || (a.g - b.g); }).slice(0, 6);
+  var row = function (urls) { return '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px">' + urls.map(function (u) { return '<img loading="lazy" src="' + esc(u) + '" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;background:#eee" alt="">'; }).join('') + '</div>'; };
+  var h = '<div style="margin:10px 0"><b style="font-size:14px">エコオクの写真</b>' + row(ecoPhotoUrls(x)) + '</div>';
+  if (!c.length) return h + '<small style="color:var(--sub)">見比べる「登録ずみの商品」はありません</small>';
+  h += '<b style="font-size:14px">登録ずみの商品と見比べる（同じ商品ならつなげる）</b>';
+  return h + c.map(function (o) {
+    var it = o.it, u = ownPhotoUrls(it);
+    return '<div style="border:' + (o.same ? '2px solid var(--green,#15803D)' : '1px solid #E5E7EB') + ';border-radius:12px;padding:8px;margin-top:8px">'
+      + '<div style="font-size:13px;margin-bottom:6px"><b>' + esc(it.ID) + '</b>　' + esc(it.型) + '・' + esc(fmtDay(it.仕入日 || '')) + ' 登録・' + esc(it.ステータス)
+      + (it.仕入値 !== '' && it.仕入値 != null ? '・仕入れ ' + yen(it.仕入値) : '') + (o.same ? '　<span class="rk-st t-green">仕入れ値がほぼ同じ（送料の差まで）</span>' : '') + '</div>'
+      + (u.length ? row(u) : '<small style="color:var(--sub)">この商品の写真はまだありません</small>')
+      + '<button class="rk-btn o w" style="margin-top:6px" data-act="ecoLink" data-v="' + esc(it.ID) + '">同じ商品なので ' + esc(it.ID) + ' につなげる</button></div>';
+  }).join('');
 }
 function ecoDupWarn(d) {
   var k = norm(d.型).replace(/ー/g, ''); if (k.length < 2 || !S.ecoPool) return '';
@@ -2059,6 +2095,14 @@ var H = {
     });
   },
   ecoPick: function (d) { S.ecoSel = S.ecoSel === d.v ? '' : d.v; S.ecoOwner = ''; S._keepScroll = window.scrollY; render(); },
+  ecoLink: function (d) {
+    var no = S.ecoSel, id = d.v; if (!no || !id) return;
+    if (!confirm(id + ' とエコオクの落札を同じ商品としてつなげます。よろしいですか？')) return;
+    busy(true, id + ' にエコオクの写真をつなげています');
+    call('ecoAccept', [no, '', id, S.me, S.me], function () {
+      busy(false); S.ecoPool = null; S.ecoSel = ''; toast(id + ' につなげました'); load(true); H.openItem({ v: id });
+    }, function (e) { busy(false); toast(e.message, true); });
+  },
   ecoReg: function () {
     var no = S.ecoSel; if (!no) return;
     busy(true, '登録しています（写真も入れています）');
