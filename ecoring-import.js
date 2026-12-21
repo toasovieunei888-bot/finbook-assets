@@ -81,24 +81,30 @@
   function norm(v) { v = String(v || ''); try { v = v.normalize('NFKC'); } catch (e) {} return v.replace(/[・･\s　\-‐_.]/g, '').toLowerCase(); }
   function dd(a, b) { return Math.round((new Date(b) - new Date(a)) / 864e5); }
   function key(v) { return norm(String(v || '').split(/[\s　(（]/)[0]).replace(/ー/g, ''); }
+  /* 間違ってつなげないように：候補が1件にしぼれたときだけつなげる。
+     同じモデル・近い日付の候補が2件以上ある／同じ商品を2つの落札が取り合う ときは、つなげずに「登録」画面に回す */
   function match(E) {
-    var used = {}, pick = {};
+    var pick = {}, done = {};
     var list = E.wait.slice().sort(function (a, b) { return String(a.仕入日).localeCompare(String(b.仕入日)); });
     [false, true].forEach(function (loose) {
+      var want = {}, claim = {};
       list.forEach(function (x) {
-        if (pick[x.落札番号]) return;
-        var nn = norm(x.商品名).replace(/ー/g, ''), best = null, bg = 999;
+        if (done[x.落札番号]) return;
+        var nn = norm(x.商品名).replace(/ー/g, ''), hits = [];
         E.cands.forEach(function (c) {
-          if (used[c.ID] || !c.仕入日 || !x.仕入日) return;
+          if (!c.仕入日 || !x.仕入日) return;
           var g = dd(x.仕入日, c.仕入日); if (g < -3 || g > 30) return;
           var k = key(c.型); if (loose) k = k.replace(/[0-9a-z]+$/, '');
           if (k.length < 2 || nn.indexOf(k) < 0) return;
-          var sc = Math.abs(g) + (/エコ/.test(c.仕入先 || '') ? 0 : 10);
-          if (sc < bg) { bg = sc; best = c; }
+          hits.push(c.ID);
         });
-        if (best) { used[best.ID] = 1; pick[x.落札番号] = best.ID; }
+        if (hits.length) { done[x.落札番号] = 1; }
+        if (hits.length === 1) { want[x.落札番号] = hits[0]; claim[hits[0]] = (claim[hits[0]] || 0) + 1; }
       });
+      Object.keys(want).forEach(function (n) { if (claim[want[n]] === 1) pick[n] = want[n]; });
     });
+    var used = {};
+    Object.keys(pick).forEach(function (n) { if (used[pick[n]]) delete pick[n]; else used[pick[n]] = 1; });
     return pick;
   }
   function acceptAll() {
