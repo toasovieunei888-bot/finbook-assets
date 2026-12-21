@@ -59,7 +59,7 @@ function mc(it,x){var c=NSB_MCAT(it,x),p=x.p||0;
   '<div class="r"><b>配送方法</b><span>'+(x.s?esc(x.s):'<i>商品による</i>')+'</span></div>'+
   '<div class="r"><b>販売価格</b><span>'+(p?p.toLocaleString()+'円':'<i>自分で決める</i>')+'</span>'+(p?'<button type="button" id="cpp">価格をコピー</button>':'')+'</div>'+
   '<p class="nt">カテゴリーは左から順に選びます。値段はコピーして、メルカリの「販売価格」に貼るだけです。</p>';
- var b=$('cpp');if(b)b.onclick=function(){cp(String(p),b);mark()}}
+ var b=$('cpp');if(b)b.onclick=function(){cp(String(p),b)} /* 12/21 値段をコピーしただけでは「出品中」に入れない（出品していないのに入る不具合）。出品中はメルカリの読み込みで入れる */}
 function yen(n){return n.toLocaleString()+'円'}
 function prof(it,x){var sh=NSB_SHIP(x.s);$('pf').innerHTML='<p class="n">原価を読み込み中…</p>';
  NSB_COST(it).then(function(c){if(IT!==it)return;var fee=Math.floor(x.p*0.1),left=x.p-fee-sh[0]-c;
