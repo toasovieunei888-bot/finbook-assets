@@ -1,3 +1,5 @@
+/* ホーム画面のアプリから開くと、ブックマークが使えない小窓（アプリ内ブラウザ）で開いてしまう。iPhoneは x-safari- を付けると本物のSafariで開く */
+function LSTU(){var u='https://jp.mercari.com/mypage/listings';try{var ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);var sa=navigator.standalone||matchMedia('(display-mode: standalone)').matches;if(ios&&sa)return 'x-safari-'+u}catch(e){}return u}
 /*! hub.js おかねの図書館：モンスト型のホーム（真ん中に「副業」、押すと副業をえらぶ画面）。元の部品はそのまま呼び出す */
 (function(){
 if(window.__fbhub)return;window.__fbhub=1;
@@ -360,7 +362,7 @@ function steps(){var g=gget(),synced=!!(D&&D.sync),alone=(window.navigator.stand
   S.push({k:'push',t:'通知をオンにする',ok:on,b:kp?'下のボタンを押して、出てきた確認で「許可」を押してください。<div class="gb"><button type="button" data-a="g-push">🔔 通知をオンにする</button></div>':'通知はもうすぐ使えるようになります。それまでは、この画面とホームの館長のふきだしで在庫ゼロをお知らせします',skip:!kp});
   S.push({k:'login',t:'Safariのメルカリにログインする',ok:g.login||synced,b:'メルカリのアプリとは別に、Safariでも1回だけログインが必要です。<div class="gb"><a href="https://jp.mercari.com/" target="_blank" rel="noopener">Safariでメルカリを開く</a><button type="button" data-a="g-ok" data-k="login">ログインした ✓</button></div>'});
   S.push({k:'bm',t:'ブックマーク「図書館から出品」を作る',ok:g.bm||synced,b:'<ol><li>下の「ボタンのもとをコピー」を押す</li><li>Safariで好きなページを開いて、'+SHARE+'（共有）→「ブックマークを追加」→ 名前を「図書館から出品」にして保存</li><li>ブックマークの一覧（本のマーク）→ それを長押し →「編集」→ アドレスを全部消して、貼り付けて保存</li></ol><div class="gb"><button type="button" data-a="g-copy">ボタンのもとをコピー</button><button type="button" data-a="g-ok" data-k="bm">作った ✓</button></div>'});
-  S.push({k:'sync',t:'メルカリの出品中を読み込む',ok:synced,b:'<ol><li>下のボタンでメルカリの「出品した商品」を開く</li><li>ブックマーク（本のマーク）→「図書館から出品」を押す</li><li>少し待つと、自動でここに戻ります</li></ol><div class="gb"><a href="https://jp.mercari.com/mypage/listings" target="_blank" rel="noopener">メルカリの「出品した商品」を開く</a></div>'});
+  S.push({k:'sync',t:'メルカリの出品中を読み込む',ok:synced,b:'<ol><li>下のボタンでメルカリの「出品した商品」を開く</li><li>ブックマーク（本のマーク）→「図書館から出品」を押す</li><li>少し待つと、自動でここに戻ります</li></ol><div class="gb"><a href="'+LSTU()+'" target="_blank" rel="noopener">メルカリの「出品した商品」を開く</a></div>'});
   return S}
 function guide(){var S=steps(),need=S.filter(function(x){return !x.skip}),done=need.filter(function(x){return x.ok}).length;if(done===need.length&&need.length)return '';
   var cur=S.filter(function(x){return !x.ok&&!x.skip})[0];
@@ -374,7 +376,7 @@ function draw(){var bp=document.getElementById('bp-top');if(!bp)return;var c=doc
   if(z.length)h+='<div class="zb"><p>⚠️ 在庫ゼロ '+z.length+'件　メルカリの出品を止めてください</p>'+z.map(function(x){return row(x,true)}).join('')+'</div>';
   if(!it.length)h+='<p class="nt">「出品する」から商品を選んで、写真・商品名・説明文のどれかを使うと、ここに入ります。在庫が切れたら通知でお知らせします。</p>';
   if(n.length){var top=n.slice(0,6),rest=n.slice(6);h+='<div class="okl"><p class="okh">在庫ありの出品 '+n.length+'件</p>'+top.map(function(x){return row(x,false)}).join('')+(rest.length?'<details><summary>ほか '+rest.length+'件を見る</summary>'+rest.map(function(x){return row(x,false)}).join('')+'</details>':'')+'</div>'}
-  h+='<div class="sy"><a class="syb" href="https://jp.mercari.com/mypage/listings" target="_blank" rel="noopener">🔄 メルカリの出品中を読み込む</a><p class="nt">メルカリの「出品した商品」が開いたら、ブックマークの「図書館から出品」を押すだけ。出品中の商品を全部読んで、ここに入れます（パソコンで出した分も）。'+(D&&D.sync?'前回：'+new Date(D.sync).toLocaleString('ja-JP',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}):'まだ読み込んでいません')+'</p></div>';
+  h+='<div class="sy"><a class="syb" href="'+LSTU()+'" target="_blank" rel="noopener">🔄 メルカリの出品中を読み込む</a><p class="nt">Safariでメルカリの「出品した商品」が開いたら、ブックマーク（本のマーク）の「図書館から出品」を押すだけ。小さい画面で開いてブックマークが出ないときは、右下のコンパスのマークで「Safariで開く」を押してください。出品中の商品を全部読んで、ここに入れます（パソコンで出した分も）。'+(D&&D.sync?'前回：'+new Date(D.sync).toLocaleString('ja-JP',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}):'まだ読み込んでいません')+'</p></div>';
   h+='<details class="mn"><summary>番号を手で足す</summary><div class="ad"><input type="text" placeholder="管理番号（例 TE3）" autocapitalize="characters"><button type="button" data-a="add">足す</button></div></details><p class="nt">10分ごとに在庫を確かめます。</p>';
   if(c.__h!==h){var open=c.querySelector('details')&&c.querySelector('details').open;c.__h=h;c.innerHTML=h;if(open&&c.querySelector('details'))c.querySelector('details').open=true}}
 function act(e){var b=e.target.closest('[data-a]');if(!b)return;var a=b.getAttribute('data-a'),r=b.closest('.it'),code=r&&r.getAttribute('data-c');
