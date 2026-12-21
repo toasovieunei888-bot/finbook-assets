@@ -390,6 +390,14 @@ window.fbOpenZero=function(){var t=document.querySelector('#nhome [data-nh=buppa
 setInterval(function(){var b=document.querySelector('#fhMap [data-f=buppan]');if(!b)return;var e=b.querySelector('.zbd'),n=window.__fhZero||0;if(n>0){if(!e){e=document.createElement('em');e.className='zbd';e.style.cssText='position:absolute;top:-12px;right:-4px;z-index:4;background:#E0402C;color:#fff;font-size:12px;font-weight:900;font-style:normal;border-radius:12px;padding:3px 9px;border:2px solid #fff;box-shadow:0 2px 0 rgba(0,0,0,.2);white-space:nowrap';b.appendChild(e)}e.textContent='⚠️ 在庫ゼロ '+n}else if(e)e.remove()},1500);
 var last=0;setInterval(function(){var bp=document.getElementById('bp-top'),vis=bp&&bp.offsetParent;if(vis&&!document.getElementById('fhMine'))draw();var gap=vis?6e4:3e5;if(Date.now()-last>gap&&document.visibilityState!=='hidden'){last=Date.now();load()}},1500);
 if(/[?&]zero=1/.test(location.search))setTimeout(window.fbOpenZero,2500);
+/* メルカリで出品し終えて戻ってきたとき（#mmadd=[番号,メルカリの商品ID,商品名]）：今の出品中に1件足して、メルカリのページと紐付ける */
+(function(){var h=location.hash.match(/mmadd=([^&]+)/);if(!h)return;var a=null;try{a=JSON.parse(decodeURIComponent(h[1]))}catch(e){}
+  try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
+  if(!Array.isArray(a)||!a[0]||!a[1])return;var tries=0;(function go(){mid().then(function(m){if(!m){if(++tries<20)return setTimeout(go,500);return}
+    fetch(API+'/mine?m='+m,{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
+      var cur=(j&&j.items||[]).filter(function(x){return x.u&&x.c!==a[0]}).map(function(x){return [x.c,((x.u.match(/\/item\/(m[0-9A-Za-z]+)/)||[])[1]||''),x.n||'']}).filter(function(x){return x[1]});
+      cur.push([a[0],a[1],a[2]||'']);
+      return post({sync:cur})}).then(function(r){load().then(function(){var t=document.createElement('div');t.textContent=r&&r.ok?'出品した「'+(a[2]||a[0])+'」を、メルカリと紐付けて記録しました':'記録できませんでした。物販の「メルカリの出品中を読み込む」を押してください';t.style.cssText='position:fixed;left:12px;right:12px;top:calc(12px + env(safe-area-inset-top,0px));z-index:2147483000;background:'+(r&&r.ok?'#2F8A36':'#C8402F')+';color:#fff;font-weight:800;font-size:14px;border-radius:14px;padding:12px 14px;text-align:center;box-shadow:0 6px 16px rgba(0,0,0,.25)';document.body.appendChild(t);setTimeout(function(){t.remove()},5000)})})})})()})();
 /* メルカリの「出品した商品」から戻ってきたとき（#mmsync=…）：その内容で出品中の商品を入れ替える */
 (function(){var h=location.hash.match(/mmsync=([^&]+)/);if(!h)return;var j=null;try{j=JSON.parse(decodeURIComponent(h[1]))}catch(e){}
   try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}

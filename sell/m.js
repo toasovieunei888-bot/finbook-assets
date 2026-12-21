@@ -55,7 +55,7 @@ async function go(){
     if(lab&&lab.checked)lab.click();
     var fs=await window.NSB_FILES(k,x),dt=new DataTransfer();fs.forEach(function(f){dt.items.add(f)});
     var fi=q('input[type=file]');fi.files=dt.files;fi.dispatchEvent(new Event('change',{bubbles:true}));
-    text(x);
+    text(x);watchDone(k,(x.t||'').slice(0,40));
     P.textContent='写真'+fs.length+'枚と文章を入れました。写真が全部出たら「次へ」を押し、カテゴリーを選んでください';
     G.style.display='none';I.style.display='none';
     /* メルカリのAIが文章を書き換えるので、写真とカテゴリーの小窓が閉じたら図書館の文章に1回だけ戻す */
@@ -66,6 +66,19 @@ async function go(){
       if(gone>=3){clearInterval(iv);text(x);if(document.body.contains(B))P.textContent='図書館の商品名・説明文・価格が入っています。状態と配送方法（'+(x.s||'商品説明の最後に書いてあるもの')+'）を選び、内容を見てから自分で出品してください'}
     },500);
   }catch(e){P.textContent='うまく入りませんでした。もう一度押してください';G.disabled=false}
+}
+/* 出品が終わったら、その商品のメルカリのページを図書館の「出品中」に紐付ける（出品していない商品は入らない） */
+function watchDone(code,name){
+  if(watchDone.on)return;watchDone.on=1;var t0=Date.now();
+  var iv=setInterval(function(){
+    if(Date.now()-t0>36e5)return clearInterval(iv);
+    var id=(location.pathname.match(/\/item\/(m[0-9A-Za-z]+)/)||[])[1];
+    if(!id&&/出品が完了|出品しました/.test(document.body.innerText||'')){var a=[].filter.call(document.querySelectorAll('a[href*="/item/m"]'),function(x){return x.offsetParent})[0];if(a)id=((a.getAttribute('href')||'').match(/\/item\/(m[0-9A-Za-z]+)/)||[])[1]}
+    if(!id||location.pathname.indexOf('/sell/create')===0&&!/出品が完了|出品しました/.test(document.body.innerText||''))return;
+    clearInterval(iv);
+    var W=document.createElement('div');W.innerHTML='<div style="position:fixed;left:10px;right:10px;top:10px;z-index:2147483647;max-width:420px;margin:auto;background:#FFFDF4;border:3px solid #2F8A36;border-radius:20px;padding:14px 16px;font-family:sans-serif;color:#4A3622;box-shadow:0 8px 24px rgba(0,0,0,.3);font-weight:700;font-size:15px;line-height:1.6"><b style="font-size:17px">✅ 出品できました</b><p style="margin:6px 0 0">図書館の「出品中の商品」に記録して戻ります…</p></div>';document.body.appendChild(W);
+    setTimeout(function(){location.href='https://finbook888moneyplan.webflow.io/finbook-standard-member#mmadd='+encodeURIComponent(JSON.stringify([code,id,name||'']))},1500);
+  },1000);
 }
 G.onclick=go;
 if(HC){I.value=HC;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}setTimeout(go,300)}
