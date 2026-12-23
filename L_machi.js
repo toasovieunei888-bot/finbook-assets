@@ -1,5 +1,5 @@
 /*! L_machi.js  おかねの図書館：会員ホームの「みんなの広場（ゲーム）」ボタンと、ゲームをホームの上に全画面で開く
-    ・「副業」の丸のすぐ上に、小さめの丸ボタンを出す（ホーム画面を開いているときだけ）
+    ・右下「マイル」のすぐ上に、横長のボタンを出す（真ん中のフクロウにかぶらない）（ホーム画面を開いているときだけ）
     ・押すと別ページに飛ばず、その場でゲームが開く（「リンクを開く」の確認が出ない）
     ・ゲームの「ホームへ」で閉じる。ゲームの記録はこのサイトの保存場所と、本番の窓口に残る */
 (function(){
@@ -7,17 +7,18 @@ if(window.__mc)return;window.__mc=1;
 /* ゲーム本体：GitHubの最新を読む（直すたびにWebflowを書き換えなくていい）。読めないときは固定の版 */
 var GAMES=['https://raw.githubusercontent.com/toasovieunei888-bot/finbook-assets/main/machi/index.html','https://cdn.jsdelivr.net/gh/toasovieunei888-bot/finbook-assets@a83ee99/machi/index.html'];
 var css=''+
-'#mcBtn{position:fixed;left:50%;transform:translateX(-50%);z-index:61;border:0;background:none;padding:0;display:none;flex-direction:column;align-items:center;font-family:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN",sans-serif;-webkit-tap-highlight-color:transparent;cursor:pointer}'+
-'#mcBtn .mcc{position:relative;width:78px;height:78px;border-radius:50%;background:radial-gradient(circle at 50% 30%,#9fe0ff 0,#5cc0f2 45%,#3a9ee0 100%);box-shadow:0 0 0 4px #fff,0 0 0 7px #C9A86A,0 7px 0 7px #8a6a2c,0 12px 18px 6px rgba(0,0,0,.22);overflow:hidden;animation:mcBob 2.6s ease-in-out infinite}'+
+'#mcBtn{position:fixed;z-index:61;border:0;padding:5px 13px 5px 5px;display:none;flex-direction:row;align-items:center;gap:8px;background:linear-gradient(#fffdf6,#fbf0d8);border-radius:99px;box-shadow:0 0 0 2.5px #C9A86A,0 4px 0 2.5px #8a6a2c,0 9px 16px rgba(0,0,0,.22);font-family:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN",sans-serif;-webkit-tap-highlight-color:transparent;cursor:pointer;animation:mcBob 2.6s ease-in-out infinite}'+
+'#mcBtn .mcc{position:relative;flex:0 0 46px;width:46px;height:46px;border-radius:50%;background:radial-gradient(circle at 50% 30%,#9fe0ff 0,#5cc0f2 45%,#3a9ee0 100%);box-shadow:0 0 0 2.5px #fff,0 0 0 4px #C9A86A;overflow:hidden}'+
 '#mcBtn .mcc svg{position:absolute;left:0;top:0;width:100%;height:100%}'+
-'#mcBtn .mcg{position:absolute;left:50%;top:-14px;transform:translateX(-50%) rotate(-4deg);background:linear-gradient(135deg,#ffcf4a,#f0a020);color:#6B1F2C;font-size:12px;font-weight:900;letter-spacing:.08em;border-radius:99px;padding:3px 10px;box-shadow:0 2px 0 #b9760a,0 3px 8px rgba(0,0,0,.2);white-space:nowrap;z-index:2}'+
-'#mcBtn .mcn{margin-top:10px;background:#6B1F2C;color:#fff;font-size:12.5px;font-weight:900;border-radius:99px;padding:4px 11px;box-shadow:0 2px 0 #3e0f18;white-space:nowrap}'+
-'#mcBtn .mcd{position:absolute;right:-6px;top:-4px;min-width:22px;height:22px;border-radius:11px;background:#e8503a;color:#fff;font-size:12px;font-weight:900;display:grid;place-items:center;box-shadow:0 0 0 3px #fff;z-index:3;animation:mcPop .5s ease-in-out 3}'+
-'#mcBtn .mcd.new{background:linear-gradient(135deg,#ffe08a,#f0b429);color:#6B1F2C;font-size:9.5px;letter-spacing:.04em;padding:0 6px;animation:none;box-shadow:0 0 0 2.5px #fff}'+
-'#mcBtn .mcb{position:absolute;right:calc(100% + 8px);top:14px;background:#fff;color:#5b3a1e;font-size:12px;font-weight:900;border-radius:12px;padding:6px 10px;white-space:nowrap;box-shadow:0 3px 10px rgba(0,0,0,.18);opacity:0;transform:translateX(6px);transition:opacity .35s,transform .35s;pointer-events:none}'+
-'#mcBtn .mcb::after{content:"";position:absolute;right:-6px;top:50%;margin-top:-6px;border:6px solid transparent;border-left-color:#fff;border-right:0}'+
+'#mcBtn .mct{display:flex;flex-direction:column;align-items:flex-start;line-height:1.1}'+
+'#mcBtn .mcg{background:linear-gradient(135deg,#ffcf4a,#f0a020);color:#6B1F2C;font-size:10.5px;font-weight:900;letter-spacing:.08em;border-radius:99px;padding:2px 8px;box-shadow:0 1.5px 0 #b9760a;white-space:nowrap}'+
+'#mcBtn .mcn{margin-top:4px;color:#6B1F2C;font-size:13.5px;font-weight:900;white-space:nowrap;letter-spacing:.02em}'+
+'#mcBtn .mcd{position:absolute;left:-4px;top:-8px;min-width:20px;height:20px;border-radius:10px;background:#e8503a;color:#fff;font-size:11px;font-weight:900;display:grid;place-items:center;box-shadow:0 0 0 2.5px #fff;z-index:3;animation:mcPop .5s ease-in-out 3}'+
+'#mcBtn .mcd.new{background:linear-gradient(135deg,#ffe08a,#f0b429);color:#6B1F2C;font-size:9px;letter-spacing:.04em;padding:0 5px;animation:none}'+
+'#mcBtn .mcb{position:absolute;right:4px;bottom:calc(100% + 10px);background:#fff;color:#5b3a1e;font-size:12px;font-weight:900;border-radius:12px;padding:6px 10px;white-space:nowrap;box-shadow:0 3px 10px rgba(0,0,0,.18);opacity:0;transform:translateY(4px);transition:opacity .35s,transform .35s;pointer-events:none}'+
+'#mcBtn .mcb::after{content:"";position:absolute;right:22px;bottom:-6px;border:6px solid transparent;border-top-color:#fff;border-bottom:0}'+
 '#mcBtn .mcb.on{opacity:1;transform:none}'+
-'#mcBtn:active .mcc{transform:scale(.93)}'+
+'#mcBtn:active{transform:scale(.95)}'+
 '#mcBtn .sp{position:absolute;width:6px;height:6px;border-radius:50%;background:#fff;opacity:0;animation:mcSp 2.4s linear infinite}'+
 '@keyframes mcBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}'+
 '@keyframes mcPop{0%,100%{transform:scale(1)}50%{transform:scale(1.15)}}'+
@@ -40,7 +41,7 @@ var town='<svg viewBox="0 0 78 78"><circle cx="58" cy="18" r="7" fill="#fff6c4"/
  '<g><rect x="55" y="46" width="15" height="12" fill="#d6ecff"/><path d="M53 47 L62.5 38 L72 47Z" fill="#4a7fc1"/><rect x="60" y="51" width="4" height="7" fill="#8a5a32"/></g>'+
  '<circle cx="4" cy="54" r="5" fill="#3f9a3a"/><circle cx="75" cy="54" r="5" fill="#3f9a3a"/><path d="M33 78 Q39 62 45 78Z" fill="#efe3c7"/></svg>';
 var btn=document.createElement('button');btn.type='button';btn.id='mcBtn';btn.setAttribute('aria-label','みんなの広場（ゲーム）をひらく');
-btn.innerHTML='<span class="mcc">'+town+'<i class="sp" style="left:14px;top:12px"></i><i class="sp" style="left:60px;top:30px;animation-delay:.8s"></i><i class="sp" style="left:34px;top:8px;animation-delay:1.6s"></i></span><span class="mcg">ゲーム</span><span class="mcd" style="display:none">!</span><span class="mcb"></span><span class="mcn">みんなの広場</span>';
+btn.innerHTML='<span class="mcc">'+town+'<i class="sp" style="left:14px;top:12px"></i><i class="sp" style="left:60px;top:30px;animation-delay:.8s"></i><i class="sp" style="left:34px;top:8px;animation-delay:1.6s"></i></span><span class="mct"><span class="mcg">ゲーム</span><span class="mcn">みんなの広場</span></span><span class="mcd" style="display:none">!</span><span class="mcb"></span>';
 document.body.appendChild(btn);
 
 /* ゲームの記録から「きょうやれること」を出して、押したくなる一言にする */
@@ -59,8 +60,8 @@ function place(){var big=document.getElementById('fhBig'),home=document.getEleme
  var show=big&&big.offsetParent!==null&&(!home||home.offsetParent!==null||getComputedStyle(home).display!=='none')&&!(ov&&ov.classList.contains('on'));
  var open=document.querySelector('.sheet.on,#smSheet.on,.kc-ov.on,[class*="modal"].on');if(open)show=false;
  if(!show){btn.style.display='none';return}
- var r=big.getBoundingClientRect(),img=big.querySelector('img'),top=r.top;if(img){var ir=img.getBoundingClientRect();if(ir.height)top=Math.min(top,ir.top)}
- btn.style.display='flex';btn.style.bottom=(innerHeight-top+12)+'px';
+ var side=document.querySelector('#fhSide .r');if(side&&side.offsetParent!==null){var sr=side.getBoundingClientRect();btn.style.left='auto';btn.style.right=Math.max(6,innerWidth-sr.right)+'px';btn.style.bottom=(innerHeight-sr.top+12)+'px'}else{var r=big.getBoundingClientRect();btn.style.left='auto';btn.style.right='10px';btn.style.bottom=(innerHeight-r.top+12)+'px'}
+ btn.style.display='flex';
  var d=dot(),el=btn.querySelector('.mcd');if(!d){el.style.display='none';return}el.style.display='grid';if(el.dataset.k!==d){el.dataset.k=d;el.textContent=d==='new'?'NEW':'!';el.classList.toggle('new',d==='new')}}
 setInterval(place,500);addEventListener('resize',place);setTimeout(place,300);
 
