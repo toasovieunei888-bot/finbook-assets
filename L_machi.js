@@ -12,7 +12,8 @@ var css=''+
 '#mcBtn .mcc svg{position:absolute;left:0;top:0;width:100%;height:100%}'+
 '#mcBtn .mcg{position:absolute;left:50%;top:-14px;transform:translateX(-50%) rotate(-4deg);background:linear-gradient(135deg,#ffcf4a,#f0a020);color:#6B1F2C;font-size:12px;font-weight:900;letter-spacing:.08em;border-radius:99px;padding:3px 10px;box-shadow:0 2px 0 #b9760a,0 3px 8px rgba(0,0,0,.2);white-space:nowrap;z-index:2}'+
 '#mcBtn .mcn{margin-top:10px;background:#6B1F2C;color:#fff;font-size:12.5px;font-weight:900;border-radius:99px;padding:4px 11px;box-shadow:0 2px 0 #3e0f18;white-space:nowrap}'+
-'#mcBtn .mcd{position:absolute;right:-6px;top:-4px;min-width:22px;height:22px;border-radius:11px;background:#e8503a;color:#fff;font-size:12px;font-weight:900;display:grid;place-items:center;box-shadow:0 0 0 3px #fff;z-index:3;animation:mcPop 1.6s ease-in-out infinite}'+
+'#mcBtn .mcd{position:absolute;right:-6px;top:-4px;min-width:22px;height:22px;border-radius:11px;background:#e8503a;color:#fff;font-size:12px;font-weight:900;display:grid;place-items:center;box-shadow:0 0 0 3px #fff;z-index:3;animation:mcPop .5s ease-in-out 3}'+
+'#mcBtn .mcd.new{background:linear-gradient(135deg,#ffe08a,#f0b429);color:#6B1F2C;font-size:9.5px;letter-spacing:.04em;padding:0 6px;animation:none;box-shadow:0 0 0 2.5px #fff}'+
 '#mcBtn .mcb{position:absolute;right:calc(100% + 8px);top:14px;background:#fff;color:#5b3a1e;font-size:12px;font-weight:900;border-radius:12px;padding:6px 10px;white-space:nowrap;box-shadow:0 3px 10px rgba(0,0,0,.18);opacity:0;transform:translateX(6px);transition:opacity .35s,transform .35s;pointer-events:none}'+
 '#mcBtn .mcb::after{content:"";position:absolute;right:-6px;top:50%;margin-top:-6px;border:6px solid transparent;border-left-color:#fff;border-right:0}'+
 '#mcBtn .mcb.on{opacity:1;transform:none}'+
@@ -49,7 +50,7 @@ function hints(){var h=[],n=LS('machi_news')||{},first=!LS('machi_dg');
  if(first)return['家と部屋を自分で作れる','どうぶつになって街を歩こう','大富豪・人狼・ポーカーも'];
  if(n.day!==today()||!n.fuku)h.push('きょうのふくびき 引ける！');
  h.push('みんなの家を見に行こう','部屋をもようがえしよう','大富豪で勝負しよう');return h}
-function dot(){var n=LS('machi_news')||{},first=!LS('machi_dg');return first||n.day!==today()||!n.fuku}
+function dot(){var n=LS('machi_news')||{},first=!LS('machi_dg');if(first)return 'new';return (n.day!==today()||!n.fuku)?'!':''}
 var bub=btn.querySelector('.mcb'),hi=0;
 setInterval(function(){if(btn.style.display==='none')return;var H=hints();bub.textContent=H[hi++%H.length];bub.classList.add('on');setTimeout(function(){bub.classList.remove('on')},2600)},4200);
 
@@ -60,7 +61,7 @@ function place(){var big=document.getElementById('fhBig'),home=document.getEleme
  if(!show){btn.style.display='none';return}
  var r=big.getBoundingClientRect(),img=big.querySelector('img'),top=r.top;if(img){var ir=img.getBoundingClientRect();if(ir.height)top=Math.min(top,ir.top)}
  btn.style.display='flex';btn.style.bottom=(innerHeight-top+12)+'px';
- btn.querySelector('.mcd').style.display=dot()?'grid':'none'}
+ var d=dot(),el=btn.querySelector('.mcd');if(!d){el.style.display='none';return}el.style.display='grid';if(el.dataset.k!==d){el.dataset.k=d;el.textContent=d==='new'?'NEW':'!';el.classList.toggle('new',d==='new')}}
 setInterval(place,500);addEventListener('resize',place);setTimeout(place,300);
 
 /* ゲームをひらく：本体を取ってきて、このページと同じ場所で動かす（ログインと保存がそのまま使える） */
