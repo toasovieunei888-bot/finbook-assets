@@ -24,6 +24,27 @@ var CSS = `
 #cp4 .doff small{display:block;font-size:11px}
 #cp4 .doff em{font-style:normal;font-size:16px}
 #cp4 .dnm{display:block;font-size:23px;font-weight:800;margin:8px 0 10px}
+#cp4 .dsub{display:block;font-size:12px;font-weight:800;color:#FFF3E8;margin:-6px 0 10px}
+#cp4 .zhero{display:flex;align-items:center;gap:8px;background:#fff;color:var(--ink);border-radius:16px;padding:8px 10px;position:relative;box-shadow:0 3px 0 rgba(0,0,0,.12)}
+#cp4 .zimg{flex:0 0 96px;width:96px;height:72px}
+#cp4 .zht{flex:1;min-width:0;line-height:1.3}
+#cp4 .zht small{display:block;font-size:10.5px;font-weight:800;color:var(--in2)}
+#cp4 .zht b{display:block;font-size:12.5px;font-weight:800}
+#cp4 .zht s{display:block;font-size:11.5px;color:var(--in2);font-weight:700;margin-top:2px}
+#cp4 .zht strong{font-size:25px;font-weight:800;color:#E9643A;line-height:1}
+#cp4 .zht strong i{font-style:normal;font-size:13px}
+#cp4 .zsave{position:absolute;right:-6px;top:-12px;font-style:normal;font-size:12px;font-weight:800;line-height:1.15;text-align:center;color:#7A3A00;background:#FFE07A;border-radius:50%;width:62px;height:62px;display:grid;place-items:center;box-shadow:0 3px 0 #DCA31F;transform:rotate(10deg)}
+#cp4 .zmon{display:block;margin:10px 0 0;font-size:12px;font-weight:800;color:#FFF3E8}
+#cp4 .zmon b{color:#FFF3C4;font-size:14px}
+#cp4 .zcat{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-top:10px}
+#cp4 .zcat span{background:rgba(255,255,255,.22);border-radius:12px;padding:6px 2px 5px;text-align:center}
+#cp4 .zcat svg{width:30px;height:30px;display:block;margin:0 auto}
+#cp4 .zcat i{display:block;font-style:normal;font-size:9.5px;font-weight:800;margin-top:2px;white-space:nowrap}
+#cp4 .zflow{display:flex;align-items:center;justify-content:space-between;gap:4px;margin-top:10px;background:rgba(0,0,0,.14);border-radius:12px;padding:7px 8px;font-size:11.5px;font-weight:800}
+#cp4 .zflow b{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:#fff;color:var(--coral-d);font-size:11px;margin-right:4px}
+#cp4 .zflow em{font-style:normal;opacity:.7}
+#cp4 .door.dc{padding:14px 16px}
+#cp4 .door.dc .dnm{font-size:19px;margin:6px 0 6px}
 #cp4 .dfe{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
 #cp4 .dfe span{background:rgba(255,255,255,.2);border-radius:13px;padding:8px 4px;text-align:center;font-size:20px;line-height:1.2}
 #cp4 .dfe i{display:block;font-style:normal;font-size:11px;font-weight:800;margin-top:3px}
@@ -67,7 +88,7 @@ var CSS = `
   --leaf:#4FAE49;--leaf-d:#3D8C39;--gold:#F7C948;--gold-d:#DCA31F;--coral:#FF8A5C;--coral-d:#E06A3E;
   --sh:0 4px 0 rgba(120,90,40,.13);
   max-width:430px;margin:0 auto;font-family:'M PLUS Rounded 1c','Hiragino Maru Gothic ProN',sans-serif;
-  background:linear-gradient(180deg,#A9E0F8 0,#DDF3FC 45%,#EAF7E4 100%);color:var(--ink);line-height:1.6;padding-bottom:26px;min-height:100vh}
+  background:linear-gradient(180deg,#A9E0F8 0,#DDF3FC 45%,#EAF7E4 100%);color:var(--ink);line-height:1.6;padding-bottom:170px;min-height:100vh}
 #cp4 *{margin:0;padding:0;box-sizing:border-box}
 .cp4src{display:none!important}
 #cp4 .cback{display:inline-flex;align-items:center;gap:5px;color:var(--ink);font-size:12px;font-weight:800;text-decoration:none;
@@ -280,15 +301,17 @@ function gate(){
   '</div>' +
   '<button class="door dz" id="cp4go-closed" type="button">' +
     '<span class="dtag">会員だけの通販</span><span class="doff"><small>最大</small>54<em>%OFF</em></span>' +
-    '<b class="dnm">超割引ショップ</b>' +
-    '<span class="dfe"><span>🥩<i>食品が中心</i></span><span>📦<i>家に届く</i></span><span>📋<i>8,000点以上</i></span></span>' +
-    '<span class="dnote">⏱ はじめに1回だけ登録（承認まで2〜3営業日）</span>' +
-    '<span class="dgo">ショップへ行く ›</span>' +
+    '<b class="dnm">超割引ショップ</b><span class="dsub">ふつうの通販より大幅に安い。ネットで買って家に届く</span>' +
+    '<span class="zhero"><svg viewBox="0 0 120 90" class="zimg"><ellipse cx="60" cy="80" rx="48" ry="6" fill="rgba(0,0,0,.12)"/><rect x="14" y="22" width="92" height="56" rx="8" fill="#fff"/><rect x="14" y="22" width="92" height="18" rx="8" fill="#E9643A"/><rect x="14" y="32" width="92" height="8" fill="#E9643A"/><text x="60" y="35" font-size="11" font-weight="900" fill="#fff" text-anchor="middle" font-family="sans-serif">冷凍 12食</text><ellipse cx="42" cy="58" rx="20" ry="12" fill="#F7E3B5"/><path d="M28 56q14-10 28 0q-14 8-28 0z" fill="#D8963B"/><path d="M30 55l24 0M32 59l20 0" stroke="#B5702A" stroke-width="1.5"/><ellipse cx="80" cy="58" rx="18" ry="11" fill="#fff" stroke="#eee"/><ellipse cx="80" cy="56" rx="14" ry="7" fill="#C9763B"/><path d="M70 55q10-5 20 0" stroke="#8A4A1E" stroke-width="2" fill="none"/><circle cx="84" cy="53" r="2" fill="#4FAE49"/></svg><span class="zht"><small>たとえば</small><b>とんかつ・牛めしなど 冷凍12食</b><s>7,200円</s><strong>4,036<i>円</i></strong></span><em class="zsave">3,164円<br>おトク</em></span>' +
+    '<span class="zmon">月会費888円の<b>3.5か月分</b>が、1回の買い物で浮く計算</span>' +
+    '<span class="zcat"><span><svg viewBox="0 0 40 40"><rect x="6" y="10" width="28" height="22" rx="4" fill="#fff"/><rect x="6" y="10" width="28" height="7" rx="3" fill="#5AAFE0"/><ellipse cx="20" cy="25" rx="9" ry="4.5" fill="#D8963B"/></svg><i>冷凍おかず</i></span><span><svg viewBox="0 0 40 40"><ellipse cx="20" cy="22" rx="14" ry="10" fill="#E0503A"/><ellipse cx="17" cy="20" rx="7" ry="4" fill="#F7A89A"/><circle cx="27" cy="24" r="3" fill="#fff"/></svg><i>お肉・お魚</i></span><span><svg viewBox="0 0 40 40"><rect x="9" y="14" width="22" height="18" rx="4" fill="#C9763B"/><path d="M9 20h22M9 26h22M16 14v18M24 14v18" stroke="#8A4A1E" stroke-width="1.5"/></svg><i>おやつ</i></span><span><svg viewBox="0 0 40 40"><rect x="14" y="6" width="12" height="28" rx="4" fill="#9FD7F5"/><rect x="14" y="14" width="12" height="10" fill="#fff"/><rect x="16" y="3" width="8" height="5" rx="1" fill="#4FAE49"/></svg><i>飲みもの</i></span><span><svg viewBox="0 0 40 40"><rect x="10" y="12" width="20" height="22" rx="4" fill="#fff" stroke="#ccc"/><rect x="14" y="6" width="12" height="7" rx="2" fill="#5AAFE0"/><circle cx="20" cy="23" r="5" fill="#BCE6F7"/></svg><i>日用品</i></span></span>' +
+    '<span class="zflow"><span><b>1</b>登録（1分）</span><em>›</em><span><b>2</b>すぐ買える</span><em>›</em><span><b>3</b>家に届く</span></span>' +
+    '<span class="dgo">ショップをのぞく ›</span>' +
   '</button>' +
   '<button class="door dc" id="cp4go-coupon" type="button">' +
     '<span class="dtag">登録なし・見せるだけ</span>' +
     '<b class="dnm">提携先クーポン</b>' +
-    '<span class="dtx">福岡の提携店と、知り合いのネットショップ。お店で画面を見せる／コードを入れるだけ。</span>' +
+    '<span class="dtx">福岡のお店と、知り合いのネットショップの特典。お店で画面を見せるだけ。</span>' +
     '<span class="dct"><span><small>お店</small><b id="cp4dn1">0</b>件</span><span><small>ネットショップ・サービス</small><b id="cp4dn2">0</b>件</span></span>' +
     '<span class="dgo">クーポンを見る ›</span>' +
   '</button>' +
@@ -301,12 +324,12 @@ function gate(){
   '</div>' +
   '<div id="cp4closed" style="display:none">' +
   '<div class="h"><button class="cback cbk" type="button">← もどる</button>' +
-    '<h1>🛒 超割引ショップ</h1><p>おかねの図書館の会員だけが入れる通販です</p></div>' +
+    '<h1>🛒 超割引ショップ</h1><p>おかねの図書館の会員だけが入れる通販。登録は1分です</p></div>' +
   '<div class="zex"><div><small>例：松のや 12食</small><s>7,200円</s><b>4,036<i>円</i></b></div><div><small>1回で浮く額</small><b>3,164<i>円</i></b></div></div>' +
-  '<div class="zst"><b class="zh">はじめての人は登録から</b><p class="zp">ショップは別の会社（One Group）のサイトです。登録は1回だけ。</p>' +
+  '<div class="zst"><b class="zh">はじめての人は登録から</b><p class="zp">ショップは別の会社（One Group）のサイトです。登録は最初の1回だけ。</p>' +
     '<ol><li><b>下のボタンから登録画面をひらく</b><small>おかねの図書館専用の登録画面です</small></li>' +
     '<li><b>名前・メールを入れて登録</b><small>おかねの図書館と同じ名前で登録してください</small></li>' +
-    '<li><b>2〜3営業日で承認のメール</b><small>届いたら、ログインして買い物できます</small></li></ol>' +
+    '<li><b>登録できたら、すぐ買い物できます</b><small>決済も配送もショップがしてくれます</small></li></ol>' +
     '<a class="zbt" id="cp4zreg" target="_blank" rel="noopener">登録画面をひらく</a>' +
     '<a class="zbt2" id="cp4zlog" target="_blank" rel="noopener">登録ずみの人：ショップにログイン</a>' +
     '<p class="zwait" id="cp4zwait" style="display:none">登録画面の準備中です。もうしばらくお待ちください。</p>' +
