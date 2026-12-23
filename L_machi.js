@@ -4,7 +4,7 @@
     ・ゲームの「ホームへ」で閉じる。ゲームの記録はこのサイトの保存場所と、本番の窓口に残る */
 (function(){
 if(window.__mc)return;window.__mc=1;
-var GAME='https://cdn.jsdelivr.net/gh/toasovieunei888-bot/finbook-assets@b9c7101/machi/index.html';
+var GAME='https://cdn.jsdelivr.net/gh/toasovieunei888-bot/finbook-assets@a83ee99/machi/index.html';
 var css=''+
 '#mcBtn{position:fixed;left:50%;transform:translateX(-50%);z-index:61;border:0;background:none;padding:0;display:none;flex-direction:column;align-items:center;font-family:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN",sans-serif;-webkit-tap-highlight-color:transparent;cursor:pointer}'+
 '#mcBtn .mcc{position:relative;width:78px;height:78px;border-radius:50%;background:radial-gradient(circle at 50% 30%,#9fe0ff 0,#5cc0f2 45%,#3a9ee0 100%);box-shadow:0 0 0 4px #fff,0 0 0 7px #C9A86A,0 7px 0 7px #8a6a2c,0 12px 18px 6px rgba(0,0,0,.22);overflow:hidden;animation:mcBob 2.6s ease-in-out infinite}'+
