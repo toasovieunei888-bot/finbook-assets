@@ -1,0 +1,84 @@
+/*! L_machi.js  おかねの図書館：会員ホームの「みんなの広場（ゲーム）」ボタンと、ゲームをホームの上に全画面で開く
+    ・「副業」の丸のすぐ上に、小さめの丸ボタンを出す（ホーム画面を開いているときだけ）
+    ・押すと別ページに飛ばず、その場でゲームが開く（「リンクを開く」の確認が出ない）
+    ・ゲームの「ホームへ」で閉じる。ゲームの記録はこのサイトの保存場所と、本番の窓口に残る */
+(function(){
+if(window.__mc)return;window.__mc=1;
+var GAME='https://cdn.jsdelivr.net/gh/toasovieunei888-bot/finbook-assets@b9c7101/machi/index.html';
+var css=''+
+'#mcBtn{position:fixed;left:50%;transform:translateX(-50%);z-index:61;border:0;background:none;padding:0;display:none;flex-direction:column;align-items:center;font-family:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN",sans-serif;-webkit-tap-highlight-color:transparent;cursor:pointer}'+
+'#mcBtn .mcc{position:relative;width:78px;height:78px;border-radius:50%;background:radial-gradient(circle at 50% 30%,#9fe0ff 0,#5cc0f2 45%,#3a9ee0 100%);box-shadow:0 0 0 4px #fff,0 0 0 7px #C9A86A,0 7px 0 7px #8a6a2c,0 12px 18px 6px rgba(0,0,0,.22);overflow:hidden;animation:mcBob 2.6s ease-in-out infinite}'+
+'#mcBtn .mcc svg{position:absolute;left:0;top:0;width:100%;height:100%}'+
+'#mcBtn .mcg{position:absolute;left:50%;top:-14px;transform:translateX(-50%) rotate(-4deg);background:linear-gradient(135deg,#ffcf4a,#f0a020);color:#6B1F2C;font-size:12px;font-weight:900;letter-spacing:.08em;border-radius:99px;padding:3px 10px;box-shadow:0 2px 0 #b9760a,0 3px 8px rgba(0,0,0,.2);white-space:nowrap;z-index:2}'+
+'#mcBtn .mcn{margin-top:10px;background:#6B1F2C;color:#fff;font-size:12.5px;font-weight:900;border-radius:99px;padding:4px 11px;box-shadow:0 2px 0 #3e0f18;white-space:nowrap}'+
+'#mcBtn .mcd{position:absolute;right:-6px;top:-4px;min-width:22px;height:22px;border-radius:11px;background:#e8503a;color:#fff;font-size:12px;font-weight:900;display:grid;place-items:center;box-shadow:0 0 0 3px #fff;z-index:3;animation:mcPop 1.6s ease-in-out infinite}'+
+'#mcBtn .mcb{position:absolute;right:calc(100% + 8px);top:14px;background:#fff;color:#5b3a1e;font-size:12px;font-weight:900;border-radius:12px;padding:6px 10px;white-space:nowrap;box-shadow:0 3px 10px rgba(0,0,0,.18);opacity:0;transform:translateX(6px);transition:opacity .35s,transform .35s;pointer-events:none}'+
+'#mcBtn .mcb::after{content:"";position:absolute;right:-6px;top:50%;margin-top:-6px;border:6px solid transparent;border-left-color:#fff;border-right:0}'+
+'#mcBtn .mcb.on{opacity:1;transform:none}'+
+'#mcBtn:active .mcc{transform:scale(.93)}'+
+'#mcBtn .sp{position:absolute;width:6px;height:6px;border-radius:50%;background:#fff;opacity:0;animation:mcSp 2.4s linear infinite}'+
+'@keyframes mcBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}'+
+'@keyframes mcPop{0%,100%{transform:scale(1)}50%{transform:scale(1.15)}}'+
+'@keyframes mcSp{0%{opacity:0;transform:scale(.4)}20%{opacity:1;transform:scale(1)}40%,100%{opacity:0;transform:scale(.4)}}'+
+'#mcOv{position:fixed;inset:0;z-index:2147483000;background:#2a5a8a;display:none}'+
+'#mcOv.on{display:block}'+
+'#mcOv iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#2a5a8a}'+
+'#mcLd{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#fff;font:900 16px "M PLUS Rounded 1c",sans-serif;background:radial-gradient(circle at 50% 35%,#7fd0f5,#2f86c8)}'+
+'#mcLd i{width:54px;height:54px;border-radius:50%;border:6px solid rgba(255,255,255,.35);border-top-color:#fff;animation:mcRot .9s linear infinite}'+
+'#mcLd small{font-size:12px;opacity:.85}'+
+'#mcX{position:absolute;left:10px;top:calc(10px + env(safe-area-inset-top));z-index:2;border:0;border-radius:99px;background:rgba(0,0,0,.35);color:#fff;font:800 13px sans-serif;padding:7px 12px;display:none}'+
+'@keyframes mcRot{to{transform:rotate(360deg)}}'+
+'html.mc-lock,html.mc-lock body{overflow:hidden!important}';
+var st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
+
+/* 丸の中の絵：空・山・家が3軒・木（ひと目で「まち」と分かる） */
+var town='<svg viewBox="0 0 78 78"><circle cx="58" cy="18" r="7" fill="#fff6c4"/><ellipse cx="20" cy="20" rx="10" ry="4" fill="#fff" opacity=".85"/><path d="M0 52 Q20 36 40 50 T78 46 V78 H0Z" fill="#7fcf5a"/><path d="M0 60 Q30 50 78 58 V78 H0Z" fill="#5fb246"/>'+
+ '<g><rect x="8" y="44" width="16" height="13" fill="#fff3e0"/><path d="M6 45 L16 36 L26 45Z" fill="#e8604c"/><rect x="14" y="50" width="4" height="7" fill="#8a5a32"/></g>'+
+ '<g><rect x="29" y="38" width="20" height="17" fill="#fff"/><path d="M26 39 L39 27 L52 39Z" fill="#6B1F2C"/><rect x="36" y="46" width="6" height="9" fill="#C9A86A"/><rect x="31" y="41" width="4" height="4" fill="#ffe08a"/><rect x="43" y="41" width="4" height="4" fill="#ffe08a"/></g>'+
+ '<g><rect x="55" y="46" width="15" height="12" fill="#d6ecff"/><path d="M53 47 L62.5 38 L72 47Z" fill="#4a7fc1"/><rect x="60" y="51" width="4" height="7" fill="#8a5a32"/></g>'+
+ '<circle cx="4" cy="54" r="5" fill="#3f9a3a"/><circle cx="75" cy="54" r="5" fill="#3f9a3a"/><path d="M33 78 Q39 62 45 78Z" fill="#efe3c7"/></svg>';
+var btn=document.createElement('button');btn.type='button';btn.id='mcBtn';btn.setAttribute('aria-label','みんなの広場（ゲーム）をひらく');
+btn.innerHTML='<span class="mcc">'+town+'<i class="sp" style="left:14px;top:12px"></i><i class="sp" style="left:60px;top:30px;animation-delay:.8s"></i><i class="sp" style="left:34px;top:8px;animation-delay:1.6s"></i></span><span class="mcg">ゲーム</span><span class="mcd" style="display:none">!</span><span class="mcb"></span><span class="mcn">みんなの広場</span>';
+document.body.appendChild(btn);
+
+/* ゲームの記録から「きょうやれること」を出して、押したくなる一言にする */
+function LS(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}}
+function today(){var d=new Date();return d.getFullYear()*1e4+(d.getMonth()+1)*100+d.getDate()}
+function hints(){var h=[],n=LS('machi_news')||{},first=!LS('machi_dg');
+ if(first)return['家と部屋を自分で作れる','どうぶつになって街を歩こう','大富豪・人狼・ポーカーも'];
+ if(n.day!==today()||!n.fuku)h.push('きょうのふくびき 引ける！');
+ h.push('みんなの家を見に行こう','部屋をもようがえしよう','大富豪で勝負しよう');return h}
+function dot(){var n=LS('machi_news')||{},first=!LS('machi_dg');return first||n.day!==today()||!n.fuku}
+var bub=btn.querySelector('.mcb'),hi=0;
+setInterval(function(){if(btn.style.display==='none')return;var H=hints();bub.textContent=H[hi++%H.length];bub.classList.add('on');setTimeout(function(){bub.classList.remove('on')},2600)},4200);
+
+/* 「副業」の丸の上に置く。ホーム画面のときだけ出す */
+function place(){var big=document.getElementById('fhBig'),home=document.getElementById('scr-home'),ov=document.getElementById('mcOv');
+ var show=big&&big.offsetParent!==null&&(!home||home.offsetParent!==null||getComputedStyle(home).display!=='none')&&!(ov&&ov.classList.contains('on'));
+ var open=document.querySelector('.sheet.on,#smSheet.on,.kc-ov.on,[class*="modal"].on');if(open)show=false;
+ if(!show){btn.style.display='none';return}
+ var r=big.getBoundingClientRect(),img=big.querySelector('img'),top=r.top;if(img){var ir=img.getBoundingClientRect();if(ir.height)top=Math.min(top,ir.top)}
+ btn.style.display='flex';btn.style.bottom=(innerHeight-top+12)+'px';
+ btn.querySelector('.mcd').style.display=dot()?'grid':'none'}
+setInterval(place,500);addEventListener('resize',place);setTimeout(place,300);
+
+/* ゲームをひらく：本体を取ってきて、このページと同じ場所で動かす（ログインと保存がそのまま使える） */
+var ov=null,url=null;
+function openGame(){
+ if(!ov){ov=document.createElement('div');ov.id='mcOv';ov.innerHTML='<div id="mcLd"><i></i>まちへ移動中…<small>はじめては少し時間がかかります</small></div><button id="mcX" type="button">‹ ホームへ</button>';document.body.appendChild(ov);
+  ov.querySelector('#mcX').onclick=closeGame}
+ ov.classList.add('on');document.documentElement.classList.add('mc-lock');place();
+ var ld=ov.querySelector('#mcLd');
+ if(ov.querySelector('iframe')){ld.style.display='none';return}
+ ld.style.display='flex';
+ var t=setTimeout(function(){ov.querySelector('#mcX').style.display='block'},6000);
+ (url?Promise.resolve(url):fetch(GAME).then(function(r){if(!r.ok)throw r.status;return r.text()}).then(function(h){url=URL.createObjectURL(new Blob([h],{type:'text/html'}));return url}))
+ .then(function(u){var f=document.createElement('iframe');f.src=u;f.allow='autoplay';f.onload=function(){clearTimeout(t);setTimeout(function(){ld.style.display='none'},400)};ov.appendChild(f)})
+ .catch(function(){ld.innerHTML='通信がうまくいきませんでした<small>もう一度ためしてください</small>';ov.querySelector('#mcX').style.display='block'})}
+function closeGame(){if(!ov)return;ov.classList.remove('on');document.documentElement.classList.remove('mc-lock');setTimeout(place,50);
+ /* 閉じたら少し待って（保存が終わってから）ゲームを止める。電池を使わないように */
+ setTimeout(function(){if(ov.classList.contains('on'))return;var f=ov.querySelector('iframe');if(f)f.parentNode.removeChild(f)},2500)}
+addEventListener('message',function(e){if(e.data==='machi-close')closeGame()});
+btn.addEventListener('click',function(){try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}openGame()});
+window.fbMachi={open:openGame,close:closeGame};
+})();
