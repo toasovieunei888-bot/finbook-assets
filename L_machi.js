@@ -4,7 +4,8 @@
     ・ゲームの「ホームへ」で閉じる。ゲームの記録はこのサイトの保存場所と、本番の窓口に残る */
 (function(){
 if(window.__mc)return;window.__mc=1;
-var GAME='https://cdn.jsdelivr.net/gh/toasovieunei888-bot/finbook-assets@a83ee99/machi/index.html';
+/* ゲーム本体：GitHubの最新を読む（直すたびにWebflowを書き換えなくていい）。読めないときは固定の版 */
+var GAMES=['https://raw.githubusercontent.com/toasovieunei888-bot/finbook-assets/main/machi/index.html','https://cdn.jsdelivr.net/gh/toasovieunei888-bot/finbook-assets@a83ee99/machi/index.html'];
 var css=''+
 '#mcBtn{position:fixed;left:50%;transform:translateX(-50%);z-index:61;border:0;background:none;padding:0;display:none;flex-direction:column;align-items:center;font-family:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN",sans-serif;-webkit-tap-highlight-color:transparent;cursor:pointer}'+
 '#mcBtn .mcc{position:relative;width:78px;height:78px;border-radius:50%;background:radial-gradient(circle at 50% 30%,#9fe0ff 0,#5cc0f2 45%,#3a9ee0 100%);box-shadow:0 0 0 4px #fff,0 0 0 7px #C9A86A,0 7px 0 7px #8a6a2c,0 12px 18px 6px rgba(0,0,0,.22);overflow:hidden;animation:mcBob 2.6s ease-in-out infinite}'+
@@ -64,6 +65,7 @@ setInterval(place,500);addEventListener('resize',place);setTimeout(place,300);
 
 /* ゲームをひらく：本体を取ってきて、このページと同じ場所で動かす（ログインと保存がそのまま使える） */
 var ov=null,url=null;
+function getGame(i){return fetch(GAMES[i],{cache:'no-cache'}).then(function(r){if(!r.ok)throw r.status;return r.text()}).then(function(h){if(h.indexOf('みんなのまち')<0)throw 'bad';return h}).catch(function(e){if(i+1<GAMES.length)return getGame(i+1);throw e})}
 function openGame(){
  if(!ov){ov=document.createElement('div');ov.id='mcOv';ov.innerHTML='<div id="mcLd"><i></i>まちへ移動中…<small>はじめては少し時間がかかります</small></div><button id="mcX" type="button">‹ ホームへ</button>';document.body.appendChild(ov);
   ov.querySelector('#mcX').onclick=closeGame}
@@ -72,7 +74,7 @@ function openGame(){
  if(ov.querySelector('iframe')){ld.style.display='none';return}
  ld.style.display='flex';
  var t=setTimeout(function(){ov.querySelector('#mcX').style.display='block'},6000);
- (url?Promise.resolve(url):fetch(GAME).then(function(r){if(!r.ok)throw r.status;return r.text()}).then(function(h){url=URL.createObjectURL(new Blob([h],{type:'text/html'}));return url}))
+ (url?Promise.resolve(url):getGame(0).then(function(h){url=URL.createObjectURL(new Blob([h],{type:'text/html'}));return url}))
  .then(function(u){var f=document.createElement('iframe');f.src=u;f.allow='autoplay';f.onload=function(){clearTimeout(t);setTimeout(function(){ld.style.display='none'},400)};ov.appendChild(f)})
  .catch(function(){ld.innerHTML='通信がうまくいきませんでした<small>もう一度ためしてください</small>';ov.querySelector('#mcX').style.display='block'})}
 function closeGame(){if(!ov)return;ov.classList.remove('on');document.documentElement.classList.remove('mc-lock');setTimeout(place,50);
