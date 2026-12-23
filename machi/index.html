@@ -1476,7 +1476,7 @@ function topLoop(){if(!$("s-top").classList.contains("on")){feedT=0;return}
  const n=$("tpn");if(n&&Math.random()<.004)n.textContent=5+Math.floor(Math.random()*6)}
 function topCards(){const d=new Date(),sd=d.getDate()+d.getMonth()*31,rn=(a,b,k)=>a+((sd*7+k*13)%(b-a+1));const im=k=>`<img src="${IMG[k]}" alt="">`;const sn=typeof seasNow=="function"?seasNow():null;
  const C=[["g",sn?`<div class="tgm">${monSVG(sn.i,0,118)}</div>`:im(8),"マネトモをさがせ",sn?`${sn.n}だけの「${sn.mon.n}」が街に出没中`:"街のくさむらに、お金の仲間がかくれてる",["図鑑 "+MONS.length+"種","限定"]],
-  ["r",im(12),"トランプ・人狼","大富豪・ポーカー・人狼。通話しながら勝負",["勝つとメダル",`いま${rn(2,5,1)}卓`]],
+  ["r",im(12),"トランプ・人狼","大富豪・ポーカー・人狼。通話しながら勝負",["勝つとメダル","住人と遊べる"]],
   ["o",im(4),"やさい市場","日曜に仕入れて、高い日に売り抜け",["相場は毎日変わる",""]],
   ["b",im(2),"マイホーム","メダルで家具を集めて、自慢の部屋に",["家具 "+Object.keys(FURN).length+"種",""]],
   ["n",im(16),"まなびの街","1問30秒。正解するとコインがもらえる",["+15 経験値",""]],
@@ -3363,6 +3363,9 @@ function lgMark(){const S=document.getElementById("sheetin");if(!S)return;
  const L=S.querySelector(".tq")||S.querySelector("#tl");if(L&&!S.querySelector(".tlnpc")){const n=document.createElement("p");n.className="tlnpc";n.textContent="「住人」マークは、みんなのまちのキャラクター（ゲームが用意したもの）です。会員ではありません。";const t=S.querySelector(".tabs");if(t)t.parentNode.insertBefore(n,t.nextSibling);else L.parentNode.insertBefore(n,L)}}
 const lg_tl=timeline;timeline=function(c){const r=lg_tl.apply(this,arguments);try{lgMark()}catch(e){}return r};
 try{new MutationObserver(()=>{if(document.querySelector("#sheetin .pqn,#sheetin .ph"))lgMark()}).observe(document.getElementById("sheetin"),{childList:true,subtree:true})}catch(e){}
+/* 最初の画面：人数と流れてくる話は「住人（ゲームのキャラ）」だと分かる書き方にする */
+setTimeout(()=>{try{const l=document.querySelector(".tplive");if(l){const n=document.getElementById("tpn");if(n)n.removeAttribute("id");l.innerHTML=`<i></i>まちの住人 <b>${BOTS.length}</b>人`}
+ const f=document.getElementById("tpfeed");if(f)new MutationObserver(()=>{f.querySelectorAll(".fi p>b:first-child").forEach(b=>{if(b.dataset.lg)return;b.dataset.lg=1;b.insertAdjacentHTML("afterend",'<span class="npcb">住人</span>')})}).observe(f,{childList:true})}catch(e){}},0);
 /* ---------- いえ通り：自分の家と住人の家が並ぶ。外観が見えて、だれの家か分かり、どの家にも入れる ---------- */
 let EXT=LS("machi_ext",{w:0,r:0,s:0,d:0,g:1,f:1,m:0});
 const EXW=[[0xfff3e0,"クリーム"],[0xffd6de,"さくら"],[0xd6ecff,"そら"],[0xe2f5d6,"わかば"],[0xe9c9a4,"れんが"],[0xffffff,"しろ"],[0x6b1f2c,"ボルドー"],[0x3b3f4a,"すみ"]];
