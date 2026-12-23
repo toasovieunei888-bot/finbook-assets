@@ -27,7 +27,7 @@ var CSS = `
 #cp4 .dsub{display:block;font-size:12px;font-weight:800;color:#FFF3E8;margin:-6px 0 10px}
 #cp4 .zhero{display:flex;align-items:center;gap:8px;background:#fff;color:var(--ink);border-radius:16px;padding:8px 10px;position:relative;box-shadow:0 3px 0 rgba(0,0,0,.12)}
 #cp4 .zimg{flex:0 0 96px;width:96px;height:72px}
-#cp4 .zht{flex:1;min-width:0;line-height:1.3}
+#cp4 .zht{flex:1;min-width:0;line-height:1.3;padding-right:52px}
 #cp4 .zht small{display:block;font-size:10.5px;font-weight:800;color:var(--in2)}
 #cp4 .zht b{display:block;font-size:12.5px;font-weight:800}
 #cp4 .zht s{display:block;font-size:11.5px;color:var(--in2);font-weight:700;margin-top:2px}
