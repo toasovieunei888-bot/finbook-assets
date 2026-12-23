@@ -48,6 +48,16 @@ var CSS = `
 #cp4 .zflow em{font-style:normal;opacity:.7}
 #cp4 .door.dc{padding:14px 16px}
 #cp4 .door.dc .dnm{font-size:19px;margin:6px 0 6px}
+#cp4 .cpv{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 2px}
+#cp4 .cpt{display:block;background:#fff;border-radius:14px;overflow:hidden;position:relative;box-shadow:0 0 0 1.5px var(--line),0 2px 0 rgba(120,90,40,.12)}
+#cp4 .cpt img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:#f3ece0}
+#cp4 .cpt em{position:absolute;left:6px;top:6px;max-width:calc(100% - 12px);font-style:normal;font-size:11px;font-weight:800;line-height:1.25;color:#fff;background:linear-gradient(135deg,#FF8A5B,#E9643A);border-radius:8px;padding:3px 7px;box-shadow:0 2px 6px rgba(0,0,0,.18)}
+#cp4 .cpt b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:12px;line-height:1.35;padding:6px 8px 0;color:var(--ink)}
+#cp4 .cpt small{display:block;font-size:10.5px;font-weight:700;color:#8a7a68;padding:2px 8px 8px}
+#cp4 .cpm{grid-column:1/-1;text-align:center;font-size:12px;font-weight:800;color:#3F8A3A;background:#EEF7E6;border-radius:10px;padding:6px}
+#cp4 .cflow{display:flex;align-items:center;justify-content:space-between;gap:4px;margin:10px 0 2px;background:#EEF7E6;color:#2F6B2C;border-radius:12px;padding:7px 8px;font-size:11.5px;font-weight:800}
+#cp4 .cflow b{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:#5DB35A;color:#fff;font-size:11px;margin-right:4px}
+#cp4 .cflow em{font-style:normal;opacity:.6}
 #cp4 img.zimg{object-fit:cover;border-radius:12px;background:#fff}
 #cp4 .zgr{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}
 #cp4 .zgr>span{background:#fff;border-radius:12px;padding:5px 4px 6px;text-align:center;color:var(--ink);position:relative}
@@ -331,6 +341,8 @@ function gate(){
     '<span class="dtag">登録なし・見せるだけ</span>' +
     '<b class="dnm">提携先クーポン</b>' +
     '<span class="dtx">福岡のお店と、知り合いのネットショップの特典。お店で画面を見せるだけ。</span>' +
+    '<span class="cpv" id="cp4dpv"></span>' +
+    '<span class="cflow"><span><b>1</b>お店をえらぶ</span><em>›</em><span><b>2</b>行く・予約</span><em>›</em><span><b>3</b>画面を見せる</span></span>' +
     '<span class="dct"><span><small>お店</small><b id="cp4dn1">0</b>件</span><span><small>ネットショップ・サービス</small><b id="cp4dn2">0</b>件</span></span>' +
     '<span class="dgo">クーポンを見る ›</span>' +
   '</button>' +
@@ -609,6 +621,27 @@ function boot(){
   /* 0件のタブは出さない（店舗タブは常に出す） */
   var cnt = {shop:shopCards.length, goods:goodsCards.length, online:onlCards.length};
   tabs.forEach(function(x){ var k = x.getAttribute("data-t"); if(k!=="shop" && !cnt[k]) x.style.display = "none"; });
+  /* ▼ 入口に、実際のお店の写真と特典を並べる（どんなクーポンか、ひと目で分かるように） */
+  try{
+    var pv = $("#cp4dpv"), pick = [], seen = {}, all = shopCards.concat(goodsCards, onlCards);
+    var photo = function(c){ return [].slice.call(c.querySelectorAll(".c4gal img")).map(function(i){ return (i.getAttribute("src")||"").trim(); }).filter(isUrl)[0] || ""; };
+    [0,1].forEach(function(pass){ all.forEach(function(c){
+      if(pick.length >= 4 || pick.indexOf(c) >= 0) return;
+      var im = photo(c); if(!im) return;
+      var g = att(c,"data-g"); if(!pass && seen[g]) return; seen[g] = 1; pick.push(c);
+    }); });
+    pick.forEach(function(c){
+      var t = document.createElement("span"); t.className = "cpt";
+      var im = document.createElement("img"); im.src = photo(c); im.alt = ""; im.loading = "lazy"; t.appendChild(im);
+      var bd = badgeText(c); if(bd){ var e = document.createElement("em"); e.textContent = bd; t.appendChild(e); }
+      var b = document.createElement("b"); b.textContent = txt(c,".c4nm"); t.appendChild(b);
+      var ar = att(c,"data-area"), sm = document.createElement("small");
+      sm.textContent = typeOf(c)==="shop" ? (ar ? "📍 " + ar : "📍 福岡") : (typeOf(c)==="goods" ? "🛒 ネットで買える" : "💻 オンライン");
+      t.appendChild(sm); pv.appendChild(t);
+    });
+    if(all.length > pick.length){ var mo = document.createElement("span"); mo.className = "cpm"; mo.textContent = "ほか " + (all.length - pick.length) + " 件の特典があります"; pv.appendChild(mo); }
+    if(!pick.length) pv.style.display = "none";
+  }catch(e){}
 
   /* ▼ カテゴリチップは「実際に店舗があるカテゴリ」だけ出す */
   var used = {}; shopCards.forEach(function(c){ used[att(c,"data-g")] = 1; });
