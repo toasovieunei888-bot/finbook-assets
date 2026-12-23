@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>仮婚｜14日間だけ、知らない人の妻（夫）になる。</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F4EFE6;--paper:#FBF8F2;--ink:#1F2A2A;--sub:#5E6663;--red:#B3362B;--beige:#E9DFCC;--line:#D9CDB6;--gold:#B08D4C;
+--g1:#7A5AA6;--g2:#3E8A5E;--g3:#2F6FA3;--g4:#C99A1E}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--bg);color:var(--ink);font-family:"Zen Kaku Gothic New",sans-serif;font-size:15px;line-height:1.7}
+#app{max-width:440px;margin:0 auto;min-height:100vh;padding:0 18px 110px;position:relative}
+.mincho{font-family:"Shippori Mincho",serif}
+.bar{position:sticky;top:0;z-index:20;background:var(--bg);display:flex;align-items:center;gap:10px;padding:12px 0 10px;border-bottom:1px solid var(--line);margin-bottom:18px}
+.bar .back{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--paper);font-size:18px;display:grid;place-items:center;cursor:pointer;color:var(--ink)}
+.bar .ttl{font-family:"Shippori Mincho",serif;font-weight:700;font-size:17px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar .day{font-size:12px;color:var(--sub);white-space:nowrap}
+h1{font-family:"Shippori Mincho",serif;font-weight:800;font-size:40px;line-height:1.25;letter-spacing:.02em}
+h2{font-family:"Shippori Mincho",serif;font-weight:700;font-size:22px;line-height:1.4;margin:6px 0 10px}
+h3{font-size:14px;color:var(--red);font-weight:700;margin:18px 0 6px;letter-spacing:.06em}
+p.lead{font-size:16px;margin:10px 0 18px}
+.small{font-size:12px;color:var(--sub)}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:16px;margin:12px 0}
+.dark{background:var(--ink);color:#F4EFE6;border:none}
+.dark .small{color:#BFC6C3}
+.beige{background:var(--beige);border:none}
+.btn{display:block;width:100%;border:none;border-radius:4px;padding:15px 12px;font-size:16px;font-weight:700;font-family:inherit;cursor:pointer;margin:10px 0;letter-spacing:.04em}
+.btn.red{background:var(--red);color:#fff}
+.btn.ink{background:var(--ink);color:#fff}
+.btn.line{background:transparent;border:1px solid var(--ink);color:var(--ink)}
+.btn.ghost{background:transparent;color:var(--sub);font-weight:500;font-size:14px;text-decoration:underline}
+.btn:disabled{opacity:.4}
+.row{display:flex;gap:8px}.row>*{flex:1}
+label.f{display:block;font-size:13px;font-weight:700;margin:14px 0 6px}
+input.t,textarea.t,select.t{width:100%;border:1px solid var(--line);background:#fff;border-radius:4px;padding:12px;font-size:16px;font-family:inherit;color:var(--ink)}
+textarea.t{min-height:110px;resize:vertical}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;font-size:14px;cursor:pointer;font-family:inherit;color:var(--ink)}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.opt{display:block;width:100%;text-align:left;border:1px solid var(--line);background:#fff;border-radius:6px;padding:13px 14px;margin:8px 0;font-size:15px;font-family:inherit;cursor:pointer;color:var(--ink)}
+.opt.on{border-color:var(--red);box-shadow:inset 0 0 0 1px var(--red)}
+.opt.dim{opacity:.55}
+.tag{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:3px;color:#fff;margin-right:6px;vertical-align:middle}
+.pts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0;border-top:2px solid var(--ink);padding-top:10px}
+.pts b{display:block;color:var(--red);font-size:13px}
+.pts span{font-size:12.5px;line-height:1.6}
+.meter{height:8px;background:var(--beige);border-radius:4px;overflow:hidden;margin:6px 0}
+.meter i{display:block;height:100%;background:var(--red);transition:width .6s}
+.chat{display:flex;flex-direction:column;gap:8px;max-height:260px;overflow:auto;padding:4px 0}
+.msg{max-width:80%;padding:9px 12px;border-radius:14px;font-size:14px;line-height:1.55}
+.msg.p{background:#fff;border:1px solid var(--line);align-self:flex-start;border-top-left-radius:4px}
+.msg.m{background:var(--ink);color:#fff;align-self:flex-end;border-top-right-radius:4px}
+.msg.sys{align-self:center;background:none;color:var(--sub);font-size:12px}
+.chatin{display:flex;gap:6px;margin-top:8px}.chatin input{flex:1}
+.chatin button{border:none;background:var(--ink);color:#fff;border-radius:4px;padding:0 14px;font-weight:700;font-family:inherit}
+.secret{border:1px dashed var(--red);background:#FFF6F3}
+.doc{background:#fff;border:2px solid #8E6A3A;padding:18px 16px;position:relative}
+.doc .hd{font-family:"Shippori Mincho",serif;font-weight:800;font-size:28px;text-align:center;letter-spacing:.3em;color:#6B4A22}
+.doc table{width:100%;border-collapse:collapse;margin-top:12px;font-size:13px}
+.doc td{border:1px solid #C9A97A;padding:8px;vertical-align:top}
+.doc td:first-child{width:34%;background:#FBF3E6;color:#6B4A22;font-weight:700}
+.hanko{width:54px;height:54px;border-radius:50%;border:3px solid var(--red);color:var(--red);display:grid;place-items:center;font-family:"Shippori Mincho",serif;font-weight:800;font-size:22px;transform:rotate(-8deg)}
+.hanko.empty{border-style:dashed;color:#bbb;border-color:#ccc;font-size:11px;font-family:inherit;font-weight:500}
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(244,239,230,.96);border-top:1px solid var(--line);padding:8px 16px calc(8px + env(safe-area-inset-bottom))}
+.dock .in{max-width:440px;margin:0 auto;display:flex;gap:8px}
+.dock button{flex:1;border:1px solid var(--line);background:var(--paper);border-radius:4px;padding:10px 4px;font-size:12px;font-family:inherit;color:var(--ink);font-weight:700;cursor:pointer}
+.dock button.sep{color:var(--red);border-color:var(--red)}
+.demo{font-size:11px;color:var(--sub);text-align:center;margin-top:24px}
+.demo button{border:1px dashed var(--sub);background:none;padding:6px 10px;font-size:12px;color:var(--sub);border-radius:4px;font-family:inherit;margin:4px}
+/* gacha */
+.machines{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
+.mach{border:1px solid var(--line);background:var(--paper);border-radius:8px;padding:12px 8px 10px;text-align:center;cursor:pointer}
+.mach.on{box-shadow:0 0 0 2px var(--ink)}
+.dome{width:84px;height:84px;margin:0 auto;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 0 18%,rgba(255,255,255,.35) 19% 100%);border:3px solid #CDBE9F;position:relative;overflow:hidden}
+.dome i{position:absolute;width:22px;height:22px;border-radius:50%}
+.base{width:64px;height:26px;margin:-2px auto 6px;border-radius:0 0 8px 8px}
+.mach b{font-size:13px;display:block}.mach span{font-size:11px;color:var(--sub)}
+.stage{height:250px;display:grid;place-items:center;position:relative}
+.cap{width:110px;height:110px;position:relative;animation:drop .9s cubic-bezier(.3,1.4,.5,1) both}
+.cap .tp,.cap .bt{position:absolute;left:0;width:110px;height:55px}
+.cap .tp{top:0;border-radius:55px 55px 0 0;background:rgba(255,255,255,.75);border:3px solid #CDBE9F;border-bottom:none}
+.cap .bt{bottom:0;border-radius:0 0 55px 55px;border:3px solid #CDBE9F;border-top:none}
+.cap.open .tp{animation:opT .6s forwards}.cap.open .bt{animation:opB .6s forwards}
+@keyframes drop{0%{transform:translateY(-180px) rotate(-90deg);opacity:0}100%{transform:none;opacity:1}}
+@keyframes opT{to{transform:translate(-40px,-70px) rotate(-35deg);opacity:0}}
+@keyframes opB{to{transform:translate(40px,60px) rotate(25deg);opacity:0}}
+.reveal{animation:rv .7s ease both}@keyframes rv{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.letter{background:#FFFDF7;border:1px solid #E5D7BB;padding:18px;font-family:"Shippori Mincho",serif;font-size:15px;line-height:2;position:relative}
+.seal{position:absolute;right:14px;bottom:-14px;width:44px;height:44px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#D2584B,#8E241B);color:#F7D9C9;display:grid;place-items:center;font-family:"Shippori Mincho",serif;font-weight:800;box-shadow:0 2px 4px rgba(0,0,0,.25)}
+.overlay{position:fixed;inset:0;background:rgba(20,26,26,.82);z-index:50;display:grid;place-items:center;padding:20px}
+.overlay .box{background:var(--paper);border-radius:8px;padding:22px;max-width:380px;width:100%}
+.timer{font-family:"Shippori Mincho",serif;font-size:56px;text-align:center;font-weight:800;color:#fff}
+.sil{width:120px;height:120px;margin:10px auto;border-radius:50%;background:var(--beige);display:grid;place-items:center;overflow:hidden}
+.blurin{animation:bl 2.2s ease forwards}@keyframes bl{from{filter:blur(14px)}to{filter:blur(0)}}
+.daystrip{display:flex;gap:4px;margin:8px 0 4px}
+.daystrip i{flex:1;height:5px;border-radius:3px;background:var(--line)}
+.daystrip i.d{background:var(--ink)}.daystrip i.c{background:var(--red)}
+.toast{position:fixed;left:50%;top:18px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:4px;font-size:13px;z-index:60;animation:rv .3s}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+/* ========== データ ========== */
+const TYPES={g1:{name:"分析家",c:"#7A5AA6",t:["INTJ","INTP","ENTJ","ENTP"]},g2:{name:"外交官",c:"#3E8A5E",t:["INFJ","INFP","ENFJ","ENFP"]},g3:{name:"番人",c:"#2F6FA3",t:["ISTJ","ISFJ","ESTJ","ESFJ"]},g4:{name:"探検家",c:"#C99A1E",t:["ISTP","ISFP","ESTP","ESFP"]}};
+const ALLT=[].concat(...Object.values(TYPES).map(g=>g.t));
+function grpOf(t){for(const k in TYPES)if(TYPES[k].t.includes(t))return k;return null}
+const AGES=["20代前半","20代後半","30代前半","30代後半","40代〜"];
+const AREAS=["福岡","東京","大阪","名古屋","その他"];
+// 相手（デモ用の架空の人物）。pref は日ごとの選択の傾向
+const P={
+ m:{
+  g1:{n:"リク",age:"20代後半",type:"INTP",letter:"はじめまして。正直、こういうのは苦手です。でも、苦手なことを14日間だけやってみるのは、悪くないと思いました。好きなものは、夜の散歩と、理由の説明が長い映画です。",sin:"『料理できる』と言って、カップ麺にネギを乗せただけの物を出したことがある",letter2:"10日間、あなたの選び方を見ていました。迷ったときに、自分よりも先に相手のことを書く人だと気づきました。それが、少し悔しいくらい、うれしかったです。",pref:[0,3,1,3,1,0,2,2,1,0,1,2,0,0,0]},
+  g2:{n:"ソウタ",age:"20代後半",type:"ENFJ",letter:"はじめまして！ 架空でも、夫婦になるならちゃんと笑わせたいと思っています。休みの日はだいたい誰かとごはん。あなたの好きな食べ物を、最初に教えてください。",sin:"友達の結婚式のスピーチで泣きすぎて、新郎より目立った",letter2:"毎晩21時が楽しみでした。事件の中身より、あなたが何を選ぶかが楽しみだったんだと思います。14日目、どっちを選んでも、ありがとうは本物です。",pref:[0,0,1,1,0,0,1,2,0,3,1,0,1,0,0]},
+  g3:{n:"ハル",age:"30代前半",type:"ISTJ",letter:"はじめまして。家計簿は10年続けています。約束の時間には5分前に着きます。つまらない人だと思われるかもしれませんが、14日間、約束は守ります。",sin:"5分前行動にこだわりすぎて、相手より30分早く着き、店の前で不審者と思われた",letter2:"家計簿には書けないことが、この10日でいくつかありました。数字にならないものも大事だと、あなたに教わりました。",pref:[0,2,0,1,1,0,1,1,0,0,0,1,0,0,0]},
+  g4:{n:"カイ",age:"20代後半",type:"ESTP",letter:"よろしく！ 予定は決めずに出かけるタイプ。でも、決めた人のことは大事にします。14日間、退屈はさせないつもり。",sin:"『近くまで来たから』と言って、実は片道2時間かけて会いに行ったことがある",letter2:"正直、途中で飽きると思ってた。でも毎晩、通知を待ってたのは俺の方でした。会ってみたい。それだけです。",pref:[0,1,2,2,0,0,0,3,0,2,1,3,0,0,0]}
+ },
+ f:{
+  g1:{n:"レイ",age:"20代後半",type:"INTJ",letter:"はじめまして。結論から書くと、私は理屈っぽいです。でも、理屈で説明できない気持ちを、14日間で一つ見つけられたらと思っています。",sin:"辛い物が好きと嘘をつき、半年間、泣きながら食べた",letter2:"あなたの選択には、いつも小さな理由がありました。その理由を読むのが、気づけば毎晩の楽しみになっていました。",pref:[0,2,1,1,1,0,2,0,0,1,0,1,0,0,0]},
+  g2:{n:"ミナ",age:"20代後半",type:"ENFP",letter:"はじめまして！ 架空の夫婦って聞いて、3秒で申し込みました。好きなものは、朝の喫茶店と、知らない駅で降りること。あなたの『好き』も教えてください。",sin:"『いま起きた』と送ったとき、本当は2時間前から起きて返事の文面を考えていた",letter2:"10日間、毎晩の事件より、あなたからの一言を待っていました。架空のはずなのに、ちゃんと夫婦になっていた気がします。",pref:[0,0,1,0,0,0,1,2,0,2,1,1,1,0,0]},
+  g3:{n:"サキ",age:"20代前半",type:"ISFJ",letter:"はじめまして。人の誕生日を覚えるのが得意です。自分のことは後回しにしがちなので、14日間は、少しだけわがままを言ってみたいです。",sin:"友達の誕生日に、本人より先にケーキの写真をストーリーに上げてネタバレした",letter2:"わがままを言ってみたら、ちゃんと受け止めてくれましたね。それだけで、この14日間に来てよかったと思えました。",pref:[0,2,1,0,1,0,1,1,1,0,0,0,0,0,0]},
+  g4:{n:"ナツ",age:"20代前半",type:"ESFP",letter:"やっほー！ 楽しいことしか続かないタイプです。14日間、毎晩笑わせてくれたら、それだけで100点です。",sin:"『明日早いから』と言って帰った夜、そのまま別の飲み会に合流した",letter2:"笑わせてくれたのは、ほとんどあなたの方でした。悔しいので、会って笑わせ返したいです。",pref:[0,1,3,2,0,0,0,3,1,3,1,0,2,0,0]}
+ }
+};
+// 14日間の事件（index＝日）
+const DAYS=[null,
+ {t:"新居の家具",kind:"choice",story:"2人の新居が決まりました。予算の都合で、家具は1つしか買えません。",ch:["大きいソファ","大きいベッド","ダイニングテーブル","何も買わずに貯金"],chat:["新居、どうする？ 私（俺）は正直まだ緊張してる","家具1つって、性格が出るよね"]},
+ {t:"共通の財布",kind:"choice",story:"毎月、2人の共通の財布にいくら入れますか。",ch:["3万円","5万円","10万円","財布は別々"],chat:["お金の話って、最初にするのが一番ラクらしい","いくらにするか、ちょっとドキドキする"]},
+ {t:"家事オークション",kind:"auction",story:"今週の嫌な家事は「トイレ掃除」。引き受けるなら何ポイント欲しいかを入札します。安く入れた方が引き受け、そのポイントがもらえます。",ch:["10pt（すぐやる）","30pt","50pt","100pt（絶対やりたくない）"],chat:["オークション形式なの笑う","いくらで入れた？ 言わないけど"]},
+ {t:"義母の3泊",kind:"choice",secret:true,story:"義母から「来週、3泊してもいい？」と連絡が来ました。",ch:["喜んで","1泊ならいいよ","断ってほしい","あなたに任せる"],me:"実は、義母にもう合鍵を渡している。",pa:"その週末、まだ言っていない旅行の予定がある。",chat:["義母きたね……","どう返すか、ちょっと相談したい"]},
+ {t:"初めての3分通話",kind:"call",story:"今夜だけ、3分間の通話が開きます。最初に何を話しますか。",ch:["今日あったこと","好きな食べ物","この仮婚の感想","黙って、声だけ聞く"],chat:["今日、通話の日だね","3分って短いのか長いのか"]},
+ {t:"記念日を忘れた",kind:"judge",story:"仮婚1週間の記念日を、相手がすっかり忘れていました。あなたの反応は？ 第三者の審判が判定します。",ch:["ちゃんと怒る","黙って拗ねる","気にしない","自分も忘れてたことにする"],judge:["審判：怒るのは正当。ただし、怒り方が上手なら相手は二度と忘れません。","審判：拗ねると、相手は理由を探して迷子になります。言葉にした方が早い。","審判：器が大きい。ただし我慢が続くなら、それは気にしていないとは言いません。","審判：優しい嘘。相手は救われますが、あなたが一番忘れていないことを、相手は知っておくべきです。"],sc:[1,-2,5,7],chat:["……ごめん、本当に忘れてた","言い訳はしません"]},
+ {t:"罪の告白と弁護",kind:"defend",story:"相手から「罪の告白」が届きました。うまく弁護してください。あなたの罪も1つ書くと、相手が弁護してくれます。",chat:["今日の事件、ちょっと恥ずかしい","弁護、期待してるから"]},
+ {t:"誘拐予告状",kind:"choice",story:"相手からオンラインデートの「誘拐予告状」が届きました。\n「今夜21時、同じ映画を同時に再生すること。作品は開始1分前に知らせる。拒否権はない。」",ch:["受けて立つ","条件をつける（ホラー以外）","逆に誘拐し返す","今日は断る"],sc:[6,3,8,-4],chat:["予告状、届いた？","映画、何にするかはまだ秘密"]},
+ {t:"洗濯機が壊れた",kind:"choice",story:"洗濯機が壊れました。修理なら3万円、新品なら12万円です。",ch:["修理する","新品を共通の財布から","自分が出す","相手に出してもらう"],chat:["洗濯機、ほんとに急に壊れるよね","お金の使い方、また性格出る"]},
+ {t:"封蝋の手紙",kind:"letter",story:"今日は通話もチャットもお休み。相手に、便箋1枚の手紙を書きます。書き終えると、相手の手紙が届きます。",chat:[]},
+ {t:"元恋人からの連絡",kind:"choice",secret:true,story:"あなたのスマホに、元恋人から「元気？」と連絡が来ました。",ch:["相手に見せる","既読をつけずに放置","普通に返信する","ブロックして報告する"],me:"実は、その元恋人とは先月まで連絡を取っていた。",pa:"相手のスマホにも、同じ日に元恋人から連絡が来ている。",chat:["今日の事件、ちょっと刺さる","隠し事、ないよね？（笑）"]},
+ {t:"2人で飼うなら",kind:"choice",story:"本当に一緒に暮らすなら、何を飼いますか。",ch:["犬","猫","何も飼わない","観葉植物"],chat:["動物の好み、大事","犬派？猫派？"]},
+ {t:"判決の前夜",kind:"ask",story:"明日は判決の日です。相手に1つだけ、なんでも質問できます。",chat:["明日で最後なんだね","何を聞かれても、正直に答える"]},
+ {t:"判決の日",kind:"verdict",story:"14日間が終わりました。「継続」か「離婚」を選んでください。2人とも継続を選んだときだけ、顔写真が公開されます。",chat:[]}
+];
+const ASKREPLY={
+ g1:"いい質問。答えると、最初の手紙を書いた日から、あなたのことは『データ』じゃなくなっていました。",
+ g2:"それ聞く？（笑）正直に言うと、毎晩21時が1日で一番楽しい時間でした。",
+ g3:"答えます。約束の時間より早く通知を開いていたのは、14日間ずっと私（俺）の方でした。",
+ g4:"即答する。会ってみたい。理由はあとで考える。"};
+const AUTO=["そうなんだ、もっと聞かせて","それ、ちょっと笑った","明日の事件、どんなのかな","わかる。私（俺）もそう思ってた","今日もありがとう","それは意外だった"];
+
+/* ========== 状態 ========== */
+const KEY="karikon_v1";
+let S=load()||fresh();
+function fresh(){return{scr:"top",prof:{name:"",sex:"",age:"",type:"",area:"",q:{}},verified:false,myLetter:"",grp:null,rerolls:1,signed:false,day:1,score:50,match:0,told:0,acc:{},tickets:1,done:{},pick:{},chat:{},extra:{},verdict:null,pv:null,ended:null}}
+function load(){try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function partner(){const sx=S.prof.sex==="男性"?"f":"m";return S.grp?P[sx][S.grp]:null}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function nl(s){return esc(s).replace(/\n/g,"<br>")}
+function toast(m){const d=document.createElement("div");d.className="toast";d.textContent=m;document.body.appendChild(d);setTimeout(()=>d.remove(),2200)}
+
+/* ========== 画面遷移（戻るボタン対応） ========== */
+function go(s,push=true){S.scr=s;save();if(push)history.pushState({s},"","#"+s);render();window.scrollTo(0,0)}
+window.addEventListener("popstate",e=>{const s=e.state&&e.state.s;if(s){S.scr=s;save();render();window.scrollTo(0,0)}else{S.scr="top";render()}});
+history.replaceState({s:S.scr},"","#"+S.scr);
+function bar(t,right=""){return `<div class="bar"><button class="back" data-a="back" aria-label="戻る">←</button><div class="ttl">${t}</div><div class="day">${right}</div></div>`}
+
+/* ========== 画面 ========== */
+const V={};
+V.top=()=>`
+<div style="padding-top:34px"></div>
+<div class="small">審査制の、14日間だけの結婚</div>
+<h1 class="mincho">仮婚</h1>
+<p class="lead mincho" style="font-size:19px;font-weight:700">14日間だけ、<br>知らない人の妻（夫）になる。</p>
+<div class="card dark">
+ <div class="small">たとえば4日目の夜に届くもの</div>
+ <div class="mincho" style="font-size:19px;font-weight:700;margin:6px 0">義母が「来週、3泊してもいい？」</div>
+ <div style="font-size:14px">あなただけに：実は、義母にもう合鍵を渡している</div>
+ <div style="font-size:14px">相手だけに：その週末、まだ言っていない旅行がある</div>
+ <div class="small" style="margin-top:6px">→ 話すか、黙るか。翌日の展開が変わる</div>
+</div>
+<div class="pts">
+ <div><b>顔は最後</b><span>14日目まで顔も本名も出さない</span></div>
+ <div><b>相手はガチャ</b><span>16タイプの色で選んで回す</span></div>
+ <div><b>判決</b><span>2人とも継続なら、初デートへ</span></div>
+</div>
+<h3>14日間の流れ</h3>
+<div class="card beige" style="font-size:14px">
+ 1日目 手紙を交換して、仮婚届に判を押す<br>
+ 毎晩21時 夫婦の事件が1つ届く<br>
+ 5日目 初めての3分通話<br>
+ 7日目 罪の告白と弁護<br>
+ 10日目 封蝋の手紙<br>
+ 14日目 「継続」か「離婚」の判決
+</div>
+<h3>安心して入れる理由</h3>
+<div class="card" style="font-size:14px">
+ ✓ 全員、身分証で本人確認・20歳以上のみ<br>
+ ✓ 住所・勤務先・連絡先は交換できない<br>
+ ✓ いつでも押せる「別居ボタン」で即終了<br>
+ ✓ 片方だけが離婚を選んでも、どちらが選んだかは伝わらない
+</div>
+<h3>料金（予定）</h3>
+<div class="card" style="font-size:14px">1回 1,980円（うち1,000円は預かり金。14日完走で返金）<br><span class="small">2回目以降は月2,980円で、毎月新しい仮婚ができます</span></div>
+<button class="btn red" data-a="start">${S.grp&&S.signed?"仮婚生活に戻る":"仮婚をはじめる"}</button>
+<button class="btn line" data-a="invite">友達と同じ日に仮婚する</button>
+<div class="demo">これはデモ版です。相手は架空の人物で、課金も本人確認も実際には行われません。<br><button data-a="reset">最初からやり直す</button></div>`;
+
+V.reg=()=>{const p=S.prof;return bar("登録")+`
+<h2>あなたのことを教えてください</h2>
+<p class="small">相手に見えるのは、ニックネーム・年代・16タイプ・手紙だけです。</p>
+<label class="f">ニックネーム</label><input class="t" id="nm" maxlength="10" value="${esc(p.name)}" placeholder="例：はち">
+<label class="f">性別</label><div class="chips">${["女性","男性"].map(x=>`<button class="chip ${p.sex===x?"on":""}" data-a="set" data-k="sex" data-v="${x}">${x}</button>`).join("")}</div>
+<label class="f">年代</label><div class="chips">${AGES.map(x=>`<button class="chip ${p.age===x?"on":""}" data-a="set" data-k="age" data-v="${x}">${x}</button>`).join("")}</div>
+<label class="f">住まい</label><div class="chips">${AREAS.map(x=>`<button class="chip ${p.area===x?"on":""}" data-a="set" data-k="area" data-v="${x}">${x}</button>`).join("")}</div>
+<label class="f">16タイプ</label><select class="t" id="ty"><option value="">選んでください</option>${ALLT.map(x=>`<option ${p.type===x?"selected":""}>${x}</option>`).join("")}<option ${p.type==="わからない"?"selected":""}>わからない</option></select>
+<h3>価値観の3問</h3>
+${[["休日の理想は？",["家で完結","外に出たい","その日の気分"]],["ケンカのあとは？",["すぐ話したい","一晩おきたい","なかったことにしたい"]],["お金の使い方は？",["貯める派","使う派","思い出には使う派"]]].map((q,i)=>`<div class="small" style="margin-top:8px">${q[0]}</div><div class="chips" style="margin-top:4px">${q[1].map(x=>`<button class="chip ${p.q[i]===x?"on":""}" data-a="setq" data-i="${i}" data-v="${x}">${x}</button>`).join("")}</div>`).join("")}
+<div class="card secret" style="margin-top:18px">
+ <b style="font-size:14px">本人確認（審査）</b>
+ <div class="small">身分証で20歳以上であることを確認します。男性は独身証明書の提出も必要です。</div>
+ <button class="btn ${S.verified?"line":"ink"}" data-a="verify">${S.verified?"✓ 審査済み":"身分証を撮影する（デモ）"}</button>
+</div>
+<button class="btn red" data-a="regdone">次へ：最初の手紙を書く</button>`};
+
+V.letter1=()=>bar("最初の手紙")+`
+<h2>まだ会っていない配偶者へ</h2>
+<p class="small">この手紙は、相手がガチャを回したときに最初に読まれます。お題を使っても、自由に書いてもかまいません。</p>
+<div class="chips" style="margin:10px 0">${["最近、一人で笑ったこと","14日間でやってみたいこと","自分の小さな欠点","好きな朝の過ごし方"].map(x=>`<button class="chip" data-a="hint" data-v="${x}">${x}</button>`).join("")}</div>
+<textarea class="t" id="lt" placeholder="はじめまして。">${esc(S.myLetter)}</textarea>
+<div class="small" id="lc" style="text-align:right">${S.myLetter.length}字（30字以上）</div>
+<button class="btn red" data-a="letterdone">封をして、ガチャへ</button>`;
+
+V.gacha=()=>{const g=S.grp;return bar("配偶者ガチャ")+`
+<h2>どの色の人に会いたいですか</h2>
+<p class="small">4台の中には、審査を通った人の手紙が入っています。色は相手の16タイプのグループです。</p>
+<div class="machines">${Object.entries(TYPES).map(([k,v])=>`<div class="mach ${S.pick.g===k?"on":""}" data-a="selg" data-v="${k}"><div class="dome">${[[8,10],[44,14],[22,42],[52,48],[12,56]].map((p,i)=>`<i style="left:${p[0]}px;top:${p[1]}px;background:${i%2?v.c:"#F2E6CF"}"></i>`).join("")}</div><div class="base" style="background:${v.c}"></div><b>${v.name}</b><span>${v.t.join("・")}</span></div>`).join("")}</div>
+<button class="btn red" data-a="spin" ${S.pick.g?"":"disabled"}>回す</button>
+<p class="small" style="text-align:center">引き直しは1回まで無料（2回目以降は300円の予定）</p>`};
+
+V.spin=()=>{const pt=partner(),g=TYPES[S.grp];return bar("配偶者ガチャ")+`
+<div class="stage" id="stage"><div class="cap" id="cap"><div class="tp"></div><div class="bt" style="background:${g.c}"></div></div></div>
+<div id="rv" style="display:none" class="reveal">
+ <div class="small" style="text-align:center">あなたの配偶者（仮）</div>
+ <div class="mincho" style="text-align:center;font-size:28px;font-weight:800">${pt.n}</div>
+ <div style="text-align:center;margin-bottom:10px"><span class="tag" style="background:${g.c}">${g.name}</span><span class="small">${pt.type}・${pt.age}・審査済み</span></div>
+ <div class="letter">${nl(pt.letter)}<div class="seal">${esc(pt.n[0])}</div></div>
+ <div style="height:20px"></div>
+ <button class="btn red" data-a="accept">この人と仮婚する</button>
+ <button class="btn line" data-a="reroll">${S.rerolls>0?"引き直す（あと1回無料）":"引き直す（300円・デモでは無料）"}</button>
+</div>`};
+
+V.todoke=()=>{const pt=partner();const d=new Date();const e=new Date(d.getTime()+13*864e5);const f=x=>`${x.getFullYear()}年${x.getMonth()+1}月${x.getDate()}日`;
+return bar("仮婚届")+`
+<div class="doc">
+ <div class="hd">仮婚届</div>
+ <table>
+  <tr><td>妻（仮）</td><td>${S.prof.sex==="女性"?esc(S.prof.name):pt.n}</td></tr>
+  <tr><td>夫（仮）</td><td>${S.prof.sex==="女性"?pt.n:esc(S.prof.name)}</td></tr>
+  <tr><td>婚姻期間</td><td>${f(d)} から<br>${f(e)} まで（14日間）</td></tr>
+  <tr><td>同居の場所</td><td>LINEの中</td></tr>
+  <tr><td>誓い</td><td>毎晩21時の事件から逃げないこと。秘密は、話すか黙るかを自分で選ぶこと。</td></tr>
+ </table>
+ <div style="display:flex;justify-content:space-around;margin-top:14px;text-align:center;font-size:12px">
+  <div><div class="hanko ${S.signed?"":"empty"}">${S.signed?esc(S.prof.name[0]||"仮"):"押印"}</div>あなた</div>
+  <div><div class="hanko">${pt.n[0]}</div>${pt.n}</div>
+ </div>
+</div>
+${S.signed?`<button class="btn ink" data-a="img" data-v="todoke">ストーリー用の画像を保存</button><button class="btn red" data-a="home">仮婚生活をはじめる</button>`:`<button class="btn red" data-a="sign">判を押す</button>`}
+<p class="small">保存した画像では、相手の名前は伏せ字になります。</p>`};
+
+function strip(){let h="";for(let i=1;i<=14;i++)h+=`<i class="${S.done[i]?"d":(i===S.day?"c":"")}"></i>`;return `<div class="daystrip">${h}</div>`}
+V.home=()=>{const pt=partner(),D=DAYS[S.day],day=S.day;const g=TYPES[S.grp];
+ if(S.ended)return V.ended();
+ let body="";const picked=S.pick[day];
+ const chatHtml=`<h3>${pt.n}とのLINE</h3><div class="card"><div class="chat" id="chat">${(S.chat[day]||[]).map(m=>`<div class="msg ${m.w}">${esc(m.t)}</div>`).join("")||'<div class="msg sys">今日のLINEはまだありません</div>'}</div>${D.kind==="letter"||D.kind==="verdict"?"":`<div class="chatin"><input class="t" id="ci" placeholder="メッセージ"><button data-a="send">送信</button></div>`}</div>`;
+ if(["choice","auction","judge","call"].includes(D.kind)){
+  body+=`<div class="card dark"><div class="small">${day}日目の事件・21:00</div><div class="mincho" style="font-size:20px;font-weight:700;margin:4px 0">${D.t}</div><div style="font-size:14.5px">${nl(D.story)}</div></div>`;
+  if(D.secret){body+=`<div class="card secret"><b style="font-size:13px;color:var(--red)">あなただけに届いた秘密</b><div style="font-size:14px;margin:4px 0">${D.me}</div>${S.extra["told"+day]==null?`<div class="row"><button class="btn line" data-a="tell" data-v="1" style="margin:4px 0">相手に話す</button><button class="btn line" data-a="tell" data-v="0" style="margin:4px 0">黙っておく</button></div>`:`<div class="small">→ ${S.extra["told"+day]?"相手に話しました":"黙っておくことにしました"}</div>`}</div>`}
+  body+=D.ch.map((c,i)=>`<button class="opt ${picked===i?"on":""} ${picked!=null&&picked!==i?"dim":""}" data-a="pick" data-v="${i}" ${picked!=null?"disabled":""}>${esc(c)}</button>`).join("");
+  if(picked!=null)body+=resultHtml(day);
+ }
+ else if(D.kind==="defend"){
+  body+=`<div class="card dark"><div class="small">7日目の事件・21:00</div><div class="mincho" style="font-size:20px;font-weight:700;margin:4px 0">${D.t}</div><div style="font-size:14px">${nl(D.story)}</div></div>
+  <div class="card"><div class="small">${pt.n}の罪</div><div class="mincho" style="font-size:17px;font-weight:700">${esc(pt.sin)}</div></div>`;
+  if(!S.done[7]){body+=`<label class="f">あなたの弁護</label><div class="chips" style="margin-bottom:6px">${[["開き直る","その罪、むしろ才能です。"],["褒める","そこまでした理由を、私は知っています。"],["もっと悪い罪で返す","私なんて、それより上の罪を3つ持っています。"]].map(x=>`<button class="chip" data-a="dhint" data-v="${x[1]}">${x[0]}</button>`).join("")}</div><textarea class="t" id="df" placeholder="この人を、うまく弁護してください"></textarea>
+  <label class="f">あなたの罪（相手が弁護します）</label><input class="t" id="mysin" placeholder="例：既読をつけないために通知だけで読んでいる">
+  <button class="btn red" data-a="defend">弁護を送る</button>`}
+  else body+=`<div class="card beige"><div class="small">あなたの弁護</div><div>${nl(S.extra.df)}</div></div><div class="card"><div class="small">${pt.n}より</div><div>弁護、ずるい。少し泣きそうになった。<br>${S.extra.mysin?`あなたの罪「${esc(S.extra.mysin)}」は、私（俺）から言わせれば、相手を気にしすぎる優しさです。無罪。`:""}</div></div>`;
+ }
+ else if(D.kind==="letter"){
+  body+=`<div class="card dark"><div class="small">10日目・今日はLINEもお休み</div><div class="mincho" style="font-size:20px;font-weight:700;margin:4px 0">${D.t}</div><div style="font-size:14px">${nl(D.story)}</div></div>`;
+  if(!S.done[10])body+=`<textarea class="t" id="lt2" placeholder="${pt.n}さんへ"></textarea><button class="btn red" data-a="letter2">封をして送る</button>`;
+  else body+=`<div class="small" style="margin:12px 0 6px">${pt.n}からの手紙</div><div class="letter">${nl(pt.letter2)}<div class="seal">${esc(pt.n[0])}</div></div><div style="height:20px"></div>`;
+ }
+ else if(D.kind==="ask"){
+  body+=`<div class="card dark"><div class="small">13日目・21:00</div><div class="mincho" style="font-size:20px;font-weight:700;margin:4px 0">${D.t}</div><div style="font-size:14px">${nl(D.story)}</div></div>`;
+  if(!S.done[13])body+=`<input class="t" id="ask" placeholder="例：この14日で、一番迷った夜は？"><button class="btn red" data-a="ask">1回だけ聞く</button>`;
+  else body+=`<div class="card beige"><div class="small">あなたの質問</div>${esc(S.extra.ask)}</div><div class="card"><div class="small">${pt.n}の答え</div>${esc(fx(ASKREPLY[S.grp]))}</div>`;
+ }
+ else if(D.kind==="verdict"){return V.verdict()}
+ const nextOk=S.done[day];
+ return bar(`${pt.n}との仮婚`,`${day}／14日目`)+strip()+`
+ <div class="small" style="display:flex;justify-content:space-between"><span>夫婦の信頼度</span><span>問い詰め券 ${S.tickets}枚</span></div>
+ <div class="meter"><i style="width:${Math.max(5,Math.min(100,S.score))}%"></i></div>
+ ${body}
+ ${nextOk?`<div class="card beige" style="font-size:14px">今日の事件は終わりました。次の事件は明日の21時に届きます。</div>`:""}
+ ${chatHtml}
+ <div class="demo">デモ用：<button data-a="next" ${nextOk?"":"disabled"}>次の日へ進む</button></div>
+ <div class="dock"><div class="in"><button data-a="accuse">問い詰める</button><button data-a="report">通信簿</button><button class="sep" data-a="separate">別居ボタン</button></div></div>`};
+
+function resultHtml(day){const D=DAYS[day],pt=partner(),u=S.pick[day],p=pt.pref[day];
+ let h=`<div class="card"><div class="small">${pt.n}の選択</div><div style="font-weight:700">${esc(D.ch[p])}</div>`;
+ if(D.kind==="auction"){const bid=[10,30,50,100];h+=`<div style="margin-top:6px;font-size:14px">${bid[u]<bid[p]?`あなたの方が安く入れたので、あなたが引き受けます。${bid[u]}ptを獲得。`:bid[u]>bid[p]?`${pt.n}の方が安く入れたので、${pt.n}が引き受けます。`:"同じ値段でした。今週は2人で一緒にやります。"}</div>`}
+ else if(D.kind==="judge"){h+=`<div style="margin-top:6px;font-size:14px">${D.judge[u]}</div>`}
+ else h+=`<div style="margin-top:6px;font-size:14px">${u===p?"同じ選択でした。":"選択が分かれました。理由をLINEで聞いてみましょう。"}</div>`;
+ if(D.kind==="call")h+=`<button class="btn ink" data-a="call">3分通話をはじめる</button>`;
+ if(D.secret)h+=`<div class="small" style="margin-top:8px">相手にも、別の秘密が届いています。気になるなら「問い詰める」を使えます。</div>`;
+ return h+`</div>`}
+
+V.verdict=()=>{const pt=partner();
+ if(S.verdict==null)return bar("判決","14／14日目")+strip()+`
+ <div class="card dark"><div class="mincho" style="font-size:22px;font-weight:700">判決の日</div><div style="font-size:14px">${nl(DAYS[14].story)}</div></div>
+ ${reportCard()}
+ <button class="btn red" data-a="verdict" data-v="継続">継続する</button>
+ <button class="btn line" data-a="verdict" data-v="離婚">離婚する</button>
+ <p class="small">片方だけが離婚を選んだ場合、どちらが選んだかは伝わりません。</p>`;
+ const both=S.verdict==="継続"&&S.pv==="継続";
+ if(both)return bar("判決","結果")+`
+ <h2 style="text-align:center">2人とも、継続を選びました</h2>
+ <div class="sil blurin"><svg viewBox="0 0 120 120" width="120" height="120"><circle cx="60" cy="46" r="24" fill="#B9A988"/><path d="M18 120c4-28 22-42 42-42s38 14 42 42z" fill="#B9A988"/></svg></div>
+ <p class="small" style="text-align:center">${pt.n}の顔写真が公開されました（デモでは写真の代わりにシルエット）</p>
+ <div class="card dark"><div class="small">運営から、初デートの誘拐予告状</div><div class="mincho" style="font-size:18px;font-weight:700;margin:6px 0">次の土曜 18:00、天神。<br>白いものを1つ身につけて来ること。<br>行き先は当日まで秘密。</div><div class="small">予約は運営が済ませます。行き先を当てたら、運営から1杯サービス。</div></div>
+ <button class="btn ink" data-a="img" data-v="yokoku">予告状を画像で保存</button>
+ <button class="btn red" data-a="reset2">もう一度はじめから遊ぶ</button>`;
+ if(S.verdict==="離婚"&&S.pv==="離婚")return bar("判決","結果")+`
+ <h2 style="text-align:center">円満離婚が成立しました</h2>
+ <div class="doc"><div class="hd" style="font-size:22px;letter-spacing:.15em">円満離婚証明書</div><p style="font-size:14px;margin-top:10px;text-align:center">右の2名は、14日間の仮婚生活を<br>最後まで逃げずに務めあげ、<br>互いの合意のもと円満に離婚したことを証明します。</p><div style="display:flex;justify-content:center;gap:24px;margin-top:12px"><div class="hanko">${esc(S.prof.name[0]||"仮")}</div><div class="hanko">${pt.n[0]}</div></div></div>
+ <button class="btn ink" data-a="img" data-v="rikon">証明書を画像で保存</button>
+ <div class="card beige" style="font-size:14px">次の仮婚は半額（990円）になります。</div>
+ <button class="btn red" data-a="reset2">再婚する（次の仮婚へ）</button>`;
+ return bar("判決","結果")+`
+ <h2 style="text-align:center">今回は、ご縁がありませんでした</h2>
+ <p style="text-align:center" class="small">どちらが離婚を選んだかは、お互いに伝わりません。</p>
+ ${reportCard()}
+ <div class="card beige" style="font-size:14px">次の仮婚は半額（990円）になります。</div>
+ <button class="btn red" data-a="reset2">再婚する（次の仮婚へ）</button>`};
+
+function reportCard(){const n=Object.keys(S.pick).length;return `<div class="card"><b class="mincho" style="font-size:16px">夫婦の通信簿</b><div style="font-size:14px;margin-top:6px">選択が一致した事件　${S.match}／${n}<br>話した秘密　${S.told}個<br>問い詰めた回数　${Object.keys(S.acc).length}回<br>信頼度　${Math.round(S.score)}点</div></div>`}
+V.report=()=>bar("通信簿")+reportCard()+`<p class="small">信頼度が高いほど、相手が「継続」を選びやすくなります。</p>`;
+V.ended=()=>bar("別居")+`<h2>別居しました</h2><p>仮婚はここで終了です。相手には「事件の都合で終了した」とだけ伝わります。</p><div class="card beige" style="font-size:14px">途中で終えた場合、預かり金の1,000円は返金されません。</div><button class="btn red" data-a="reset2">新しい仮婚をはじめる</button>`;
+
+/* ========== 描画とイベント ========== */
+function render(){const f=V[S.scr]||V.top;document.getElementById("app").innerHTML=f();after()}
+function after(){
+ const lt=document.getElementById("lt");if(lt)lt.oninput=()=>{document.getElementById("lc").textContent=lt.value.length+"字（30字以上）"};
+ if(S.scr==="spin")runSpin();
+ const c=document.getElementById("chat");if(c)c.scrollTop=c.scrollHeight;
+ const ci=document.getElementById("ci");if(ci)ci.onkeydown=e=>{if(e.key==="Enter"&&!e.isComposing)act("send")};
+ if(S.scr==="home"&&DAYS[S.day]&&!(S.chat[S.day]||[]).length&&DAYS[S.day].chat.length){S.chat[S.day]=DAYS[S.day].chat.map(t=>({w:"p",t:fx(t)}));save();setTimeout(render,0)}
+}
+function runSpin(){setTimeout(()=>{const c=document.getElementById("cap");if(c)c.classList.add("open")},1100);setTimeout(()=>{const r=document.getElementById("rv"),st=document.getElementById("stage");if(r){r.style.display="block";st.style.height="40px";st.innerHTML=""}},1700)}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b||b.disabled)return;act(b.dataset.a,b.dataset.v,b)});
+
+function act(a,v,b){const pt=partner();
+ switch(a){
+ case"back":if(history.length>1)history.back();else go("top");break;
+ case"start":if(S.grp&&S.signed)go("home");else go("reg");break;
+ case"invite":{const u=location.href.split("#")[0]+"#top";const t="一緒に仮婚しよう。同じ日にはじめると、毎晩同じ事件が届くから答え合わせできる "+u;if(navigator.share)navigator.share({text:t}).catch(()=>{});else{try{navigator.clipboard.writeText(t);toast("招待文をコピーしました")}catch(e){toast(t)}}break}
+ case"reset":if(confirm("データを消して最初からやり直しますか？")){S=fresh();save();go("top")}break;
+ case"reset2":{const keep={prof:S.prof,verified:S.verified};S=fresh();S.prof=keep.prof;S.verified=keep.verified;save();go("letter1");break}
+ case"set":S.prof.name=val("nm");S.prof.type=val("ty");S.prof[b.dataset.k]=v;save();render();break;
+ case"setq":S.prof.name=val("nm");S.prof.type=val("ty");S.prof.q[b.dataset.i]=v;save();render();break;
+ case"verify":S.prof.name=val("nm");S.prof.type=val("ty");S.verified=true;save();render();toast("審査が完了しました（デモ）");break;
+ case"regdone":{S.prof.name=val("nm").trim();S.prof.type=val("ty");const p=S.prof;if(!p.name)return toast("ニックネームを入れてください");if(!p.sex||!p.age||!p.area)return toast("性別・年代・住まいを選んでください");if(!p.type)return toast("16タイプを選んでください");if(Object.keys(p.q).length<3)return toast("価値観の3問に答えてください");if(!S.verified)return toast("本人確認を済ませてください");save();go("letter1");break}
+ case"hint":{const t=document.getElementById("lt");t.value=(t.value?t.value+"\n":"")+"【"+v+"】";t.focus();break}
+ case"letterdone":{const t=val("lt").trim();if(t.length<30)return toast("30字以上で書いてください");S.myLetter=t;S.pick={};save();go("gacha");break}
+ case"selg":S.pick.g=v;save();render();break;
+ case"spin":S.grp=S.pick.g;delete S.pick.g;save();go("spin");break;
+ case"reroll":{const ks=Object.keys(TYPES).filter(k=>k!==S.grp);if(S.rerolls>0)S.rerolls--;S.grp=ks[Math.floor(Math.random()*ks.length)];save();render();break}
+ case"accept":S.pick={};S.day=1;save();go("todoke");break;
+ case"sign":S.signed=true;save();render();toast("判を押しました");break;
+ case"home":go("home");break;
+ case"tell":S.extra["told"+S.day]=v==="1";if(v==="1"){S.told++;S.score+=5}save();render();break;
+ case"pick":{const d=S.day,D=DAYS[d];if(D.secret&&S.extra["told"+d]==null)return toast("先に、秘密を話すか黙るかを選んでください");const i=+v,p=pt.pref[d];S.pick[d]=i;if(i===p)S.match++;
+  if(D.sc)S.score+=D.sc[i];else if(D.kind==="auction"){const bid=[10,30,50,100];S.score+=bid[i]<=bid[p]?4:-1}else S.score+=i===p?8:-2;
+  S.done[d]=true;pushChat("p",i===p?"同じだ。ちょっとうれしい":"そっちを選ぶんだ。理由、聞いてもいい？");save();render();break}
+ case"call":callOverlay();break;
+ case"dhint":{const t=document.getElementById("df");t.value=(t.value?t.value+" ":"")+v;t.focus();break}
+ case"defend":{const t=val("df").trim();if(t.length<5)return toast("弁護を書いてください");S.extra.df=t;S.extra.mysin=val("mysin").trim();S.score+=6;S.done[7]=true;save();render();break}
+ case"letter2":{const t=val("lt2").trim();if(t.length<20)return toast("20字以上で書いてください");S.extra.l2=t;S.score+=6;S.done[10]=true;save();render();break}
+ case"ask":{const t=val("ask").trim();if(!t)return toast("質問を入れてください");S.extra.ask=t;S.score+=3;S.done[13]=true;save();render();break}
+ case"send":{const t=val("ci").trim();if(!t)return;pushChat("m",t);save();render();setTimeout(()=>{pushChat("p",AUTO[Math.floor(Math.random()*AUTO.length)]);save();render()},1100);break}
+ case"next":if(S.day<14){S.day++;save();render();window.scrollTo(0,0)}break;
+ case"accuse":{const d=S.day;if(!DAYS[d].secret)return toast("今日は、相手に秘密は届いていません");if(S.acc[d])return toast("今日はもう問い詰めました");if(S.tickets<1)return toast("問い詰め券がありません");if(!confirm("問い詰め券を使って、相手の秘密を聞きますか？"))return;S.tickets--;S.acc[d]=1;const hit=Math.random()<.7;if(hit){S.score+=3;alert(`${pt.n}の秘密：\n${DAYS[d].pa}`)}else{S.score-=6;alert(`今回、${pt.n}は秘密を隠していませんでした。\n疑った側として、あなたが謝ります。`)}save();render();break}
+ case"report":go("report");break;
+ case"separate":if(confirm("別居ボタンを押すと、仮婚はすぐに終了します。よろしいですか？")){S.ended=true;save();render()}break;
+ case"verdict":S.verdict=v;S.pv=S.score>=80?"継続":"離婚";save();render();window.scrollTo(0,0);break;
+ case"img":makeImg(v);break;
+ }
+}
+function val(id){const e=document.getElementById(id);return e?e.value:""}
+function fx(t){return String(t).replace(/私（俺）/g,S.prof.sex==="男性"?"私":"俺")}
+function pushChat(w,t){(S.chat[S.day]=S.chat[S.day]||[]).push({w,t:w==="p"?fx(t):t})}
+function callOverlay(){const pt=partner();const o=document.createElement("div");o.className="overlay";let s=180;
+ o.innerHTML=`<div style="text-align:center;width:100%"><div style="color:#BFC6C3;font-size:13px">${pt.n}と通話中</div><div class="timer" id="tm">3:00</div><div style="color:#fff;font-size:14px;margin:8px 0 20px">話題カード：${esc(DAYS[5].ch[S.pick[5]])}</div><button class="btn red" id="hang" style="max-width:260px;margin:0 auto">終了する</button><div style="color:#8d9592;font-size:11px;margin-top:10px">デモでは音声はつながりません</div></div>`;
+ document.body.appendChild(o);const iv=setInterval(()=>{s--;const e=document.getElementById("tm");if(e)e.textContent=Math.floor(s/60)+":"+String(s%60).padStart(2,"0");if(s<=0)end()},1000);
+ function end(){clearInterval(iv);o.remove();pushChat("p","声、思ってたより低かった（高かった）。もう少し話したかったな");S.score+=4;save();render()}
+ o.querySelector("#hang").onclick=end}
+
+/* ========== 共有画像（ストーリー用 1080x1920） ========== */
+async function makeImg(kind){try{await document.fonts.ready}catch(e){}
+ const pt=partner(),c=document.createElement("canvas");c.width=1080;c.height=1920;const x=c.getContext("2d");
+ x.fillStyle="#F4EFE6";x.fillRect(0,0,1080,1920);
+ const M='"Shippori Mincho",serif',G='"Zen Kaku Gothic New",sans-serif';
+ const center=(t,y,sz,f,col)=>{x.font=`800 ${sz}px ${f}`;x.fillStyle=col||"#1F2A2A";x.textAlign="center";x.fillText(t,540,y)};
+ const hanko=(t,cx,cy)=>{x.save();x.translate(cx,cy);x.rotate(-.14);x.strokeStyle="#B3362B";x.lineWidth=8;x.beginPath();x.arc(0,0,70,0,Math.PI*2);x.stroke();x.font=`800 70px ${M}`;x.fillStyle="#B3362B";x.textAlign="center";x.textBaseline="middle";x.fillText(t,0,4);x.restore();x.textBaseline="alphabetic"};
+ if(kind==="yokoku"){x.fillStyle="#1F2A2A";x.fillRect(0,0,1080,1920);center("誘拐予告状",520,110,M,"#F4EFE6");
+  ["次の土曜 18:00、天神。","白いものを1つ身につけて来ること。","行き先は当日まで秘密。","拒否権はない。"].forEach((t,i)=>center(t,760+i*110,54,M,"#F4EFE6"));
+  center("仮婚 14日目の判決で、2人とも「継続」を選んだ夫婦にだけ届きます",1500,30,G,"#BFC6C3")}
+ else{x.strokeStyle="#8E6A3A";x.lineWidth=6;x.strokeRect(90,240,900,1300);x.lineWidth=2;x.strokeRect(110,260,860,1260);
+  if(kind==="todoke"){center("仮婚届",470,120,M,"#6B4A22");
+   const rows=[["妻（仮）",S.prof.sex==="女性"?S.prof.name:"〇〇〇"],["夫（仮）",S.prof.sex==="女性"?"〇〇〇":S.prof.name],["婚姻期間","14日間"],["同居の場所","LINEの中"]];
+   rows.forEach((r,i)=>{const y=600+i*150;x.strokeStyle="#C9A97A";x.lineWidth=2;x.strokeRect(150,y,780,130);x.fillStyle="#FBF3E6";x.fillRect(152,y+2,260,126);x.font=`700 40px ${G}`;x.fillStyle="#6B4A22";x.textAlign="left";x.fillText(r[0],180,y+80);x.font=`700 52px ${M}`;x.fillStyle="#1F2A2A";x.fillText(r[1],450,y+84)});
+   hanko((S.prof.name||"仮")[0],380,1330);hanko("仮",700,1330)}
+  else{center("円満離婚証明書",500,92,M,"#6B4A22");["右の2名は、14日間の仮婚生活を","最後まで逃げずに務めあげ、","互いの合意のもと円満に","離婚したことを証明します。"].forEach((t,i)=>center(t,700+i*90,48,M));hanko((S.prof.name||"仮")[0],380,1200);hanko("仮",700,1200)}
+ }
+ center("仮婚",1720,90,M,kind==="yokoku"?"#F4EFE6":"#1F2A2A");center("14日間だけ、知らない人の妻（夫）になる。",1800,36,G,kind==="yokoku"?"#BFC6C3":"#5E6663");
+ c.toBlob(async bl=>{const file=new File([bl],"karikon_"+kind+".png",{type:"image/png"});
+  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file]});return}}catch(e){}
+  const u=URL.createObjectURL(bl);const o=document.createElement("div");o.className="overlay";o.innerHTML=`<div class="box"><img src="${u}" style="width:100%;border:1px solid #ddd"><p class="small" style="margin:8px 0">画像を長押しで保存できます</p><a class="btn ink" href="${u}" download="karikon_${kind}.png" style="text-align:center;text-decoration:none">ダウンロード</a><button class="btn line" id="cl">閉じる</button></div>`;document.body.appendChild(o);o.querySelector("#cl").onclick=()=>o.remove()},"image/png")}
+
+render();
+</script>
+</body>
+</html>
