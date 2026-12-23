@@ -4487,6 +4487,12 @@ try{const ip=PLAY.findIndex(p=>p.k=="bq");PLAY.splice(ip<0?PLAY.length:ip+1,0,
  HOW.gm=["あなたは黒。線の交わる点をタップして石を置く","たて・よこ・ななめに5つ並べたら勝ち","相手の「4つ」と、両はしがあいた「3つ」は必ず止めよう"];
  const _pv2=pv_poiTalk;pv_poiTalk=function(){_pv2();const t=$("sheetin").querySelector(".cdt");if(!t||t.querySelector('[data-k="c4"]'))return;const ref=t.querySelector('[data-k="bq"]');
   [["c4","4つならべ","1対1・3段階"],["gm","五目ならべ","1対1・3段階"]].reverse().forEach(x=>{const b=document.createElement("button");b.className="cdb";b.dataset.k=x[0];b.innerHTML=`<b>${x[1]}</b><small>${x[2]}</small><em>NEW</em>`;b.onclick=()=>{au();const p=PLAY.find(q=>q.k==x[0]);if(p)playGo(p)};ref&&ref.nextSibling?t.insertBefore(b,ref.nextSibling):t.appendChild(b)})}}catch(e){}
+/* はじめての5ステップ：画面をふさがないよう、横長1枚のコンパクトなカードに（説明は1行・ボタンは右） */
+(function(){const s=document.createElement("style");s.textContent=`#quest.tut{display:grid!important;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"h b" "t b" "p b";align-items:center;column-gap:10px;row-gap:1px;padding:8px 9px 8px 12px!important;max-width:min(88vw,340px)!important;width:auto!important}
+#quest.tut .gdh{grid-area:h;margin:0;gap:6px}#quest.tut .gdh small{font-size:10px}#quest.tut .gdo i{width:6px!important;height:6px!important}
+#quest.tut .gdt{grid-area:t;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#quest.tut .gdp{grid-area:p;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0}
+#quest.tut .gdb{grid-area:b;width:auto;max-width:128px;margin:0;padding:11px 12px;font-size:12.5px;line-height:1.15;white-space:normal;border-radius:12px}`;document.head.appendChild(s)})();
 
 function say(a,t){a.pop=.35;const b=a.d.querySelector(".bub");if(a.holder&&me&&me.holder&&(a===me||a.holder.position.distanceTo(me.holder.position)<12))voice(a,t);const X=a.sx??a.x;const k=X<24?["10%","-12%","22%"]:X>76?["90%","-88%","78%"]:["50%","-50%","50%"];b.style.setProperty("--bl",k[0]);b.style.setProperty("--bx",k[1]);b.style.setProperty("--ba",k[2]);b.textContent=t;b.classList.add("on");a.d.classList.remove("pop");void a.d.offsetWidth;a.d.classList.add("pop");clearTimeout(a.st);a.st=setTimeout(()=>b.classList.remove("on"),3400)}
 function heart(a){const h=a.d.querySelector(".heart");h.classList.remove("on");void h.offsetWidth;h.classList.add("on")}
