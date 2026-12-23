@@ -77,7 +77,9 @@ function load(silent) {
   api('getAll', [S.me], function (d) {
     busy(false);
     if (d.needPin) { if (TOOL) { TOOL = false; } S.me = ''; ls('mk.me', null); load(); return; }
-    S.items = d.items || []; S.loaded = true;
+    var sig = JSON.stringify(d.items || []);
+    if (silent && S.loaded && sig === S.sig) return; /* 中身が同じなら描き直さない（写真がチカチカしない） */
+    S.sig = sig; S.items = d.items || []; S.loaded = true;
     render();
   }, function (e) { busy(false); if (silent) return; $('#main').innerHTML = '<div class="empty" style="margin-top:16px">読み込めませんでした（' + esc(e.message) + '）<br><br><button class="btn p" data-a="reload">もう一度読む</button></div>'; });
 }
@@ -220,12 +222,13 @@ function sortPage(base) {
   var h = '<div class="mt" style="margin:12px 2px 6px">まだ売れていない商品 <b style="color:var(--ink)">' + base.length + '点</b>（売れた ' + nSold + '件は出さない）。名前を押すとその人の分、もう一度押すと外れる。下の名前で、その人の分だけ見られる。</div>';
   if (!S.me) h += '<div class="card" style="border-left-color:var(--acc);background:#fff7f3"><b>パスワードなしで読んでいるので、一部しか出ていません。</b><div class="mt" style="margin:4px 0 8px">この端末で1回だけパスワードを入れると全部出ます。</div><div class="who">' + PEOPLE.map(function (p) { return '<button class="pb" style="border-color:' + COLOR[p[0]] + ';color:' + COLOR[p[0]] + '" data-a="login" data-v="' + esc(p[0]) + '">' + esc(p[1]) + '</button>'; }).join('') + '</div></div>';
   var gc = {}; base.forEach(function (x) { var k = secOf(x); gc[k] = (gc[k] || 0) + 1; });
-  h += '<div class="stg">' + [['', '全部', base.length]].concat(SECT.map(function (sc) { return [sc[0], sc[0], gc[sc[0]] || 0]; }).concat([['被り', '被り', base.filter(function (x) { return dupsOf(x).length > 0; }).length], ['査定済み', '査定済み', base.filter(function (x) { return !!sateiOf(x.ID); }).length]])).map(function (c) {
+  h += '<div class="stg">' + [['', '全部', base.length]].concat(SECT.map(function (sc) { return [sc[0], sc[0], gc[sc[0]] || 0]; }).concat([['まだ誰も', 'まだ誰も', base.filter(function (x) { return !whoOf(x); }).length], ['被り', '被り', base.filter(function (x) { return dupsOf(x).length > 0; }).length], ['査定済み', '査定済み', base.filter(function (x) { return !!sateiOf(x.ID); }).length]])).map(function (c) {
     return '<button data-a="st" data-v="' + esc(c[0]) + '" aria-pressed="' + (st === c[0]) + '">' + esc(c[1]) + ' ' + c[2] + '</button>';
   }).join('') + '</div>';
   h += '<button class="btn g" style="width:100%;margin-bottom:8px" data-a="sOpen" data-v="">査定を貼る（写真・文章）</button>';
   h += '<input class="search" id="q" type="search" placeholder="管理番号・モデル・シリアルで探す" value="' + esc(S.q) + '" aria-label="探す">';
   var L = base.filter(function (x) {
+    if (st === 'まだ誰も') { if (whoOf(x)) return false; return !q || [x.ID, x.ブランド, x.型, x.商品名, x.シリアル].join(' ').toLowerCase().indexOf(q) >= 0; }
     if (st === '被り') return dupsOf(x).length > 0;
     if (st === '査定済み') return !!sateiOf(x.ID);
     if (st && secOf(x) !== st) return false;
