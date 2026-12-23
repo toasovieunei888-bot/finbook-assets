@@ -4204,11 +4204,12 @@ function otPlay(i,f,p){OT.b[i]=p;OT.last=i;otDraw();const r0=i>>3,c0=i&7;beep(p>
  f.sort((a,b)=>Math.max(Math.abs((a>>3)-r0),Math.abs((a&7)-c0))-Math.max(Math.abs((b>>3)-r0),Math.abs((b&7)-c0)));
  return new Promise(res=>{f.forEach((k,n)=>setTimeout(()=>{if(!OT.alive)return;OT.b[k]=p;otDraw();beep(700+n*40,.04,"triangle",.03)},120+n*70));setTimeout(res,180+f.length*70+260)})}
 function otTap(i){if(!OT.alive||OT.busy||OT.turn!=1)return;const f=otFlips(OT.b,i,1);if(!f.length){if(!OT.b[i])beep(160,.08,"square",.03);return}
- OT.hist.push({b:OT.b.slice(),last:OT.last});OT.busy=true;au();otPlay(i,f,1).then(()=>{OT.busy=false;otNext(-1)})}
+ OT.hist.push({b:OT.b.slice(),last:OT.last});OT.busy=true;au();if(OT.online)onSend(i);otPlay(i,f,1).then(()=>{OT.busy=false;otNext(-1)})}
 function otNext(p){if(!OT.alive)return;const mine=otMoves(OT.b,p),theirs=otMoves(OT.b,-p);
  if(!mine.length&&!theirs.length)return otEnd();
  if(!mine.length){bgBan(p==1?"あなたはパス":"相手はパス");setTimeout(()=>otNext(-p),1100);return}
  OT.turn=p;if(p==1){otDraw();bgTurn(0,"あなたの番です");return}
+ if(OT.online){otDraw();bgTurn(1,"相手の番です",1);return}
  OT.busy=true;otDraw();bgTurn(1,"考えています",1);setTimeout(()=>{if(!OT.alive)return;const m=otCpuPick(OT.b,OT.lv);otPlay(m[0],m[1],-1).then(()=>{OT.busy=false;otNext(1)})},500+Math.random()*500)}
 function otEnd(){let k=0,w=0;OT.b.forEach(x=>{if(x>0)k++;if(x<0)w++});otDraw();bgTurn(-1,"おわり");setTimeout(()=>bgResult(k>w,k==w,`黒 ${k} − 白 ${w}`,OT.lv,"オセロ",()=>otStart(OT.lv),"ot"),700)}
 
@@ -4272,10 +4273,10 @@ function bqDraw(){const v=BGV;if(!v||!BQ.alive)return;BQ.P.forEach((p,i)=>{const
  const mv=BQ.turn==0&&!BQ.busy&&BQ.mode=="m"?bqMoves(BQ.W,BQ.P,0):[];v.querySelectorAll(".bq-c").forEach(c=>c.classList.toggle("mv",mv.some(([a,b])=>a==+c.dataset.r&&b==+c.dataset.c)));
  v.querySelector("#bgs0").innerHTML=`<span class="bq-wc r">${BQ.wl[0]}</span>`;v.querySelector("#bgs1").innerHTML=`<span class="bq-wc b">${BQ.wl[1]}</span>`;
  const w=v.querySelector("#bqw");if(w){w.textContent=`壁を置く（${BQ.wl[0]}）`;w.disabled=!BQ.wl[0]}}
-function bqDo(i,a){BQ.busy=true;if(a.t=="m"){BQ.P[i]={r:a.r,c:a.c};beep(i?440:560,.06,"sine",.06)}else{BQ.W.add(`${a.o}${a.r},${a.c}`);BQ.wl[i]--;const e=bqWallEl(a.o,a.r,a.c);e.className="bq-w "+(i?"b":"r");BGV.querySelector("#bqin").appendChild(e);beep(220,.12,"square",.05);beep(330,.08,"square",.04,.06)}
+function bqDo(i,a){BQ.busy=true;if(i==0&&BQ.online)onSend(BQ.side=="b"?bqMir(a):a);if(a.t=="m"){BQ.P[i]={r:a.r,c:a.c};beep(i?440:560,.06,"sine",.06)}else{BQ.W.add(`${a.o}${a.r},${a.c}`);BQ.wl[i]--;const e=bqWallEl(a.o,a.r,a.c);e.className="bq-w "+(i?"b":"r");BGV.querySelector("#bqin").appendChild(e);beep(220,.12,"square",.05);beep(330,.08,"square",.04,.06)}
  if(i==0&&BQ.mode=="w"&&!BQ.wl[0])BQ.mode="m";bqDraw();
  setTimeout(()=>{if(!BQ.alive)return;if(BQ.P[0].r==0)return bqEnd(true);if(BQ.P[1].r==8)return bqEnd(false);
-  if(i==0){BQ.turn=1;bqDraw();bgTurn(1,"考えています",1);setTimeout(()=>{if(!BQ.alive)return;const a2=bqCpu();bqDo(1,a2)},450+Math.random()*450)}
+  if(i==0){BQ.turn=1;bqDraw();if(BQ.online){bgTurn(1,"相手の番です",1);return}bgTurn(1,"考えています",1);setTimeout(()=>{if(!BQ.alive)return;const a2=bqCpu();bqDo(1,a2)},450+Math.random()*450)}
   else{BQ.turn=0;BQ.busy=false;if(BQ.mode=="w"&&!BQ.wl[0])BQ.mode="m";const v=BGV;v.querySelector("#bqm").classList.toggle("on",BQ.mode=="m");v.querySelector("#bqw").classList.toggle("on",BQ.mode=="w");v.querySelector("#bqo").style.display=BQ.mode=="w"?"":"none";
    bqDraw();const d0=bqDist(BQ.W,BQ.P[0],0),d1=bqDist(BQ.W,BQ.P[1],8);bgTurn(0,`あなたの番です｜ゴールまで あなた${d0}・相手${d1}`);bqTip()}},380)}
 function bqEnd(win){BQ.busy=true;bqDraw();bgTurn(-1,"おわり");setTimeout(()=>bgResult(win,false,win?"先にゴールへ着いた！":"相手が先にゴールした",BQ.lv,"バリケード",()=>bqStart(BQ.lv),"bq"),600)}
@@ -4449,7 +4450,7 @@ function c4Count(){const v=BGV,p=C4.b.filter(x=>x==1).length,c=C4.b.filter(x=>x=
 function c4Draw(all){const v=BGV;v.querySelectorAll(".c4-h").forEach((h,i)=>{const p=C4.b[i];let d=h.querySelector(".c4-d");if(!p&&d)d.remove();if(p&&!d){d=document.createElement("div");d.className="c4-d "+(p>0?"p":"c");h.appendChild(d)}});c4Count()}
 function c4Put(c,p){const r=c4Drop(C4.b,c);if(r<0)return Promise.resolve(false);C4.b[r*7+c]=p;const h=BGV.querySelector(`.c4-h[data-i="${r*7+c}"]`),d=document.createElement("div");d.className="c4-d "+(p>0?"p":"c");
  d.style.transition="none";d.style.transform=`translateY(${-(r+1)*112}%)`;h.appendChild(d);void d.offsetWidth;d.style.transition="";d.style.transform="none";beep(300+r*40,.05,"sine",.05);c4Count();return new Promise(res=>setTimeout(()=>{beep(180,.06,"triangle",.06);res(true)},430))}
-function c4Tap(c){if(!C4.alive||C4.busy)return;if(c4Drop(C4.b,c)<0){beep(160,.08,"square",.03);return}au();C4.h.push(C4.b.slice());C4.busy=true;c4Put(c,1).then(()=>{if(c4Check())return;bgTurn(1,"考えています",1);
+function c4Tap(c){if(!C4.alive||C4.busy)return;if(c4Drop(C4.b,c)<0){beep(160,.08,"square",.03);return}au();C4.h.push(C4.b.slice());C4.busy=true;if(C4.online)onSend(c);c4Put(c,1).then(()=>{if(c4Check())return;if(C4.online){bgTurn(1,"相手の番です",1);return}bgTurn(1,"考えています",1);
  setTimeout(()=>{if(!C4.alive)return;c4Put(c4Cpu(),-1).then(()=>{if(c4Check())return;C4.busy=false;bgTurn(0,"あなたの番です")})},350+Math.random()*350)})}
 function c4Check(){const wp=c4Win(C4.b,1),wc=c4Win(C4.b,-1),full=C4.b.every(x=>x);if(!wp&&!wc&&!full)return false;C4.busy=true;(wp||wc||[]).forEach(i=>{const d=BGV.querySelector(`.c4-h[data-i="${i}"] .c4-d`);if(d)d.classList.add("win")});bgTurn(-1,"おわり");
  setTimeout(()=>bgResult(!!wp,!wp&&!wc,wp?"4つそろった！":wc?"相手に4つそろえられた":"マスがうまった",C4.lv,"4つならべ",()=>c4Start(C4.lv),"c4"),1100);return true}
@@ -4475,7 +4476,7 @@ function gmDraw(){const v=BGV,box=v.querySelector("#gmin"),N=GM.N,sz=100/(N-1)*.
  v.querySelector("#bgs0").textContent=GM.b.filter(x=>x>0).length;v.querySelector("#bgs1").textContent=GM.b.filter(x=>x<0).length}
 function gmPut(i,p){GM.b[i]=p;GM.last=i;const box=BGV.querySelector("#gmin"),N=GM.N,sz=100/(N-1)*.86;box.querySelectorAll(".gm-s.lm").forEach(e=>e.classList.remove("lm"));const[x,y]=gmXY(i),e=document.createElement("div");e.className="gm-s lm "+(p>0?"k":"w");e.style.cssText=`left:${x}%;top:${y}%;width:${sz}%;height:${sz}%`;e.dataset.i=i;box.appendChild(e);beep(p>0?520:420,.05,"triangle",.06);
  BGV.querySelector("#bgs0").textContent=GM.b.filter(x=>x>0).length;BGV.querySelector("#bgs1").textContent=GM.b.filter(x=>x<0).length}
-function gmTap(i){if(!GM.alive||GM.busy||GM.b[i])return;au();GM.h.push({b:GM.b.slice(),last:GM.last});gmPut(i,1);if(gmCheck(i,1))return;GM.busy=true;bgTurn(1,"考えています",1);
+function gmTap(i){if(!GM.alive||GM.busy||GM.b[i])return;au();GM.h.push({b:GM.b.slice(),last:GM.last});if(GM.online)onSend(i);gmPut(i,1);if(gmCheck(i,1))return;GM.busy=true;if(GM.online){bgTurn(1,"相手の番です",1);return}bgTurn(1,"考えています",1);
  setTimeout(()=>{if(!GM.alive)return;const j=gmCpu();gmPut(j,-1);if(gmCheck(j,-1))return;GM.busy=false;bgTurn(0,"あなたの番です")},380+Math.random()*350)}
 function gmCheck(i,p){const L=gmLine(GM.b,i,p,GM.N),full=GM.b.every(x=>x);if(!L&&!full)return false;GM.busy=true;(L||[]).forEach(k=>{const e=BGV.querySelector(`.gm-s[data-i="${k}"]`);if(e)e.classList.add("win")});bgTurn(-1,"おわり");
  setTimeout(()=>bgResult(p>0&&!!L,!L,L?(p>0?"5つ並んだ！":"相手に5つ並べられた"):"盤がうまった",GM.lv,"五目ならべ",()=>gmStart(GM.lv),"gm"),1000);return true}
@@ -4549,6 +4550,76 @@ try{stPages=function(){return Math.max(1,Math.ceil(mpRes().length/4))};
   try{add(g,new THREE.PlaneGeometry(6,.9),label(`${VIS}の家`,512,100,"#6b1f2c","#ffffff"),0,5.4,-9.02)}catch(e){}
   try{const o=mkAv(h.ch!=null?h.ch:0,VIS,40,60,"npc mpr");o.tap=()=>{lookAt(o,me);say(o,"きてくれてありがとう！")};npcs.push(o);timers.push(setTimeout(()=>{try{say(o,"いらっしゃい！")}catch(e){}},900))}catch(e){}}}catch(e){}
 (function(){const s=document.createElement("style");s.textContent=`.tag3.mpr .nm{background:#6b1f2c!important;color:#fff6dc!important;box-shadow:0 0 0 2px #e9cf98}.tag3.mpr .nm::before{content:"会員 ";font-size:.8em;color:#e9cf98}`;document.head.appendChild(s)})();
+/* ================= 友だち対戦（オンライン） =================
+   合言葉4けたの部屋を作る→友だちが合言葉を入れる→そのまま対戦。まちで会員をタップして申し込むこともできる。
+   手は窓口に順番に積み、相手側は1.2秒ごとに読みに行く。先手は部屋を作った人 */
+const ON={id:null,side:null,game:null,applied:0,poll:null,opp:"",over:false,busy:false,inv:{}};
+const ONG={ot:["オセロ",()=>OT],c4:["4つならべ",()=>C4],gm:["五目ならべ",()=>GM],bq:["バリケード",()=>BQ]};
+const onOK=()=>typeof NET!="undefined"&&NET.on;
+function bqMir(a){return a.t=="m"?{t:"m",r:8-a.r,c:a.c}:{t:"w",o:a.o,r:7-a.r,c:a.c}}
+function onSend(m){if(!ON.id)return;const n=ON.applied;ON.applied++;netCall("/match/move",{id:ON.id,n,m}).catch(()=>{})}
+function onStop(){clearInterval(ON.poll);ON.poll=null;ON.id=null;ON.over=true}
+function onLook(){try{return mpLook()}catch(e){return{}}}
+/* 対戦を始める */
+function onStart(m){ON.id=m.id;ON.side=m.me;ON.game=m.game;ON.applied=0;ON.over=false;ON.opp=(m.me=="a"?m.b_name:m.a_name)||"友だち";const ol=(m.me=="a"?m.b_look:m.a_look)||{};
+ try{sheet.classList.remove("on")}catch(e){}const first=m.me=="a",g=m.game;
+ if(g=="ot"){otStart(1);OT.online=true;if(!first){OT.b=OT.b.map(x=>-x);OT.busy=false;OT.turn=-1}const b=BGV.querySelector(".ot-b");if(b&&!first)b.classList.add("sw");otDraw(true)}
+ if(g=="c4"){c4Start(1);C4.online=true;if(!first){C4.busy=true;BGV.querySelector(".c4-b").classList.add("sw")}}
+ if(g=="gm"){gmStart(1);GM.online=true;if(!first){GM.busy=true;BGV.querySelector(".gm-b").classList.add("sw")}}
+ if(g=="bq"){bqStart(1);BQ.online=true;BQ.side=m.me;if(!first){BQ.turn=1;BQ.busy=true;bqDraw()}}
+ const v=BGV;if(!first){v.classList.add("sw");const L={ot:["白（後手）",'<span class="ot-s w" style="width:26px;height:26px"></span>'],c4:["黄（後手）",'<span style="width:24px;height:24px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3a8,#f0b429 55%,#b07a10)"></span>'],gm:["白（後手）",'<span class="ot-s w" style="width:26px;height:26px"></span>']}[g];
+  if(L){try{v.querySelector("#bgp0 .nm b").textContent=L[0];v.querySelector("#bgp0 .fc").innerHTML=L[1]}catch(e){}}}
+ try{v.querySelector("#bgp1 .nm small").textContent="友だち対戦";v.querySelector("#bgp1 .nm b").textContent=ON.opp;v.querySelector("#bgp1 .fc").innerHTML=face(A[ol.ch!=null?ol.ch:0]);
+  const re=v.querySelector("#bgre");re.textContent="降参";re.onclick=()=>{if(!confirm0())return;netCall("/match/end",{id:ON.id}).catch(()=>{});const gk=ON.game,G=ONG[gk];onStop();bgResult(false,false,"降参しました",1,G[0],()=>bgClose(),gk)};
+  ["#otu","#c4u","#gmu","#oth"].forEach(k=>{const e=v.querySelector(k);if(e&&k!="#oth")e.style.display="none"})}catch(e){}
+ bgTurn(first?0:1,first?"あなたが先手です":"相手の番です（相手が先手）",!first);toast(`${ON.opp}さんと対戦スタート！`);jingle();
+ clearInterval(ON.poll);ON.poll=setInterval(onPoll,1200)}
+function confirm0(){return true}
+async function onPoll(){if(!ON.id||ON.busy)return;ON.busy=true;try{const j=await netCall("/match/get",{id:ON.id});const m=j.match;if(!m)return;
+  const st0=ONG[ON.game][1]();if(!st0||!st0.alive){onStop();return}
+  if(m.status=="done"&&m.resign&&m.resign!=ON.side&&!ON.over){onStop();bgResult(true,false,`${ON.opp}さんが降参しました`,1,ONG[m.game][0],()=>bgClose(),m.game);return}
+  const mv=m.moves||[];while(ON.applied<mv.length){const x=mv[ON.applied];ON.applied++;if(x.s==ON.side)continue;await onApply(x.m)}}catch(e){}finally{ON.busy=false}}
+function onApply(x){const g=ON.game;return new Promise(res=>{
+ if(g=="ot"){const f=otFlips(OT.b,x,-1);if(!f.length)return res();OT.busy=true;otPlay(x,f,-1).then(()=>{OT.busy=false;otNext(1);res()})}
+ else if(g=="c4"){c4Put(x,-1).then(()=>{if(!c4Check()){C4.busy=false;bgTurn(0,"あなたの番です")}res()})}
+ else if(g=="gm"){gmPut(x,-1);if(!gmCheck(x,-1)){GM.busy=false;bgTurn(0,"あなたの番です")}res()}
+ else if(g=="bq"){bqDo(1,BQ.side=="b"?bqMir(x):x);res()}
+ else res()})}
+/* バリケード：相手の手は自分から見て上下さかさまにする（どちらも自分が下から上へ進む見え方） */
+/* 部屋を作る・入る */
+function friendSheet(g){if(!onOK()){toast("会員ホームから開いたときに使えます");return}const G=ONG[g];
+ open(`<div class="frs"><h3>友だちと対戦：${G[0]}</h3><p class="note">部屋を作ると「合言葉4けた」が出ます。友だちはこの画面の「合言葉で入る」に入れるだけ。LINEで送ってもOK。</p>
+ <button class="btn" id="fr-new">部屋を作る（合言葉を出す）</button><div class="frj"><input id="fr-code" inputmode="numeric" maxlength="4" placeholder="合言葉 4けた"><button class="btn sub" id="fr-join">合言葉で入る</button></div></div>`);
+ $("fr-new").onclick=async()=>{try{const j=await netCall("/match/new",{game:g,name:MYN,look:onLook()});onWait(j.match)}catch(e){toast("いまは部屋を作れません。少しして試してください")}};
+ $("fr-join").onclick=()=>onJoin({code:$("fr-code").value})}
+async function onJoin(q){try{const j=await netCall("/match/join",Object.assign({name:MYN,look:onLook()},q));onStart(j.match)}catch(e){toast(e.code=="taken"?"その部屋はもう始まっています":"合言葉の部屋が見つかりません")}}
+function onWait(m){const G=ONG[m.game];open(`<div class="frw"><small>${G[0]}の部屋ができました</small><div class="frc">${m.code}</div><p>友だちに合言葉を伝えてね<br>相手が入ると、自動で始まります</p><div class="frd"><i></i><i></i><i></i></div>
+ <div class="row2"><button class="btn sub" id="fr-copy">合言葉をコピー</button><button class="btn sub" id="fr-x">やめる</button></div></div>`);
+ $("fr-copy").onclick=()=>{try{navigator.clipboard.writeText(`みんなのまちで${G[0]}しよう！合言葉は ${m.code}`);toast("コピーしました。LINEに貼って送れます")}catch(e){toast("合言葉："+m.code)}};
+ let alive=true;$("fr-x").onclick=()=>{alive=false;netCall("/match/end",{id:m.id}).catch(()=>{});sheet.classList.remove("on")};
+ const t=setInterval(async()=>{if(!alive||!sheet.classList.contains("on")){clearInterval(t);if(alive)netCall("/match/end",{id:m.id}).catch(()=>{});return}
+  try{const j=await netCall("/match/get",{id:m.id});if(j.match&&j.match.status=="play"){clearInterval(t);alive=false;onStart(j.match)}}catch(e){}},1500)}
+/* 対戦の入口：相手えらびの画面と、まちで会員をタップしたとき */
+try{const _bp=bgPick;bgPick=function(title,lead,start){_bp(title,lead,start);const g=Object.keys(ONG).find(k=>ONG[k][0]==title);if(!g)return;const box=BGV.querySelector(".bg-pick");if(!box)return;
+ const b=document.createElement("button");b.className="bg-lv bg-fr";b.innerHTML=`<span class="fc frf">👥</span><span><b>友だちと対戦</b><small>合言葉4けたで、友だちと1対1</small></span><em>オンライン</em>`;b.onclick=()=>{au();friendSheet(g)};box.appendChild(b)}}catch(e){}
+try{const _mt=mpTap;mpTap=function(a){_mt(a);const o=a.real||{},row=$("sheetin").querySelector(".row2");if(!row||!o.ms_id)return;
+ const d=document.createElement("div");d.className="frg";d.innerHTML=`<b>対戦を申し込む</b>`+Object.entries(ONG).map(([k,v])=>`<button data-g="${k}">${v[0]}</button>`).join("");row.after(d);
+ d.querySelectorAll("button").forEach(btn=>btn.onclick=async()=>{try{const j=await netCall("/match/new",{game:btn.dataset.g,to:o.ms_id,name:MYN,look:onLook()});onWait(j.match);toast(`${o.name}さんに申し込みました`)}catch(e){toast("いまは申し込めません")}})}}catch(e){}
+/* 申し込みが来たら知らせる */
+setInterval(async()=>{try{if(!onOK()||ON.id||(BGV&&BGV.classList.contains("on"))||sheet.classList.contains("on"))return;const j=await netCall("/match/invites");const m=(j.invites||[]).find(x=>!ON.inv[x.id]);if(!m)return;ON.inv[m.id]=1;
+ beep(880,.12,"sine",.06);open(`<div class="frw"><small>対戦の申し込み</small><h3 style="margin:6px 0">${esc(m.a_name||"会員")}さんから<br>${ONG[m.game][0]}の申し込み！</h3><div class="row2"><button class="btn" id="iv-ok">受ける</button><button class="btn sub" id="iv-no">あとで</button></div></div>`);
+ $("iv-ok").onclick=()=>onJoin({id:m.id});$("iv-no").onclick=()=>sheet.classList.remove("on")}catch(e){}},6000);
+try{const _bc=bgClose;bgClose=function(){try{BGV&&BGV.classList.remove("sw")}catch(e){}if(ON.id&&!ON.over){netCall("/match/end",{id:ON.id}).catch(()=>{})}onStop();try{OT.online=C4.online=GM.online=BQ.online=false}catch(e){}_bc()}}catch(e){}
+try{const _br=bgResult;bgResult=function(win,draw,sub,lv,label,again,key){if(ON.id){const id=ON.id;onStop();const gk=ONG[key]?key:"ot";again=()=>{bgClose();friendSheet(gk)}}return _br(win,draw,sub,lv,label,again,key)}}catch(e){}
+(function(){const s=document.createElement("style");s.textContent=`.bg-fr{background:linear-gradient(135deg,#6b1f2c,#8a2a3c)!important;color:#fff6dc!important}.bg-fr small{color:#f2daad!important}.bg-fr em{background:#f0b429!important;color:#4a121d!important}.bg-fr .frf{display:grid;place-items:center;font-size:28px;background:#fff6dc!important}
+.frs h3{margin:0 0 4px}.frj{display:flex;gap:8px;margin-top:10px}.frj input{flex:1;min-width:0;font:900 22px inherit;text-align:center;letter-spacing:.3em;border:2px solid #c9a86a;border-radius:14px;padding:8px}
+.frw{text-align:center}.frw small{font-weight:800;color:#9a7a50}.frc{font:900 54px "M PLUS Rounded 1c",sans-serif;letter-spacing:.18em;color:#6b1f2c;margin:6px 0;text-shadow:0 3px 0 #f2daad}.frw p{font-size:13px;color:#6a4a3a;margin:4px 0 8px}
+.frd i{display:inline-block;width:8px;height:8px;margin:0 3px 12px;border-radius:50%;background:#6b1f2c;animation:bgDot 1s infinite}.frd i:nth-child(2){animation-delay:.15s}.frd i:nth-child(3){animation-delay:.3s}
+.frg{margin-top:10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}.frg b{width:100%;font-size:13px;color:#6b1f2c}.frg button{flex:1;min-width:30%;border:0;border-radius:12px;padding:9px 6px;font:900 13px inherit;font-family:inherit;background:#fff3d6;color:#6b1f2c;box-shadow:0 0 0 2px #c9a86a}
+.bgv.sw #bgs0 .ot-s.k,.bgv.sw #bgs1 .ot-s.w{background:radial-gradient(circle at 35% 30%,#fff,#cfcac0)!important}.bgv.sw #bgs0 .ot-s.k{box-shadow:inset 0 0 0 1px #aaa}.bgv.sw #bgs1 .ot-s.w{background:radial-gradient(circle at 35% 30%,#5a5a60,#111)!important}
+.ot-b.sw .ot-f i:first-child{background:radial-gradient(circle at 35% 30%,#ffffff,#eceae4 55%,#bdb8ad)}.ot-b.sw .ot-f i:last-child{background:radial-gradient(circle at 35% 30%,#5a5a60,#18181c 55%,#050507)}
+.c4-b.sw .c4-d.p{background:radial-gradient(circle at 35% 30%,#fff3a8,#f0b429 55%,#b07a10)}.c4-b.sw .c4-d.c{background:radial-gradient(circle at 35% 30%,#ff9a8a,#e8403a 55%,#a81a1a)}
+.gm-b.sw .gm-s.k{background:radial-gradient(circle at 35% 30%,#fff,#ddd8cc 60%)}.gm-b.sw .gm-s.w{background:radial-gradient(circle at 35% 30%,#666,#111 60%)}`;document.head.appendChild(s)})();
 
 function say(a,t){a.pop=.35;const b=a.d.querySelector(".bub");if(a.holder&&me&&me.holder&&(a===me||a.holder.position.distanceTo(me.holder.position)<12))voice(a,t);const X=a.sx??a.x;const k=X<24?["10%","-12%","22%"]:X>76?["90%","-88%","78%"]:["50%","-50%","50%"];b.style.setProperty("--bl",k[0]);b.style.setProperty("--bx",k[1]);b.style.setProperty("--ba",k[2]);b.textContent=t;b.classList.add("on");a.d.classList.remove("pop");void a.d.offsetWidth;a.d.classList.add("pop");clearTimeout(a.st);a.st=setTimeout(()=>b.classList.remove("on"),3400)}
 function heart(a){const h=a.d.querySelector(".heart");h.classList.remove("on");void h.offsetWidth;h.classList.add("on")}
