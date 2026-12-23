@@ -1,3 +1,6 @@
+
+var CP4P=[["egg", "安藤鶏卵 トリコロール 3色たまご 30個", "4,988", "3,726", "25"], ["maca", "有機栽培マカデミアナッツオイル 150ml×2本", "4,968", "3,428", "30"], ["canola", "昭和産業 キャノーラオイルセット", "1,080", "746", "30"], ["cf10", "日清キャノーラ油としょうゆのギフト", "1,080", "746", "30"], ["tofu", "高野山 金ごま豆腐 100g", "162", "131", "19"], ["sable", "サンコー かぼちゃサブレ 6枚", "259", "224", "13"]];
+var CP4IMG=(function(){try{var c=document.currentScript;if(c&&c.src)return c.src.replace(/cp4\.js[^/]*$/,"")+"cp/"}catch(e){}return "https://cdn.jsdelivr.net/gh/toasovieunei888-bot/finbook-assets@main/cp/"})();
 /* ============================================================
    FinBook クーポンウィジェット  cp4.js  v2
    タブ：🏪 実店舗 ／ 🛒 オンラインストア ／ 💻 オンラインサービス
@@ -45,6 +48,22 @@ var CSS = `
 #cp4 .zflow em{font-style:normal;opacity:.7}
 #cp4 .door.dc{padding:14px 16px}
 #cp4 .door.dc .dnm{font-size:19px;margin:6px 0 6px}
+#cp4 img.zimg{object-fit:cover;border-radius:12px;background:#fff}
+#cp4 .zgr{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}
+#cp4 .zgr>span{background:#fff;border-radius:12px;padding:5px 4px 6px;text-align:center;color:var(--ink);position:relative}
+#cp4 .zgr img{width:100%;aspect-ratio:1;object-fit:contain;display:block;border-radius:8px}
+#cp4 .zgr em{position:absolute;left:3px;top:3px;font-style:normal;font-size:9px;font-weight:800;color:#fff;background:#8B2A3A;border-radius:6px;padding:1px 4px}
+#cp4 .zgr b{display:block;font-size:14px;font-weight:800;color:#E9643A;line-height:1.1;margin-top:2px}
+#cp4 .zgr b i{font-style:normal;font-size:10px}
+#cp4 .zpg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+#cp4 .zpg>div{background:#fff;border:2px solid #F3E3D3;border-radius:14px;padding:8px;position:relative}
+#cp4 .zpg img{width:100%;aspect-ratio:1;object-fit:contain;display:block}
+#cp4 .zpg em{position:absolute;left:6px;top:6px;font-style:normal;font-size:11px;font-weight:800;color:#fff;background:#8B2A3A;border-radius:7px;padding:2px 6px}
+#cp4 .zpg small{display:block;font-size:11.5px;font-weight:700;line-height:1.35;margin-top:4px;min-height:31px}
+#cp4 .zpg s{display:block;font-size:11px;color:var(--in2);font-weight:700}
+#cp4 .zpg b{font-size:20px;font-weight:800;color:#E9643A}
+#cp4 .zpg b i{font-style:normal;font-size:12px}
+#cp4 .zcd{display:inline-block;font-size:16px;letter-spacing:.08em;background:#FFF3C4;color:#7A3A00;border-radius:8px;padding:1px 8px;margin:0 2px;user-select:all}
 #cp4 .dfe{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
 #cp4 .dfe span{background:rgba(255,255,255,.2);border-radius:13px;padding:8px 4px;text-align:center;font-size:20px;line-height:1.2}
 #cp4 .dfe i{display:block;font-style:normal;font-size:11px;font-weight:800;margin-top:3px}
@@ -302,9 +321,9 @@ function gate(){
   '<button class="door dz" id="cp4go-closed" type="button">' +
     '<span class="dtag">会員だけの通販</span><span class="doff"><small>最大</small>54<em>%OFF</em></span>' +
     '<b class="dnm">超割引ショップ</b><span class="dsub">ふつうの通販より大幅に安い。ネットで買って家に届く</span>' +
-    '<span class="zhero"><svg viewBox="0 0 120 90" class="zimg"><ellipse cx="60" cy="80" rx="48" ry="6" fill="rgba(0,0,0,.12)"/><rect x="14" y="22" width="92" height="56" rx="8" fill="#fff"/><rect x="14" y="22" width="92" height="18" rx="8" fill="#E9643A"/><rect x="14" y="32" width="92" height="8" fill="#E9643A"/><text x="60" y="35" font-size="11" font-weight="900" fill="#fff" text-anchor="middle" font-family="sans-serif">冷凍 12食</text><ellipse cx="42" cy="58" rx="20" ry="12" fill="#F7E3B5"/><path d="M28 56q14-10 28 0q-14 8-28 0z" fill="#D8963B"/><path d="M30 55l24 0M32 59l20 0" stroke="#B5702A" stroke-width="1.5"/><ellipse cx="80" cy="58" rx="18" ry="11" fill="#fff" stroke="#eee"/><ellipse cx="80" cy="56" rx="14" ry="7" fill="#C9763B"/><path d="M70 55q10-5 20 0" stroke="#8A4A1E" stroke-width="2" fill="none"/><circle cx="84" cy="53" r="2" fill="#4FAE49"/></svg><span class="zht"><small>たとえば</small><b>とんかつ・牛めしなど<br>冷凍12食</b><s>7,200円</s><strong>4,036<i>円</i></strong></span><em class="zsave">3,164円<br>おトク</em></span>' +
-    '<span class="zmon">月会費888円の<b>3.5か月分</b>が、1回の買い物で浮く計算</span>' +
-    '<span class="zcat"><span><svg viewBox="0 0 40 40"><rect x="6" y="10" width="28" height="22" rx="4" fill="#fff"/><rect x="6" y="10" width="28" height="7" rx="3" fill="#5AAFE0"/><ellipse cx="20" cy="25" rx="9" ry="4.5" fill="#D8963B"/></svg><i>冷凍おかず</i></span><span><svg viewBox="0 0 40 40"><ellipse cx="20" cy="22" rx="14" ry="10" fill="#E0503A"/><ellipse cx="17" cy="20" rx="7" ry="4" fill="#F7A89A"/><circle cx="27" cy="24" r="3" fill="#fff"/></svg><i>お肉・お魚</i></span><span><svg viewBox="0 0 40 40"><rect x="9" y="14" width="22" height="18" rx="4" fill="#C9763B"/><path d="M9 20h22M9 26h22M16 14v18M24 14v18" stroke="#8A4A1E" stroke-width="1.5"/></svg><i>おやつ</i></span><span><svg viewBox="0 0 40 40"><rect x="14" y="6" width="12" height="28" rx="4" fill="#9FD7F5"/><rect x="14" y="14" width="12" height="10" fill="#fff"/><rect x="16" y="3" width="8" height="5" rx="1" fill="#4FAE49"/></svg><i>飲みもの</i></span><span><svg viewBox="0 0 40 40"><rect x="10" y="12" width="20" height="22" rx="4" fill="#fff" stroke="#ccc"/><rect x="14" y="6" width="12" height="7" rx="2" fill="#5AAFE0"/><circle cx="20" cy="23" r="5" fill="#BCE6F7"/></svg><i>日用品</i></span></span>' +
+    '<span class="zhero"><img class="zimg" alt="" src="'+CP4IMG+'egg.jpg"><span class="zht"><small>実際に売っている商品</small><b>3色たまご 30個</b><s>4,988円</s><strong>3,726<i>円</i></strong></span><em class="zsave">1,262円<br>おトク</em></span>' +
+    '<span class="zmon">たまご1回で、月会費888円より<b>多く浮く</b></span>' +
+    '<span class="zgr">'+CP4P.slice(1,5).map(function(p){return '<span><img alt="" src="'+CP4IMG+p[0]+'.jpg"><em>'+p[4]+'%OFF</em><b>'+p[3]+'<i>円</i></b></span>'}).join('')+'</span>' +
     '<span class="zflow"><span><b>1</b>登録（1分）</span><em>›</em><span><b>2</b>すぐ買える</span><em>›</em><span><b>3</b>家に届く</span></span>' +
     '<span class="dgo">ショップをのぞく ›</span>' +
   '</button>' +
@@ -325,18 +344,18 @@ function gate(){
   '<div id="cp4closed" style="display:none">' +
   '<div class="h"><button class="cback cbk" type="button">← もどる</button>' +
     '<h1>🛒 超割引ショップ</h1><p>おかねの図書館の会員だけが入れる通販。登録は1分です</p></div>' +
-  '<div class="zex"><div><small>例：松のや 12食</small><s>7,200円</s><b>4,036<i>円</i></b></div><div><small>1回で浮く額</small><b>3,164<i>円</i></b></div></div>' +
-  '<div class="zst"><b class="zh">はじめての人は登録から</b><p class="zp">ショップは別の会社（One Group）のサイトです。登録は最初の1回だけ。</p>' +
+  '<div class="zst zpr"><b class="zh">いま買える商品（一部）</b><p class="zp">食品・調味料・日用品などがそろっています。値段は税込で、時期によって変わります。</p><div class="zpg">'+CP4P.map(function(p){return '<div><img alt="" src="'+CP4IMG+p[0]+'.jpg"><em>'+p[4]+'%OFF</em><small>'+p[1]+'</small><s>'+p[2]+'円</s><b>'+p[3]+'<i>円</i></b></div>'}).join('')+'</div></div>' +
+  '<div class="zst"><b class="zh">はじめての人は登録から</b><p class="zp">ショップ（CLOSED EC）は別の会社（ワングループ）のサイトです。登録は最初の1回だけ。</p>' +
     '<ol><li><b>下のボタンから登録画面をひらく</b><small>おかねの図書館専用の登録画面です</small></li>' +
-    '<li><b>名前・メールを入れて登録</b><small>おかねの図書館と同じ名前で登録してください</small></li>' +
+    '<li><b>認証コードと名前・メールを入れて登録</b><small id="cp4zcode">認証コードはここに出ます</small></li>' +
     '<li><b>登録できたら、すぐ買い物できます</b><small>決済も配送もショップがしてくれます</small></li></ol>' +
     '<a class="zbt" id="cp4zreg" target="_blank" rel="noopener">登録画面をひらく</a>' +
     '<a class="zbt2" id="cp4zlog" target="_blank" rel="noopener">登録ずみの人：ショップにログイン</a>' +
     '<p class="zwait" id="cp4zwait" style="display:none">登録画面の準備中です。もうしばらくお待ちください。</p>' +
   '</div>' +
   '<div class="zst"><b class="zh">買い物のしかた</b><div class="z3"><span><b>選ぶ</b>食品・日用品</span><span><b>払う</b>ショップで決済</span><span><b>届く</b>自宅へ配送</span></div>' +
-    '<p class="zp" style="margin-top:10px">注文・お届け・返品のお問い合わせはショップ（One Group）へ。おかねの図書館では受けられません。</p></div>' +
-  '<div class="zwarn">登録画面のアドレスは会員だけのものです。SNSやほかの人には送らないでください。退会すると、ショップも使えなくなります。</div>' +
+    '<p class="zp" style="margin-top:10px">注文・お届け・返品のお問い合わせはショップ（ワングループ）へ。おかねの図書館では受けられません。</p></div>' +
+  '<div class="zwarn">登録画面のアドレスと認証コードは会員だけのものです。SNSやほかの人には送らないでください。退会すると、ショップも使えなくなります。</div>' +
   '</div>';
 }
 
@@ -1029,6 +1048,8 @@ function boot(){
   var regU = (mount.getAttribute("data-closed-reg")||"").trim(), logU = (mount.getAttribute("data-closed-login")||"").trim();
   if(isUrl(regU)) $("#cp4zreg").href = regU; else { $("#cp4zreg").style.display="none"; $("#cp4zwait").style.display="block"; }
   if(isUrl(logU)) $("#cp4zlog").href = logU; else $("#cp4zlog").style.display="none";
+  var cdU=(mount.getAttribute("data-closed-code")||"").replace(/[^A-Za-z0-9]/g,"");
+  try{ $("#cp4zcode").innerHTML = cdU ? '認証コード <b class="zcd">'+cdU+'</b>（登録画面の「新規登録はこちら」で入れます）' : '認証コードは準備中です'; }catch(e){}
   function screen(n){
     gateEl.style.display = n==="gate" ? "" : "none";
     mainEl.style.display = n==="coupon" ? "" : "none";
