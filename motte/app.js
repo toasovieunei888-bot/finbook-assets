@@ -95,6 +95,7 @@ function initShare() {
 function setWho(id, who) {
   var x = byId(id); if (!x) return;
   if (!S.me) { toast('保存するには、リペア管理シートに入っている端末で開いてください'); return; }
+  if (!canWho(x, who || S.me)) { toast('ほかの人の分は、はち・檜山だけが変えられます'); return; }
   var old = String(x.査定先 || ''), base = old.replace(MARK, '');
   var val = who ? '持っていく：' + who + (base ? '｜' + base : '') : base;
   var keep = x.査定先; x.査定先 = val; render();
@@ -175,10 +176,19 @@ function delBtn(x) {
   if (S.del === x.ID) return '<div class="delrow"><button class="btn d" data-a="delGo" data-v="' + esc(x.ID) + '">' + esc(x.ID) + ' を本当に消す</button><button class="btn o" data-a="delNo">やめる</button></div>';
   return '<div class="delrow"><button class="btn o" style="flex:1" data-a="sOpen" data-v="' + esc(x.ID) + '">査定を貼る</button><button class="btn o" style="flex:0 0 auto;color:#9a3412" data-a="delAsk" data-v="' + esc(x.ID) + '">消す</button></div>';
 }
+/* 他の人の分を動かせるのは はち と 檜山 だけ。ほかの人は「自分の分を付ける／外す」だけ */
+var WHO_BOSS = ['はち', '檜山大喜'];
+function canWho(x, p) {
+  if (WHO_BOSS.indexOf(S.me) >= 0) return true;
+  var w = whoOf(x);
+  if (w && w !== S.me) return false;
+  return p === S.me;
+}
 function whoBtns(x) {
   var w = whoOf(x);
   return '<div class="who">' + PEOPLE.map(function (p) {
     var on = p[0] === w;
+    if (S.me && !canWho(x, p[0])) return '<button class="pb' + (on ? ' on' : '') + '" disabled style="opacity:' + (on ? '1' : '.3') + ';cursor:not-allowed;' + (on ? 'background:' + COLOR[p[0]] + ';border-color:' + COLOR[p[0]] : 'border-color:' + COLOR[p[0]] + ';color:' + COLOR[p[0]]) + '">' + esc(p[1]) + '</button>';
     return '<button class="pb' + (on ? ' on' : '') + '" style="' + (on ? 'background:' + COLOR[p[0]] + ';border-color:' + COLOR[p[0]] : 'border-color:' + COLOR[p[0]] + ';color:' + COLOR[p[0]]) + '" data-a="setWho" data-v="' + esc(x.ID) + '" data-p="' + esc(on ? '' : p[0]) + '" aria-pressed="' + on + '">' + esc(p[1]) + '</button>';
   }).join('') + '</div>';
 }
@@ -535,7 +545,7 @@ MK.addEventListener('change', function (e) {
 
 /* ===== 操作 ===== */
 var A = {
-  delAsk: function (d) { S.del = d.v; render(); },
+  delAsk: function (d) { var x = byId(d.v); if (x && WHO_BOSS.indexOf(S.me) < 0 && whoOf(x) && whoOf(x) !== S.me) { toast('ほかの人の分は、はち・檜山だけが消せます'); return; } S.del = d.v; render(); },
   delNo: function () { S.del = ''; render(); },
   delGo: function (d) { S.del = ''; if (!S.me) { toast('消すにはパスワードで1回入ってください'); return; } setStatus(d.v, '取消', '消すことが', function (prev) { undoBar(d.v, prev); }); },
   pickMe: function (d) { S.me = d.v; ls('mk.me', d.v); load(); },
