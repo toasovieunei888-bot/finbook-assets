@@ -6,19 +6,19 @@
 <title>仮婚｜14日間だけ、知らない人の妻（夫）になる。</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@500;700;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#F4EFE6;--paper:#FBF8F2;--ink:#1F2A2A;--sub:#5E6663;--red:#B3362B;--beige:#E9DFCC;--line:#D9CDB6;--gold:#B08D4C;--wood1:#C9A36A;--wood2:#9C733F}
+:root{--bg:#EEEDE7;--paper:#F8F7F2;--ink:#1C2840;--sub:#5D6472;--red:#C23A22;--beige:#E6E1D6;--line:#D3CFC3;--gold:#B38B4D;--sakura:#E8D6D4;--wood1:#C9A36A;--wood2:#8F6A3B}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{background:var(--bg);color:var(--ink);font-family:"Zen Kaku Gothic New",sans-serif;font-size:15px;line-height:1.7}
 #app{max-width:440px;margin:0 auto;min-height:100vh;padding:0 18px 120px;position:relative}
-.mincho{font-family:"Shippori Mincho",serif}
+.mincho{font-family:"Shippori Mincho B1",serif}
 .bar{position:sticky;top:0;z-index:20;background:var(--bg);display:flex;align-items:center;gap:10px;padding:12px 0 10px;border-bottom:1px solid var(--line);margin-bottom:16px}
 .bar .back{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--paper);font-size:18px;display:grid;place-items:center;cursor:pointer;color:var(--ink);flex:none}
-.bar .ttl{font-family:"Shippori Mincho",serif;font-weight:700;font-size:17px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar .ttl{font-family:"Shippori Mincho B1",serif;font-weight:700;font-size:17px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bar .day{font-size:12px;color:var(--sub);white-space:nowrap}
-h1{font-family:"Shippori Mincho",serif;font-weight:800;font-size:44px;line-height:1.2;letter-spacing:.04em}
-h2{font-family:"Shippori Mincho",serif;font-weight:700;font-size:22px;line-height:1.4;margin:6px 0 10px}
+h1{font-family:"Shippori Mincho B1",serif;font-weight:800;font-size:44px;line-height:1.2;letter-spacing:.04em}
+h2{font-family:"Shippori Mincho B1",serif;font-weight:700;font-size:22px;line-height:1.4;margin:6px 0 10px}
 h3{font-size:13px;color:var(--red);font-weight:700;margin:20px 0 6px;letter-spacing:.08em}
 p.lead{font-size:16px;margin:10px 0 18px}
 .small{font-size:12px;color:var(--sub)}
@@ -55,18 +55,18 @@ textarea.t{min-height:110px;resize:vertical}
 .chatin button{border:none;background:var(--ink);color:#fff;border-radius:4px;padding:0 14px;font-weight:700;font-family:inherit}
 .secret{border:1px dashed var(--red);background:#FFF6F3}
 .doc{background:#FFFDF8;border:2px solid #8E6A3A;padding:18px 16px;position:relative;box-shadow:0 1px 0 #E5D7BB,0 8px 24px rgba(80,60,20,.08)}
-.doc .hd{font-family:"Shippori Mincho",serif;font-weight:800;font-size:30px;text-align:center;letter-spacing:.35em;color:#6B4A22}
+.doc .hd{font-family:"Shippori Mincho B1",serif;font-weight:800;font-size:30px;text-align:center;letter-spacing:.35em;color:#6B4A22}
 .doc .no{position:absolute;right:12px;top:8px;font-size:10px;color:#A88B5E}
 .doc table{width:100%;border-collapse:collapse;margin-top:12px;font-size:13px}
 .doc td{border:1px solid #C9A97A;padding:8px;vertical-align:top}
 .doc td:first-child{width:32%;background:#FBF3E6;color:#6B4A22;font-weight:700}
-.hanko{width:58px;height:58px;border-radius:50%;border:3px solid var(--red);color:var(--red);display:grid;place-items:center;font-family:"Shippori Mincho",serif;font-weight:800;font-size:24px;transform:rotate(-8deg);margin:0 auto 4px;background:rgba(179,54,43,.04)}
+.hanko{width:58px;height:58px;border-radius:50%;border:3px solid var(--red);color:var(--red);display:grid;place-items:center;font-family:"Shippori Mincho B1",serif;font-weight:800;font-size:24px;transform:rotate(-8deg);margin:0 auto 4px;background:rgba(179,54,43,.04)}
 .hanko.empty{border-style:dashed;color:#bbb;border-color:#ccc;font-size:11px;font-family:inherit;font-weight:500;background:none}
 .hanko.stamp{animation:stamp .5s cubic-bezier(.2,1.6,.4,1) both}
 @keyframes stamp{0%{transform:scale(2.4) rotate(-28deg);opacity:0}60%{transform:scale(.9) rotate(-6deg);opacity:1}100%{transform:scale(1) rotate(-8deg)}}
 .juri{position:absolute;left:14px;bottom:14px;width:74px;height:74px;border:2px solid #2F6FA3;color:#2F6FA3;border-radius:6px;display:grid;place-items:center;text-align:center;font-size:11px;font-weight:700;line-height:1.3;transform:rotate(6deg);animation:stamp .5s .3s both;background:rgba(47,111,163,.05)}
 .hyo{display:flex;justify-content:center;margin:6px 0 10px}
-.hyo div{background:linear-gradient(160deg,var(--wood1),var(--wood2));color:#2B1D0E;border-radius:6px;padding:10px 26px;font-family:"Shippori Mincho",serif;font-weight:800;font-size:26px;letter-spacing:.3em;box-shadow:inset 0 0 0 3px rgba(255,255,255,.18),0 4px 10px rgba(80,50,10,.25);position:relative}
+.hyo div{background:linear-gradient(160deg,var(--wood1),var(--wood2));color:#2B1D0E;border-radius:6px;padding:10px 26px;font-family:"Shippori Mincho B1",serif;font-weight:800;font-size:26px;letter-spacing:.3em;box-shadow:inset 0 0 0 3px rgba(255,255,255,.18),0 4px 10px rgba(80,50,10,.25);position:relative}
 .hyo div small{font-size:14px;letter-spacing:.1em}
 .hyo div:before,.hyo div:after{content:"";position:absolute;top:50%;width:6px;height:6px;border-radius:50%;background:#6B4A22;margin-top:-3px}
 .hyo div:before{left:9px}.hyo div:after{right:9px}
@@ -74,10 +74,10 @@ textarea.t{min-height:110px;resize:vertical}
 .room svg{display:block;width:100%;height:auto}
 .rituals{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
 .rit{border:1px solid var(--line);background:#fff;border-radius:8px;padding:12px 10px;text-align:center;cursor:pointer;font-family:inherit;color:var(--ink)}
-.rit b{display:block;font-family:"Shippori Mincho",serif;font-size:18px}
+.rit b{display:block;font-family:"Shippori Mincho B1",serif;font-size:18px}
 .rit span{font-size:11px;color:var(--sub)}
 .rit.done{background:var(--beige);border-color:var(--beige)}
-.kakun{border-left:3px solid var(--red);padding:4px 0 4px 10px;margin:4px 0;font-family:"Shippori Mincho",serif;font-weight:700;font-size:14px}
+.kakun{border-left:3px solid var(--red);padding:4px 0 4px 10px;margin:4px 0;font-family:"Shippori Mincho B1",serif;font-weight:700;font-size:14px}
 .ledger{width:100%;border-collapse:collapse;font-size:13px}
 .ledger td{padding:6px 0;border-bottom:1px solid var(--line)}.ledger td:last-child{text-align:right}
 .dock{position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(244,239,230,.97);border-top:1px solid var(--line);padding:8px 16px calc(8px + env(safe-area-inset-bottom))}
@@ -104,12 +104,12 @@ textarea.t{min-height:110px;resize:vertical}
 @keyframes opT{to{transform:translate(-40px,-70px) rotate(-35deg);opacity:0}}
 @keyframes opB{to{transform:translate(40px,60px) rotate(25deg);opacity:0}}
 .reveal{animation:rv .7s ease both}@keyframes rv{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
-.letter{background:#FFFDF7;border:1px solid #E5D7BB;padding:18px;font-family:"Shippori Mincho",serif;font-size:15px;line-height:2;position:relative}
-.seal{position:absolute;right:14px;bottom:-14px;width:44px;height:44px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#D2584B,#8E241B);color:#F7D9C9;display:grid;place-items:center;font-family:"Shippori Mincho",serif;font-weight:800;box-shadow:0 2px 4px rgba(0,0,0,.25)}
+.letter{background:#FFFDF7;border:1px solid #E5D7BB;padding:18px;font-family:"Shippori Mincho B1",serif;font-size:15px;line-height:2;position:relative}
+.seal{position:absolute;right:14px;bottom:-14px;width:44px;height:44px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#D2584B,#8E241B);color:#F7D9C9;display:grid;place-items:center;font-family:"Shippori Mincho B1",serif;font-weight:800;box-shadow:0 2px 4px rgba(0,0,0,.25)}
 .aisho{border-top:1px solid var(--line);margin-top:22px;padding-top:10px;font-size:13.5px}
 .overlay{position:fixed;inset:0;background:rgba(20,26,26,.85);z-index:50;display:grid;place-items:center;padding:20px}
 .overlay .box{background:var(--paper);border-radius:8px;padding:22px;max-width:380px;width:100%;max-height:90vh;overflow:auto}
-.timer{font-family:"Shippori Mincho",serif;font-size:56px;text-align:center;font-weight:800;color:#fff}
+.timer{font-family:"Shippori Mincho B1",serif;font-size:56px;text-align:center;font-weight:800;color:#fff}
 .sil{width:120px;height:120px;margin:10px auto;border-radius:50%;background:var(--beige);display:grid;place-items:center;overflow:hidden}
 .blurin{animation:bl 2.2s ease forwards}@keyframes bl{from{filter:blur(14px)}to{filter:blur(0)}}
 .daystrip{display:flex;gap:4px;margin:4px 0}
@@ -124,8 +124,41 @@ textarea.t{min-height:110px;resize:vertical}
 .cmp th{font-size:11px;color:var(--sub);font-weight:500}
 .cmp tr.same td{background:#F3F7F1}
 .paywall{text-align:center;border:1px solid var(--gold);background:#FFFBF1}
-.paywall b{font-family:"Shippori Mincho",serif;font-size:18px;display:block}
-.price{font-size:22px;font-weight:700;font-family:"Shippori Mincho",serif;margin:4px 0}
+.paywall b{font-family:"Shippori Mincho B1",serif;font-size:18px;display:block}
+.price{font-size:22px;font-weight:700;font-family:"Shippori Mincho B1",serif;margin:4px 0}
+
+body{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .33 0 0 0 0 .28 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+.bar{background:rgba(238,237,231,.96);backdrop-filter:blur(6px)}
+.dark{background:var(--ink);color:#EEEDE7;border:none;position:relative}
+.dark:after{content:"";position:absolute;inset:6px;border:1px solid rgba(179,139,77,.45);border-radius:3px;pointer-events:none}
+.card{border-radius:3px}
+.btn{border-radius:2px}
+.btn.red{background:var(--red);box-shadow:inset 0 -2px 0 rgba(0,0,0,.18)}
+.btn.ink{background:var(--ink)}
+h3{color:var(--ink);font-family:"Shippori Mincho B1",serif;font-size:15px;letter-spacing:.12em;display:flex;align-items:center;gap:10px;margin:26px 0 8px}
+h3:after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--gold),transparent)}
+/* 祝儀袋ヒーロー */
+.noshi{position:relative;margin:26px auto 8px;width:228px;height:340px;background:linear-gradient(160deg,#FBFAF6,#ECEAE2);border-radius:2px;box-shadow:0 1px 0 #fff inset,0 18px 40px rgba(28,40,64,.18),0 2px 6px rgba(28,40,64,.1)}
+.noshi:before{content:"";position:absolute;left:14px;right:14px;top:0;bottom:0;border-left:1px solid #DDD9CE;border-right:1px solid #DDD9CE}
+.noshi .tan{position:absolute;left:50%;top:30px;transform:translateX(-50%);width:64px;height:150px;background:#fff;border:1px solid #E4E0D6;display:flex;justify-content:center;align-items:center}
+.noshi .tan span{writing-mode:vertical-rl;font-family:"Shippori Mincho B1",serif;font-weight:800;font-size:40px;letter-spacing:.2em;color:var(--ink)}
+.noshi svg.mizuhiki{position:absolute;left:0;top:178px;width:228px;height:84px}
+.noshi .sub{position:absolute;left:0;right:0;bottom:30px;text-align:center;font-family:"Shippori Mincho B1",serif;font-size:13px;letter-spacing:.3em;color:var(--sub)}
+.noshi .in{position:absolute;right:-16px;top:18px;width:62px;height:62px;border:3px solid var(--red);border-radius:6px;color:var(--red);display:grid;place-items:center;font-family:"Shippori Mincho B1",serif;font-weight:800;font-size:30px;transform:rotate(10deg);background:rgba(255,255,255,.6)}
+.herocopy{text-align:center;font-family:"Shippori Mincho B1",serif;font-weight:700;font-size:20px;line-height:1.7;margin:18px 0 6px}
+.herosub{text-align:center;font-size:12px;color:var(--sub);letter-spacing:.08em}
+/* 家紋 */
+.kamon{display:inline-block;vertical-align:middle}
+.hyo div{display:flex;align-items:center;gap:12px}
+.hyo .kamon{filter:drop-shadow(0 1px 0 rgba(255,255,255,.3))}
+/* ドック */
+.dock{background:var(--ink);border-top:none}
+.dock button{background:transparent;border:none;color:#9AA3B5;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10.5px;padding:6px 2px}
+.dock button svg{width:22px;height:22px}
+.dock button.on{background:transparent;color:#fff}
+.dock button.on svg{stroke:var(--gold)}
+.dock button.sep{color:#E49A8C;border:none}
+.dock button .dot{position:absolute;margin:-2px 0 0 18px;width:7px;height:7px;border-radius:50%;background:var(--red)}
 </style>
 </head>
 <body>
@@ -197,6 +230,15 @@ const nl=s=>esc(s).replace(/\n/g,"<br>");
 const yen=n=>(n<0?"−":"")+Math.abs(n).toLocaleString()+"円";
 function toast(m){const d=document.createElement("div");d.className="toast";d.textContent=m;document.body.appendChild(d);setTimeout(()=>d.remove(),2400)}
 function kameiOf(){let h=0;const s=S.prof.name+partner().n;for(const c of s)h=(h*31+c.charCodeAt(0))>>>0;return KAMEI[h%KAMEI.length]}
+function kamon(size,col,kind){const k=kind!=null?kind:KAMEI.indexOf(S.kamei)%6;const c=col||"currentColor";let g="";
+ if(k===0){for(let i=0;i<5;i++)g+=`<ellipse cx="0" cy="-19" rx="12" ry="17" fill="${c}" transform="rotate(${i*72})"/>`;g+=`<circle r="6" fill="var(--kbg,#EEEDE7)"/>`}
+ else if(k===1){for(let i=0;i<5;i++)g+=`<circle cx="0" cy="-20" r="14" fill="${c}" transform="rotate(${i*72})"/>`;g+=`<circle r="8" fill="var(--kbg,#EEEDE7)"/><circle r="3" fill="${c}"/>`}
+ else if(k===2){[[0,-17],[17,0],[0,17],[-17,0]].forEach(([x,y])=>g+=`<polygon points="${x},${y-15} ${x+15},${y} ${x},${y+15} ${x-15},${y}" fill="${c}"/>`)}
+ else if(k===3){g+=`<rect x="-30" y="-16" width="60" height="9" fill="${c}"/><rect x="-30" y="7" width="60" height="9" fill="${c}"/>`}
+ else if(k===4){g+=`<polygon points="0,-30 26,-15 26,15 0,30 -26,15 -26,-15" fill="none" stroke="${c}" stroke-width="7"/><polygon points="0,-13 11,-6.5 11,6.5 0,13 -11,6.5 -11,-6.5" fill="${c}"/>`}
+ else{g+=`<path d="M0 22 L-30 -16 A38 38 0 0 1 30 -16 Z" fill="${c}"/><circle cy="22" r="5" fill="var(--kbg,#EEEDE7)"/>`;for(let i=-2;i<=2;i++)g+=`<line x1="0" y1="22" x2="${i*13}" y2="-20" stroke="var(--kbg,#EEEDE7)" stroke-width="2"/>`}
+ return `<svg class="kamon" width="${size}" height="${size}" viewBox="-50 -50 100 100" aria-hidden="true"><circle r="45" fill="none" stroke="${c}" stroke-width="5"/>${g}</svg>`}
+const hyo=(extra="")=>`<div class="hyo ${extra}"><div style="--kbg:#B4905A">${kamon(30,"#2B1D0E")}<span>${S.kamei}<small>家</small></span></div></div>`;
 const balance=()=>S.wallet-S.ledger.reduce((a,b)=>a+b.amt,0);
 
 /* ===================== 画面遷移 ===================== */
@@ -208,10 +250,18 @@ const bar=(t,right="")=>`<div class="bar"><button class="back" data-a="back" ari
 /* ===================== 画面 ===================== */
 const V={};
 V.top=()=>`
-<div style="padding-top:36px"></div>
-<div class="small">審査制の、14日間だけの結婚</div>
-<h1>仮婚</h1>
-<p class="lead mincho" style="font-size:19px;font-weight:700">14日間だけ、<br>知らない人の妻（夫）になる。</p>
+<div class="noshi" aria-label="仮婚">
+ <div class="tan"><span>仮婚</span></div>
+ <svg class="mizuhiki" viewBox="0 0 228 84" aria-hidden="true"><g fill="none" stroke-linecap="round">
+  ${[0,1,2,3,4].map(i=>`<path d="M0 ${30+i*5} C70 ${30+i*5} 80 ${12+i*5} 114 ${24+i*5} C148 ${12+i*5} 158 ${30+i*5} 228 ${30+i*5}" stroke="${i%2?"#C23A22":"#B38B4D"}" stroke-width="2.2"/>`).join("")}
+  <ellipse cx="96" cy="36" rx="20" ry="13" stroke="#B38B4D" stroke-width="2.4"/><ellipse cx="132" cy="36" rx="20" ry="13" stroke="#C23A22" stroke-width="2.4"/>
+  ${[0,1,2,3,4].map(i=>`<path d="M114 ${40+i*3} C${100-i*6} ${60+i*4} ${86-i*8} ${70+i*2} ${74-i*10} ${80}" stroke="${i%2?"#C23A22":"#B38B4D"}" stroke-width="2"/><path d="M114 ${40+i*3} C${128+i*6} ${60+i*4} ${142+i*8} ${70+i*2} ${154+i*10} 80" stroke="${i%2?"#C23A22":"#B38B4D"}" stroke-width="2"/>`).join("")}
+ </g></svg>
+ <div class="sub">十四日間</div>
+ <div class="in">仮</div>
+</div>
+<p class="herocopy">14日間だけ、<br>知らない人の妻（夫）になる。</p>
+<p class="herosub">審査制・20歳以上・顔は最後まで見せない</p>
 <div class="card dark">
  <div class="small">たとえば5日目の夜に届くもの</div>
  <div class="mincho" style="font-size:19px;font-weight:700;margin:6px 0">義母から留守電「来週、3泊してもいい？」</div>
@@ -308,7 +358,7 @@ return bar("仮婚届")+`
   <tr><td>妻（仮）</td><td>${wife}</td></tr>
   <tr><td>夫（仮）</td><td>${hus}</td></tr>
   <tr><td>婚姻期間</td><td>${f(d)} から<br>${f(e)} まで（14日間）</td></tr>
-  <tr><td>家名</td><td>${S.signed?`<b class="mincho" style="font-size:16px">${S.kamei}家</b>`:'<span class="small">判を押すと決まります</span>'}</td></tr>
+  <tr><td>家名</td><td>${S.signed?`<span style="display:inline-flex;align-items:center;gap:8px;color:var(--ink)">${kamon(26,"#1C2840")}<b class="mincho" style="font-size:17px">${S.kamei}家</b></span>`:'<span class="small">判を押すと決まります</span>'}</td></tr>
   <tr><td>同居の場所</td><td>アプリの中</td></tr>
   <tr><td>誓い</td><td>毎晩21時の事件から逃げないこと。秘密は、話すか黙るかを自分で選ぶこと。</td></tr>
  </table>
@@ -318,7 +368,7 @@ return bar("仮婚届")+`
  </div>
  ${S.signed?`<div class="juri">仮婚役場<br>受理<br>${d.getMonth()+1}.${d.getDate()}</div>`:""}
 </div>
-${S.signed?`<div class="hyo reveal" style="margin-top:18px"><div>${S.kamei}<small>家</small></div></div>
+${S.signed?`<div style="margin-top:18px">${hyo("reveal")}</div>
 <p class="small" style="text-align:center">今日から14日間、あなたたちは「${S.kamei}家」です。</p>
 <button class="btn ink" data-a="img" data-v="todoke">ストーリー用の画像を保存</button><button class="btn red" data-a="torules">今夜の家訓を決める</button>`:`<button class="btn red" data-a="sign">判を押す</button><p class="small">保存する画像では、相手の名前は伏せ字になります。</p>`}`};
 
@@ -333,17 +383,25 @@ function roomSvg(){const f=S.pick[2];const has=k=>S.done[k];let it="";
  if(has(11))it+=`<rect x="196" y="40" width="26" height="18" fill="#FFFDF7" stroke="#C9A97A"/><circle cx="216" cy="54" r="5" fill="#B3362B"/><rect x="228" y="44" width="26" height="18" fill="#FFFDF7" stroke="#C9A97A"/><circle cx="248" cy="58" r="5" fill="#B3362B"/>`;
  if(S.rules.length)it+=`<rect x="186" y="74" width="80" height="24" fill="#FFFDF7" stroke="#C9A97A"/><text x="226" y="90" font-size="10" text-anchor="middle" fill="#6B4A22">家訓 ${S.rules.length}か条</text>`;
  const lit=S.rit["home"+S.day]?"#FFE9A8":"#DDE5EA";
- return `<svg viewBox="0 0 360 170" role="img" aria-label="2人の部屋"><rect width="360" height="152" fill="#F7F1E6"/><rect y="152" width="360" height="18" fill="#D8C6A4"/><rect x="60" y="24" width="90" height="62" rx="3" fill="${lit}" stroke="#C9B48E"/><line x1="105" y1="24" x2="105" y2="86" stroke="#C9B48E"/><line x1="60" y1="55" x2="150" y2="55" stroke="#C9B48E"/>${it}<text x="350" y="18" font-size="10" text-anchor="end" fill="#9AA5A2">${S.kamei}家の部屋</text></svg>`}
+ const night=!!S.rit["home"+S.day];
+ return `<svg viewBox="0 0 360 170" role="img" aria-label="2人の部屋"><defs><linearGradient id="wl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${night?"#E9E2D2":"#F4F2EC"}"/><stop offset="1" stop-color="${night?"#DCD2BE":"#E9E6DC"}"/></linearGradient><linearGradient id="fl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C9AE84"/><stop offset="1" stop-color="#B0925F"/></linearGradient><radialGradient id="lamp" cx=".5" cy=".1" r=".9"><stop offset="0" stop-color="#FFE7A8" stop-opacity="${night?.55:0}"/><stop offset="1" stop-color="#FFE7A8" stop-opacity="0"/></radialGradient></defs>
+ <rect width="360" height="152" fill="url(#wl)"/><rect y="128" width="360" height="24" fill="#E2DCCD"/><rect y="152" width="360" height="18" fill="url(#fl)"/>${[40,100,160,220,280,340].map(x=>`<line x1="${x}" y1="152" x2="${x-8}" y2="170" stroke="#A88A58" stroke-width=".6"/>`).join("")}
+ <rect x="58" y="22" width="94" height="66" rx="2" fill="${night?"#2A3A5C":"#CFE0EA"}" stroke="#B9A98A" stroke-width="2"/>${night?'<circle cx="132" cy="38" r="6" fill="#F3E6B8"/>':'<circle cx="80" cy="40" r="9" fill="#fff" opacity=".7"/>'}<line x1="105" y1="22" x2="105" y2="88" stroke="#B9A98A" stroke-width="2"/><path d="M52 18 h12 v74 q-8 -30 -12 -74z" fill="#E8D6D4"/><path d="M158 18 h-12 v74 q8 -30 12 -74z" fill="#E8D6D4"/>
+ <g transform="translate(300 44)"><rect x="-22" y="-22" width="44" height="44" fill="#F8F7F2" stroke="#B38B4D" stroke-width="2"/><g transform="scale(.34)" style="--kbg:#F8F7F2" color="#1C2840">${kamon(100,"#1C2840").replace('<svg class="kamon" width="100" height="100" viewBox="-50 -50 100 100" aria-hidden="true">','<g>').replace('</svg>','</g>')}</g></g>
+ <circle cx="176" cy="34" r="12" fill="#F8F7F2" stroke="#8E9AA8" stroke-width="1.5"/><line x1="176" y1="34" x2="176" y2="26" stroke="#1C2840" stroke-width="1.5"/><line x1="176" y1="34" x2="${night?182:170}" y2="${night?38:34}" stroke="#1C2840" stroke-width="1.5"/>
+ <path d="M338 152 l-6 -24 h20 l-6 24z" fill="#B0866A"/><path d="M342 128 c-14 -10 -10 -30 0 -34 c10 4 14 24 0 34z" fill="#6E8F6A"/><path d="M342 128 c-20 -4 -24 -18 -18 -24 c8 2 16 12 18 24z" fill="#5C7E59"/>
+ <ellipse cx="170" cy="160" rx="120" ry="7" fill="#C23A22" opacity=".14"/>
+ ${it}<rect width="360" height="170" fill="url(#lamp)"/></svg>`}
 
 V.home=()=>{const pt=partner();if(S.ended)return V.ended();if(S.day===14)return V.verdict();
  const tab=S.tab||"home";let body="";
  if(tab==="home")body=homeTab(pt);else if(tab==="case")body=caseTab(pt);else if(tab==="line")body=lineTab(pt);else body=kakeiTab(pt);
  return bar(`${S.kamei}家`,`${S.day}／14日目`)+strip()+body+`
  <div class="demo">デモ用：<button data-a="next" ${S.done[S.day]?"":"disabled"}>次の日へ進む</button></div>
- <div class="dock"><div class="in">${[["home","わが家"],["case","事件"],["line","LINE"],["kakei","家計簿"]].map(([k,l])=>`<button class="${tab===k?"on":""}" data-a="tab" data-v="${k}">${l}${k==="case"&&!S.done[S.day]?" ●":""}</button>`).join("")}<button class="sep" data-a="separate">別居</button></div></div>`};
+ <div class="dock"><div class="in">${[["home","わが家","M4 11 12 4l8 7v9H4z M10 20v-5h4v5"],["case","事件","M4 6h16v12H4z M4 6l8 6 8-6"],["line","LINE","M5 5h14v10H9l-4 4z"],["kakei","家計簿","M6 3h12v18H6z M9 8h6 M9 12h6 M9 16h4"]].map(([k,l,d])=>`<button class="${tab===k?"on":""}" data-a="tab" data-v="${k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="${d}"/></svg>${l}${k==="case"&&!S.done[S.day]?'<i class="dot"></i>':""}</button>`).join("")}<button class="sep" data-a="separate"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 4v16 M6 8l-3 4 3 4 M18 8l3 4-3 4"/></svg>別居</button></div></div>`};
 
 function homeTab(pt){const r=S.rit,d=S.day;
- return `<div class="hyo"><div>${S.kamei}<small>家</small></div></div>
+ return `${hyo()}
  <div class="room">${roomSvg()}</div>
  <div class="small" style="display:flex;justify-content:space-between"><span>夫婦の信頼度</span><span>問い詰め券 ${S.tickets}枚</span></div>
  <div class="meter"><i style="width:${Math.max(5,Math.min(100,S.score))}%"></i></div>
@@ -408,7 +466,7 @@ function kakeiTab(){return `<h2>${S.kamei}家の家計簿</h2>
 
 V.verdict=()=>{const pt=partner();
  if(S.verdict==null)return bar("判決","14／14日目")+strip()+`
- <div class="hyo"><div>${S.kamei}<small>家</small></div></div>
+ ${hyo()}
  <div class="card dark"><div class="mincho" style="font-size:22px;font-weight:700">判決の日</div><div style="font-size:14px">${nl(DAYS[14].story)}</div></div>
  ${reportCard()}
  <button class="btn red" data-a="verdict" data-v="継続">継続する</button>
@@ -438,7 +496,7 @@ function reportCard(){const n=Object.keys(S.pick).filter(k=>k!=="g").length;cons
 function answerTable(){const pt=partner();let rows="";for(let d=2;d<=12;d++){const D=DAYS[d];if(!D.ch||S.pick[d]==null)continue;const ch=choicesOf(d);rows+=`<tr class="${S.pick[d]===pt.pref[d]?"same":""}"><td>${d}日目<br>${D.t}</td><td>${esc(ch[S.pick[d]])}</td><td>${esc(ch[pt.pref[d]])}</td></tr>`}
  return `<div class="card"><b class="mincho">判決の答え合わせ</b><table class="cmp" style="margin-top:8px"><tr><th>事件</th><th>あなた</th><th>${pt.n}</th></tr>${rows}</table><div class="small" style="margin-top:6px">緑の行は、同じ答えを選んだ事件です。</div></div>`}
 function albumHtml(){const pt=partner();return `<div class="card"><b class="mincho" style="font-size:17px">${S.kamei}家のアルバム</b>
- <div class="small" style="margin:8px 0 4px">1ページ目　家名</div><div class="hyo"><div>${S.kamei}<small>家</small></div></div>
+ <div class="small" style="margin:8px 0 4px">1ページ目　家名</div>${hyo()}
  <div class="small" style="margin:8px 0 4px">2ページ目　家訓</div>${S.rules.map(i=>`<div class="kakun">一、${RULES[i]}</div>`).join("")||'<div class="small">（家訓なし）</div>'}
  <div class="small" style="margin:10px 0 6px">3ページ目　2人の手紙</div><div class="letter" style="font-size:13px">${nl(S.extra.l2||"（手紙は書かれませんでした）")}</div><div style="height:8px"></div><div class="letter" style="font-size:13px">${nl(pt.letter2)}</div>
  <div class="small" style="margin:10px 0 4px">4ページ目　家計簿と通信簿</div>${reportCard()}
@@ -516,7 +574,7 @@ function callOverlay(){const pt=partner();const o=document.createElement("div");
 /* ===================== 共有画像（1080x1920） ===================== */
 async function makeImg(kind){try{await document.fonts.ready}catch(e){}
  const c=document.createElement("canvas");c.width=1080;c.height=1920;const x=c.getContext("2d");
- const M='"Shippori Mincho",serif',G='"Zen Kaku Gothic New",sans-serif';const dark=kind==="yokoku";
+ const M='"Shippori Mincho B1",serif',G='"Zen Kaku Gothic New",sans-serif';const dark=kind==="yokoku";
  x.fillStyle=dark?"#1F2A2A":"#F4EFE6";x.fillRect(0,0,1080,1920);
  const center=(t,y,sz,f,col,w)=>{x.font=`${w||800} ${sz}px ${f}`;x.fillStyle=col||"#1F2A2A";x.textAlign="center";x.fillText(t,540,y)};
  const hanko=(t,cx,cy)=>{x.save();x.translate(cx,cy);x.rotate(-.14);x.strokeStyle="#B3362B";x.lineWidth=8;x.beginPath();x.arc(0,0,70,0,Math.PI*2);x.stroke();x.font=`800 70px ${M}`;x.fillStyle="#B3362B";x.textAlign="center";x.textBaseline="middle";x.fillText(t,0,4);x.restore();x.textBaseline="alphabetic"};
