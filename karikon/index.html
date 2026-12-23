@@ -231,6 +231,27 @@ section{margin:0 -18px;padding:48px 24px;position:relative;overflow:hidden}
 .ph svg{position:absolute;inset:0;width:100%;height:100%}
 .ph span{position:relative;font-size:10.5px;color:var(--sub);text-align:center;line-height:1.4;background:rgba(248,247,242,.85);padding:2px 6px;align-self:end;margin-bottom:6px}
 
+
+.mis{background:#FFFDF8;border:1px solid var(--gold);padding:14px 16px;margin:12px 0;position:relative}
+.mis.done{border-color:var(--line);background:var(--paper)}
+.mhd{display:flex;justify-content:space-between;font-size:11.5px;color:var(--gold);font-weight:700;letter-spacing:.1em}
+.mhd em{font-style:normal;color:var(--red)}
+.mt{font-family:"Shippori Mincho B1",serif;font-weight:800;font-size:19px;margin:4px 0 2px}
+.mwhy{font-size:12px;color:var(--sub);margin-bottom:8px}
+.mval{font-family:"Shippori Mincho B1",serif;font-size:14px;border-left:3px solid var(--gold);padding-left:10px}
+.tease{background:var(--ink);color:#EEEDE7;padding:12px 16px;font-family:"Shippori Mincho B1",serif;font-size:15px;margin:12px 0}
+.tease span{display:block;font-family:"Zen Kaku Gothic New",sans-serif;font-size:11px;color:#E9CF8A;letter-spacing:.12em;margin-bottom:2px}
+.town{background:var(--paper);border:1px solid var(--line);padding:12px 14px}
+.tname{font-family:"Shippori Mincho B1",serif;font-weight:700;font-size:14px;border-bottom:1px solid var(--line);padding-bottom:6px;margin-bottom:4px}
+.house{display:grid;grid-template-columns:34px 1fr auto;align-items:center;gap:10px;padding:8px 0;border-bottom:1px dashed var(--line)}
+.house b{display:block;font-family:"Shippori Mincho B1",serif;font-size:15px}.house span{font-size:11px;color:var(--sub)}
+.house em{font-style:normal;font-size:12px;color:var(--sub);text-align:right}
+.house.me b{color:var(--red)}
+.lp45{background:#E6E1D6;padding:52px 24px 40px}
+.town.big{margin-bottom:16px}
+.kosekiad{border:1px solid var(--ink);padding:14px;font-size:13px;line-height:1.8;margin-top:16px;background:#F8F7F2}
+.kosekiad b{display:block;font-family:"Shippori Mincho B1",serif;font-size:18px}
+.koseki td:first-child{width:28%}
 </style>
 </head>
 <body>
@@ -284,12 +305,25 @@ const DAYS=[null,
  {t:"判決の日",kind:"verdict",wd:"日",story:"10日間が終わりました。判決の前に、相手に1つだけ質問できます。そのあと「継続」「離婚」「まだ決められない」を選びます。2人とも継続のときだけ、顔写真が届きます。"}
 ];
 for(const sx of ["m","f"])for(const g in P[sx]){const o=P[sx][g].pref;P[sx][g].pref={2:o[2],3:o[6],4:o[3],5:o[5],6:o[4],8:o[12],9:o[9]}}
+const MIS=[null,
+ {t:"2人の呼び名を決める",why:"呼び名を決めると、ただの相手が「自分の家族」に変わります",kind:"text",ph:"相手を何と呼ぶ？（例：ハルくん）",re:"じゃあ、こっちは「{v}」って呼ばれるのか。ちょっと照れる"},
+ {t:"相手に小さなお願いを1つする",why:"人は、頼みごとを聞いてあげた相手を好きになります",kind:"text",ph:"例：明日の朝、いってらっしゃいを送って",re:"いいよ。ちゃんと覚えておく"},
+ {t:"おやすみの声を10秒送る",why:"文字より声の方が、相手を近くに感じます",kind:"tap",btn:"10秒録音して送る（デモ）",re:"声、届いた。ちょっと得した気分"},
+ {t:"相手の好きな物を3つ当てる",why:"自分のことを覚えてくれる人を、人は特別に感じます",kind:"text",ph:"例：コーヒー、夜の散歩、映画",re:"2つ当たってる。なんで分かったの"},
+ {t:"小さな罪を1つ告白する",why:"弱みを見せ合うと、親しさが一気に深まります",kind:"text",ph:"例：既読をつけないように、通知だけで読んでいる",re:"その罪、正直すぎて笑った。こっちの罪も聞いて"},
+ {t:"相手のいいところを3つ書く",why:"好意は返ってきます。ほめた分だけ、ほめ返されます",kind:"text",ph:"例：返事が丁寧、選び方が優しい、笑いのツボが近い",re:"……ありがとう。今日は眠れない"},
+ {t:"LINEを開かずに1日過ごす",why:"会えない時間があると、相手のことを考える時間が増えます",kind:"tap",btn:"今日はLINEを開かない",re:""},
+ {t:"未来の約束を1つする",why:"先の約束があると、関係が続くことを自然に想像します",kind:"text",ph:"例：会えたら、あの定食屋に行こう",re:"約束。忘れたら家訓違反ね"},
+ {t:"同じ時間に、同じものを食べる",why:"同じ体験を同時にすると、一体感が生まれます",kind:"tap",btn:"21時にアイスを食べた",re:"同じアイスだった（笑）"},
+ {t:"10日間で一番うれしかった瞬間を伝える",why:"人は最後の印象で全体を覚えます。最後を一番いい場面にします",kind:"text",ph:"例：初めて声を聞いた夜",re:"それ、こっちも同じ夜だった"}
+];
+const TEASE=[null,"明日、新居が決まります。家具は1つしか買えません。","明日の夜、初めて相手の声が聞けます。","明日から、お金の話が始まります。","明日、義母から留守電が入ります。","明日、嫌な家事を押し付け合います。","明日はLINEが止まります。言いたいことは、手紙で。","明日、あなたのスマホが鳴ります。元恋人からです。","明日の夜21時、あなたは誘拐されます。","明日、判決です。",""];
 const AUTO=["そうなんだ、もっと聞かせて","それ、ちょっと笑った","明日の事件、どんなのかな","わかる。それ思ってた","今日もありがとう","それは意外だった","家訓、ちゃんと守ってる？"];
 
 /* ===================== 状態 ===================== */
 const KEY="karikon_v2";
-let S=load()||fresh();
-function fresh(){return{scr:"top",tab:"home",prof:{name:"",sex:"",age:"",type:"",area:"",q:{}},verified:false,myLetter:"",grp:null,rerolls:1,signed:false,kamei:"",rules:[],day:1,score:50,match:0,told:0,acc:{},tickets:1,done:{},pick:{},chat:{},extra:{},rit:{},ledger:[],wallet:0,verdict:null,pv:null,ended:null,paid:{}}}
+let S=load()||fresh();if(!S.mis)S.mis={};if(!S.koseki)S.koseki=[];
+function fresh(){return{scr:"top",tab:"home",prof:{name:"",sex:"",age:"",type:"",area:"",q:{}},verified:false,myLetter:"",grp:null,rerolls:1,signed:false,kamei:"",rules:[],day:1,score:50,match:0,told:0,acc:{},tickets:1,done:{},pick:{},chat:{},extra:{},rit:{},ledger:[],wallet:0,verdict:null,pv:null,ended:null,paid:{},mis:{},koseki:[]}}
 function load(){try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 const sx=()=>S.prof.sex==="男性"?"f":"m";
@@ -378,6 +412,16 @@ V.top=()=>{const c=cd();return `
  </div>
 </section>
 
+<section class="lp45">
+ <h2 class="vhead">友達と<br>ご近所になる</h2>
+ <div class="town big"><div class="tname">天神三丁目（見本）</div>
+  <div class="house">${kamon(30,"#1C2840",0)}<div><b>月島家</b><span>あなた</span></div><em>信頼度 82</em></div>
+  <div class="house">${kamon(30,"#1C2840",5)}<div><b>汐見家</b><span>友達A</span></div><em>信頼度 74</em></div>
+  <div class="house">${kamon(30,"#1C2840",2)}<div><b>朝霧家</b><span>友達B</span></div><em>信頼度 61</em></div>
+ </div>
+ <div class="sr1" style="color:var(--ink)">友達と同じ期に入籍すると、3軒が同じ町内になります。毎晩同じ事件が届くので、「義母の3泊、なんて答えた？」が女子会の話題になります。相手とのやり取りは、友達にも見えません。</div>
+ <div class="kosekiad"><b>何回もやる人は「仮バツイチ」</b>離婚するたびに仮戸籍に記録が増えていきます。仮バツ3からは「ベテラン」の印が付きます。</div>
+</section>
 <section class="lp5">
  <div class="anshin">
   <div><b>本人確認</b>全員、身分証で20歳以上か確認</div>
@@ -387,7 +431,8 @@ V.top=()=>{const c=cd();return `
  </div>
  <div class="price"><span>参加費</span><b>1,980円</b><small>うち1,000円は、10日間を完走すると戻ってきます</small></div>
  <button class="btn red" data-a="start">${S.grp&&S.signed?"わが家に帰る":"招待を受ける"}</button>
- <button class="btn line" data-a="invite">友達と同じ期に申し込む</button>
+ <button class="btn line" data-a="invite">友達と同じ期に申し込む（ご近所プラン）</button>
+ ${S.koseki&&S.koseki.length?`<button class="btn line" data-a="koseki">仮戸籍を見る（${batsuName(batsu())}）</button>`:""}
  <div class="demo">デモ版です。相手は架空の人物で、課金も本人確認も行われません。<br><button data-a="reset">最初からやり直す</button></div>
 </section>`};
 
@@ -496,7 +541,9 @@ function homeTab(pt){const r=S.rit,d=S.day;
   <button class="rit ${r["am"+d]?"done":""}" data-a="ohayo"><b>おはよう</b><span>${r["am"+d]?"相手の今日：「"+esc(r["am"+d])+"」":"押すと相手の今日の一言が見える"}</span></button>
   <button class="rit ${r["home"+d]?"done":""}" data-a="tadaima"><b>ただいま</b><span>${r["home"+d]?(r["okaeri"+d]?`おかえりまで ${r["okaeri"+d]}秒`:"返事を待っています…"):"帰ったら押す"}</span></button>
  </div>
+ ${misHtml(d)}
  <div class="card ${S.done[d]?"beige":"dark"}" data-a="tab" data-v="case" style="cursor:pointer"><div class="small">${d}日目・21:00の事件</div><div class="mincho" style="font-size:19px;font-weight:700">${DAYS[d].t}</div><div class="small">${S.done[d]?"今夜の事件は終わりました":"タップして開く"}</div></div>
+ ${S.done[d]&&TEASE[d]?`<div class="tease"><span>明日の予告</span>${TEASE[d]}</div>`:""}
  <h3>${pt.n}の写真</h3>
  <div class="photos">
   <div class="ph ${S.done[3]?"on":""}">${S.done[3]?'<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#D9CFC0"/><path d="M30 100 V58 q0-8 7-8 q6 0 6 8 V30 q0-7 7-7 q6 0 6 7 V52 V26 q0-7 7-7 q6 0 6 7 V54 V34 q0-6 6-6 q6 0 6 6 V70 q0 30-30 30z" fill="#E9C8A8" stroke="#C49C78"/><rect x="58" y="44" width="10" height="6" rx="2" fill="#B38B4D"/></svg>':""}<span>3日目 手</span></div>
@@ -504,10 +551,14 @@ function homeTab(pt){const r=S.rit,d=S.day;
   <div class="ph"><span>10日目 顔<br>（2人とも継続なら）</span></div>
  </div>
  ${S.rules.length?`<h3>わが家の家訓</h3>${S.rules.map(i=>`<div class="kakun">一、${RULES[i]}</div>`).join("")}`:""}
+ <h3>ご近所（友達の家・見本）</h3>
+ <div class="town"><div class="tname">${S.extra.town||"天神三丁目"}</div>${[["月島",0,"継続派が多い家","喜んで"],["汐見",5,"今日も平和","1泊ならいいよ"]].map(([n,k,st,c])=>`<div class="house">${kamon(28,"#1C2840",k)}<div><b>${n}家</b><span>${st}</span></div><em>5日目「${c}」</em></div>`).join("")}<div class="house me">${kamon(28,"#C23A22")}<div><b>${S.kamei}家</b><span>あなたの家</span></div><em>${S.pick[5]!=null?`5日目「${esc(DAYS[5].ch[S.pick[5]])}」`:"まだ"}</em></div><div class="small" style="margin-top:6px">同じ期に入籍した友達の家です。見えるのは、それぞれの家が公開した答えだけです。</div></div>
  <h3>通信簿（途中）</h3><div class="card" style="font-size:13.5px">選択の一致 ${S.match}回・話した秘密 ${S.told}個・ただいま ${Object.keys(r).filter(k=>k.startsWith("home")).length}回<br>共通の財布の残り ${yen(balance())}</div>`}
 
 function storyOf(d){return DAYS[d].story}
 function choicesOf(d){return DAYS[d].ch}
+function misHtml(d){const M=MIS[d];if(!M)return"";const v=S.mis[d];
+ return `<div class="mis ${v!=null?"done":""}"><div class="mhd"><span>今日のミッション</span>${v!=null?"<em>達成</em>":""}</div><div class="mt">${M.t}</div><div class="mwhy">${M.why}</div>${v!=null?(v?`<div class="mval">${esc(v)}</div>`:""):(M.kind==="text"?`<div class="chatin"><input class="t" id="mis" placeholder="${esc(M.ph)}"><button data-a="mis">送る</button></div>`:`<button class="btn ink sm" data-a="mis">${M.btn}</button>`)}</div>`}
 function caseTab(pt){const d=S.day,D=DAYS[d],picked=S.pick[d];
  const head=`<div class="card dark"><div class="small">${d}日目の事件・21:00</div><div class="mincho" style="font-size:20px;font-weight:700;margin:4px 0">${D.t}</div><div style="font-size:14.5px">${nl(storyOf(d))}</div></div>`;
  if(D.kind==="rules"){const mine=S.extra.rpick||[];
@@ -594,6 +645,15 @@ function albumHtml(){const pt=partner();return `<div class="card"><b class="minc
  <div class="small" style="margin:10px 0 6px">3ページ目　2人の手紙</div><div class="letter" style="font-size:13px">${nl(S.extra.l2||"（手紙は書かれませんでした）")}</div><div style="height:8px"></div><div class="letter" style="font-size:13px">${nl(pt.letter2)}</div>
  <div class="small" style="margin:10px 0 4px">4ページ目　家計簿と通信簿</div>${reportCard()}
  <button class="btn ink sm" data-a="img" data-v="album">表紙を画像で保存</button></div>`}
+const batsu=()=>(S.koseki||[]).filter(r=>r.res!=="継続").length;
+const batsuName=n=>n<=0?"初婚":n===1?"仮バツイチ":n===2?"仮バツ二":n===3?"仮バツ三":`仮バツ${n}（ベテラン）`;
+V.koseki=()=>{const n=batsu();return bar("仮戸籍")+`
+ <div class="doc koseki"><div class="hd" style="font-size:24px">仮戸籍謄本</div>
+ <table><tr><td>本人</td><td>${esc(S.prof.name)}</td></tr><tr><td>身分</td><td><b class="mincho" style="font-size:18px;color:var(--red)">${batsuName(n)}</b></td></tr>
+ ${S.koseki.map((r,i)=>`<tr><td>第${i+1}婚</td><td>${kamon(20,"#1C2840",KAMEI.indexOf(r.kamei)%6)} ${r.kamei}家（${esc(r.pn)}）<br><span class="small">${r.day}日目 ${r.res}</span></td></tr>`).join("")}</table></div>
+ <div class="card beige" style="font-size:13.5px">${n>=1?`${batsuName(n)}の人には、次の仮婚で「経験者」の印が付きます。相手に見せるかどうかは選べます。`:"まだ離婚歴はありません。"}<br>再婚は半額（990円）です。</div>
+ <button class="btn ink" data-a="img" data-v="koseki">仮戸籍を画像で保存</button>
+ <button class="btn red" data-a="go" data-v="letter1">再婚する（次の仮婚へ）</button>`};
 V.ended=()=>bar("別居")+`<h2>別居しました</h2><p>仮婚はここで終了です。相手には「事件の都合で終了した」とだけ伝わります。</p><div class="card beige" style="font-size:14px">途中で終えた場合、預かり金の1,000円は返金されません。次の仮婚は無料で始められます。</div><button class="btn red" data-a="reset2">新しい仮婚をはじめる</button>`;
 
 /* ===================== 描画とイベント ===================== */
@@ -614,12 +674,15 @@ const MASK=/(\d{2,4}-?\d{2,4}-?\d{3,4}|[\w.+-]+@[\w-]+\.[\w.]+|https?:\/\/\S+|@[
 
 function act(a,v,b){const pt=partner();
  switch(a){
+ case"mis":{const d=S.day,M=MIS[d];let v="";if(M.kind==="text"){v=val("mis").trim();if(!v)return toast("書いてから送ってください");v=v.replace(MASK,"＊＊＊")}S.mis[d]=v;S.score+=4;if(M.re)setTimeout(()=>{pushChat("p",M.re.replace("{v}",v),d);save();if(S.scr==="home")render();toast(`${pt.n}から返事が届きました`)},1500);save();render();break}
+ case"koseki":go("koseki");break;
+ case"go":go(v);break;
  case"openEnv":if(!LP.open){LP.open=true;render()}break;
  case"back":if(history.length>1)history.back();else go("top");break;
  case"start":if(S.grp&&S.signed)go("home");else go("reg");break;
  case"invite":{const u=location.href.split("#")[0];const t="一緒に仮婚しよう。同じ期に申し込むと、毎晩同じ事件が届くから答え合わせできる "+u;if(navigator.share)navigator.share({text:t}).catch(()=>{});else{try{navigator.clipboard.writeText(t);toast("招待文をコピーしました")}catch(e){toast(t)}}break}
  case"reset":if(confirm("データを消して最初からやり直しますか？")){S=fresh();save();go("top")}break;
- case"reset2":{const k={prof:S.prof,verified:S.verified};S=fresh();S.prof=k.prof;S.verified=k.verified;save();go("letter1");break}
+ case"reset2":{const kos=(S.koseki||[]).slice();if(S.grp&&S.signed){const res=S.ended?"別居":(S.verdict&&S.verdict===S.pv)?({"継続":"継続","離婚":"円満離婚","延長":"延長"})[S.verdict]:"ご縁なし";kos.push({kamei:S.kamei,pn:partner().n,res,day:S.day})}const k={prof:S.prof,verified:S.verified};S=fresh();S.prof=k.prof;S.verified=k.verified;S.koseki=kos;save();go(kos.length?"koseki":"letter1");break}
  case"set":S.prof.name=val("nm");S.prof.type=val("ty");S.prof[b.dataset.k]=v;save();render();break;
  case"setq":S.prof.name=val("nm");S.prof.type=val("ty");S.prof.q[b.dataset.i]=v;save();render();break;
  case"verify":S.prof.name=val("nm");S.prof.type=val("ty");S.verified=true;save();render();toast("審査が完了しました（デモ）");break;
@@ -654,7 +717,7 @@ function act(a,v,b){const pt=partner();
  case"next":if(S.day<10){S.day++;S.tab="home";save();render();window.scrollTo(0,0)}break;
  case"accuse":{const d=S.day;if(!DAYS[d].secret)return toast("今日は、相手に秘密は届いていません");if(S.acc[d])return toast("今日はもう問い詰めました");if(S.tickets<1)return toast("問い詰め券がありません（追加は300円）");if(!confirm("問い詰め券を使って、相手の秘密を聞きますか？"))return;S.tickets--;S.acc[d]=1;if(Math.random()<.7){S.score+=3;alert(`${pt.n}の秘密：\n${DAYS[d].pa}`)}else{S.score-=6;alert(`今回、${pt.n}は秘密を隠していませんでした。\n疑った側として、あなたが謝ります。`)}save();render();break}
  case"separate":if(confirm("別居ボタンを押すと、仮婚はすぐに終了します。よろしいですか？")){S.ended=true;save();render()}break;
- case"verdict":S.verdict=v;S.pv=S.score>=95?"継続":S.score>=80?"延長":"離婚";save();render();window.scrollTo(0,0);break;
+ case"verdict":S.verdict=v;S.pv=S.score>=115?"継続":S.score>=95?"延長":"離婚";save();render();window.scrollTo(0,0);break;
  case"buy":S.paid[v]=true;save();render();toast("購入しました（デモ）");break;
  case"img":makeImg(v);break;
  }
@@ -679,6 +742,7 @@ async function makeImg(kind){try{await document.fonts.ready}catch(e){}
   [["妻（仮）",S.prof.sex==="女性"?S.prof.name:"〇〇〇"],["夫（仮）",S.prof.sex==="女性"?"〇〇〇":S.prof.name],["婚姻期間","10日間"],["家名",S.kamei+"家"]].forEach((r,i)=>{const y=560+i*140;x.strokeStyle="#C9A97A";x.lineWidth=2;x.strokeRect(150,y,780,120);x.fillStyle="#FBF3E6";x.fillRect(152,y+2,260,116);x.font=`700 40px ${G}`;x.fillStyle="#6B4A22";x.textAlign="left";x.fillText(r[0],180,y+76);x.font=`700 52px ${M}`;x.fillStyle="#1F2A2A";x.fillText(r[1],450,y+80)});
   hanko((S.prof.name||"仮")[0],380,1250);hanko("仮",700,1250);x.save();x.translate(220,1430);x.rotate(.1);x.strokeStyle="#2F6FA3";x.lineWidth=5;x.strokeRect(-70,-70,140,140);x.font=`700 30px ${G}`;x.fillStyle="#2F6FA3";x.textAlign="center";x.fillText("仮婚役場",0,-14);x.fillText("受理",0,30);x.restore()}
  else if(kind==="rikon"){frame();center("円満離婚証明書",480,92,M,"#6B4A22");[S.kamei+"家の2名は、10日間の","仮婚生活を最後まで務めあげ、","互いの合意のもと円満に","離婚したことを証明します。"].forEach((t,i)=>center(t,680+i*90,48,M));hanko((S.prof.name||"仮")[0],380,1200);hanko("仮",700,1200)}
+ else if(kind==="koseki"){frame();center("仮戸籍謄本",460,96,M,"#6B4A22");center(S.prof.name+"　"+batsuName(batsu()),620,60,M,"#C23A22");S.koseki.slice(-6).forEach((r,i)=>center(`第${S.koseki.length-Math.min(6,S.koseki.length)+i+1}婚　${r.kamei}家　${r.res}`,780+i*90,44,M));}
  else if(kind==="album"){frame();center("仮婚アルバム",460,96,M,"#6B4A22");plate(560);S.rules.forEach((r,i)=>center("一、"+RULES[r],860+i*80,44,M));center("10日間の記録",1300,40,G,"#5E6663",500)}
  center("仮婚",1720,90,M,dark?"#F4EFE6":"#1F2A2A");center("10日間だけ、知らない人の妻（夫）になる。",1800,36,G,dark?"#BFC6C3":"#5E6663",500);
  c.toBlob(async bl=>{const file=new File([bl],"karikon_"+kind+".png",{type:"image/png"});
