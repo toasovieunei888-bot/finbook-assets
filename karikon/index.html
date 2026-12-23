@@ -272,7 +272,7 @@ label.f .small{font-weight:500;margin-left:6px}
 .door .leaf{transform-origin:76px 0;transition:transform 1.2s ease .2s}.door.got .leaf{transform:scaleX(.8)}
 .akt{font-family:"Shippori Mincho B1",serif;font-size:19px;font-weight:700;line-height:1.6;margin:8px 0}
 .akts{display:block;font-size:13px;color:#E2C27A;letter-spacing:.1em}.akp{font-size:12.5px;color:#AEB6C8;line-height:1.8;margin:6px 0 10px}
-.akwait{display:flex;justify-content:center;gap:8px;margin:14px 0}.akwait i{width:7px;height:7px;border-radius:50%;background:#E2C27A;animation:akw 1.2s infinite}.akwait i:nth-child(2){animation-delay:.2s}.akwait i:nth-child(3){animation-delay:.4s}.akwait.dark i{background:var(--ink)}
+.akwait{display:flex;justify-content:center;gap:8px;margin:14px 0}.akwait i{width:7px;height:7px;border-radius:50%;background:#E2C27A;animation:akw 1.2s infinite}.akwait i:nth-child(2){animation-delay:.2s}.akwait i:nth-child(3){animation-delay:.4s}.akwait.inkd i{background:var(--ink)}.akwait span{display:block;width:7px;height:7px;border-radius:50%;background:var(--ink);animation:akw 1.2s infinite}.akwait span:nth-child(2){animation-delay:.2s}.akwait span:nth-child(3){animation-delay:.4s}
 @keyframes akw{0%,100%{opacity:.25}50%{opacity:1}}
 .akgot{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}.akgot div{border:1px solid #3A4560;padding:12px 4px 8px}.akgot span{display:block;font-size:11.5px;color:#AEB6C8;margin-top:2px}
 .tl{background:var(--paper);border:1px solid var(--line);padding:4px 14px 2px;margin:14px 0}
@@ -297,6 +297,22 @@ label.f .small{font-weight:500;margin-left:6px}
 .knot{display:flex;align-items:center;justify-content:center;gap:10px;font-size:12px;color:#E2C27A;margin-top:4px}
 .keepc{display:block;width:100%;text-align:left;background:var(--paper);border:1px solid var(--gold);border-left:4px solid var(--gold);padding:12px 14px;margin:12px 0;font-family:inherit;color:var(--ink);cursor:pointer}
 .keepc span{display:block;font-size:11.5px;color:#8C6A2E}.keepc b{font-size:14px;line-height:1.6}.keepc.done{cursor:default;opacity:.75}
+
+.ex{margin:8px 0 4px}
+.exb{display:inline-flex;align-items:center;gap:6px;background:none;border:1px solid var(--gold);color:#8C6A2E;font-family:inherit;font-size:13px;font-weight:700;padding:8px 12px;cursor:pointer;border-radius:20px}
+.exs:empty{display:none}.exs{margin-top:8px}
+.exc{display:block;width:100%;text-align:left;background:#FFFDF8;border:1px solid var(--line);border-left:3px solid var(--gold);padding:10px 12px;margin:6px 0;font-family:inherit;font-size:13.5px;line-height:1.7;color:var(--ink);cursor:pointer}
+.exr{background:none;border:none;color:var(--sub);font-family:inherit;font-size:12px;text-decoration:underline;cursor:pointer;padding:4px 0}
+.exn{font-size:11px;color:var(--sub)}
+.exload{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--sub)}.exload i{width:5px;height:5px;border-radius:50%;background:var(--gold);animation:akw 1.2s infinite}.exload i:nth-child(2){animation-delay:.2s}.exload i:nth-child(3){animation-delay:.4s;margin-right:4px}
+.rit .gch{display:flex;gap:4px;margin-top:8px}.rit .gch button{flex:1;border:1px solid var(--line);background:var(--paper);font-family:inherit;font-size:11.5px;padding:6px 0;cursor:pointer;color:var(--ink)}
+.rit .gs{display:block;font-style:normal;font-size:11px;color:var(--sub);margin-top:4px}.rit .gs.hit{color:var(--red);font-weight:700}
+.hap{background:#FFFDF8;border:1px solid var(--line);border-top:3px solid var(--ink);padding:12px 14px;margin:12px 0}
+.hh{display:flex;gap:10px;align-items:baseline}.hh span{font-family:"Shippori Mincho B1",serif;font-weight:800;color:var(--red)}.hh b{font-size:12px;color:var(--sub)}
+.ht{font-size:14px;line-height:1.75;margin:6px 0}
+.hc{display:flex;gap:6px;flex-wrap:wrap}.hc button{flex:1;min-width:30%;border:1px solid var(--ink);background:none;font-family:inherit;font-size:13px;font-weight:700;padding:9px 4px;cursor:pointer;color:var(--ink)}
+.hr{font-size:13.5px;line-height:1.7}.hr span{display:block;font-size:11.5px;color:var(--sub)}
+.pwait{text-align:center}
 </style>
 </head>
 <body>
@@ -510,8 +526,30 @@ V.letter1=()=>bar("最初の手紙")+`
 <div class="chips" style="margin:10px 0">${["最近、一人で笑ったこと","10日間でやってみたいこと","自分の小さな欠点","好きな朝の過ごし方"].map(x=>`<button class="chip" data-a="hint" data-v="${x}">${x}</button>`).join("")}</div>
 <textarea class="t" id="lt" placeholder="はじめまして。">${esc(S.myLetter)}</textarea>
 <div class="small" id="lc" style="text-align:right">${S.myLetter.length}字（30字以上）</div>
+${exBox("lt","letter")}
 <button class="btn red" data-a="letterdone">封をして、ガチャへ</button>`;
 
+const EXK={
+ letter:{spec:"まだ会っていない仮の配偶者に向けた、最初の手紙。40〜90字。軽い自己紹介と、相手が返事を書きたくなる質問を1つ入れる",fb:p=>[`はじめまして。休みの日は${p.off==="土日"?"週末":"平日"}で、${p.sake==="飲まない"?"お酒は飲まないけど甘い物は強い":"たまに一人で飲みに行きます"}。10日間、毎晩の事件を一緒に笑えたらうれしいです。あなたの「これだけは譲れない朝の習慣」を教えてください。`,`はじめまして。${p.type}らしく、考えすぎる癖があります。でも夫婦（仮）なら、少しくらい迷惑をかけてもいい気がしています。最初の質問です。最近、一人で笑ったことは何ですか？`,`はじめまして。正直、知らない人と夫婦になるのは緊張しています。なので最初に弱点を出しておきます。返信がやたら丁寧です。あなたの小さな弱点も1つ教えてください。`,`はじめまして。10日間でやってみたいのは、同じ時間に同じアイスを食べることです。地味だけど、ちょっと夫婦っぽい気がして。あなたは夫婦っぽいこと、何をしてみたいですか？`,`はじめまして。家事で一番得意なのは${["皿洗い","洗濯物をたたむこと","ゴミの分別"][p.name.length%3]}です。逆に苦手なものは秘密にしておきます。オークションの日にバレると思うので。よろしくお願いします。`]},
+ letter2:{spec:"10日間の仮婚の7日目、LINEが止まる日に書く封蝋の手紙。これまでの出来事を1つ具体的に入れて、少しだけ本音を書く。60〜120字",fb:(p,pt)=>[`${pt.n}さんへ。LINEがないと、思ったより静かです。3日目に初めて声を聞いた夜、想像より低くて少し驚きました。あと3日。最後の夜まで、ちゃんと夫婦でいたいです。`,`${pt.n}さんへ。家訓をちゃんと守っているのは、たぶん私の方です（笑）。でも毎晩21時が楽しみになったのは、あなたのせいです。残りの事件も、2人で笑って越えたいです。`,`${pt.n}さんへ。正直に書きます。最初は、10日なんてすぐ終わると思っていました。今は、終わるのが少しこわいです。判決の日、私はたぶん迷わない気がします。`]},
+ defend:{spec:"相手が告白した罪を、裁判の弁護人として弁護する文。ユーモアと優しさの両方を入れる。25〜60字",fb:(p,pt)=>[`この罪の裏には、人に気をつかいすぎる優しさがあります。無罪を主張します。`,`その罪、私も3回やっています。つまりこれは罪ではなく、夫婦の共通点です。`,`被告は反省しています。でも正直、ちょっとかわいい罪なので、執行猶予10日でお願いします。`,`この罪を犯した理由を、私だけは知っています。お腹が空いていたからです。無罪。`]},
+ mysin:{spec:"自分の小さくて笑える日常の罪の告白。本当に悪いことや、重い話は書かない。15〜35字",fb:p=>["既読をつけないように、通知だけで全部読んでいる","人のポテトを「1本だけ」と言って5本食べる","「もう家出た」と言ったとき、まだ靴下をはいていた","エレベーターの閉まるボタンを、人が来ても押す","買った服のタグを、1年切らずに置いている"]},
+ ask:{spec:"10日目の判決の前に、相手に1回だけ聞ける質問。相手が本音で答えたくなる質問。10〜30字",fb:p=>["この10日で、一番迷った夜はいつ？","私の手紙で、一番残っている一文は？","最初の日、私をどう思ってた？","判決のボタン、何秒で押した？","もし会うなら、最初にどこへ行きたい？"]},
+ mis:{spec:"今日のミッションへの答え",fb:(p,pt,d)=>({1:["ハルくん","ソウちゃん","だんな（仮）"],2:["明日の朝、いってらっしゃいを送って","夜、好きな曲を1曲だけ教えて","明日の昼ごはんの写真を送って"],4:["コーヒー、夜の散歩、映画","甘い物、猫、雨の日","ラーメン、早起き、サウナ"],5:["既読をつけないように通知だけで読んでいる","目覚ましを7個かけて全部止める","人のポテトを5本食べる"],6:["返事が丁寧、選び方が優しい、笑いのツボが近い","声が落ち着く、話をちゃんと聞く、ちょっと抜けてる","家訓を守る、素直、字がきれい"],8:["会えたら、あの定食屋に行こう","判決のあと、同じ映画を同じ時間に見よう","次の休みに、同じアイスを買いに行こう"],10:["初めて声を聞いた夜","家事オークションで負けてくれたとき","手紙の最後の一文"]})[d]||["今日もおつかれさま","ありがとう","また明日"]},
+ line:{spec:"今日の夫婦（仮）のLINEで自分から送る一言。今日の事件や相手の一言に軽く触れて、相手が返しやすくする。10〜40字",fb:(p,pt,d)=>[`今日の事件、${DAYS[d].t}ってなかなかだったね`,`今日の昼ごはん、${pt.n}のやつおいしそうだった`,`さっきのおはよう、ちょっと笑った`,`家訓、今日は守れてる？`,`明日の事件、予想しとこう`]}
+};
+const shuf=a=>a.slice().sort(()=>Math.random()-.5);
+function exBox(t,kind){return `<div class="ex"><button class="exb" data-a="ex" data-v="${kind}" data-t="${t}"><svg viewBox="0 0 24 24" width="15" height="15"><path d="M12 2l1.8 5.6L19.5 9l-5.7 1.6L12 16l-1.8-5.4L4.5 9l5.7-1.4z M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z" fill="currentColor"/></svg>AIで例を出す</button><div class="exs" id="exs-${t}"></div></div>`}
+let _sm;function getSample(){if(_sm!==undefined)return Promise.resolve(_sm);if(!window.claude||!claude.use)return Promise.resolve(_sm=null);return Promise.race([claude.use("sample"),new Promise(r=>setTimeout(()=>r(null),6000))]).then(x=>(_sm=x||null)).catch(()=>(_sm=null))}
+function exPrompt(kind){const p=S.prof,pt=partner(),d=S.day;const ctx={自分:{性別:p.sex,年代:p.age,タイプ:p.type,住まい:p.area,休日:p.off,お酒:p.sake,結婚観:p.mar},相手:pt?{呼び名:pt.n,タイプ:pt.type,年代:pt.age,最初の手紙:pt.letter,罪:pt.sin}:null,今日:pt?{日目:d,事件:DAYS[d].t,ミッション:MIS[d]&&MIS[d].t}:null,家名:S.kamei||null};
+ return `あなたは、10日間だけ知らない人と仮の夫婦になるアプリ「仮婚」の文章アシスタントです。\n書くもの：${EXK[kind].spec}${kind==="mis"&&MIS[d]?"（ミッション：「"+MIS[d].t+"」。例：「"+MIS[d].ph+"」）":""}\n状況：${JSON.stringify(ctx)}\n条件：\n- 3案出す。1つ目はまっすぐ、2つ目は笑える、3つ目は少しだけ踏み込む\n- 本人がそのまま送れる自然な話し言葉。絵文字なし\n- 本名・連絡先・SNSのID・住所は書かない\n- 重い話、性的な話、悪口は書かない\n出力：文字列3つのJSON配列だけ`}
+async function aiEx(kind,t){const box=document.getElementById("exs-"+t);if(!box)return;box.innerHTML='<div class="exload"><i></i><i></i><i></i>考えています</div>';let list=null;
+ const sm=await getSample();
+ if(sm){try{const r=await sm.json(exPrompt(kind),{modelTier:"default",cache:false});if(Array.isArray(r))list=r.filter(x=>typeof x==="string"&&x.trim()).slice(0,3)}catch(e){}}
+ if(!list||!list.length){const p=S.prof,pt=partner();list=shuf(EXK[kind].fb(p,pt||{n:"相手"},S.day)).slice(0,3)}
+ box.innerHTML="";list.forEach(x=>{const b=document.createElement("button");b.className="exc";b.textContent=x;b.dataset.a="exuse";b.dataset.t=t;box.appendChild(b)});
+ const r=document.createElement("button");r.className="exr";r.textContent="別の例を出す";r.dataset.a="ex";r.dataset.v=kind;r.dataset.t=t;box.appendChild(r);
+ const n=document.createElement("div");n.className="exn";n.textContent="選ぶと入力欄に入ります。自分の言葉に直して送ってください。";box.appendChild(n)}
 function wantOpts(k){return k==="age"?AGES:WANT[k].o}
 function poolCount(){const w=S.want||{};let n=480;for(const k in WANT){const sel=w[k]||[];if(k==="area"){n*=sel[0]==="同じ地域だけ"?.5:sel[0]==="近くの県まで"?.75:1;continue}if(sel.length)n*=Math.sqrt(sel.length/wantOpts(k).length)}return Math.max(0,Math.round(n))}
 function matchList(pt){const w=S.want||{},out=[];for(const k in WANT){if(k==="area")continue;const sel=w[k]||[];if(!sel.length)continue;const v=k==="age"?pt.age:pt[k];out.push([WANT[k].l.replace("相手の",""),v,sel.includes(v)])}return out}
@@ -622,6 +660,12 @@ function timeline(pt){const r=S.rit,d=S.day,v=S.vow[d];
  const rows=[["07:00","おはよう","相手の今日の一言",!!r["am"+d],"ohayo"],["12:00","昼の一コマ",d===7?"今日は手紙の日なので届きません":pt.n+"の昼ごはん",d===7||!!S.extra["seen"+d],"lunch"],["随時","今日のミッション",MIS[d]?MIS[d].t:"",S.mis[d]!=null,"mis"],["19:00","ただいま","帰ったら押す",!!r["home"+d],"tadaima"],["21:00","今夜の事件",DAYS[d].t,!!S.done[d],"case"],["23:00","今夜の誓い","明日も夫婦でいるか",!!(v&&v.p),"vow"]];
  const nx=rows.findIndex(x=>!x[3]);
  return `<div class="tl"><div class="tlh"><span>${d}日目の時間割</span><em>${nx<0?"今日はすべて終わりました":"次は「"+rows[nx][1]+"」"}</em></div>${rows.map((x,i)=>`<button class="r ${x[3]?"ok":""} ${i===nx?"now":""}" data-a="tl" data-v="${x[4]}"><time>${x[0]}</time><i class="dotc"></i><span><b>${x[1]}</b><small>${esc(x[2])}</small></span><em>${x[3]?"済":i===nx?"いま":""}</em></button>`).join("")}</div>`}
+const HAP={2:{tm:"15:12",t:p=>`${p}から、知らない犬の写真が届きました。「散歩中に懐かれた。名前つけて」`,ch:["ポチ","係長","あなたが決めて"],re:["王道すぎる（笑）でもポチっぽい顔してる","係長。もう係長にしか見えない","じゃあ「仮」で。俺たちと同じ"]},
+ 4:{tm:"0:41",t:p=>`寝ぼけた${p}から、電話が1秒だけ鳴って切れました。`,ch:["かけ直す","寝かせておく","朝いじる"],re:["……ごめん、寝ぼけて押してた。声聞けたからいいや","朝起きて着信見て、穴があったら入りたい","いじらないで。夢の中で家事オークションしてた"]},
+ 6:{tm:"17:30",t:p=>`${p}から、夕飯の写真がシルエットだけ届きました。「何でしょう」`,ch:["カレー","鍋","からあげ"],ans:2,re:["残念、からあげでした。明日はカレーにする","鍋ではない。からあげです","正解。なんで分かったの、こわい"]},
+ 8:{tm:"14:03",t:()=>`ご近所の汐見家から、差し入れの箱が届きました。「夫婦で一緒に開けてください」`,ch:["今すぐ開ける","2人で21時に開ける"],re:["待てなかったんだ（笑）中身、プリン2つだった","21時ね。それまで振らないでね"]}};
+function hapHtml(pt){const d=S.day,H=HAP[d];if(!H)return"";const v=S.extra["hap"+d];
+ return `<div class="hap"><div class="hh"><span>${H.tm}</span><b>予定外のできごと</b></div><div class="ht">${esc(H.t(pt.n))}</div>${v==null?`<div class="hc">${H.ch.map((c,i)=>`<button data-a="hap" data-v="${i}">${c}</button>`).join("")}</div>`:`<div class="hr"><span>あなた：${H.ch[v]}</span>${pt.n}「${esc(H.re[v])}」</div>`}</div>`}
 function vowHtml(pt){const d=S.day,v=S.vow[d];if(!S.done[d])return"";const streak=Object.values(S.vow).filter(x=>x&&x.p).length;
  if(!v)return `<div class="vow" id="vow"><div class="moon"></div><div class="vh">23:00　今夜の誓い</div><div class="vt">明日も、${S.kamei}家でいますか。</div><p>2人が別々に押します。どちらかが押さなければ、この仮婚は今夜で終わります。相手が何を押したかは、2人とも押すまで見えません。</p><button class="btn red" data-a="vow" data-v="1">明日も夫婦でいる</button><button class="btn ghost" data-a="vow" data-v="0">今夜で終わりにする</button><div class="vs">締切 23:59　押さなかった場合は「終わり」になります</div></div>`;
  return `<div class="vow done" id="vow"><div class="moon"></div><div class="vh">今夜の誓い</div><div class="who"><div><span>あなた</span><b>${v.me}</b><i>継続</i></div><div class="${v.p?"":"wait"}"><span>${pt.n}</span><b>${v.p||"…"}</b><i>${v.p?"継続":v.slow?"迷っています":"まだ押していません"}</i></div></div>${v.p?`<div class="knot"><svg viewBox="0 0 120 30" width="120" height="30"><path d="M4 15 C30 0 46 30 60 15 C74 0 90 30 116 15" fill="none" stroke="#C23A22" stroke-width="2.4"/><path d="M4 18 C30 3 46 33 60 18 C74 3 90 33 116 18" fill="none" stroke="#E2C27A" stroke-width="2.4"/></svg><span>結び目 ${streak}つ目</span></div><div class="vs">${d===9?"明日はいよいよ判決です。":"明日の朝7時、"+(d+1)+"日目が始まります。"}</div>`:""}</div>`}
@@ -633,7 +677,7 @@ function keepHtml(pt){const d=S.day;let h="";
 V.keep=()=>{const pt=partner(),k=S.keep||{};const og=Object.keys(TYPES).filter(g=>g!==S.grp)[(S.day+S.prof.name.length)%3];const o=P[sx()][og];
  return bar("キープデート")+`<h2>別の人の手紙を、1通だけ</h2><p class="small">配偶者の許可がないと読めません。読んだことは${pt.n}にも記録として残ります。</p>
  ${!k.st&&!k.wait?`<div class="card"><div class="small">${pt.n}に送る許可のお願い</div><div class="mincho" style="font-size:16px;font-weight:700">「1通だけ、ほかの人の手紙を読んできてもいい？」</div></div><button class="btn red" data-a="keepask">${pt.n}に許可をもらう</button>`
- :k.wait?`<div class="card"><div class="small">${pt.n}の返事を待っています</div><div class="akwait dark"><i></i><i></i><i></i></div></div>`
+ :k.wait?`<div class="card"><div class="small">${pt.n}の返事を待っています</div><div class="akwait inkd"><i></i><i></i><i></i></div></div>`
  :`<div class="card beige"><div class="small">${pt.n}の返事</div>${esc(k.reply)}</div>
  <div class="small" style="margin-top:14px">${TYPES[og].name}・${o.type}・${o.age}</div><div class="mincho" style="font-size:24px;font-weight:800">${o.n}</div>
  <div class="letter">${nl(o.letter)}<div class="seal">${esc(o.n[0])}</div></div>
@@ -645,10 +689,11 @@ function homeTab(pt){const r=S.rit,d=S.day;
  <div class="meter"><i style="width:${Math.max(5,Math.min(100,S.score))}%"></i></div>
  ${timeline(pt)}
  <div class="rituals">
-  <button class="rit ${r["am"+d]?"done":""}" data-a="ohayo"><b>おはよう</b><span>${r["am"+d]?"相手の今日：「"+esc(r["am"+d])+"」":"押すと相手の今日の一言が見える"}</span></button>
+  ${r["am"+d]?`<div class="rit done"><b>おはよう</b><span>相手の今日：「${esc(r["am"+d])}」</span>${r["ag"+d]?`<em class="gs ${r["ag"+d]==="hit"?"hit":""}">${r["ag"+d]==="hit"?"予想的中":"予想はずれ"}</em>`:""}</div>`:`<div class="rit"><b>おはよう</b><span>${pt.n}の今朝を予想して押す</span><div class="gch">${["のんびり","忙しい","バタバタ"].map(x=>`<button data-a="ohayo" data-v="${x}">${x}</button>`).join("")}</div></div>`}
   <button class="rit ${r["home"+d]?"done":""}" data-a="tadaima"><b>ただいま</b><span>${r["home"+d]?(r["okaeri"+d]?`おかえりまで ${r["okaeri"+d]}秒`:"返事を待っています…"):"帰ったら押す"}</span></button>
  </div>
  ${misHtml(d)}
+ ${hapHtml(pt)}
  <div class="card ${S.done[d]?"beige":"dark"}" data-a="tab" data-v="case" style="cursor:pointer"><div class="small">${d}日目・21:00の事件</div><div class="mincho" style="font-size:19px;font-weight:700">${DAYS[d].t}</div><div class="small">${S.done[d]?"今夜の事件は終わりました":"タップして開く"}</div></div>
  ${keepHtml(pt)}
  ${vowHtml(pt)}
@@ -667,31 +712,31 @@ function homeTab(pt){const r=S.rit,d=S.day;
 function storyOf(d){return DAYS[d].story}
 function choicesOf(d){return DAYS[d].ch}
 function misHtml(d){const M=MIS[d];if(!M)return"";const v=S.mis[d];
- return `<div class="mis ${v!=null?"done":""}"><div class="mhd"><span>今日のミッション</span>${v!=null?"<em>達成</em>":""}</div><div class="mt">${M.t}</div><div class="mwhy">${M.why}</div>${v!=null?(v?`<div class="mval">${esc(v)}</div>`:""):(M.kind==="text"?`<div class="chatin"><input class="t" id="mis" placeholder="${esc(M.ph)}"><button data-a="mis">送る</button></div>`:`<button class="btn ink sm" data-a="mis">${M.btn}</button>`)}</div>`}
+ return `<div class="mis ${v!=null?"done":""}"><div class="mhd"><span>今日のミッション</span>${v!=null?"<em>達成</em>":""}</div><div class="mt">${M.t}</div><div class="mwhy">${M.why}</div>${v!=null?(v?`<div class="mval">${esc(v)}</div>`:""):(M.kind==="text"?`<div class="chatin"><input class="t" id="mis" placeholder="${esc(M.ph)}"><button data-a="mis">送る</button></div>${exBox("mis","mis")}`:`<button class="btn ink sm" data-a="mis">${M.btn}</button>`)}</div>`}
 function caseTab(pt){const d=S.day,D=DAYS[d],picked=S.pick[d];
  const head=`<div class="card dark"><div class="small">${d}日目の事件・21:00</div><div class="mincho" style="font-size:20px;font-weight:700;margin:4px 0">${D.t}</div><div style="font-size:14.5px">${nl(storyOf(d))}</div></div>`;
  if(D.kind==="rules"){const mine=S.extra.rpick||[];
   if(!S.done[1])return head+RULES.map((r,i)=>`<button class="opt ${mine.includes(i)?"on":""}" data-a="rule" data-v="${i}">${r}</button>`).join("")+`<button class="btn red" data-a="rulesdone" ${mine.length===3?"":"disabled"}>この3つで出す（${mine.length}/3）</button>`;
-  return head+`<div class="card"><div class="small">${pt.n}が選んだ3つ</div>${pt.rules.map(i=>`<div style="font-size:14px">・${RULES[i]}</div>`).join("")}</div><h3>わが家の家訓</h3>${S.rules.map(i=>`<div class="kakun">一、${RULES[i]}</div>`).join("")}${S.extra.rmatch?"":'<div class="small" style="margin-top:6px">一致したルールがなかったので、相手の3つを家訓にしました。</div>'}<div class="card beige" style="font-size:14px">今夜の事件は終わりました。明日の21時に、次の事件が届きます。</div>`}
+  return head+`<div class="card"><div class="small">${pt.n}が選んだ3つ</div>${pt.rules.map(i=>`<div style="font-size:14px">・${RULES[i]}</div>`).join("")}</div><h3>わが家の家訓</h3>${S.rules.map(i=>`<div class="kakun">一、${RULES[i]}</div>`).join("")}${S.extra.rmatch?"":'<div class="small" style="margin-top:6px">一致したルールがなかったので、相手の3つを家訓にしました。</div>'}<div class="card beige" style="font-size:14px">今夜の事件は終わりました。23時の「今夜の誓い」を押すと、今日が終わります。</div>`}
  let b=head;
  if(D.voice)b+=`<button class="voice" data-a="voice" data-v="${d}"><i>▶</i><span style="font-size:13px">義母からの留守電（0:12）</span><span class="wave"></span></button>`;
  if(d===8&&S.extra.told5===false)b+=`<div class="card secret"><b style="font-size:13px;color:var(--red)">さらに事件</b><div style="font-size:14px">5日目に黙っていた合鍵で、義母が突然家に来ました。元恋人の件と、同じ夜に重なります。</div></div>`;
  if(["choice","auction","judge","call"].includes(D.kind)){
   if(D.secret)b+=`<div class="card secret"><b style="font-size:13px;color:var(--red)">あなただけに届いた秘密</b><div style="font-size:14px;margin:4px 0">${D.me}</div>${S.extra["told"+d]==null?`<div class="row"><button class="btn line sm" data-a="tell" data-v="1">相手に話す</button><button class="btn line sm" data-a="tell" data-v="0">黙っておく</button></div>`:`<div class="small">→ ${S.extra["told"+d]?"相手に話しました":"黙っておくことにしました"}</div>`}</div>`;
   b+=choicesOf(d).map((c,i)=>`<button class="opt ${picked===i?"on":""} ${picked!=null&&picked!==i?"dim":""}" data-a="pick" data-v="${i}" ${picked!=null?"disabled":""}>${esc(c)}</button>`).join("");
-  if(picked!=null)b+=resultHtml(d);
+  if(picked!=null)b+=S.extra["wait"+d]?`<div class="card pwait"><div class="small">${pt.n}の選択</div><div class="mincho" style="font-size:16px;font-weight:700">${pt.n}が、いま選んでいます</div><div class="akwait inkd"><span></span><span></span><span></span></div></div>`:resultHtml(d);
  }else if(D.kind==="defend"){
   b+=`<div class="card"><div class="small">${pt.n}の罪</div><div class="mincho" style="font-size:17px;font-weight:700">${esc(pt.sin)}</div></div>`;
-  if(!S.done[d])b+=`<label class="f">あなたの弁護</label><div class="chips" style="margin-bottom:6px">${[["開き直る","その罪、むしろ才能です。"],["褒める","そこまでした理由を、私は知っています。"],["もっと悪い罪で返す","私なんて、それより上の罪を3つ持っています。"]].map(x=>`<button class="chip" data-a="dhint" data-v="${x[1]}">${x[0]}</button>`).join("")}</div><textarea class="t" id="df" placeholder="この人を、うまく弁護してください"></textarea><label class="f">あなたの罪（相手が弁護します）</label><input class="t" id="mysin" placeholder="例：既読をつけないために通知だけで読んでいる"><button class="btn red" data-a="defend">弁護を送る</button>`;
+  if(!S.done[d])b+=`<label class="f">あなたの弁護</label><div class="chips" style="margin-bottom:6px">${[["開き直る","その罪、むしろ才能です。"],["褒める","そこまでした理由を、私は知っています。"],["もっと悪い罪で返す","私なんて、それより上の罪を3つ持っています。"]].map(x=>`<button class="chip" data-a="dhint" data-v="${x[1]}">${x[0]}</button>`).join("")}</div><textarea class="t" id="df" placeholder="この人を、うまく弁護してください"></textarea>${exBox("df","defend")}<label class="f">あなたの罪（相手が弁護します）</label><input class="t" id="mysin" placeholder="例：既読をつけないために通知だけで読んでいる">${exBox("mysin","mysin")}<button class="btn red" data-a="defend">弁護を送る</button>`;
   else b+=`<div class="card beige"><div class="small">あなたの弁護</div>${nl(S.extra.df)}</div><div class="card"><div class="small">${pt.n}より</div>弁護、ずるい。少し泣きそうになった。${S.extra.mysin?`<br>あなたの罪「${esc(S.extra.mysin)}」は、相手を気にしすぎる優しさです。無罪。`:""}</div>`;
  }else if(D.kind==="letter"){
-  if(!S.done[d])b+=`<textarea class="t" id="lt2" placeholder="${pt.n}さんへ"></textarea><button class="btn red" data-a="letter2">封をして送る</button>`;
+  if(!S.done[d])b+=`<textarea class="t" id="lt2" placeholder="${pt.n}さんへ"></textarea>${exBox("lt2","letter2")}<button class="btn red" data-a="letter2">封をして送る</button>`;
   else b+=`<div class="small" style="margin:12px 0 6px">${pt.n}からの手紙</div><div class="letter">${nl(pt.letter2)}<div class="seal">${esc(pt.n[0])}</div></div><div style="height:20px"></div>`;
  }else if(D.kind==="ask"){
-  if(!S.done[d])b+=`<input class="t" id="ask" placeholder="例：この10日で、一番迷った夜は？"><button class="btn red" data-a="ask">1回だけ聞く</button>`;
+  if(!S.done[d])b+=`<input class="t" id="ask" placeholder="例：この10日で、一番迷った夜は？">${exBox("ask","ask")}<button class="btn red" data-a="ask">1回だけ聞く</button>`;
   else b+=`<div class="card beige"><div class="small">あなたの質問</div>${esc(S.extra.ask)}</div><div class="card"><div class="small">${pt.n}の答え</div>${esc(pt.ask)}</div>`;
  }
- if(S.done[d])b+=`<div class="card beige" style="font-size:14px">今夜の事件は終わりました。${d===13?"明日はいよいよ判決です。":"明日の21時に、次の事件が届きます。"}</div>`;
+ if(S.done[d]&&!S.extra["wait"+d])b+=`<div class="card beige" style="font-size:14px">今夜の事件は終わりました。${d===13?"明日はいよいよ判決です。":"明日の21時に、次の事件が届きます。"}</div>`;
  if(D.secret)b+=`<button class="btn line sm" data-a="accuse">問い詰め券を使う（残り${S.tickets}枚）</button>`;
  return b}
 function resultHtml(d){const D=DAYS[d],pt=partner(),u=S.pick[d],p=pt.pref[d],ch=choicesOf(d);
@@ -707,7 +752,7 @@ function resultHtml(d){const D=DAYS[d],pt=partner(),u=S.pick[d],p=pt.pref[d],ch=
  return h+`</div>`}
 
 function lineTab(){const d=S.day,off=d===11;
- return `<div class="card"><div class="chat" id="chat">${(S.chat[d]||[]).map(m=>m.w==="photo"?`<div class="msg p photo"><b>12:00　昼ごはんの一コマ</b>${esc(m.t)}</div>`:`<div class="msg ${m.w}">${esc(m.t)}</div>`).join("")||'<div class="msg sys">今日のLINEはまだありません</div>'}</div>${off?'<div class="small" style="text-align:center;margin-top:8px">今日は手紙の日なので、LINEはお休みです</div>':`<div class="chatin"><input class="t" id="ci" placeholder="メッセージ"><button data-a="send">送信</button></div>`}</div>
+ return `<div class="card"><div class="chat" id="chat">${(S.chat[d]||[]).map(m=>m.w==="photo"?`<div class="msg p photo"><b>12:00　昼ごはんの一コマ</b>${esc(m.t)}</div>`:`<div class="msg ${m.w}">${esc(m.t)}</div>`).join("")||'<div class="msg sys">今日のLINEはまだありません</div>'}</div>${off?'<div class="small" style="text-align:center;margin-top:8px">今日は手紙の日なので、LINEはお休みです</div>':`<div class="chatin"><input class="t" id="ci" placeholder="メッセージ"><button data-a="send">送信</button></div>${exBox("ci","line")}`}</div>
  <p class="small">電話番号・メール・URL・SNSのIDは、判決で継続するまで自動で伏せ字になります。</p>`}
 
 function kakeiTab(){return `<h2>${S.kamei}家の家計簿</h2>
@@ -790,13 +835,16 @@ const MASK=/(\d{2,4}-?\d{2,4}-?\d{3,4}|[\w.+-]+@[\w-]+\.[\w.]+|https?:\/\/\S+|@[
 
 function act(a,v,b){const pt=partner();
  switch(a){
- case"tl":{if(v==="case"||v==="lunch"){if(v==="lunch")S.extra["seen"+S.day]=1;S.tab=v==="case"?"case":"line";save();render();window.scrollTo(0,0)}else if(v==="ohayo"||v==="tadaima")act(v);else{const e=document.querySelector(v==="mis"?".mis":v==="vow"?"#vow":".rituals");if(e)e.scrollIntoView({behavior:"smooth",block:"center"});else toast("21時の事件が終わると出てきます")}break}
+ case"tl":{if(v==="case"||v==="lunch"){if(v==="lunch")S.extra["seen"+S.day]=1;S.tab=v==="case"?"case":"line";save();render();window.scrollTo(0,0)}else if(v==="ohayo")act("ohayo");else if(v==="tadaima")act(v);else{const e=document.querySelector(v==="mis"?".mis":v==="vow"?"#vow":".rituals");if(e)e.scrollIntoView({behavior:"smooth",block:"center"});else toast("21時の事件が終わると出てきます")}break}
  case"vow":{const d=S.day;if(S.vow[d])return;if(v==="0"){if(!confirm("今夜で終わりにすると、この仮婚は終了します。相手には「誓いが揃わなかった」とだけ伝わります。よろしいですか？"))return;S.ended=true;S.extra.endBy="vow";save();render();break}
   const mm=30+((d*7+S.prof.name.length)%22);const p=pt.pref[d],slow=p!=null&&S.pick[d]!=null&&S.pick[d]!==p;S.vow[d]={me:"22:"+mm,p:null,slow};S.score+=1;save();render();
   setTimeout(()=>{S.vow[d].p=slow?"23:5"+(d%9):"22:"+(mm+6);if(!slow)S.score+=1;save();if(S.scr==="home")render();toast(`${pt.n}も「明日も夫婦でいる」を押しました`)},slow?3200:1600);break}
  case"keepask":{S.keep={wait:1,d:S.day};save();render();setTimeout(()=>{const ok=S.score>=70;S.keep={st:"read",d:S.keep.d,reply:ok?"いいよ。でも、ちゃんと帰ってきてね。":"……いいよ。好きにして。"};pushChat("p",ok?"キープデート、許可した。帰ってきたら、どうだったかは聞かないでおく":"許可はした。けど、ちょっと寂しい");save();if(S.scr==="keep")render()},2200);break}
  case"keepend":{if(v==="back"){S.keep.st="back";S.score+=4;pushChat("p","おかえり。……どうだった？　やっぱり聞かないでおく")}else{S.keep.st="think";S.keep.who=b.dataset.w;S.score-=6;pushChat("p","次の期の希望、出したんだね。わかった。残りの日は、ちゃんと夫婦でいよう")}save();go("home");break}
  case"pkeep":S.extra.pkeep=v==="1";S.score+=v==="1"?5:2;pushChat("p",v==="1"?"許可してくれてありがとう。1通だけ読んで、すぐ帰った。やっぱりここがいい":"わかった、行かない。……止めてくれて、ちょっとうれしかった");save();render();break;
+ case"ex":aiEx(v,b.dataset.t);break;
+ case"exuse":{const t=document.getElementById(b.dataset.t);if(t){t.value=b.textContent;t.dispatchEvent(new Event("input"));t.focus()}break}
+ case"hap":{const d=S.day,H=HAP[d];S.extra["hap"+d]=+v;S.score+=H.ans==null||H.ans===+v?3:1;pushChat("p",H.re[+v]);save();render();break}
  case"want":{const w=S.want=S.want||{};const k=b.dataset.k;const arr=w[k]=w[k]||[];const i=arr.indexOf(v);if(WANT[k].one){w[k]=i>=0?[]:[v]}else{if(i>=0)arr.splice(i,1);else arr.push(v)}save();const y=window.scrollY;render();window.scrollTo(0,y);break}
  case"kiboudone":if(poolCount()<1)return toast("条件をゆるめてください");go("gacha");break;
  case"town":go("town");break;
@@ -826,7 +874,7 @@ function act(a,v,b){const pt=partner();
  case"tab":if(v==="line")S.extra["seen"+S.day]=1;S.tab=v;save();render();window.scrollTo(0,0);break;
  case"rule":{const m=S.extra.rpick=S.extra.rpick||[];const i=+v,k=m.indexOf(i);if(k>=0)m.splice(k,1);else if(m.length<3)m.push(i);else return toast("3つまでです");save();render();break}
  case"rulesdone":{const m=S.extra.rpick;const both=m.filter(i=>pt.rules.includes(i));S.extra.rmatch=both.length;S.rules=both.length?both:pt.rules.slice();S.match+=both.length;S.score+=both.length*4;S.done[1]=true;pushChat("p",both.length?`家訓、${both.length}つ同じだった。ちょっと笑った`:"1つもかぶらなかったね（笑）こっちの3つでいい？");save();render();break}
- case"ohayo":{const d=S.day;if(S.rit["am"+d])return;const pool=["今日は雨らしい。傘忘れないで","今日は在宅。昼は何食べよう","朝から会議3本。夜まで頑張る","今日は休み。洗濯日和","寝坊した。走ってる"];S.rit["am"+d]=pool[(d+S.grp.length)%pool.length];S.score+=1;save();render();break}
+ case"ohayo":{const d=S.day;if(S.rit["am"+d])return;if(!v){document.querySelector(".rituals").scrollIntoView({behavior:"smooth",block:"center"});break}const pool=[["今日は雨らしい。傘忘れないで","のんびり"],["今日は在宅。昼は何食べよう","のんびり"],["朝から会議3本。夜まで頑張る","忙しい"],["今日は休み。洗濯日和","のんびり"],["寝坊した。走ってる","バタバタ"],["電車止まってる。遅刻確定","バタバタ"],["今日は外回り。夜まで帰れない","忙しい"]];const x=pool[(d*3+S.grp.length)%pool.length];S.rit["am"+d]=x[0];const hit=v===x[1];S.rit["ag"+d]=hit?"hit":"miss";S.score+=hit?3:1;save();render();toast(hit?"予想的中。相手の朝が分かってきました":"予想はずれ。明日の朝、もう一度");break}
  case"tadaima":{const d=S.day;if(S.rit["home"+d])return;S.rit["home"+d]=Date.now();save();render();const sec=3+Math.floor(Math.random()*5);setTimeout(()=>{S.rit["okaeri"+d]=sec;pushChat("p","おかえり。今日もおつかれさま",d);S.score+=2;save();if(S.scr==="home")render();toast(`${pt.n}から「おかえり」が届きました`)},sec*1000);break}
  case"voice":{const D=DAYS[+v];try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(D.voice);u.lang="ja-JP";u.rate=.95;u.pitch=1.25;speechSynthesis.speak(u)}catch(e){}toast("留守電：「"+D.voice.slice(0,22)+"…」");break}
  case"tell":S.extra["told"+S.day]=v==="1";if(v==="1"){S.told++;S.score+=5}save();render();break;
@@ -834,22 +882,27 @@ function act(a,v,b){const pt=partner();
   if(D.sc)S.score+=D.sc[i];else if(D.kind==="auction"){const bid=[10,30,50,100];S.score+=bid[i]<=bid[p]?4:-1}else S.score+=i===p?8:-2;
   if(d===2&&D.cost[i])S.ledger.push({d,label:D.ch[i].replace(/（.*）/,""),amt:D.cost[i]});
   if(d===4)S.wallet=D.amt[i];
-  S.done[d]=true;pushChat("p",i===p?"同じだ。ちょっとうれしい":"そっちを選ぶんだ。理由、聞いてもいい？");save();render();break}
+  S.done[d]=true;S.extra["wait"+d]=1;save();render();setTimeout(()=>{delete S.extra["wait"+d];pushChat("p",i===p?"同じだ。ちょっとうれしい":"そっちを選ぶんだ。理由、聞いてもいい？");save();if(S.scr==="home")render()},1900);break}
  case"call":callOverlay();break;
  case"dhint":{const t=document.getElementById("df");t.value=(t.value?t.value+" ":"")+v;t.focus();break}
  case"defend":{const t=val("df").trim();if(t.length<5)return toast("弁護を書いてください");S.extra.df=t;S.extra.mysin=val("mysin").trim();S.score+=6;S.done[8]=true;save();render();break}
  case"letter2":{const t=val("lt2").trim();if(t.length<20)return toast("20字以上で書いてください");S.extra.l2=t;S.score+=6;S.done[7]=true;save();render();break}
  case"ask":{const t=val("ask").trim();if(!t)return toast("質問を入れてください");S.extra.ask=t;S.score+=3;save();render();break}
- case"send":{const t=val("ci").trim();if(!t)return;const masked=t.replace(MASK,"＊＊＊");pushChat("m",masked);if(masked!==t)pushChat("sys","連絡先らしき部分を伏せ字にしました");save();render();setTimeout(()=>{pushChat("p",AUTO[Math.floor(Math.random()*AUTO.length)]);save();if(S.scr==="home")render()},1100);break}
+ case"send":{const t=val("ci").trim();if(!t)return;const masked=t.replace(MASK,"＊＊＊");pushChat("m",masked);if(masked!==t)pushChat("sys","連絡先らしき部分を伏せ字にしました");save();render();partnerReply(masked);break}
  case"dinner":S.ledger.push({d:S.day,label:"夕飯",amt:+v});save();render();toast("家計簿に記録しました");break;
  case"next":if(!(S.vow[S.day]&&S.vow[S.day].p))return toast("今夜の誓いを押すと、次の日に進めます");if(S.day<10){S.day++;S.tab="home";save();render();window.scrollTo(0,0)}break;
  case"accuse":{const d=S.day;if(!DAYS[d].secret)return toast("今日は、相手に秘密は届いていません");if(S.acc[d])return toast("今日はもう問い詰めました");if(S.tickets<1)return toast("問い詰め券がありません（追加は300円）");if(!confirm("問い詰め券を使って、相手の秘密を聞きますか？"))return;S.tickets--;S.acc[d]=1;if(Math.random()<.7){S.score+=3;alert(`${pt.n}の秘密：\n${DAYS[d].pa}`)}else{S.score-=6;alert(`今回、${pt.n}は秘密を隠していませんでした。\n疑った側として、あなたが謝ります。`)}save();render();break}
  case"separate":if(confirm("別居ボタンを押すと、仮婚はすぐに終了します。よろしいですか？")){S.ended=true;save();render()}break;
- case"verdict":S.verdict=v;S.pv=S.score>=133?"継続":S.score>=113?"延長":"離婚";save();render();window.scrollTo(0,0);break;
+ case"verdict":S.verdict=v;S.pv=S.score>=152?"継続":S.score>=130?"延長":"離婚";save();render();window.scrollTo(0,0);break;
  case"buy":S.paid[v]=true;save();render();toast("購入しました（デモ）");break;
  case"img":makeImg(v);break;
  }
 }
+async function partnerReply(msg){const pt=partner(),d=S.day;const sm=await getSample();let t=null;
+ if(sm){try{const hist=(S.chat[d]||[]).filter(m=>m.w==="m"||m.w==="p").slice(-8).map(m=>(m.w==="m"?"妻（仮）":"あなた")+"："+m.t).join("\n");
+  const r=await sm(`あなたは仮婚アプリの中で、10日間だけ仮の夫婦になっている「${pt.n}」です。性格タイプ${pt.type}、${pt.age}。あなたが最初に書いた手紙：「${pt.letter}」。今日は${d}日目、今夜の事件は「${DAYS[d].t}」。家訓：${S.rules.map(i=>RULES[i]).join("／")}。\nこれまでの会話：\n${hist}\n\n相手の最新のメッセージに、LINEらしく短く返信してください（15〜45字、1〜2文、絵文字なし）。少しだけ照れや本音をにじませ、ときどき質問で返す。連絡先や会う約束の具体的な日時・場所は出さない。返信の文だけを出力。`,{modelTier:"default",cache:false});t=(r.text||"").trim().split("\n")[0].slice(0,80)}catch(e){}}
+ if(!t)t=AUTO[Math.floor(Math.random()*AUTO.length)];
+ setTimeout(()=>{pushChat("p",t);save();if(S.scr==="home")render()},sm?200:1100)}
 function callOverlay(){const pt=partner();const o=document.createElement("div");o.className="overlay";let s=180;
  o.innerHTML=`<div style="text-align:center;width:100%"><div style="color:#BFC6C3;font-size:13px">${S.kamei}家　${pt.n}と通話中</div><div class="timer" id="tm">3:00</div><div style="color:#fff;font-size:14px;margin:8px 0 20px">話題カード：${esc(DAYS[3].ch[S.pick[3]])}</div><button class="btn red" id="hang" style="max-width:260px;margin:0 auto">終了する</button><div style="color:#8d9592;font-size:11px;margin-top:10px">デモでは音声はつながりません</div></div>`;
  document.body.appendChild(o);const iv=setInterval(()=>{s--;const e=document.getElementById("tm");if(e)e.textContent=Math.floor(s/60)+":"+String(s%60).padStart(2,"0");if(s<=0)end()},1000);
