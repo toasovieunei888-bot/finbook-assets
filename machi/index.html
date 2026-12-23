@@ -4493,6 +4493,62 @@ try{const ip=PLAY.findIndex(p=>p.k=="bq");PLAY.splice(ip<0?PLAY.length:ip+1,0,
 #quest.tut .gdt{grid-area:t;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #quest.tut .gdp{grid-area:p;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0}
 #quest.tut .gdb{grid-area:b;width:auto;max-width:128px;margin:0;padding:11px 12px;font-size:12.5px;line-height:1.15;white-space:normal;border-radius:12px}`;document.head.appendChild(s)})();
+/* あそびの街に、ボードゲームとトランプのテーブルを並べる（大富豪・人狼だけに見えないように） */
+try{const _bgm=buildGame;buildGame=function(g){_bgm(g);try{
+ const tbl=(x,z,top,lbl,lc,tc,fn)=>{const T=new THREE.Group();add(T,new THREE.CylinderGeometry(1.7,1.7,.2,20),M(0x8a5a32),0,1,0);add(T,new THREE.CylinderGeometry(.25,.4,1,10),M(0x5b3a1e),0,.5,0);
+  [0,2.1,4.2].forEach(a=>add(T,new THREE.CylinderGeometry(.38,.38,.55,10),M(0xc0503a),Math.cos(a)*2.5,.28,Math.sin(a)*2.5));top(T);T.position.set(x,0,z);g.add(T);
+  add(g,new THREE.PlaneGeometry(3.6,.75),label(lbl,512,100,lc,tc),x,3.2,z);spots.push({p:new THREE.Vector3(x,0,z+2.4),r:2,verb:"あそぶ",fn});try{OBS.game.push([x*10+150,z*10+200,19])}catch(e){}};
+ const pg=k=>()=>{const p=PLAY.find(q=>q.k==k);if(p)playGo(p)};
+ // オセロ：緑の盤に白黒の石
+ tbl(-11,-4.5,T=>{box(T,1.9,.08,1.9,0x1e6b42,0,1.15,0);[[-.4,-.4,1],[.4,-.4,0],[-.4,.4,0],[.4,.4,1],[0,.8,1]].forEach(([a,b,k])=>add(T,new THREE.CylinderGeometry(.18,.18,.07,14),M(k?0x18181c:0xf3f0e8),a,1.24,b))},"オセロ","#1e6b42","#ffffff",pg("ot"));
+ // バリケード：黒い盤に赤と青のかべ
+ tbl(0,-4.5,T=>{box(T,1.9,.08,1.9,0x24202a,0,1.15,0);box(T,.9,.18,.08,0xe8403a,-.3,1.28,.2);box(T,.08,.18,.9,0x3a7fe0,.4,1.28,-.2);add(T,new THREE.SphereGeometry(.15,10,8),M(0xe8403a),-.5,1.32,.6);add(T,new THREE.SphereGeometry(.15,10,8),M(0x3a7fe0),.5,1.32,-.6)},"バリケード","#3a2a4a","#ffd36b",pg("bq"));
+ // 4つならべ：たてに立った青い盤
+ tbl(11,-4.5,T=>{box(T,1.7,1.3,.18,0x2f5fb0,0,1.8,0);for(let r=0;r<3;r++)for(let c=0;c<4;c++)add(T,new THREE.CylinderGeometry(.13,.13,.2,12),M((r+c)%3==0?0xe8403a:(r+c)%3==1?0xf0b429:0x0c1a38),-.6+c*.4,1.45+r*.35,0).rotation.x=Math.PI/2},"4つならべ","#2f5fb0","#ffffff",pg("c4"));
+ // 五目ならべ：木の碁盤
+ tbl(-11,4,T=>{box(T,1.9,.22,1.9,0xe0b870,0,1.2,0);[[-.3,0,1],[0,.3,1],[.3,.6,1],[0,0,0],[.3,.3,0]].forEach(([a,b,k])=>add(T,new THREE.SphereGeometry(.13,10,8),M(k?0x18181c:0xf3f0e8),a,1.34,b))},"五目ならべ","#a0662b","#ffffff",pg("gm"));
+ // トランプ：ポーカー・ブラックジャックほか
+ tbl(11,4,T=>{box(T,2,.06,2,0x2b4f8f,0,1.14,0);for(let i=0;i<4;i++){const c=box(T,.36,.02,.52,0xffffff,-.6+i*.4,1.2,.1);c.rotation.y=(i-1.5)*.25}add(T,new THREE.CylinderGeometry(.14,.14,.2,12),M(0xf0b429),.7,1.25,-.6)},"トランプ","#2b4f8f","#ffd36b",()=>{try{pv_poiTalk()}catch(e){}});
+}catch(e){}}}catch(e){}
+/* ================= みんなと同じ街：会員どうしが同じ街で見える・話せる・家を見に行ける =================
+   2.5秒ごとに自分の位置とひとことを窓口に送り、同じ街にいる会員（15秒以内に動いた人）を受け取る。家の中は出さない */
+const MP={map:{},room:null,lastSay:"",sayAt:0,homes:[],homesAt:0};
+window.REAL_MEMBERS=window.REAL_MEMBERS||{};
+try{const _sp=speak;speak=function(t){MP.lastSay=String(t||"").slice(0,40);MP.sayAt=Date.now();return _sp.apply(this,arguments)}}catch(e){}
+function mpLook(){let t=0;try{t=(LS("machi_look",{t:0})||{}).t||0}catch(e){}return{ch:st.ch,tint:t,acc:(typeof ACCS!="undefined"&&ACCS.on)||null}}
+function mpRemove(a){try{if(a.holder&&a.holder.parent)a.holder.parent.remove(a.holder);if(a.d&&a.d.parentNode)a.d.parentNode.removeChild(a.d);const i=actors.indexOf(a);if(i>=0)actors.splice(i,1);const j=npcs.indexOf(a);if(j>=0)npcs.splice(j,1)}catch(e){}}
+function mpApply(L,pub){if(MP.room!==room){MP.map={};MP.room=room}if(!pub)return;const seen={};
+ L.forEach(o=>{if(!o||!o.ms_id)return;seen[o.ms_id]=1;let a=MP.map[o.ms_id];if(a&&!actors.includes(a))a=null;
+  if(!a){const ch=o.look&&o.look.ch!=null?o.look.ch:0;a=mkAv(ch,o.name||"会員",o.x,o.y,"npc mpr");a.tap=()=>mpTap(a);MP.map[o.ms_id]=a;try{npcs.push(a)}catch(e){}if(o.name)REAL_MEMBERS[o.name]=REAL_MEMBERS[o.name]||{name:o.name}}
+  a.real=o;try{walk(a,o.x,o.y)}catch(e){}
+  if(o.say&&o.say_at&&a.lastSayAt!==o.say_at){a.lastSayAt=o.say_at;if(Date.now()-new Date(o.say_at).getTime()<12000)try{say(a,o.say)}catch(e){}}});
+ Object.keys(MP.map).forEach(id=>{if(!seen[id]){mpRemove(MP.map[id]);delete MP.map[id]}});
+ try{const c=document.querySelector(".hr .live, #live");if(c&&L.length)c.dataset.real=L.length}catch(e){}}
+async function mpTick(){try{if(typeof NET=="undefined"||!NET.on||!me||document.hidden)return;const pub=["home","visit"].includes(room)?"":room;
+ const j=await netCall("/presence",{room:pub,x:Math.round(me.x*10)/10,y:Math.round(me.y*10)/10,name:MYN,look:mpLook(),say:Date.now()-MP.sayAt<8000?MP.lastSay:"",sayAt:MP.sayAt});mpApply(j.others||[],pub)}catch(e){}}
+setInterval(mpTick,2500);
+function mpTap(a){const o=a.real||{},n=o.name||"会員";try{lookAt(me,a)}catch(e){}
+ open(`<div class="pf"><div class="pfi">${(()=>{try{return face(A[o.look&&o.look.ch!=null?o.look.ch:0])}catch(e){return""}})()}</div><div><h3>${esc(n)}さん</h3><span class="tag">おかねの図書館の会員</span></div></div><p class="note" style="margin:8px 0 12px">いま同じ街にいます。あいさつしたり、家を見に行ったりできます。</p>
+ <div class="row2"><button class="btn" id="mp-hi">あいさつする</button><button class="btn sub" id="mp-home">家を見に行く</button></div>`);
+ $("mp-hi").onclick=()=>{sheet.classList.remove("on");speak(`${n}さん、こんにちは！`)};
+ $("mp-home").onclick=async()=>{sheet.classList.remove("on");await mpHomes(true);if(MP.homes.some(h=>h.name==n))stVisit(n);else toast(`${n}さんの家はまだ準備中です`)}}
+/* 会員の家 */
+async function mpHomes(force){try{if(typeof NET=="undefined"||!NET.on)return;if(!force&&Date.now()-MP.homesAt<90000)return;const j=await netCall("/homes");
+ MP.homes=(j.homes||[]).filter(h=>h&&h.name&&h.name!==MYN);MP.homesAt=Date.now();MP.homes.forEach(h=>REAL_MEMBERS[h.name]=h)}catch(e){}}
+setTimeout(()=>mpHomes(true),4000);
+const mpRes=()=>{const s=new Set(),out=[];MP.homes.forEach(h=>{if(!s.has(h.name)){s.add(h.name);out.push(h.name)}});BOTS.forEach(b=>{if(!s.has(b.n)){s.add(b.n);out.push(b.n)}});return out};
+try{stPages=function(){return Math.max(1,Math.ceil(mpRes().length/4))};
+ stLotsNow=function(){const R=mpRes(),p=ST_PAGE%stPages(),ns=R.slice(p*4,p*4+4);while(ns.length<4)ns.push(R[(ns.length*5+p)%R.length]);
+  return[{n:ns[0],lot:ST_LOTS[0]},{n:lgMe2(),lot:ST_LOTS[1],mine:1},{n:ns[1],lot:ST_LOTS[2]},{n:ns[2],lot:ST_LOTS[3]},{n:ns[3],lot:ST_LOTS[4]}]};
+ const _ext=extOf;extOf=function(n){const b=_ext(n),h=MP.homes.find(x=>x.name==n);return h&&h.ext&&typeof h.ext=="object"?Object.assign({},b,h.ext):b};
+ const _bs=buildStreet;buildStreet=function(g){_bs(g);try{(ROOMS.street.hot||[]).forEach(h=>{const n=(h.lbl&&h.lbl[0]||"").replace(/の家$/,"");if(MP.homes.some(x=>x.name==n))h.lbl[1]="会員"})}catch(e){}};
+ const _gs=goStreet;goStreet=function(from){if(typeof NET!="undefined"&&NET.on&&Date.now()-MP.homesAt>90000){mpHomes(true).then(()=>_gs(from))}else _gs(from)};
+ const _sv=stVisit;stVisit=function(n){const h=MP.homes.find(x=>x.name==n);_sv(n);if(h)setTimeout(()=>toast(`${n}さんの家に来ました（会員）`),650)};
+ const _bv=buildVisit;buildVisit=function(g){const h=MP.homes.find(x=>x.name==VIS);if(!h||!h.home||!h.home.lay)return _bv(g);
+  buildRoom(g,"home");const mine=home.lay;try{home.lay=JSON.parse(JSON.stringify(h.home.lay)).filter(l=>FURN[l.k]);rr3Add(g)}catch(e){}finally{home.lay=mine;try{homeObs()}catch(e){}}
+  try{add(g,new THREE.PlaneGeometry(6,.9),label(`${VIS}の家`,512,100,"#6b1f2c","#ffffff"),0,5.4,-9.02)}catch(e){}
+  try{const o=mkAv(h.ch!=null?h.ch:0,VIS,40,60,"npc mpr");o.tap=()=>{lookAt(o,me);say(o,"きてくれてありがとう！")};npcs.push(o);timers.push(setTimeout(()=>{try{say(o,"いらっしゃい！")}catch(e){}},900))}catch(e){}}}catch(e){}
+(function(){const s=document.createElement("style");s.textContent=`.tag3.mpr .nm{background:#6b1f2c!important;color:#fff6dc!important;box-shadow:0 0 0 2px #e9cf98}.tag3.mpr .nm::before{content:"会員 ";font-size:.8em;color:#e9cf98}`;document.head.appendChild(s)})();
 
 function say(a,t){a.pop=.35;const b=a.d.querySelector(".bub");if(a.holder&&me&&me.holder&&(a===me||a.holder.position.distanceTo(me.holder.position)<12))voice(a,t);const X=a.sx??a.x;const k=X<24?["10%","-12%","22%"]:X>76?["90%","-88%","78%"]:["50%","-50%","50%"];b.style.setProperty("--bl",k[0]);b.style.setProperty("--bx",k[1]);b.style.setProperty("--ba",k[2]);b.textContent=t;b.classList.add("on");a.d.classList.remove("pop");void a.d.offsetWidth;a.d.classList.add("pop");clearTimeout(a.st);a.st=setTimeout(()=>b.classList.remove("on"),3400)}
 function heart(a){const h=a.d.querySelector(".heart");h.classList.remove("on");void h.offsetWidth;h.classList.add("on")}
