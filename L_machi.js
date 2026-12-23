@@ -5,7 +5,7 @@
 (function(){
 if(window.__mc)return;window.__mc=1;
 /* ゲーム本体：GitHubの最新を読む（直すたびにWebflowを書き換えなくていい）。読めないときは固定の版 */
-var GAMES=['https://raw.githubusercontent.com/toasovieunei888-bot/finbook-assets/main/machi/index.html','https://cdn.jsdelivr.net/gh/toasovieunei888-bot/finbook-assets@a83ee99/machi/index.html'];
+var GAMES=['https://raw.githubusercontent.com/toasovieunei888-bot/finbook-assets/main/machi/index.html','https://cdn.jsdelivr.net/gh/toasovieunei888-bot/finbook-assets@main/machi/index.html'];
 var css=''+
 '#mcBtn{position:fixed;z-index:61;border:0;padding:6px 16px 6px 6px;display:none;flex-direction:row;align-items:center;gap:9px;background:linear-gradient(160deg,#8a2a3c 0%,#6B1F2C 55%,#4a1420 100%);border-radius:99px;box-shadow:0 0 0 3px #E9CF98,0 5px 0 3px #8a6a2c,0 10px 22px rgba(107,31,44,.45);font-family:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN",sans-serif;-webkit-tap-highlight-color:transparent;cursor:pointer;overflow:visible;animation:mcBob 2.6s ease-in-out infinite}'+
 '#mcBtn::before{content:"";position:absolute;inset:-3px;border-radius:99px;box-shadow:0 0 0 0 rgba(240,180,41,.7);animation:mcRing 2.2s ease-out infinite;pointer-events:none}'+
@@ -70,8 +70,8 @@ function place(){var big=document.getElementById('fhBig'),home=document.getEleme
 setInterval(place,500);addEventListener('resize',place);setTimeout(place,300);
 
 /* ゲームをひらく：本体を取ってきて、このページと同じ場所で動かす（ログインと保存がそのまま使える） */
-var ov=null,url=null;
-function getGame(i){return fetch(GAMES[i],{cache:'no-cache'}).then(function(r){if(!r.ok)throw r.status;return r.text()}).then(function(h){if(h.indexOf('みんなのまち')<0)throw 'bad';return h}).catch(function(e){if(i+1<GAMES.length)return getGame(i+1);throw e})}
+var ov=null,url=null,urlAt=0;
+function getGame(i){return fetch(GAMES[i]+(i==0?'?t='+Date.now():''),{cache:'no-store'}).then(function(r){if(!r.ok)throw r.status;return r.text()}).then(function(h){if(h.indexOf('みんなのまち')<0)throw 'bad';return h}).catch(function(e){if(i+1<GAMES.length)return getGame(i+1);throw e})}
 function openGame(){
  if(!ov){ov=document.createElement('div');ov.id='mcOv';ov.innerHTML='<div id="mcLd"><i></i>まちへ移動中…<small>はじめては少し時間がかかります</small></div><button id="mcX" type="button">‹ ホームへ</button>';document.body.appendChild(ov);
   ov.querySelector('#mcX').onclick=closeGame}
@@ -80,7 +80,7 @@ function openGame(){
  if(ov.querySelector('iframe')){ld.style.display='none';return}
  ld.style.display='flex';
  var t=setTimeout(function(){ov.querySelector('#mcX').style.display='block'},6000);
- (url?Promise.resolve(url):getGame(0).then(function(h){url=URL.createObjectURL(new Blob([h],{type:'text/html'}));return url}))
+ (url&&Date.now()-urlAt<120000?Promise.resolve(url):getGame(0).then(function(h){if(url)try{URL.revokeObjectURL(url)}catch(e){}url=URL.createObjectURL(new Blob([h],{type:'text/html'}));urlAt=Date.now();return url}))
  .then(function(u){var f=document.createElement('iframe');f.src=u;f.allow='autoplay';f.onload=function(){clearTimeout(t);setTimeout(function(){ld.style.display='none'},400)};ov.appendChild(f)})
  .catch(function(){ld.innerHTML='通信がうまくいきませんでした<small>もう一度ためしてください</small>';ov.querySelector('#mcX').style.display='block'})}
 function closeGame(){if(!ov)return;ov.classList.remove('on');document.documentElement.classList.remove('mc-lock');setTimeout(place,50);
