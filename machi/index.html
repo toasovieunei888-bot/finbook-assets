@@ -4331,6 +4331,82 @@ function owlBody(h,a){const MC={},C=c=>MC[c]||(MC[c]=new THREE.MeshStandardMater
  const sc=h/2.0;root.scale.setScalar(sc);
  body.traverse(o=>{if(o.isMesh){o.castShadow=true;o.userData.actor=a}});return body}
 try{const _mkB=makeBody;makeBody=function(ci,h,a){if(ci==="owl"){try{return owlBody(h,a)}catch(e){}}return _mkB(ci,h,a)}}catch(e){}
+/* ---------- BGM 2：街ごとに3曲ずつ。ドラム・ベース・和音・マリンバなどの楽器で、2分ごとに曲が変わる ---------- */
+const SONGS={
+ plaza:[{n:"ひろばの朝",bpm:108,root:60,sc:[0,2,4,7,9],prog:[0,5,3,4],lead:"mar",drum:"pop",seed:3},{n:"おさんぽ日和",bpm:96,root:65,sc:[0,2,4,5,7,9,11],prog:[0,3,4,0,5,3,1,4],lead:"bell",drum:"soft",seed:21},{n:"まちのにぎわい",bpm:118,root:62,sc:[0,2,4,7,9],prog:[0,4,5,3],lead:"pluck",drum:"pop",seed:33}],
+ hobby:[{n:"森のカフェ",bpm:84,root:57,sc:[0,3,5,7,10],prog:[0,5,3,4],lead:"mar",drum:"soft",seed:7},{n:"つりびより",bpm:76,root:62,sc:[0,2,4,7,9],prog:[0,3,0,4],lead:"flute",drum:"none",seed:41},{n:"夕やけの小道",bpm:90,root:55,sc:[0,2,4,7,9],prog:[0,5,1,4],lead:"pluck",drum:"soft",seed:43}],
+ learn:[{n:"図書館の午後",bpm:72,root:64,sc:[0,2,4,7,9],prog:[0,5,3,4],lead:"bell",drum:"none",seed:11},{n:"ひらめき",bpm:88,root:60,sc:[0,2,4,5,7,9,11],prog:[0,4,5,3],lead:"mar",drum:"soft",seed:51},{n:"しずかな勉強会",bpm:66,root:67,sc:[0,2,4,7,9],prog:[0,3,4,0],lead:"flute",drum:"none",seed:53}],
+ game:[{n:"勝負のテーブル",bpm:128,root:62,sc:[0,3,5,7,10],prog:[0,5,3,4],lead:"sq",drum:"beat",seed:5},{n:"カジノの夜",bpm:112,root:57,sc:[0,2,3,5,7,9,10],prog:[0,3,4,0,5,3,4,4],lead:"pluck",drum:"swing",seed:61},{n:"ラストターン",bpm:140,root:64,sc:[0,3,5,7,10],prog:[0,4,5,3],lead:"sq",drum:"beat",seed:63}],
+ umi:[{n:"さざなみ",bpm:92,root:65,sc:[0,2,4,7,9],prog:[0,5,3,4],lead:"mar",drum:"soft",seed:13},{n:"南の島",bpm:104,root:60,sc:[0,2,4,7,9],prog:[0,3,4,0],lead:"pluck",drum:"pop",seed:71},{n:"夕なぎ",bpm:70,root:62,sc:[0,2,4,7,9],prog:[0,5,1,4],lead:"flute",drum:"none",seed:73}],
+ home:[{n:"おうち時間",bpm:80,root:72,sc:[0,2,4,7,9],prog:[0,5,3,4],lead:"bell",drum:"none",seed:17},{n:"もようがえ",bpm:96,root:67,sc:[0,2,4,7,9],prog:[0,3,4,0],lead:"mar",drum:"soft",seed:81},{n:"ひなたぼっこ",bpm:72,root:65,sc:[0,2,4,7,9],prog:[0,5,3,4],lead:"flute",drum:"none",seed:83}],
+ street:[{n:"いえ通り",bpm:92,root:62,sc:[0,2,4,7,9],prog:[0,4,5,3],lead:"mar",drum:"soft",seed:91},{n:"ごきんじょ",bpm:100,root:60,sc:[0,2,4,7,9],prog:[0,3,4,0],lead:"pluck",drum:"pop",seed:93}],
+ visit:[{n:"おじゃまします",bpm:80,root:69,sc:[0,2,4,7,9],prog:[0,5,3,4],lead:"bell",drum:"none",seed:19},{n:"お茶の時間",bpm:74,root:64,sc:[0,2,4,7,9],prog:[0,3,4,0],lead:"mar",drum:"none",seed:97}]};
+let BG2={mix:null,noise:null,song:null,si:0,step:0,next:0,bars:0,room:null};
+function bg2Mix(ac){if(BG2.mix&&BG2.mix.context===ac)return BG2.mix;const comp=ac.createDynamicsCompressor();comp.threshold.value=-18;comp.ratio.value=3;const g=ac.createGain();g.gain.value=.85;g.connect(comp);comp.connect(ac.destination);BG2.mix=g;
+ const b=ac.createBuffer(1,ac.sampleRate*.5,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;BG2.noise=b;return g}
+function bgOsc(ac,type,f,t,a,dec,vol,out,det=0){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;o.detune.value=det;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+a+dec);o.connect(g);g.connect(out);o.start(t);o.stop(t+a+dec+.05)}
+const INST={
+ mar:(ac,f,t,d,o)=>{bgOsc(ac,"sine",f,t,.005,.45,.05,o);bgOsc(ac,"sine",f*4,t,.002,.08,.012,o)},
+ bell:(ac,f,t,d,o)=>{bgOsc(ac,"sine",f,t,.004,.9,.035,o);bgOsc(ac,"sine",f*2.76,t,.002,.35,.012,o);bgOsc(ac,"sine",f*5.4,t,.001,.12,.005,o)},
+ pluck:(ac,f,t,d,o)=>{bgOsc(ac,"triangle",f,t,.003,.28,.045,o);bgOsc(ac,"square",f*2,t,.002,.05,.006,o)},
+ flute:(ac,f,t,d,o)=>{bgOsc(ac,"sine",f,t,.06,Math.max(.25,d*1.4),.035,o);bgOsc(ac,"triangle",f*2,t,.08,Math.max(.2,d),.006,o)},
+ sq:(ac,f,t,d,o)=>{bgOsc(ac,"square",f,t,.004,.16,.016,o);bgOsc(ac,"square",f,t,.004,.16,.01,o,8)}};
+function bgPad(ac,fs,t,dur,o){const lp=ac.createBiquadFilter();lp.type="lowpass";lp.frequency.value=900;lp.connect(o);fs.forEach(f=>{[-7,7].forEach(dt=>{const os=ac.createOscillator(),g=ac.createGain();os.type="sawtooth";os.frequency.value=f;os.detune.value=dt;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.0045,t+.25);g.gain.setValueAtTime(.0045,t+dur*.7);g.gain.linearRampToValueAtTime(0,t+dur);os.connect(g);g.connect(lp);os.start(t);os.stop(t+dur+.05)})})}
+function bgDrum(ac,k,t,o){if(k=="kick"){const os=ac.createOscillator(),g=ac.createGain();os.frequency.setValueAtTime(140,t);os.frequency.exponentialRampToValueAtTime(45,t+.12);g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.0001,t+.2);os.connect(g);g.connect(o);os.start(t);os.stop(t+.25);return}
+ const s=ac.createBufferSource();s.buffer=BG2.noise;const f=ac.createBiquadFilter(),g=ac.createGain();if(k=="hat"){f.type="highpass";f.frequency.value=7000;g.gain.setValueAtTime(.025,t);g.gain.exponentialRampToValueAtTime(.0001,t+.05)}else{f.type="bandpass";f.frequency.value=1800;g.gain.setValueAtTime(.05,t);g.gain.exponentialRampToValueAtTime(.0001,t+.16)}
+ s.connect(f);f.connect(g);g.connect(o);s.start(t);s.stop(t+.2)}
+function bg2Make(c){const r=rnd(c.seed*131+7),N=c.sc.length;const motif=()=>{let d=Math.floor(N*.8),m=[];for(let i=0;i<8;i++){if(r()<.3&&i%2){m.push(null);continue}d=Math.max(0,Math.min(N*2-1,d+[-2,-1,-1,0,1,1,2][Math.floor(r()*7)]));m.push(d)}return m};
+ const A=motif(),B=motif(),A2=A.map((x,i)=>i>5&&x!=null?Math.max(0,x-1):x);return{mel:[...A,...A2,...B,...A],c}}
+bgm=function(r){const want=(bgmOn&&!mute&&!document.hidden&&(SONGS[r]||BGMS[r])&&!attract)?r:null;if(want===bgmCur)return;bgmCur=want;clearInterval(bgmT);bgmT=null;if(!want)return;const ac=au();if(!ac){bgmCur=null;return}
+ const out=bg2Mix(ac),L=SONGS[want]||[Object.assign({prog:[0,5,3,4],lead:"mar",drum:"soft"},BGMS[want])];if(BG2.room!==want){BG2.room=want;BG2.si=Math.floor(Math.random()*L.length)}
+ const start=()=>{const c=L[BG2.si%L.length];BG2.song=bg2Make(c);BG2.step=0;BG2.bars=0;try{const e=$("bgmname");if(e)e.textContent="♪ "+c.n}catch(e){}};start();BG2.next=ac.currentTime+.12;
+ bgmT=setInterval(()=>{if(!AC)return;const c=BG2.song.c,sp=60/c.bpm/2,P=c.prog;while(BG2.next<AC.currentTime+.35){const s=BG2.step,i=s%32,bar=Math.floor(s/8),ch=P[bar%P.length],t=BG2.next+(c.drum=="swing"&&s%2?sp*.18:0);
+  const deg=k=>{const N=c.sc.length;return c.sc[((k%N)+N)%N]+12*Math.floor(k/N)};const chordRoot=c.root-12+deg(ch);
+  const m=BG2.song.mel[i];if(m!=null)(INST[c.lead]||INST.mar)(AC,mf(c.root+deg(m+ch%2)),t,sp*1.6,out);
+  if(s%8==0)bgPad(AC,[0,2,4].map(k=>mf(c.root-12+deg(ch+k))),t,sp*8,out);
+  if(s%4==0||(c.drum!="none"&&s%8==6))bgOsc(AC,"triangle",mf(chordRoot-12),t,.005,sp*2.5,.06,out);
+  if(c.drum=="beat"){if(s%4==0)bgDrum(AC,"kick",t,out);if(s%8==4)bgDrum(AC,"snare",t,out);bgDrum(AC,"hat",t,out)}
+  else if(c.drum=="pop"||c.drum=="swing"){if(s%8==0)bgDrum(AC,"kick",t,out);if(s%8==4)bgDrum(AC,"snare",t,out);if(s%2==0)bgDrum(AC,"hat",t,out)}
+  else if(c.drum=="soft"){if(s%8==0)bgDrum(AC,"kick",t,out);if(s%4==2)bgDrum(AC,"hat",t,out)}
+  BG2.step++;BG2.next+=sp;if(BG2.step%32==0){BG2.bars++;if(BG2.bars>=8){BG2.si++;start()}}}},80)};
+/* ---------- お手本の部屋：完成イメージを自分の部屋で実際に見られる。気に入ったら足りない家具をまとめて買ってそのまま使える ---------- */
+const TPL=[
+ {n:"カフェ風リビング",d:"木のテーブルとソファ。コーヒーと花で、ゆっくりくつろげる部屋",it:[["sofa",-3,-5.6],["rug",-2.6,-1.8],["table",-2.6,-1.6],["coffee",-2.9,-1.7],["flower",-2.1,-1.3],["chair",.2,-1.2],["shelf",4.2,-6.4],["bigplant",7,-5.6],["lamp",-6.8,-6],["cat",5.5,1.2],["plant",-6.6,1.5],["painting",-3,2.7,1],["clock",4.2,3.6,1]]},
+ {n:"ゲーマー部屋",d:"大きなテレビとゲーム、光るネオン。友だちを呼びたくなる部屋",it:[["tvstand",0,-6.6],["bigtv",0,-6.6],["game",1.1,-6.3],["speaker",-2.8,-6.6],["speaker",2.8,-6.6],["rug2",0,-1.6],["beanbag",-1.6,-1.2],["beanbag",1.6,-1.2],["pcdesk",-5.8,-5.4],["chair",-5.8,-3.2],["arcade",6,-5.4],["plant",6.4,1],["neon",-5.6,3.2,1],["poster",5.8,2.8,1]]},
+ {n:"ナチュラル寝室",d:"白と緑でまとめた、朝の光が気持ちいい寝室",it:[["bed",-3.6,-4.8],["lamp",-6.8,-6.2],["rug3",-.4,.2],["plant",-.2,-6.4],["bigplant",6.6,-5.8],["shelf",3.6,-6.4],["flower",3.6,-6.2],["mirror",6.6,-1],["chair",2,1.6],["table",3.6,1.4],["painting",-3.6,2.8,1],["wshelf",3.6,3.2,1]]},
+ {n:"こたつの和み部屋",d:"こたつとテレビ。冬にずっといたくなる部屋",it:[["rug",0,-1],["kotatsu",0,-1],["tvstand",0,-6.6],["tv",0,-6.6],["cat",2.6,-.4],["kitchen",-5.4,-6],["fridge",-7,-3.4],["shelf",5.2,-6.4],["plant",7,-3],["beanbag",-2.4,1.6],["ac",0,3.7,1],["clock",-4,3,1]]}];
+let TPV=null;
+function tplLay(t){return t.it.filter(x=>FURN[x[0]]).map(([k,x,z,w])=>(x=Math.round(x*.7*10)/10,w?{k,c:0,r:0,x,z:-9,y:z,rot:0}:{k,c:0,r:0,x,z,rot:0}))}
+function tplCost(t){const have={};Object.entries(home.own||{}).forEach(([k,n])=>have[k]=(have[k]||0)+(n||0));(TPV?TPV.back:home.lay).forEach(l=>have[l.k]=(have[l.k]||0)+1);
+ let c=0,n=0,med=[];tplLay(t).forEach(l=>{if(have[l.k]>0){have[l.k]--;return}if(FURN[l.k][3]){med.push(FURN[l.k][0]);return}c+=FURN[l.k][1];n++});return{c,n,med}}
+function tplOpen(i){if(room!="home"){goHome(()=>tplOpen(i));return}try{if(BD.on)bdClose()}catch(e){}try{sheet.classList.remove("on")}catch(e){}
+ if(!TPV)TPV={back:JSON.parse(JSON.stringify(home.lay)),i:0};TPV.i=((i||0)+TPL.length)%TPL.length;const t=TPL[TPV.i];home.lay=tplLay(t);try{rr3Live()}catch(e){}try{RR3_VIEW=true}catch(e){}
+ let el=$("tplc");if(!el){el=document.createElement("div");el.id="tplc";document.body.appendChild(el)}const c=tplCost(t);
+ el.innerHTML=`<div class="tpn"><button id="tpp">‹</button><div><small>お手本の部屋 ${TPV.i+1}/${TPL.length}</small><b>${t.n}</b></div><button id="tpx">›</button></div><p>${t.d}</p>
+ <div class="tpm">${c.n?`足りない家具 <b>${c.n}個</b>・まとめて <b>${c.c}コイン</b>（いま ${coins}コイン）`:"いまの家具だけで、この部屋にできます"}${c.med.length?`<br><small>${c.med.join("・")}はメダル交換所の品なので、なしで置きます</small>`:""}</div>
+ <div class="tpb"><button class="sub" id="tpb">もとの部屋に戻す</button><button id="tpo" ${coins<c.c?"disabled":""}>${coins<c.c?`あと${c.c-coins}コイン`:"この部屋にする"}</button></div>`;
+ $("tpp").onclick=()=>{au();tplOpen(TPV.i-1)};$("tpx").onclick=()=>{au();tplOpen(TPV.i+1)};$("tpb").onclick=()=>{au();tplEnd(false)};$("tpo").onclick=()=>{au();tplEnd(true)}}
+function tplEnd(ok){if(!TPV)return;const t=TPL[TPV.i],el=$("tplc");
+ if(ok){const c=tplCost(t);if(coins<c.c){toast("コインが足りません");return}const own={...home.own};TPV.back.forEach(l=>own[l.k]=(own[l.k]||0)+1);
+  const lay=tplLay(t).filter(l=>{if(own[l.k]>0){own[l.k]--;return true}if(FURN[l.k][3])return false;return true});coins-=c.c;try{setCoin()}catch(e){}
+  home.own=own;home.lay=lay;TPV=null;if(el)el.remove();try{RR3_VIEW=false}catch(e){}bdSave(`「${t.n}」にしました！ 家具は部屋づくりで動かせます`);try{jingle();ev("deco")}catch(e){}return}
+ home.lay=TPV.back;TPV=null;if(el)el.remove();try{RR3_VIEW=false}catch(e){}try{rr3Live()}catch(e){}toast("もとの部屋に戻しました")}
+(function(){const s=document.createElement("style");s.textContent=`#tplc{position:fixed;left:10px;right:10px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:200;max-width:520px;margin:0 auto;background:linear-gradient(#fffaf0,#f7ead0);border-radius:22px;padding:12px 14px 14px;box-shadow:0 0 0 2.5px #c9a86a,0 12px 30px rgba(0,0,0,.3);font-family:"M PLUS Rounded 1c",sans-serif;color:#4a121d;animation:tplIn .3s cubic-bezier(.2,1.3,.4,1)}
+@keyframes tplIn{from{transform:translateY(30px);opacity:0}}
+#tplc .tpn{display:flex;align-items:center;gap:8px}#tplc .tpn div{flex:1;text-align:center}#tplc .tpn small{display:block;font-size:11px;color:#9a7a50;font-weight:800}#tplc .tpn b{font-size:19px;font-weight:900}
+#tplc .tpn button{width:40px;height:40px;border:0;border-radius:50%;background:#6b1f2c;color:#fff;font-size:22px;font-weight:900;box-shadow:0 3px 0 #3e0f18}
+#tplc p{margin:6px 0 8px;font-size:12.5px;text-align:center;color:#6a4a3a;line-height:1.5}
+#tplc .tpm{background:#fff;border-radius:12px;padding:8px 10px;font-size:12.5px;text-align:center;margin-bottom:10px}#tplc .tpm b{color:#6b1f2c}#tplc .tpm small{color:#9a7a50}
+#tplc .tpb{display:flex;gap:8px}#tplc .tpb button{flex:1;border:0;border-radius:14px;padding:12px;font:900 14px inherit;font-family:inherit;color:#fff;background:#6b1f2c;box-shadow:0 4px 0 #3e0f18}
+#tplc .tpb button.sub{background:#fff;color:#6b1f2c;box-shadow:0 0 0 2px #c9a86a,0 4px 0 #c9a86a}#tplc .tpb button:disabled{opacity:.5}
+.bd-tpl{display:flex;align-items:center;gap:10px;width:100%;border:0;border-radius:16px;padding:10px 12px;margin:0 0 10px;background:linear-gradient(135deg,#6b1f2c,#8a2a3c);color:#fff6dc;font-family:inherit;text-align:left;box-shadow:0 3px 0 #3e0f18}
+.bd-tpl i{font-style:normal;font-size:22px}.bd-tpl b{display:block;font-size:14px;font-weight:900}.bd-tpl small{display:block;font-size:11px;opacity:.85}.bd-tpl em{margin-left:auto;font-style:normal;font-weight:900;font-size:18px}`;document.head.appendChild(s)})();
+try{const _bdp=bdPanel;bdPanel=function(){_bdp();try{const P=$("bd-pan");if(!P||P.querySelector(".bd-tpl"))return;const b=document.createElement("button");b.className="bd-tpl";b.innerHTML=`<i>✨</i><span><b>お手本の部屋を見てみる</b><small>カフェ風・ゲーマー・寝室・こたつ。自分の部屋で完成イメージが見られる</small></span><em>›</em>`;b.onclick=()=>{au();tplOpen(0)};P.insertBefore(b,P.firstChild)}catch(e){}}}catch(e){}
+/* お手本を見ている間：すてき度や称号は「本当の部屋」で数える。カメラは部屋全体を見下ろし、自分のキャラは隠す */
+try{const _hs=homeScore;homeScore=function(){if(TPV){const cur=home.lay;home.lay=TPV.back;try{return _hs()}finally{home.lay=cur}}return _hs()}}catch(e){}
+try{const _tf=follow;follow=function(dt,snap){if(TPV&&room=="home"&&!attract){try{if(me&&me.holder){me.holder.visible=false;me.d.style.visibility="hidden"}if(camera3.view&&camera3.view.enabled)camera3.clearViewOffset()}catch(e){}stFov(56);
+ const k=snap?1:1-Math.exp(-(dt||.016)*4);camPos.lerp(new THREE.Vector3(0,12.5,11),k);camLook.lerp(new THREE.Vector3(0,0,-4.4),k);camera3.position.copy(camPos);camera3.lookAt(camLook);return}
+ try{if(me&&me.holder&&!me.holder.visible&&!(typeof BD!="undefined"&&BD.on)){me.holder.visible=true;me.d.style.visibility=""}}catch(e){}_tf(dt,snap)}}catch(e){}
 
 function say(a,t){a.pop=.35;const b=a.d.querySelector(".bub");if(a.holder&&me&&me.holder&&(a===me||a.holder.position.distanceTo(me.holder.position)<12))voice(a,t);const X=a.sx??a.x;const k=X<24?["10%","-12%","22%"]:X>76?["90%","-88%","78%"]:["50%","-50%","50%"];b.style.setProperty("--bl",k[0]);b.style.setProperty("--bx",k[1]);b.style.setProperty("--ba",k[2]);b.textContent=t;b.classList.add("on");a.d.classList.remove("pop");void a.d.offsetWidth;a.d.classList.add("pop");clearTimeout(a.st);a.st=setTimeout(()=>b.classList.remove("on"),3400)}
 function heart(a){const h=a.d.querySelector(".heart");h.classList.remove("on");void h.offsetWidth;h.classList.add("on")}
