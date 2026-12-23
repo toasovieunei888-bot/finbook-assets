@@ -24,7 +24,6 @@ var API = window.KANRI_URL || 'https://script.google.com/macros/s/AKfycbxUl_pWIK
 var FB_URL = 'https://ecooku-29416-default-rtdb.asia-southeast1.firebasedatabase.app';
 var ROOM = 'GHzlP7wuYIFz1fbnnY7Z4Or6sewShEKG';
 var PEOPLE = [['はち', 'はち'], ['檜山大喜', '檜山'], ['ほーりー', 'ほーりー'], ['かごしま', 'かごしま'], ['エリ', 'エリ']];
-var LOGIN_PEOPLE = PEOPLE.filter(function (p) { return p[0] !== 'エリ'; });
 var COLOR = { 'はち': 'var(--p0)', '檜山大喜': 'var(--p1)', 'ほーりー': 'var(--p2)', 'かごしま': 'var(--p3)', 'エリ': 'var(--p4)' };
 /* リペア管理シートの状態 → この画面の分け方 */
 var GROUP = { '出品中': '販売中', '査定中': '販売中', '返送待ち': '販売中', '要検品': 'リペア確認', '作業中': 'リペア中', '未割当': 'リペア待ち', '仕入済': '届いた', '購入済': 'まだ届いていない', '検討中': 'まだ届いていない', '保留': '保留' };
@@ -209,7 +208,7 @@ function sortPage(base) {
   var q = S.q.trim().toLowerCase(), st = S.st || '';
   var nSold = S.items.filter(function (x) { return x.ステータス === '売却済'; }).length;
   var h = '<div class="mt" style="margin:12px 2px 6px">まだ売れていない商品 <b style="color:var(--ink)">' + base.length + '点</b>（売れた ' + nSold + '件は出さない）。名前を押すとその人の分、もう一度押すと外れる。下の名前で、その人の分だけ見られる。</div>';
-  if (!S.me) h += '<div class="card" style="border-left-color:var(--acc);background:#fff7f3"><b>パスワードなしで読んでいるので、一部しか出ていません。</b><div class="mt" style="margin:4px 0 8px">この端末で1回だけパスワードを入れると全部出ます。</div><div class="who">' + LOGIN_PEOPLE.map(function (p) { return '<button class="pb" style="border-color:' + COLOR[p[0]] + ';color:' + COLOR[p[0]] + '" data-a="login" data-v="' + esc(p[0]) + '">' + esc(p[1]) + '</button>'; }).join('') + '</div></div>';
+  if (!S.me) h += '<div class="card" style="border-left-color:var(--acc);background:#fff7f3"><b>パスワードなしで読んでいるので、一部しか出ていません。</b><div class="mt" style="margin:4px 0 8px">この端末で1回だけパスワードを入れると全部出ます。</div><div class="who">' + PEOPLE.map(function (p) { return '<button class="pb" style="border-color:' + COLOR[p[0]] + ';color:' + COLOR[p[0]] + '" data-a="login" data-v="' + esc(p[0]) + '">' + esc(p[1]) + '</button>'; }).join('') + '</div></div>';
   var gc = {}; base.forEach(function (x) { var k = secOf(x); gc[k] = (gc[k] || 0) + 1; });
   h += '<div class="stg">' + [['', '全部', base.length]].concat(SECT.map(function (sc) { return [sc[0], sc[0], gc[sc[0]] || 0]; }).concat([['被り', '被り', base.filter(function (x) { return dupsOf(x).length > 0; }).length], ['査定済み', '査定済み', base.filter(function (x) { return !!sateiOf(x.ID); }).length]])).map(function (c) {
     return '<button data-a="st" data-v="' + esc(c[0]) + '" aria-pressed="' + (st === c[0]) + '">' + esc(c[1]) + ' ' + c[2] + '</button>';
