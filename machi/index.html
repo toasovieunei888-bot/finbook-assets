@@ -4751,8 +4751,8 @@ const _enT2=enter;enter=function(r,from){if(r=="street"){try{if(onOK()){/* 見�
 /* 会員の家に入る：家具はその人の置き方。中にいる人とは合流（同じ部屋に見える）。持ち主には「来たよ」が届く */
 const _svT2=stVisit;stVisit=function(n){const h=mpHome(n);VISID=h?h.id:null;_svT2(n);
  if(h&&onOK()){setTimeout(()=>{try{netCall("/poke",{to:h.id,kind:"visit",text:`${MYN}さんが あなたの家に遊びに来ました`,name:MYN,room:"home"})}catch(e){}},1500)}};
-const _bvT2=buildVisit;buildVisit=function(g){const h=mpHome(VIS);if(!h)return _bvT2(g);
- buildRoom(g,"home");if(h.home&&h.home.lay){const mine=home.lay;try{home.lay=JSON.parse(JSON.stringify(h.home.lay)).filter(l=>FURN[l.k]);rr3Add(g)}catch(e){}finally{home.lay=mine;try{homeObs()}catch(e){}}}
+const _bvT2=buildVisit;buildVisit=function(g){let h=mpHome(VIS);if(!h)return _bvT2(g);
+ buildRoom(g,"home");const ST0=[{k:"bed",c:1,r:0,rot:0},{k:"plant",c:3,r:0,rot:0},{k:"rug",c:2,r:2,rot:0},{k:"chair",c:3,r:2,rot:0},{k:"table",c:2,r:1,rot:0},{k:"lamp",c:0,r:1,rot:0}];if(!(h.home&&h.home.lay&&h.home.lay.length)){h=Object.assign({},h,{home:{lay:ST0}});try{const sg=new THREE.Group();box(sg,4.2,.9,.12,0xfff6e0,0,0,0);add(sg,new THREE.PlaneGeometry(4,.7),label("ひっこし したて！",1024,180,"#fff6e0","#6b1f2c"),0,.45,.07);sg.position.set(0,3.2,-9.0);g.add(sg)}catch(e){}}if(h.home&&h.home.lay){const mine=home.lay;try{home.lay=JSON.parse(JSON.stringify(h.home.lay)).filter(l=>FURN[l.k]);rr3Add(g)}catch(e){}finally{home.lay=mine;try{homeObs()}catch(e){}}}
  try{add(g,new THREE.PlaneGeometry(6,.9),label(`${VIS}の家`,512,100,"#6b1f2c","#ffffff"),0,5.4,-9.02)}catch(e){}
  spots.push({p:new THREE.Vector3(0,0,10.5),r:2.4,verb:"伝言",tag:`${VIS}さんにメッセージを残す`,fn:()=>talkSheet({id:h.id,name:VIS})});
  spots.push({p:new THREE.Vector3(-4,0,10.5),r:2,verb:"ハート",tag:"ハートをおくる",fn:()=>{const k=VIS+today();if(MAIL.sent[k]){toast("ハートは1日1回までです");return}MAIL.sent[k]=1;msave();sparkle(me.holder.position.clone().setY(2));beep(1200,.1,"sine",.04);try{netCall("/poke",{to:h.id,kind:"msg",text:`${MYN}さんが あなたの家にハートを送りました`,name:MYN,room:"h:"+h.id})}catch(e){}toast(`${VIS}さんに ハートを送りました`);ev("like")}})};
