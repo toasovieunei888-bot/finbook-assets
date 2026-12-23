@@ -628,7 +628,8 @@ function boot(){
     [0,1].forEach(function(pass){ all.forEach(function(c){
       if(pick.length >= 4 || pick.indexOf(c) >= 0) return;
       var im = photo(c); if(!im) return;
-      var g = att(c,"data-g"); if(!pass && seen[g]) return; seen[g] = 1; pick.push(c);
+      var g = att(c,"data-g"), sh = "@" + txt(c,".c4nm").replace(/[（(].*$/,"").trim();
+      if(seen[sh] || (!pass && seen[g])) return; seen[g] = 1; seen[sh] = 1; pick.push(c);
     }); });
     pick.forEach(function(c){
       var t = document.createElement("span"); t.className = "cpt";
