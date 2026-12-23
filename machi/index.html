@@ -3353,7 +3353,7 @@ setTimeout(()=>{const b=document.createElement("button");b.id="rv-fab";b.innerHT
 document.head.insertAdjacentHTML("beforeend",`<style>#rv-fab{position:fixed;right:10px;top:216px;font-family:inherit;z-index:30;display:none;align-items:center;gap:6px;border:0;border-radius:99px;padding:8px 14px;background:#fffaf0;color:#6b1f2c;font-weight:900;font-size:13px;box-shadow:0 3px 0 rgba(0,0,0,.18)}#rv-fab.on{background:#6b1f2c;color:#fff}</style>`);
 /* ---------- 住人キャラ（ゲームが用意したキャラ）を、会員と見分けられるようにする ---------- */
 document.head.insertAdjacentHTML("beforeend","<style>.npcb{display:inline-block;margin-left:4px;padding:1px 6px;border-radius:8px;background:#F2DAAD;color:#6B1F2C;font-size:10px;font-weight:700;line-height:1.5;vertical-align:1px;white-space:nowrap}.nw .npcb{margin:2px 0 0}.tlnpc{font-size:11px;color:#7a6a5a;margin:6px 2px 8px;line-height:1.6}<\/style>");
-function lgMe(){returnMYN}
+function lgMe(){return MYN}
 function lgNpc(n){return n&&n!=lgMe()&&n!=MYN&&!(window.REAL_MEMBERS&&REAL_MEMBERS[n])}
 const LG_B='<span class="npcb">住人</span>';
 function lgMark(){const S=document.getElementById("sheetin");if(!S)return;
@@ -3382,7 +3382,7 @@ const stRes=()=>BOTS.map(b=>b.n);
 function stPages(){return Math.ceil(stRes().length/4)}
 function stLotsNow(){const R=stRes(),p=ST_PAGE%stPages(),ns=R.slice(p*4,p*4+4);while(ns.length<4)ns.push(R[(ns.length*5+p)%R.length]);
  return[{n:ns[0],lot:ST_LOTS[0]},{n:lgMe2(),lot:ST_LOTS[1],mine:1},{n:ns[1],lot:ST_LOTS[2]},{n:ns[2],lot:ST_LOTS[3]},{n:ns[3],lot:ST_LOTS[4]}]}
-function lgMe2(){returnMYN}
+function lgMe2(){return MYN}
 function extOf(n){const h=Math.abs(hstr(n));return{w:h%EXW.length,r:(h>>3)%EXR.length,s:(h>>6)%3,d:(h>>9)%EXD.length,g:(h>>11)%4,f:(h>>13)%3,m:(h>>15)%3,t:(h>>17)%4}}
 function hDims(t){return{w:5.2+t*.55,d:4.6+t*.35,h:3+t*.35}}
 /* 家の外観をつくる（自分の家・住人の家で共通） */
