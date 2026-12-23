@@ -280,6 +280,7 @@ textarea{width:100%;font:inherit;font-size:16px;border:2px solid var(--tan);bord
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
+let MYN=(function(){try{return JSON.parse(localStorage.getItem("machi_name")||"null")||"あなた"}catch(e){return"あなた"}})();
 /* スマホの負荷などで2Dの絵（看板・噴水・地面）が消えたら、今いる場所を作り直す */
 (()=>{const g=HTMLCanvasElement.prototype.getContext;let tm=0,tries=0;const rb=()=>{try{const ok=window.__machi&&__machi.ex("(typeof me!=\"undefined\"&&me&&tut!==undefined)?(()=>{const x=me.x,y=me.y;enter(room);place(me,x,y);if(typeof attract!=\"undefined\"&&attract)me.holder.visible=false;return 1})():0");if(ok)window.__rebuilt=(window.__rebuilt||0)+1;else if(tries++<40)tm=setTimeout(rb,500)}catch(e){window.__rbErr=String(e);if(tries++<40)tm=setTimeout(rb,500)}};HTMLCanvasElement.prototype.getContext=function(t,o){if(t==="2d"&&!this.__rw){this.__rw=1;this.addEventListener("contextlost",()=>{clearTimeout(tm);tries=0;tm=setTimeout(rb,700)})}return g.call(this,t,o)}})();
 {
@@ -364,7 +365,7 @@ const ROOMS={
  umi:{name:"うみの街",walk:[20,98],spawn:[44,46],hot:[]},
  visit:{name:"だれかの家",walk:[36,98],spawn:[50,86],hot:[{x:50,y:96,h:8,fn:()=>enter("plaza"),lbl:["そとへ",""],at:[0,1,19.2]}]},
  game:{name:"あそびの街",walk:[30,98],spawn:[50,88],hot:[{x:50,y:96,h:8,fn:()=>enter("plaza"),lbl:["ひろばへ",""],at:[0,1,19.2]}]},
- home:{name:"はちの家",walk:[36,98],spawn:[50,86],hot:[{x:50,y:96,h:8,fn:()=>enter("plaza"),lbl:["そとへ",""],at:[0,1,19.2]},{x:11.7,y:30,h:8,fn:()=>roomEdit(),lbl:["部屋づくり",""],at:[-11.5,3.6,-8.6]}]},
+ home:{name:MYN+"の家",walk:[36,98],spawn:[50,86],hot:[{x:50,y:96,h:8,fn:()=>enter("plaza"),lbl:["そとへ",""],at:[0,1,19.2]},{x:11.7,y:30,h:8,fn:()=>roomEdit(),lbl:["部屋づくり",""],at:[-11.5,3.6,-8.6]}]},
  koubou:{name:"1分シアター",walk:[36,98],spawn:[50,86],npc:[0,"シアターのトラ支配人",[62,64],()=>koubouTalk()],
   hot:[{x:81,y:40,h:16,fn:()=>baTalk(),lbl:["上映中のスクリーン",""],nolbl:1,at:[9.4,4,-4]},{x:50,y:96,h:8,fn:()=>enter("plaza","koubou"),lbl:["ひろばへ",""],at:[0,1,19.2]}]}};
 const DOORS={poi:[15.3,51],shop:[84.7,51],koubou:[84.7,95.6]};
@@ -687,7 +688,7 @@ function world3(dt,t){if(!me)return;const mp=me.holder.position;
   if(Math.hypot(c.position.x-mp.x,c.position.z-mp.z)<1.1&&(me.jy||0)<1.5){grp.remove(c);coinsM.splice(i,1);coins++;setCoin();sparkle(c.position);floatText("+1コイン");setTimeout(()=>{if(room=="plaza"&&grp)spawnCoin()},20000)}}
  // 近くにいる住人があいさつ・近くのものを調べる
  ctimer+=dt;if(ctimer>.25){ctimer=0;
-  avs.forEach(a=>{const d=Math.hypot(a.holder.position.x-mp.x,a.holder.position.z-mp.z);if(d<2.6&&!a.metMe){a.metMe=true;a.tx=a.x;a.ty=a.y;lookAt(a,me);say(a,["こんにちは、はちさん！","あ、はちさんだ！","やっほー！"][Math.random()*3|0])}});
+  avs.forEach(a=>{const d=Math.hypot(a.holder.position.x-mp.x,a.holder.position.z-mp.z);if(d<2.6&&!a.metMe){a.metMe=true;a.tx=a.x;a.ty=a.y;lookAt(a,me);say(a,["こんにちは、"+MYN+"さん！","あ、"+MYN+"さんだ！","やっほー！"][Math.random()*3|0])}});
   near=null;let best=3;
   [...npcs,...avs].forEach(a=>{const d=Math.hypot(a.holder.position.x-mp.x,a.holder.position.z-mp.z);if(d<best){best=d;near={k:"talk",a}}});
   if(!near){const p=nearPlay(mp,best);if(p)near=p}
@@ -731,7 +732,7 @@ function enter(r,from){room=r;clearRoom();const R=ROOMS[r];$("roomname").textCon
  grp.traverse(o=>{if(!o.isMesh)return;if(o.isInstancedMesh){o.receiveShadow=true;return}if(o.userData.ground||o.material.transparent)o.receiveShadow=true;else{o.castShadow=true;o.receiveShadow=true}});
  applyTime(r);if(r=="plaza"){for(let i=0;i<6;i++)spawnCoin();for(let i=0;i<4;i++)spawnDig()}if(r=="hobby"){for(let i=0;i<4;i++)spawnCoin();for(let i=0;i<2;i++)spawnDig()}
  R.hot.forEach(o=>{if(o.nolbl)return;const el=document.createElement("div");el.className="lbl3";el.innerHTML=`${o.lbl[0]} <small></small>`;el.querySelector("small").textContent=o.lbl[1];el.onclick=ev=>{ev.stopPropagation();goHot(o)};ov.appendChild(el);labels.push({el,at:o.at})});
- const sp=from?DOORS[from]:R.spawn;me=mkAv(st.ch,"はち",sp[0],sp[1],"me");me.inDoor=true;me.data={n:"はち",c:st.ch,t:st.type,i:myIntro,k:[0,0,0]};
+ const sp=from?DOORS[from]:R.spawn;me=mkAv(st.ch,MYN,sp[0],sp[1],"me");me.inDoor=true;me.data={n:MYN,c:st.ch,t:st.type,i:myIntro,k:[0,0,0]};
  if(R.owl){const o=mkAv("owl","フクロウ館長",R.owl[0],R.owl[1],"npc");o.tap=()=>{owl();ev("talk_owl")};npcs.push(o);timers.push(setTimeout(()=>say(o,tut>=0?"ようこそ！まずは噴水まで歩いてみて":greeted?"また来てくれたね":"ようこそ！話しかけてね"),700))}
  if(R.npc){const[ci,nm,pos,fn]=R.npc;const o=mkAv(ci,nm,pos[0],pos[1],"npc");o.tap=()=>{hold=false;walk(me,pos[0]+9,pos[1]+8,fn)};npcs.push(o);timers.push(setTimeout(()=>say(o,r=="shop"?"もちもの、引き取るよ":r=="poi"?"ポーカー、1席あいてるよ":"新しい動画、入ったよ"),800))}
  BOTS.filter(b=>b.r==r).forEach(b=>{const w=R.walk;let x,y,n=0;do{x=12+Math.random()*76;y=w[0]+8+Math.random()*(w[1]-w[0]-12)}while(blocked(x,y)&&n++<30);const a=mkAv(b.c,b.n,x,y,"",b);a.tap=()=>{prof(a);ev("talk")};avs.push(a)});
@@ -799,7 +800,7 @@ let spots=[],fish=null,emote=null,done={};
 const S3=(sx,sy)=>new THREE.Vector3((sx-150)/10,0,(sy-200)/10);
 function busStop(g,sx,sy){const p=S3(sx,sy),b=new THREE.Group();box(b,.18,2.6,.18,0x5b6a7a,0,0,0);add(b,new THREE.CylinderGeometry(.62,.62,.12,16),M(0xe8604c),0,2.6,0).rotation.x=Math.PI/2;add(b,new THREE.PlaneGeometry(1,.42),label("バス停",256,100,"#e8604c","#ffffff"),0,2.6,.08);box(b,1.8,.12,.6,0xc98b5a,1.3,.45,.2);b.position.copy(p);g.add(b);
  spots.push({p:p.clone().add(new THREE.Vector3(0,0,1.2)),r:2,verb:"のる",fn:()=>townSheet()})}
-const TOWNS=[["umi","うみの街","砂浜で貝ひろい・桟橋で海づり・海の家。勝つと開く","#4fb3e6"],["game","あそびの街","大富豪・人狼・マネトモバトル。勝つほどメダルがたまる","#9b6bd8"],["home","はちの家（マイホーム）","コインで家具を買って、自分の部屋をかざる。すてき度を上げよう","#f0b429"],["plaza","みんなの広場","ここがメイン。みんなが集まる広場。トランプ館・雑貨屋・シアターも","#8fd16a"],["learn","まなびの街","大きな図書館。本棚ごとに、お金・恋愛・健康・雑学・AI・歴史が学べる","#c98b5a"],["hobby","しゅみの街","釣り・ピアノ・カフェ。好きなことでつながる街","#7fb0ff"]];
+const TOWNS=[["umi","うみの街","砂浜で貝ひろい・桟橋で海づり・海の家。勝つと開く","#4fb3e6"],["game","あそびの街","大富豪・人狼・マネトモバトル。勝つほどメダルがたまる","#9b6bd8"],["home",MYN+"の家（マイホーム）","コインで家具を買って、自分の部屋をかざる。すてき度を上げよう","#f0b429"],["plaza","みんなの広場","ここがメイン。みんなが集まる広場。トランプ館・雑貨屋・シアターも","#8fd16a"],["learn","まなびの街","大きな図書館。本棚ごとに、お金・恋愛・健康・雑学・AI・歴史が学べる","#c98b5a"],["hobby","しゅみの街","釣り・ピアノ・カフェ。好きなことでつながる街","#7fb0ff"]];
 function townSheet(){open(`<h3>まちをえらぶ</h3><div class="towns">${TOWNS.map(t=>`<button class="town${t[0]==room?" here":""}${tLocked(t[0])?" lock":""}" data-r="${t[0]}" style="--c:${t[3]}"><b>${t[1]}</b><span>${t[2]}</span><small>${tLocked(t[0])?tLockText(t[0]):t[0]==room?"いまここ":BOTS.filter(b=>b.r==t[0]).length+1+"人がいます"}</small></button>`).join("")}</div>`);
  $("sheetin").querySelectorAll(".town").forEach(b=>b.onclick=()=>{if(tLocked(b.dataset.r)){toast(tLockText(b.dataset.r));return}sheet.classList.remove("on");if(b.dataset.r!=room)travel(b.dataset.r)})}
 function travel(r){const f=$("fade");f.classList.add("on");[523,659,784].forEach((x,i)=>beep(x,.18,"sine",.04,i*.12));setTimeout(()=>{enter(r);setTimeout(()=>f.classList.remove("on"),120)},380)}
@@ -874,7 +875,7 @@ function play4(dt,t){
 
 /* タイムライン（SNS） */
 let POSTS=[
- {n:"まゆ",c:4,cat:"実績",t:"メルカリで今日2個売れました！発送はQRを送るだけで本当にラク",l:12,cm:[["さくら","おめでとう！"],["はち","すごい！"]],ago:"5分前"},
+ {n:"まゆ",c:4,cat:"実績",t:"メルカリで今日2個売れました！発送はQRを送るだけで本当にラク",l:12,cm:[["さくら","おめでとう！"],["ひろ","すごい！"]],ago:"5分前"},
  {n:"けんた",c:0,cat:"実績",t:"バッグを1個仕上げました。角スレがここまで消えるとは",l:21,cm:[["りょう","ビフォー見たい！"]],ago:"20分前"},
  {n:"さくら",c:8,cat:"質問",t:"ポイ活って1日どれくらい時間かけてますか？",l:4,cm:[["みき","10分くらいです！"],["まゆ","すき間時間でやってる"]],ago:"32分前"},
  {n:"ゆか",c:13,cat:"趣味",t:"しゅみの街のピアノで1曲ひけるようになった♪ 夜いっしょにセッションしよ",l:9,cm:[],ago:"1時間前"},
@@ -888,14 +889,14 @@ function timeline(cat){if(cat)tlCat=cat;const CATS=["すべて","実績","質問
  <div id="tl">${L.map((p,i)=>post1(p,POSTS.indexOf(p))).join("")||'<p class="note">まだ投稿がありません</p>'}</div><p class="note">見本の投稿です。悪口・勧誘・連絡先は投稿できません（AIが確認）。</p>`);
  $("sheetin").querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>timeline(b.dataset.c));
  bindPosts();
- $("tl-f").onsubmit=e=>{e.preventDefault();const v=$("tl-t").value.trim();if(!v)return;if(BAD.test(v)){toast("その言葉は投稿できません");return}POSTS.unshift({n:"はち",c:st.ch,cat:$("tl-c").value,t:v,l:0,cm:[],ago:"いま"});ev("post");say(me,v.slice(0,20));timeline();
+ $("tl-f").onsubmit=e=>{e.preventDefault();const v=$("tl-t").value.trim();if(!v)return;if(BAD.test(v)){toast("その言葉は投稿できません");return}POSTS.unshift({n:MYN,c:st.ch,cat:$("tl-c").value,t:v,l:0,cm:[],ago:"いま"});ev("post");say(me,v.slice(0,20));timeline();
   setTimeout(()=>{POSTS[0].l+=3;const a=avs[0];if(a){POSTS[0].cm.push([a.name,"いいね！"]);say(a,"いいね！")}},1800)}}
 function post1(p,i){return`<div class="pt"><div class="pa">${face(A[p.c]||A[0])}</div><div class="pb"><div class="ph"><b></b><span class="pc">${p.cat}</span><small>${p.ago}</small></div><p></p>
  <div class="pf2"><button class="lk2${p.me?" on":""}" data-i="${i}">いいね ${p.l}</button><button class="cm2" data-i="${i}">コメント ${p.cm.length}</button></div><div class="cms" id="cm${i}" hidden>${p.cm.map(c=>`<div><b>${esc(c[0])}</b> ${esc(c[1])}</div>`).join("")}<form class="cmf" data-i="${i}"><input maxlength="40" placeholder="コメントを書く"><button>送る</button></form></div></div></div>`.replace("<b></b>",`<b>${esc(p.n)}</b>`).replace("<p></p>",`<p>${esc(p.t)}</p>`)}
 function bindPosts(){const q=s=>$("sheetin").querySelectorAll(s);
  q(".lk2").forEach(b=>b.onclick=()=>{const p=POSTS[b.dataset.i];p.me=!p.me;p.l+=p.me?1:-1;b.classList.toggle("on",p.me);b.textContent="いいね "+p.l;if(p.me){beep(1200,.08,"sine",.03);ev("like")}});
  q(".cm2").forEach(b=>b.onclick=()=>{const c=$("cm"+b.dataset.i);c.hidden=!c.hidden});
- q(".cmf").forEach(f=>f.onsubmit=e=>{e.preventDefault();const inp=f.querySelector("input"),v=inp.value.trim();if(!v)return;if(BAD.test(v)){toast("その言葉は送れません");return}const p=POSTS[f.dataset.i];p.cm.push(["はち",v]);const d=document.createElement("div");d.innerHTML="<b>はち</b> ";d.append(v);f.before(d);inp.value="";$("sheetin").querySelector(`.cm2[data-i="${f.dataset.i}"]`).textContent="コメント "+p.cm.length})}
+ q(".cmf").forEach(f=>f.onsubmit=e=>{e.preventDefault();const inp=f.querySelector("input"),v=inp.value.trim();if(!v)return;if(BAD.test(v)){toast("その言葉は送れません");return}const p=POSTS[f.dataset.i];p.cm.push([MYN,v]);const d=document.createElement("div");d.innerHTML="<b>"+esc(MYN)+"</b> ";d.append(v);f.before(d);inp.value="";$("sheetin").querySelector(`.cm2[data-i="${f.dataset.i}"]`).textContent="コメント "+p.cm.length})}
 
 /* ---------- ゲームのしくみ：レベル・きょうのおねがい・はじめてガイド・天気 ---------- */
 let lv=1,xp=0,tut=0,dq=null,weather="晴れ",rainSys=null,marker=null,chirpT=5,rainNode=null;
@@ -998,7 +999,7 @@ function hudStk(){const e=$("stk");if(e)e.textContent=`連続${Math.max(1,streak
 /* 今週のリーグ（Duolingoのリーグ） */
 let wk=LS("machi_wk",{id:0,xp:0});
 function wxpAdd(n){const id=weekId();if(wk.id!=id)wk={id,xp:0};wk.xp+=n;SS("machi_wk",wk)}
-function league(){const id=weekId(),r=rnd(id);if(wk.id!=id)wk={id,xp:0};const L=["まゆ","けんた","さくら","りょう","みき","ゆうと","あや","しょう","なな"].map((n,i)=>({n,c:BOTS.find(b=>b.n==n)?.c??i,x:Math.floor(r()*260+20)}));L.push({n:"はち",c:st.ch,x:wk.xp,me:1});L.sort((a,b)=>b.x-a.x);return L}
+function league(){const id=weekId(),r=rnd(id);if(wk.id!=id)wk={id,xp:0};const L=["まゆ","けんた","さくら","りょう","みき","ゆうと","あや","しょう","なな"].map((n,i)=>({n,c:BOTS.find(b=>b.n==n)?.c??i,x:Math.floor(r()*260+20)}));L.push({n:MYN,c:st.ch,x:wk.xp,me:1});L.sort((a,b)=>b.x-a.x);return L}
 
 /* やさい市場（あつ森のカブ取引をお金の勉強に） */
 let kabu=LS("machi_kabu",{n:0,buy:0,wk:0});
@@ -1076,7 +1077,7 @@ function whereNow(n){const b=BOTS.find(x=>x.n==n);if(!b)return"";return{plaza:"�
 function snap(){try{renderer.render(scene,camera3);const c=document.createElement("canvas"),s=renderer.domElement,w=480,h=360,sw=s.width,sh=Math.min(s.height,sw*.75),sy=(s.height-sh)*.55;c.width=w;c.height=h;c.getContext("2d").drawImage(s,0,sy,sw,sh,0,0,w,h);return c.toDataURL("image/jpeg",.72)}catch(e){return null}}
 let draftImg=null;
 function timeline(cat){if(cat)tlCat=cat;const CATS=["おすすめ","フォロー中","実績","質問","学び","趣味","雑談","ランキング"];if(!CATS.includes(tlCat))tlCat="おすすめ";
- const L=POSTS.filter(p=>tlCat=="おすすめ"||(tlCat=="フォロー中"?follows[p.n]||p.n=="はち":p.cat==tlCat));
+ const L=POSTS.filter(p=>tlCat=="おすすめ"||(tlCat=="フォロー中"?follows[p.n]||p.n==MYN:p.cat==tlCat));
  const now=BOTS.slice(0,8);
  open(`<div class="tlh"><h3>みんな</h3><small>おかねの図書館の住人 143人</small></div>
  <div class="now">${now.map(b=>`<button class="nw" data-n="${esc(b.n)}"><span class="ring">${face(A[b.c])}</span><b>${esc(b.n)}</b><small>${whereNow(b.n)}</small></button>`).join("")}</div>
@@ -1091,17 +1092,17 @@ function timeline(cat){if(cat)tlCat=cat;const CATS=["おすすめ","フォロー
  $("tl-ph").onclick=()=>{sheet.classList.remove("on");setTimeout(()=>{beep(1500,.05,"square",.03);const f=$("fade");f.classList.add("on");setTimeout(()=>f.classList.remove("on"),90);draftImg=snap();setTimeout(()=>timeline(),250)},350)};
  bindPosts();
  $("tl-f").onsubmit=e=>{e.preventDefault();const v=$("tl-t").value.trim();if(!v&&!draftImg)return;if(BAD.test(v)){toast("その言葉は投稿できません");return}
-  POSTS.unshift({n:"はち",c:st.ch,cat:$("tl-c").value,t:v,l:0,s:0,o:0,r:{},cm:[],ago:"いま",img:draftImg});draftImg=null;ev("post");if(v)say(me,v.slice(0,20));timeline("おすすめ");
+  POSTS.unshift({n:MYN,c:st.ch,cat:$("tl-c").value,t:v,l:0,s:0,o:0,r:{},cm:[],ago:"いま",img:draftImg});draftImg=null;ev("post");if(v)say(me,v.slice(0,20));timeline("おすすめ");
   setTimeout(()=>{const p=POSTS[0];p.l+=3;p.s+=1;const a=avs[0]||{name:"まゆ"};p.cm.push([a.name,"いいね！"]);if(a.d&&a.holder)say(a,"いいね！");toast("さっそく反応がきました")},2200)}}
 function leagueHTML(){const L=league(),me1=L.findIndex(x=>x.me);const d=new Date(),left=(8-d.getDay())%7||7;
  return`<div class="lg"><div class="lgh"><b>ブロンズリーグ</b><small>あと${left}日でしめきり。上位3人はシルバーへ</small></div>${L.map((x,i)=>`<div class="lr${x.me?" me":""}${i<3?" top":""}"><em>${i+1}</em><span class="lf">${face(A[x.c]||A[0])}</span><b>${esc(x.n)}</b><small>${x.x} XP</small></div>`).join("")}<p class="note">あなたは ${me1+1}位。遊ぶ・学ぶ・投稿するとXPがたまります。</p></div>`}
-function post1(p,i){const fol=follows[p.n];return`<div class="pt"><div class="pa">${face(A[p.c]||A[0])}</div><div class="pb"><div class="ph"><b>${esc(p.n)}</b><span class="pc">${p.cat}</span><small>${p.ago}</small>${p.n!="はち"?`<button class="fo${fol?" on":""}" data-n="${esc(p.n)}">${fol?"フォロー中":"フォロー"}</button>`:""}</div>${p.t?`<p>${esc(p.t)}</p>`:""}${p.img?`<img class="pimg" src="${p.img}" alt="">`:""}
+function post1(p,i){const fol=follows[p.n];return`<div class="pt"><div class="pa">${face(A[p.c]||A[0])}</div><div class="pb"><div class="ph"><b>${esc(p.n)}</b><span class="pc">${p.cat}</span><small>${p.ago}</small>${p.n!=MYN?`<button class="fo${fol?" on":""}" data-n="${esc(p.n)}">${fol?"フォロー中":"フォロー"}</button>`:""}</div>${p.t?`<p>${esc(p.t)}</p>`:""}${p.img?`<img class="pimg" src="${p.img}" alt="">`:""}
  <div class="pf2">${RX.map(([lb,k])=>`<button class="rx${p.r[k]?" on":""}" data-i="${i}" data-k="${k}">${lb} ${p[k]}</button>`).join("")}<button class="cm2" data-i="${i}">コメント ${p.cm.length}</button></div><div class="cms" id="cm${i}" hidden>${p.cm.map(c=>`<div><b>${esc(c[0])}</b> ${esc(c[1])}</div>`).join("")}<form class="cmf" data-i="${i}"><input maxlength="40" placeholder="コメントを書く"><button>送る</button></form></div></div></div>`}
 function bindPosts(){const q=s=>$("sheetin").querySelectorAll(s);
  q(".rx").forEach(b=>b.onclick=()=>{const p=POSTS[b.dataset.i],k=b.dataset.k;p.r[k]=!p.r[k];p[k]+=p.r[k]?1:-1;b.classList.toggle("on",p.r[k]);b.textContent=RX.find(x=>x[1]==k)[0]+" "+p[k];if(p.r[k]){beep(1200,.08,"sine",.03);ev("like")}});
  q(".fo").forEach(b=>b.onclick=()=>{const n=b.dataset.n;follows[n]=!follows[n];SS("machi_fol",follows);b.classList.toggle("on",follows[n]);b.textContent=follows[n]?"フォロー中":"フォロー";if(follows[n]){toast(`${n}さんをフォローしました`);ev("follow")}});
  q(".cm2").forEach(b=>b.onclick=()=>{const c=$("cm"+b.dataset.i);c.hidden=!c.hidden});
- q(".cmf").forEach(f=>f.onsubmit=e=>{e.preventDefault();const inp=f.querySelector("input"),v=inp.value.trim();if(!v)return;if(BAD.test(v)){toast("その言葉は送れません");return}const p=POSTS[f.dataset.i];p.cm.push(["はち",v]);const d=document.createElement("div");d.innerHTML="<b>はち</b> ";d.append(v);f.before(d);inp.value="";$("sheetin").querySelector(`.cm2[data-i="${f.dataset.i}"]`).textContent="コメント "+p.cm.length;ev("comment")})}
+ q(".cmf").forEach(f=>f.onsubmit=e=>{e.preventDefault();const inp=f.querySelector("input"),v=inp.value.trim();if(!v)return;if(BAD.test(v)){toast("その言葉は送れません");return}const p=POSTS[f.dataset.i];p.cm.push([MYN,v]);const d=document.createElement("div");d.innerHTML="<b>"+esc(MYN)+"</b> ";d.append(v);f.before(d);inp.value="";$("sheetin").querySelector(`.cm2[data-i="${f.dataset.i}"]`).textContent="コメント "+p.cm.length;ev("comment")})}
 
 /* ================= あそびの街：マネトモ・大富豪・人狼 ================= */
 let G=LS("machi_g",{med:0,mons:[],seen:{},rank:0,win:{dh:0,jr:0,bt:0}});
@@ -1230,7 +1231,7 @@ function dfSetup(){const o=DFS.on;
  $("sheetin").querySelectorAll("[data-r]").forEach(c=>c.onchange=()=>{DFS.on[c.dataset.r]=c.checked?1:0;SS("machi_dfs",DFS)});$("df-go").onclick=dfStart}
 const DR=k=>!!DFS.on[k];
 function dfStart(){const d=[];for(const s of SU)for(let r=3;r<=15;r++)d.push({r,s});d.push({r:16,s:"",j:1});d.sort(()=>Math.random()-.5);
- const names=["はち","まゆ","りょう","けんた"].slice(0,DFS.n);const P=names.map((n,i)=>({n,me:i==0,h:[]}));const per=DFS.k||Math.floor(d.length/DFS.n);
+ const names=[MYN,"まゆ","りょう","けんた"].slice(0,DFS.n);const P=names.map((n,i)=>({n,me:i==0,h:[]}));const per=DFS.k||Math.floor(d.length/DFS.n);
  for(let i=0;i<per*DFS.n;i++)P[i%DFS.n].h.push(d.pop());P.forEach(p=>sortH(p.h));
  let st0=0;if(DR("d3")){const f=P.findIndex(p=>p.h.some(c=>c.r==3&&c.s=="♦"));if(f>=0)st0=f}
  DF={P,N:DFS.n,turn:st0,field:null,last:-1,pass:new Set(),rev:false,back:false,bind:null,numb:false,out:[],sel:new Set(),deck:d,mode:null,log:[DR("d3")&&P[st0].h.some(c=>c.r==3&&c.s=="♦")?`${P[st0].n}が ♦3 を持っているので先攻`:`${P[st0].n}から スタート`],alive:true};dfDraw();dfNext()}
@@ -1292,7 +1293,7 @@ function dfDraw(){if(!DF)return;const me1=DF.P[0],f=DF.field,md=DF.mode,myTurn=!
  $("sheetin").querySelectorAll(".dhand .cd").forEach(b=>b.onclick=()=>{if(!(myTurn||md))return;const c=me1.h[+b.dataset.i];DF.sel.has(c)?DF.sel.delete(c):DF.sel.add(c);dfDraw()});
  $("sheetin").querySelectorAll("[data-b]").forEach(b=>b.onclick=()=>{const fx=md.fx;DF.mode=null;dfBomb(0,+b.dataset.b);dfResolve(0,fx)});
  const mb=$("df-m");if(mb)mb.onclick=()=>{if(DF.sel.size!=md.n){toast(`${md.n}枚えらんでください`);return}const g=[...DF.sel];me1.h=me1.h.filter(c=>!g.includes(c));DF.sel.clear();
-  if(md.t=="give"){DF.P[md.to].h.push(...g);sortH(DF.P[md.to].h);DF.log.push(`はち → ${DF.P[md.to].n} に ${g.length}枚わたした`)}else DF.log.push(`はち が ${g.length}枚すてた`);dfCheckOut(0);DF.mode=null;dfAfter(0,md.fx)};
+  if(md.t=="give"){DF.P[md.to].h.push(...g);sortH(DF.P[md.to].h);DF.log.push(`${MYN} → ${DF.P[md.to].n} に ${g.length}枚わたした`)}else DF.log.push(`${MYN} が ${g.length}枚すてた`);dfCheckOut(0);DF.mode=null;dfAfter(0,md.fx)};
  if(!myTurn)return;
  $("df-h").onclick=()=>{const o=dfOptions(me1.h);o.sort((a,b)=>dfStr(a[0].j?16:a[0].r)-dfStr(b[0].j?16:b[0].r)||b.length-a.length);DF.sel=new Set(o[0]);dfDraw()};
  $("df-p").onclick=()=>{const cs=[...DF.sel];if(!dfBeats(cs)){toast(cs.length?"そのカードは出せません":"カードをえらんでください");return}DF.sel.clear();const fx=dfPlay(0,cs);dfAfter(0,fx)};
@@ -1306,7 +1307,7 @@ function dfEnd(){if(!DF.alive)return;DF.alive=false;dfActive().forEach(i=>DF.out
 let JR=null;
 let JRN=LS("machi_jrn",5);
 function jrSetup(){open(`<h3>人狼 むらの大きさ</h3><div class="trl"><button class="tr" data-n="5"><b>5人村（はじめて向け）</b><small>人狼1・占い師1・村人3。10分くらい</small></button><button class="tr" data-n="7"><b>7人村（本格）</b><small>人狼2・占い師1・騎士1・霊媒師1・村人2</small></button></div><p class="note">騎士：夜に1人を人狼から守れる。霊媒師：処刑された人が人狼だったか分かる。</p>`);$("sheetin").querySelectorAll("[data-n]").forEach(b=>b.onclick=()=>{JRN=+b.dataset.n;SS("machi_jrn",JRN);jrStart()})}
-function jrStart(){const N=JRN==7?7:5;const names=["はち","さくら","ゆうと","あや","しょう","みき","りょう"].slice(0,N);const roles=(N==7?["人狼","人狼","占い師","騎士","霊媒師","村人","村人"]:["人狼","占い師","村人","村人","村人"]).sort(()=>Math.random()-.5);
+function jrStart(){const N=JRN==7?7:5;const names=[MYN,"さくら","ゆうと","あや","しょう","みき","りょう"].slice(0,N);const roles=(N==7?["人狼","人狼","占い師","騎士","霊媒師","村人","村人"]:["人狼","占い師","村人","村人","村人"]).sort(()=>Math.random()-.5);
  JR={P:names.map((n,i)=>({n,role:roles[i],alive:true,me:i==0})),day:1,log:[],claims:[],checks:{},myClaim:false,phase:"day",N,med:[]};
  const sr=JR.P.findIndex(p=>p.role=="占い師");seerCheck(sr);
  JR.log.push(`夜が明けた。この村に人狼が${N==7?2:1}人まぎれている…`);if(JR.P[0].role=="人狼"&&N==7)JR.log.push(`（仲間の人狼は ${JR.P.find((p,i)=>i&&p.role=="人狼").n}）`);jrDiscuss();jrDraw()}
@@ -1340,9 +1341,9 @@ function jrDraw(){const me1=JR.P[0];const al=jrAlive();
  <p class="note">本番は、同じテーブルの人と通話しながら遊べます（人数が足りないときはAIが入ります）。</p></div>`);
  $("cls").onclick=()=>{JR=null;sheet.classList.remove("on")};
  const q=s=>$("sheetin").querySelectorAll(s);
- q("[data-co]").forEach(b=>b.onclick=()=>{const t=+b.dataset.co,bl=b.dataset.b=="1";JR.claims.push({by:0,t,black:bl,fake:me1.role=="人狼"});JR.myClaim=true;JR.log.push(`はち「占い師です。${JR.P[t].n}は${bl?"人狼":"人間"}でした」`);
+ q("[data-co]").forEach(b=>b.onclick=()=>{const t=+b.dataset.co,bl=b.dataset.b=="1";JR.claims.push({by:0,t,black:bl,fake:me1.role=="人狼"});JR.myClaim=true;JR.log.push(`${MYN}「占い師です。${JR.P[t].n}は${bl?"人狼":"人間"}でした」`);
   jrAlive().forEach(i=>{const p=JR.P[i];if(p.me||Math.random()<.5)return;JR.log.push(i==t?`${p.n}「えっ、わたしは${JR.P[i].role=="人狼"?"人間だよ！":"ちがう！人間だよ"}」`:`${p.n}「なるほど…${JR.P[t].n}が気になるね」`)});jrDraw()});
- q("[data-say]").forEach(b=>b.onclick=()=>{JR.log.push("はち「"+b.dataset.say+"」");b.disabled=true;jrDraw()});
+ q("[data-say]").forEach(b=>b.onclick=()=>{JR.log.push(MYN+"「"+b.dataset.say+"」");b.disabled=true;jrDraw()});
  q("[data-v]").forEach(b=>b.onclick=()=>jrVote(+b.dataset.v));
  q("[data-n]").forEach(b=>b.onclick=()=>jrNight(+b.dataset.n));
  const g=$("jr-go");if(g)g.onclick=()=>{if(JR.phase=="day")jrVote(null);else if(JR.phase=="night")jrNight(null);else jrDraw()}}
@@ -1519,17 +1520,17 @@ function growReport(k){const[n,pt]=GACT[k];const before=growLv(),bt=homeTier();G
  if(growBoard){growBoard.material.map=growMeterTex();growBoard.material.needsUpdate=true}
  if(homeTier()>bt)setTimeout(()=>showGet(`家が「${HT[homeTier()][1]}」に育った！`,HT[homeTier()][4]),1400);const after=growLv();if(after>before){sheet.classList.remove("on");setTimeout(()=>{if(room=="plaza"){const k=[me.x,me.y];enter("plaza");place(me,k[0],k[1])}celebrate(`まちレベル ${after+1} になった！`,`「${GLV[after][1]}」が広場に増えました。みんなのおかげ！`)},300)}
  else{toast(`${n}　まちに +${pt}　コイン +${Math.round(pt/5)}`);growSheet()}}
-function growSheet(){const p=growPts(),l=growLv(p),nx=GLV[l+1];const TOP=[["まゆ",420],["けんた",380],["さくら",300],["りょう",260],["はち",GR.mine]].sort((a,b)=>b[1]-a[1]);
+function growSheet(){const p=growPts(),l=growLv(p),nx=GLV[l+1];const TOP=[["まゆ",420],["けんた",380],["さくら",300],["りょう",260],[MYN,GR.mine]].sort((a,b)=>b[1]-a[1]);
  open(`<div class="grw"><h3>まちの成長</h3><p class="note" style="margin:0 0 8px">街のみんなが「遊ぶ・学ぶ・集まる」ほど、このまちが育ちます。</p>
  <div class="glv"><b>まちレベル ${l+1}</b><span>${p.toLocaleString()}${nx?` / ${nx[0].toLocaleString()}`:""}</span><i><i style="width:${nx?(p-GLV[l][0])/(nx[0]-GLV[l][0])*100:100}%"></i></i>${nx?`<small>あと <b>${(nx[0]-p).toLocaleString()}</b> で「${nx[1]}」</small>`:""}</div>
  <div class="gst">${GLV.map((v,i)=>`<div class="${i<=l?"ok":""}${i==l+1?" nx":""}"><em>Lv.${i+1}</em><b>${v[1]}</b><small>${v[2]}</small></div>`).join("")}</div>
  <h3 style="margin-top:12px">実績を報告する</h3>${monthSales()?`<p class="note" style="margin:0 0 6px">今月あなたが報告した売上：<b>${monthSales().toLocaleString()}円</b>（自分にだけ見える）</p>`:""}<div class="gac">${Object.entries(GACT).map(([k,[n,pt,d]])=>`<button data-g="${k}"><b>${n}</b><small>${d}</small><em>まち +${pt}</em></button>`).join("")}</div>
  <p class="note">本番では、物販LINEの「売れた報告」や教材の視聴が、自動でここに入ります。</p>
- <h3 style="margin-top:12px">今週まちを育てた人</h3><div class="gtp">${TOP.map((t,i)=>`<div class="${t[0]=="はち"?"me":""}"><em>${i+1}</em><b>${t[0]}</b><small>+${t[1]}</small></div>`).join("")}</div></div>`);
+ <h3 style="margin-top:12px">今週まちを育てた人</h3><div class="gtp">${TOP.map((t,i)=>`<div class="${t[0]==MYN?"me":""}"><em>${i+1}</em><b>${t[0]}</b><small>+${t[1]}</small></div>`).join("")}</div></div>`);
  $("sheetin").querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>b.dataset.g=="sold"?soldForm():growReport(b.dataset.g))}
 
 /* ---------- 自分の実績で 家が育つ ---------- */
-const HT=[[0,"はちの小屋",4,0xfff3e0,"はじめの小さな部屋（4×4マス）"],[200,"はちの家",5,0xeaf6ff,"部屋が広くなる（5×5マス）・まどが大きくなる"],[600,"はちの大きな家",6,0xfdeee8,"6×6マス・壁紙がかわる"],[1500,"はちのお屋敷",6,0xfff6d6,"金のシャンデリアと赤いじゅうたん"]];
+const HT=[[0,MYN+"の小屋",4,0xfff3e0,"はじめの小さな部屋（4×4マス）"],[200,MYN+"の家",5,0xeaf6ff,"部屋が広くなる（5×5マス）・まどが大きくなる"],[600,MYN+"の大きな家",6,0xfdeee8,"6×6マス・壁紙がかわる"],[1500,MYN+"のお屋敷",6,0xfff6d6,"金のシャンデリアと赤いじゅうたん"]];
 const homeTier=()=>{let t=0;HT.forEach((h,i)=>{if(GR.mine>=h[0])t=i});return t};
 const gridN=()=>HT[homeTier()][2];
 function homeTierHTML(){const t=homeTier(),nx=HT[t+1];return`<div class="htier"><div class="hts">${HT.map((h,i)=>`<i class="${i<=t?"on":""}">${["小屋","家","大きな家","お屋敷"][i]}</i>`).join("")}</div><b>${HT[t][1]}</b><small>${nx?`自分の実績 ${GR.mine} / ${nx[0]}　あと ${nx[0]-GR.mine} で「${nx[1]}」（${nx[4]}）`:"最大まで育ちました"}</small></div>`}
@@ -1551,7 +1552,7 @@ function soldForm(){open(`<h3>売れた！を報告</h3><p class="note" style="m
  <button class="btn" id="sf-go">報告する</button>`);
  const pts=()=>{const y=+$("sf-y").value||0;return 30+Math.min(170,Math.floor(y/500))};$("sf-y").oninput=()=>{$("sf-p").textContent=`まちに +${pts()}`};
  $("sf-go").onclick=()=>{const y=+$("sf-y").value||0,nm=$("sf-n").value.trim();if(BAD.test(nm)){toast("その言葉は使えません");return}const extra=pts()-30;GR.month=GR.month||{};const mk=new Date().getFullYear()*100+new Date().getMonth();GR.month[mk]=(GR.month[mk]||0)+y;GR.mine+=extra;SS("machi_grow",GR);
-  if($("sf-tl").checked)POSTS.unshift({n:"はち",c:st.ch,cat:"実績",t:nm?`${nm}が売れました！`:"売れました！",l:0,s:0,o:0,r:{},cm:[],ago:"いま"});growReport("sold")}}
+  if($("sf-tl").checked)POSTS.unshift({n:MYN,c:st.ch,cat:"実績",t:nm?`${nm}が売れました！`:"売れました！",l:0,s:0,o:0,r:{},cm:[],ago:"いま"});growReport("sold")}}
 function monthSales(){const mk=new Date().getFullYear()*100+new Date().getMonth();return(GR.month||{})[mk]||0}
 /* 壁紙と床（えらべる） */
 const WP={plain:["無地",0],stripe:["ストライプ",20],dot:["水玉",20],check:["チェック",25],brick:["レンガ",30],star:["星空",40]};
@@ -1837,12 +1838,12 @@ function raidTotal(){raidW();const d=new Date(),el=((d.getDay()+6)%7)*24+d.getHo
 const RRW=[[.25,"30コイン",()=>{coins+=30;setCoin()}],[.5,"メダル +2",()=>{G.med+=2;gsave()}],[.75,"マネトモのたまご",()=>{monAdd([2,5,8][Math.floor(Math.random()*3)],4)}],[1,"アクセサリー「金の王冠」",()=>{ACCS.own.crown=1;SS("machi_acc",ACCS)}]];
 function bossSVG(sz=170){return`<svg viewBox="0 0 120 120" width="${sz}" height="${sz}"><ellipse cx="60" cy="104" rx="40" ry="8" fill="#0003"/><path d="M22 52 L14 30 L36 42Z M98 52 L106 30 L84 42Z" fill="#6b3fa0"/><ellipse cx="60" cy="68" rx="44" ry="38" fill="#8a55c8"/><ellipse cx="60" cy="78" rx="26" ry="20" fill="#b48ae0"/><ellipse cx="60" cy="70" rx="13" ry="10" fill="#e6a0c8"/><circle cx="55" cy="70" r="2.5" fill="#5a2a4a"/><circle cx="65" cy="70" r="2.5" fill="#5a2a4a"/><path d="M38 50 l12 6 M82 50 l-12 6" stroke="#2b1a3a" stroke-width="4" stroke-linecap="round"/><circle cx="44" cy="58" r="4" fill="#ffd36b"/><circle cx="76" cy="58" r="4" fill="#ffd36b"/><path d="M38 24 L44 10 L52 22 L60 6 L68 22 L76 10 L82 24Z" fill="#f0b429" stroke="#b07a10" stroke-width="2"/><rect x="88" y="74" width="22" height="22" rx="6" fill="#c98b5a"/><text x="99" y="90" font-size="12" text-anchor="middle" fill="#fff" font-weight="900">¥</text><path d="M12 84 l6 -4 M8 96 l8 -2" stroke="#ffd36b" stroke-width="3"/></svg>`}
 function raidSheet(){raidW();const tot=raidTotal(),p=tot/RB.hp,left=3-RD.n;RRW.forEach((r,i)=>{if(p>=r[0]&&!RD.got.includes(i)){RD.got.push(i);r[2]();SS("machi_raid",RD);save();setTimeout(()=>celebrate(`みんなで ${Math.round(r[0]*100)}% けずった！`,`全員に「${r[1]}」`),400)}});
- const d=new Date(),dl=(7-d.getDay())%7;const TOPS=[["けんた",4200],["まゆ",3800],["りょう",3100],["さくら",2600],["はち",RD.mine]].sort((a,b)=>b[1]-a[1]);
+ const d=new Date(),dl=(7-d.getDay())%7;const TOPS=[["けんた",4200],["まゆ",3800],["りょう",3100],["さくら",2600],[MYN,RD.mine]].sort((a,b)=>b[1]-a[1]);
  open(`<div class="rdh"><small>今週のレイド　あと${dl||"きょう"}${dl?"日":"まで"}</small><h3>${RB.n}</h3><div class="rdb" id="rdb">${bossSVG()}</div>
  <div class="rdhp"><i style="width:${(1-p)*100}%"></i><span>のこりHP ${(RB.hp-tot).toLocaleString()} / ${RB.hp.toLocaleString()}</span></div><small>会員みんなで けずっています。とうし型の弱点は「せつやく」型！</small></div>
  <div class="rdr">${RRW.map((r,i)=>`<div class="${p>=r[0]?"rok":""}"><em>${Math.round(r[0]*100)}%</em><b>${r[1]}</b></div>`).join("")}</div>
  <h3 style="margin-top:10px">こうげきする（きょう あと${left}回）</h3><div class="bme">${G.mons.length?G.mons.slice().sort((a,b)=>b.lv-a.lv).slice(0,3).map(m=>`<button data-id="${m.id}" ${left<=0?"disabled":""}>${monSVG(m.s,m.lv>=5,54)}<b>${monName(m)}</b><small>Lv.${m.lv}${BEAT[MONS[m.s].t]==RB.t?' <em class="adv">こうかばつぐん</em>':""}</small></button>`).join(""):""}</div>${G.mons.length?"":'<p class="note">こうげきには マネトモが必要です。</p><button class="btn" id="rd-st">館長から1匹もらう</button>'}
- <h3 style="margin-top:10px">今週の こうけん</h3><div class="gtp">${TOPS.map((t,i)=>`<div class="${t[0]=="はち"?"me":""}"><em>${i+1}</em><b>${t[0]}</b><small>${t[1].toLocaleString()}</small></div>`).join("")}</div>`);
+ <h3 style="margin-top:10px">今週の こうけん</h3><div class="gtp">${TOPS.map((t,i)=>`<div class="${t[0]==MYN?"me":""}"><em>${i+1}</em><b>${t[0]}</b><small>${t[1].toLocaleString()}</small></div>`).join("")}</div>`);
  const st0=$("rd-st");if(st0)st0.onclick=()=>starter();
  $("sheetin").querySelectorAll("[data-id]").forEach(b=>b.onclick=()=>{if(RD.n>=3)return;const m=G.mons.find(x=>x.id==+b.dataset.id);const mul=BEAT[MONS[m.s].t]==RB.t?1.5:BEAT[RB.t]==MONS[m.s].t?.67:1;const dmg=Math.round((120+m.lv*60)*mul*(.85+Math.random()*.3));
   RD.mine+=dmg;RD.n++;SS("machi_raid",RD);monXP(m,6);gsave();ev("raid");beep(260,.15,"square",.05);const bb=$("rdb");if(bb){bb.classList.add("hit");bb.insertAdjacentHTML("beforeend",`<span class="rdn">-${dmg}</span>`)}setTimeout(raidSheet,900)})}
@@ -1982,7 +1983,7 @@ function stkSheet(){const fz=streak.fz||0;
 let vbT=0;const vib=p=>{try{const t=Date.now();if(mute||t-vbT<600||!navigator.vibrate)return;vbT=t;navigator.vibrate(p)}catch(e){}};
 (()=>{const sg=showGet,cb=celebrate;showGet=function(){vib(25);return sg.apply(this,arguments)};celebrate=function(){vib([40,60,80]);return cb.apply(this,arguments)}})();
 /* ---------- あつ森風の会話ウィンドウ：名前の札＋クリーム色の吹き出し＋選択肢の吹き出し ---------- */
-const ACL=["おや、会いに来てくれたんだね！","やあ、はちさん！ きょうも来てくれたんだ","ちょうど話したいと思ってたところ！","さむくなってきたね〜。あったかくしてる？","きょうは何するの？ ぼくはこれから出品！","このまえ教えてもらったやり方、ためしてみたよ！"];
+const ACL=["おや、会いに来てくれたんだね！","やあ、"+MYN+"さん！ きょうも来てくれたんだ","ちょうど話したいと思ってたところ！","さむくなってきたね〜。あったかくしてる？","きょうは何するの？ ぼくはこれから出品！","このまえ教えてもらったやり方、ためしてみたよ！"];
 function acTalk(a){const d=a.data||{},nm=a.name||d.n||"",col=(A[d.c]&&A[d.c][2])||"#6cbf52";let L=[d.i&&Math.random()<.5?d.i:ACL[Math.floor(Math.random()*ACL.length)]];
  const q=typeof reqOf=="function"?reqOf(d.n):null;
  let el=$("acw");if(!el){el=document.createElement("div");el.id="acw";document.body.appendChild(el)}
@@ -2224,11 +2225,11 @@ function ux_jrDraw(){const me1=JR.P[0],al=jrAlive();if(JR.subDay!==JR.day+JR.pha
  const lg=$("sheetin").querySelector(".jlog");if(lg)lg.scrollTop=lg.scrollHeight;
  const q=s=>$("sheetin").querySelectorAll(s);
  q(".jp.can").forEach(b=>b.onclick=()=>{au();const i=+b.dataset.i;
-  if(pick=="co"){const bl=me1.role=="人狼"?true:(JR.checks[i]!==undefined?JR.checks[i]:true);JR.claims.push({by:0,t:i,black:bl,fake:me1.role=="人狼"});JR.myClaim=true;JR.coPick=0;JR.said=1;JR.log.push(`はち「占い師です。${JR.P[i].n}は${bl?"人狼":"人間"}でした」`);
+  if(pick=="co"){const bl=me1.role=="人狼"?true:(JR.checks[i]!==undefined?JR.checks[i]:true);JR.claims.push({by:0,t:i,black:bl,fake:me1.role=="人狼"});JR.myClaim=true;JR.coPick=0;JR.said=1;JR.log.push(`${MYN}「占い師です。${JR.P[i].n}は${bl?"人狼":"人間"}でした」`);
    jrAlive().forEach(k=>{const p=JR.P[k];if(p.me||Math.random()<.5)return;JR.log.push(k==i?`${p.n}「えっ、ちがう！人間だよ」`:`${p.n}「なるほど…${JR.P[i].n}が気になるね」`)});ux_jrDraw();return}
   if(pick=="v"){JR.said=0;jrVote(i);return}if(pick=="n")jrNight(i)});
  const co=$("j-co");if(co)co.onclick=()=>{JR.coPick=JR.coPick?0:1;ux_jrDraw()};
- q("[data-say]").forEach(b=>b.onclick=()=>{JR.log.push("はち「"+b.dataset.say+"」");JR.said=1;ux_jrDraw()});
+ q("[data-say]").forEach(b=>b.onclick=()=>{JR.log.push(MYN+"「"+b.dataset.say+"」");JR.said=1;ux_jrDraw()});
  const jv=$("j-vote");if(jv)jv.onclick=()=>{JR.sub="vote";JR.coPick=0;ux_jrDraw()};
  const g=$("jr-go");if(g)g.onclick=()=>{if(JR.phase=="day")jrVote(null);else if(JR.phase=="night")jrNight(null)}}
 jrDraw=ux_jrDraw;
@@ -2330,7 +2331,7 @@ function post2(p,i){const g=GGO[p.g],rs=p.rs||{};return`<article class="pq${p.li
  ${p.cm.length?`<div class="pqf"><b>${esc(p.cm[p.cm.length-1][0])}</b>${esc(p.cm[p.cm.length-1][1])}${p.cm.length>1?`<button class="pqmore" data-i="${i}">ほか${p.cm.length-1}件</button>`:""}</div>`:""}
  <form class="pqr" data-i="${i}"><span>${face(A[st.ch])}</span><input maxlength="40" placeholder="${esc(p.n)}さんに返信"><button>送る</button></form></article>`}
 function ux_timeline(cat){if(cat)tlCat=cat;const CATS=["おすすめ","フォロー中","実績","質問","学び","趣味","雑談","ランキング"];if(!CATS.includes(tlCat))tlCat="おすすめ";
- const L=POSTS.filter(p=>tlCat=="おすすめ"||(tlCat=="フォロー中"?follows[p.n]||p.n=="はち":p.cat==tlCat));
+ const L=POSTS.filter(p=>tlCat=="おすすめ"||(tlCat=="フォロー中"?follows[p.n]||p.n==MYN:p.cat==tlCat));
  const now=BOTS.slice(0,8),play=[["しょう","jr","人狼 あと2人"],["りょう","pk","ポーカー 1席"],["ゆか","hobby","ピアノ合奏"]];
  open(`<div class="tq"><div class="tqh"><h3>みんな</h3><small>いま ${(new Date().getHours()%7)+18}人がオンライン</small></div>
  <div class="tqp">${play.map(([n,k,t])=>{const b=BOTS.find(x=>x.n==n)||{c:0};return`<button class="tqj" data-k="${k}"><span>${face(A[b.c])}</span><b>${t}</b><small>${n}が募集中</small><u>参加</u></button>`}).join("")}</div>
@@ -2349,9 +2350,9 @@ function ux_timeline(cat){if(cat)tlCat=cat;const CATS=["おすすめ","フォロ
  q(".stp").forEach(b=>b.onclick=()=>{const p=POSTS[b.dataset.i],k=b.dataset.k;p.rs=p.rs||{};p.rs[k]=!p.rs[k];b.classList.toggle("on",p.rs[k]);const sp=b.querySelector("span");sp.textContent=+sp.textContent+(p.rs[k]?1:-1);if(p.rs[k]){beep(1200,.08,"sine",.03);ev("like");b.classList.add("pop");setTimeout(()=>b.classList.remove("pop"),400)}});
  q(".pqj").forEach(b=>b.onclick=()=>{au();const g=GGO[b.dataset.g];sheet.classList.remove("on");setTimeout(()=>g[1](),250)});
  q(".pqmore").forEach(b=>b.onclick=()=>{const p=POSTS[b.dataset.i];b.parentNode.innerHTML=p.cm.map(c=>`<div><b>${esc(c[0])}</b>${esc(c[1])}</div>`).join("")});
- q(".pqr").forEach(f=>f.onsubmit=e=>{e.preventDefault();const inp=f.querySelector("input"),v=inp.value.trim();if(!v)return;if(BAD.test(v)){toast("その言葉は送れません");return}POSTS[f.dataset.i].cm.push(["はち",v]);ev("comment");ux_timeline()});
+ q(".pqr").forEach(f=>f.onsubmit=e=>{e.preventDefault();const inp=f.querySelector("input"),v=inp.value.trim();if(!v)return;if(BAD.test(v)){toast("その言葉は送れません");return}POSTS[f.dataset.i].cm.push([MYN,v]);ev("comment");ux_timeline()});
  $("tl-f").onsubmit=e=>{e.preventDefault();const v=$("tl-t").value.trim();if(!v&&!draftImg)return;if(BAD.test(v)){toast("その言葉は投稿できません");return}
-  POSTS.unshift({n:"はち",c:st.ch,cat:$("tl-c").value,t:v,l:0,s:0,o:0,r:{},cm:[],ago:"いま",img:draftImg});draftImg=null;ev("post");if(v)say(me,v.slice(0,20));ux_timeline("おすすめ");
+  POSTS.unshift({n:MYN,c:st.ch,cat:$("tl-c").value,t:v,l:0,s:0,o:0,r:{},cm:[],ago:"いま",img:draftImg});draftImg=null;ev("post");if(v)say(me,v.slice(0,20));ux_timeline("おすすめ");
   setTimeout(()=>{const p=POSTS[0];p.l+=3;p.o=(p.o||0)+1;p.cm.push(["まゆ",/人狼/.test(p.t)?"行く！":"いいね！"]);toast("さっそく反応がきました");if(sheet.classList.contains("on")&&$("tl"))ux_timeline()},2200)}}
 timeline=ux_timeline;
 
@@ -2438,8 +2439,8 @@ function typeIdx(s){const g=s[1]>0?(s[0]>0?0:1):(s[0]>0?2:3);return g*4+(s[2]>0?
 function idxToS(i){const g=Math.floor(i/4),r=i%4;return[g==0||g==2?1:-1,g<2?1:-1,r<2?1:-1,r%2==0?1:-1]}
 finish=function(){const s=[0,0,0,0],n=[0,0,0,0];Q.forEach((q,i)=>{if(st.ans[i]==null)return;s[q[1]]+=st.ans[i]*q[2];n[q[1]]++});
  s.forEach((v,k)=>{if(v===0){const m=Q.map((q,i)=>q[1]==k?(st.ans[i]||0)*q[2]:0).sort((a,b)=>Math.abs(b)-Math.abs(a))[0];s[k]=m>=0?.1:-.1}});
- st.sv=s.slice();st.axes=s.map((v,k)=>Math.max(4,Math.min(96,Math.round(50+v/Math.max(2,n[k]*2)*50))));st.type="a"+TT[typeIdx(s)][0];st.ch=T[st.type].c;
- st.deep=st.ans.filter(x=>x!=null).length>=Q.length;SS("machi_dg",{deep:st.deep});
+ st.sv=s.slice();st.axes=s.map((v,k)=>Math.max(4,Math.min(96,Math.round(50+v/Math.max(2,n[k]*2)*50))));st.type="a"+TT[typeIdx(s)][0];st.ch=(function(){try{const m=JSON.parse(localStorage.getItem("machi")||"null");if(m&&m.ch!=null&&m.type)return m.ch}catch(e){}return T[st.type].c})();
+ st.deep=st.ans.filter(x=>x!=null).length>=Q.length;SS("machi_dg",{deep:st.deep,sv:st.sv,axes:st.axes,type:st.type});
  if(st.deep&&!ACCS.own.crown){ACCS.own.crown=1;ACCS.on="crown";SS("machi_acc",ACCS);st.gotCrown=1}go("result")};
 const CODE=[["動","考"],["数","心"],["続","集"],["独","友"]];
 const _drawQ=drawQ;drawQ=function(){if(st.qi==0)st.mode=null;
@@ -2463,7 +2464,7 @@ const _drawR=drawR;drawR=function(){_drawR();const s=st.sv||[1,1,1,1],i=T[st.typ
 /* キャラは診断で決まる。選べるのは色だけ（服・小物は「きがえ」から） */
 const TINT=[["もとの色",null],["さくら","#ff9fb8"],["そら","#7cc4f0"],["わかば","#8fd16a"],["こがね","#f0c050"],["ぶどう","#a98bd8"],["ミルク","#f4ead8"],["すみ","#55505a"]];
 let LOOK=LS("machi_look",{t:0});
-function drawP2(){const t=T[st.type];st.ch=t.c;
+function drawP2(){const t=T[st.type];st.ch=(function(){try{const m=JSON.parse(localStorage.getItem("machi")||"null");if(m&&m.ch!=null&&m.type)return m.ch}catch(e){}return T[st.type].c})();
  const host=$("s-pick");host.innerHTML=`<h2 style="font-size:26px;margin:6px 0 2px">あなたの分身</h2><p class="note" style="margin:0 0 10px">キャラは診断で決まります。色と服は、あとからいつでも変えられます。</p>
  <div class="pk2"><div class="pk2f" style="--tc:${TINT[LOOK.t][1]||"transparent"}">${face(A[t.c])}</div><b>${t.n}</b></div>
  <div class="sec">からだの色</div><div class="tnt">${TINT.map((c,i)=>`<button class="${i==LOOK.t?"on":""}" data-i="${i}" style="--c:${c[1]||"#fff"}"><i></i><small>${c[0]}</small></button>`).join("")}</div>
@@ -2569,7 +2570,7 @@ const _drawR2=drawR;drawR=function(){_drawR2();const i=myTi(),L=compatList(i),to
  <p class="note">まちの中では、住人の名前の横に相性が出ます。</p></div>`)};
 /* 住人のプロフィール・話しかけた時の名前に相性 */
 function cpHTML(c){const j=tiOfChar(c);if(j<0||!st.type)return"";const p=compat(myTi(),j);return`<div class="cpp" style="--tc:${TCOL[j]}"><span>あなたとの相性</span><b>${p}%</b><i><i style="width:${p}%"></i></i><small>${p>=90?"最高！話しかけてみよう":p>=75?"気が合いそう":p>=55?"ふつう。遊ぶと仲良くなれる":"正反対。新しい発見があるかも"}</small></div>`}
-setTimeout(()=>{try{const si=$("sheetin");new MutationObserver(()=>{const h=si.querySelector(".pf h3");if(!h||si.querySelector(".cpp"))return;const n=h.textContent.replace(/さん$/,"");if(n=="はち")return;const b=BOTS.find(x=>x.n==n);if(!b)return;const pf=si.querySelector(".pf");pf.insertAdjacentHTML("afterend",cpHTML(b.c))}).observe(si,{childList:true,subtree:true});
+setTimeout(()=>{try{const si=$("sheetin");new MutationObserver(()=>{const h=si.querySelector(".pf h3");if(!h||si.querySelector(".cpp"))return;const n=h.textContent.replace(/さん$/,"");if(n==MYN)return;const b=BOTS.find(x=>x.n==n);if(!b)return;const pf=si.querySelector(".pf");pf.insertAdjacentHTML("afterend",cpHTML(b.c))}).observe(si,{childList:true,subtree:true});
 }catch(e){}},0);
 setInterval(()=>{try{const nm=document.querySelector("#acw .acn");if(!nm||nm.querySelector(".acp"))return;const b=BOTS.find(x=>nm.textContent.trim()==x.n);if(!b||!st.type)return;const j=tiOfChar(b.c);if(j<0)return;nm.insertAdjacentHTML("beforeend",`<i class="acp" style="background:${TCOL[j]}">相性${compat(myTi(),j)}%</i>`)}catch(e){}},400);
 /* 診断中の画面：16体の候補が答えるたびにしぼられていく */
@@ -2583,7 +2584,7 @@ const _drawQ3=drawQ;drawQ=function(){_drawQ3();try{const s=[0,0,0,0],n=[0,0,0,0]
 let CARD=LS("machi_card",{n:0,until:0});
 BAD.test=function(v){return Date.now()<CARD.until&&String(v||"").length>0?(toast("いまは投稿をお休み中です"),true):false};
 const _tl4=ux_timeline;ux_timeline=function(c){_tl4(c);const t=document.querySelector(".tlr");if(t)t.innerHTML=`<b>みんなのルール</b>悩み・相談OK／悪口・個人が分かる内容は、AIが見つけしだい消します（イエローカード）${CARD.n?`<em class="ycn">あなたのカード ${CARD.n}/3</em>`:""}`;
- const f=$("tl-f");if(!f)return;const sub=f.onsubmit;f.onsubmit=e=>{const v=($("tl-t")||{}).value||"";const why=ngCheck(v);sub(e);if(!why||!POSTS[0]||POSTS[0].n!="はち"||POSTS[0].t!=v.trim())return;const p=POSTS[0];
+ const f=$("tl-f");if(!f)return;const sub=f.onsubmit;f.onsubmit=e=>{const v=($("tl-t")||{}).value||"";const why=ngCheck(v);sub(e);if(!why||!POSTS[0]||POSTS[0].n!=MYN||POSTS[0].t!=v.trim())return;const p=POSTS[0];
   setTimeout(()=>{const k=POSTS.indexOf(p);if(k>=0)POSTS.splice(k,1);CARD.n++;if(CARD.n>=3){CARD.until=Date.now()+864e5;CARD.n=0}SS("machi_card",CARD);yellowCard(why,v)},1600)}};timeline=ux_timeline;
 function yellowCard(why,v){open(`<div class="yc"><div class="ycc"><span>!</span></div><b>イエローカード</b><p>さっきの投稿は、AIがルール違反を見つけて消しました。</p><p class="ycw">理由：<em>${why}</em></p><div class="ycm">${[1,2,3].map(i=>`<i class="${i<=(CARD.until>Date.now()?3:CARD.n)?"on":""}"></i>`).join("")}<small>${CARD.until>Date.now()?"3枚たまったので、24時間投稿をお休みします":`3枚たまると、24時間投稿をお休み（いま ${CARD.n}枚）`}</small></div>
  <div class="ngr"><b>みんなのまちのルール</b><span class="ok">悩み・相談・弱音はOK</span><span class="ok">うれしかったこと・ありがとう・応援</span><span class="ng">人を傷つける言葉・悪口</span><span class="ng">本名・住所・電話・学校や会社名など個人が分かること</span><span class="ng">連絡先の交換・勧誘・外部リンク</span></div><button class="btn" id="yc-ok">わかった</button></div>`);$("yc-ok").onclick=()=>ux_timeline("おすすめ")}
@@ -2761,7 +2762,7 @@ async function netCall(path,body){const r=await fetch(NET.api+path,{method:body?
 function netSnap(){const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith("machi")&&k!="machi_net_ts")o[k]=localStorage.getItem(k)}return o}
 async function netPush(force){if(!NET.on||NET.busy)return;const d=netSnap(),s=JSON.stringify(d);if(!force&&s==NET.last)return;NET.busy=true;
  try{let t=null,tc=null;try{t=(LS("machi_dg",{})||{});tc=typeof myTi=="function"?myTi():null}catch(e){}
-  await netCall("/save",{data:d,profile:{name:(typeof myName!="undefined"?myName:""),type_code:tc!=null?String(tc):null,tint:(LS("machi_look",{t:0})||{}).t||0,deep:!!(t&&t.deep)}});
+  await netCall("/save",{data:d,profile:{name:MYN,type_code:tc!=null?String(tc):null,tint:(LS("machi_look",{t:0})||{}).t||0,deep:!!(t&&t.deep)}});
   NET.last=s;localStorage.setItem("machi_net_ts",String(Date.now()))}catch(e){}finally{NET.busy=false}}
 async function netStart(){if(!netLive())return;NET.on=true;
  try{const j=await netCall("/me");const sv=j.save;
@@ -3334,8 +3335,8 @@ function rf3Leave(){RR3F=null;RF3.sel=null;RF3.pick=null;RR3_ON=false;sheet.clas
 reLeave=rf3Leave;window.__re=roomEdit;
 function rf3Brag(){const sc=homeScore(),set=fsetDone().map(s=>s[0]);sheet.classList.remove("on");sheet.classList.remove("rem");RR3_ON=true;RR3_SNAP=true;RR3F=null;
  setTimeout(()=>{let img=null;try{img=snap()}catch(e){}RR3_ON=false;RR3_SNAP=false;
-  const t=`はちの部屋、もようがえしました！すてき度 ${sc}${set.length?`（${set.join("・")}がそろった）`:""}　遊びに来てね`;
-  try{POSTS.unshift({n:"はち",c:st.ch,cat:"趣味",t,l:0,s:0,o:0,r:{},cm:[],ago:"いま",img});}catch(e){}
+  const t=`${MYN}の部屋、もようがえしました！すてき度 ${sc}${set.length?`（${set.join("・")}がそろった）`:""}　遊びに来てね`;
+  try{POSTS.unshift({n:MYN,c:st.ch,cat:"趣味",t,l:0,s:0,o:0,r:{},cm:[],ago:"いま",img});}catch(e){}
   try{ev("post")}catch(e){}toast("部屋の写真をタイムラインに投稿しました");
   setTimeout(()=>{try{timeline("おすすめ")}catch(e){}
    setTimeout(()=>{try{const p=POSTS[0];const names=["まゆ","けんた","さくら"];names.forEach((n,i)=>setTimeout(()=>{if(!p.cm)p.cm=[];p.cm.push({n,t:["かわいい！遊びに行きたい","その配置センスいいね","家電そろってるのうらやましい"][i]});p.l=(p.l||0)+3;},1200*(i+1)))}catch(e){}},300)},500)},900)}
@@ -3352,8 +3353,8 @@ setTimeout(()=>{const b=document.createElement("button");b.id="rv-fab";b.innerHT
 document.head.insertAdjacentHTML("beforeend",`<style>#rv-fab{position:fixed;right:10px;top:216px;font-family:inherit;z-index:30;display:none;align-items:center;gap:6px;border:0;border-radius:99px;padding:8px 14px;background:#fffaf0;color:#6b1f2c;font-weight:900;font-size:13px;box-shadow:0 3px 0 rgba(0,0,0,.18)}#rv-fab.on{background:#6b1f2c;color:#fff}</style>`);
 /* ---------- 住人キャラ（ゲームが用意したキャラ）を、会員と見分けられるようにする ---------- */
 document.head.insertAdjacentHTML("beforeend","<style>.npcb{display:inline-block;margin-left:4px;padding:1px 6px;border-radius:8px;background:#F2DAAD;color:#6B1F2C;font-size:10px;font-weight:700;line-height:1.5;vertical-align:1px;white-space:nowrap}.nw .npcb{margin:2px 0 0}.tlnpc{font-size:11px;color:#7a6a5a;margin:6px 2px 8px;line-height:1.6}<\/style>");
-function lgMe(){return(typeof myName!="undefined"&&myName)?myName:"はち"}
-function lgNpc(n){return n&&n!=lgMe()&&n!="はち"&&!(window.REAL_MEMBERS&&REAL_MEMBERS[n])}
+function lgMe(){returnMYN}
+function lgNpc(n){return n&&n!=lgMe()&&n!=MYN&&!(window.REAL_MEMBERS&&REAL_MEMBERS[n])}
 const LG_B='<span class="npcb">住人</span>';
 function lgMark(){const S=document.getElementById("sheetin");if(!S)return;
  S.querySelectorAll(".pqn>b,.ph>b,.pqf>b").forEach(b=>{if(b.dataset.lg)return;b.dataset.lg=1;if(lgNpc(b.textContent.trim()))b.insertAdjacentHTML("afterend",LG_B)});
@@ -3381,7 +3382,7 @@ const stRes=()=>BOTS.map(b=>b.n);
 function stPages(){return Math.ceil(stRes().length/4)}
 function stLotsNow(){const R=stRes(),p=ST_PAGE%stPages(),ns=R.slice(p*4,p*4+4);while(ns.length<4)ns.push(R[(ns.length*5+p)%R.length]);
  return[{n:ns[0],lot:ST_LOTS[0]},{n:lgMe2(),lot:ST_LOTS[1],mine:1},{n:ns[1],lot:ST_LOTS[2]},{n:ns[2],lot:ST_LOTS[3]},{n:ns[3],lot:ST_LOTS[4]}]}
-function lgMe2(){return(typeof myName!="undefined"&&myName)?myName:"はち"}
+function lgMe2(){returnMYN}
 function extOf(n){const h=Math.abs(hstr(n));return{w:h%EXW.length,r:(h>>3)%EXR.length,s:(h>>6)%3,d:(h>>9)%EXD.length,g:(h>>11)%4,f:(h>>13)%3,m:(h>>15)%3,t:(h>>17)%4}}
 function hDims(t){return{w:5.2+t*.55,d:4.6+t*.35,h:3+t*.35}}
 /* 家の外観をつくる（自分の家・住人の家で共通） */
@@ -4049,6 +4050,13 @@ const emb_wl=walletSheet;walletSheet=function(){emb_wl();try{const L=$("sheetin"
 document.head.insertAdjacentHTML("beforeend",`<style>.tks h3{font-size:17px;color:#6B1F2C;margin:0 0 10px}.tks table{width:100%;border-collapse:collapse;font-size:12px;line-height:1.55}.tks th{width:32%;text-align:left;vertical-align:top;background:#f5efe4;color:#6b5240;padding:7px 8px;border-bottom:2px solid #fff;font-weight:800}.tks td{padding:7px 8px;border-bottom:1px solid #efe4d0;color:#4a3a2a}.tks ul{margin:0 0 12px;padding-left:18px;font-size:13px;line-height:1.65;color:#4a3a2a}.tks li{margin-bottom:6px}.tks .btn{margin-top:10px}.tkl{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.tkl button{border:0;background:#f5efe4;color:#6B1F2C;font-weight:800;font-size:11.5px;border-radius:99px;padding:5px 10px;text-decoration:underline}<\/style>`);
 /* おさいふのアイコンを、画面上のコインと同じ見た目に（ただの丸をやめる） */
 (function(){const s=document.createElement("style");s.textContent='.wr .wi{position:relative}.wr .wi::after{position:absolute;inset:0;text-align:center;font:900 18px/36px "M PLUS Rounded 1c","Noto Sans JP",sans-serif}.w-coin .wi{background:radial-gradient(circle at 35% 30%,#fff6c8 0 18%,#ffd54a 19% 55%,#e9a51a 56% 100%);box-shadow:inset 0 0 0 3px #c9850c,0 2px 0 #a86c08}.w-coin .wi::after{content:"¥";color:#a8680a}.w-medal .wi::after{content:"★";color:#6b1f2c;font-size:15px}.w-pt .wi::after{content:"P";color:#f2daad;font-size:17px}';document.head.appendChild(s)})();
+/* 会員の名前を、会員サイトの登録（マイルの表示名→名前の順）から取る。次回のために覚えておく */
+(function(){function nm(){try{const m=window.$memberstackDom||(EMB&&window.parent.$memberstackDom);if(!m||!m.getCurrentMember)return;
+ m.getCurrentMember().then(r=>{const c=(r&&r.data&&r.data.customFields)||{};const n=String(c["mile-name"]||c["first-name"]||"").replace(/\s+/g," ").trim().slice(0,12);if(!n||n===MYN)return;
+  MYN=n;try{localStorage.setItem("machi_name",JSON.stringify(n))}catch(e){}
+  try{ROOMS.home.name=n+"の家"}catch(e){}
+  try{if(typeof me!=="undefined"&&me){me.name=n;if(me.data)me.data.n=n;const e=me.d&&me.d.querySelector(".nm");if(e)e.textContent=n}}catch(e){}}).catch(()=>{})}catch(e){}}
+ nm();setTimeout(nm,2500)})();
 /* ================= ボードゲーム館：オセロ・バリケード（1対1の頭脳戦） =================
    ・全画面の専用テーブルで遊ぶ（小さいシートの中ではやらない）
    ・相手の強さを3段階（やさしい／ふつう／つよい）。勝つとメダル（強いほど多い） */
@@ -4284,6 +4292,45 @@ try{const ip=PLAY.findIndex(p=>p.k=="bb");
 /* トランプ館のメニューに「ボードゲーム」を足す */
 try{const _pv=pv_poiTalk;pv_poiTalk=function(){_pv();const t=$("sheetin").querySelector(".cdt");if(!t||t.querySelector('[data-k="ot"]'))return;
  [["ot","オセロ","1対1・3段階"],["bq","バリケード","1対1・頭脳戦"]].forEach(x=>{const b=document.createElement("button");b.className="cdb";b.dataset.k=x[0];b.innerHTML=`<b>${x[1]}</b><small>${x[2]}</small><em>NEW</em>`;b.onclick=()=>{au();const p=PLAY.find(q=>q.k==x[0]);if(p)playGo(p)};t.insertBefore(b,t.firstChild)})}}catch(e){}
+/* 診断結果を開き直したとき：前回の答え（くわしく診断したか・スコア）を戻す。毎回「あと12問」に戻らない */
+try{const _dgR=drawR;drawR=function(){try{const d=LS("machi_dg",null);if(d&&d.sv&&d.type==st.type&&!st.sv){st.sv=d.sv;st.axes=d.axes;st.deep=!!d.deep}else if(d&&(!d.type||d.type==st.type)&&st.deep==null)st.deep=!!d.deep}catch(e){}_dgR()}}catch(e){}
+/* 街の中のカメラ：左右に歩いてもキャラが画面から消えないように、横にもついていく。あそびの街は少し広く見せる */
+let BFX=null;
+try{const bf_follow=follow;follow=function(dt,snap){bf_follow(dt,snap);try{if(attract||!me)return;if(["plaza","umi","home","street","visit"].includes(room))return;if(typeof BD!="undefined"&&BD.on)return;
+ const p=me.holder.position,wx=THREE.MathUtils.clamp(p.x*.9,-18,18),k=snap||BFX==null?1:1-Math.exp(-(dt||.016)*5);BFX=BFX==null?wx:BFX+(wx-BFX)*k;
+ camPos.x=BFX;camLook.x=BFX;stFov(room=="game"?52:44);camera3.position.copy(camPos);camera3.lookAt(camLook)}catch(e){}}}catch(e){}
+/* 館長のフクロウ：会員ホームの館長と同じ見た目に作り直す（茶色の羽・大きな目・くちばし・角帽・本・蝶ネクタイ） */
+function owlBody(h,a){const MC={},C=c=>MC[c]||(MC[c]=new THREE.MeshStandardMaterial({color:new THREE.Color(c).convertSRGBToLinear?new THREE.Color(c):new THREE.Color(c),roughness:.75,metalness:0,flatShading:true})),body=new THREE.Group(),root=new THREE.Group();body.add(root);
+ const M=(g,m,x,y,z,sx,sy,sz,p)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);(p||root).add(o);return o};
+ const S=new THREE.SphereGeometry(1,24,18),S2=new THREE.SphereGeometry(1,12,9),CO=new THREE.ConeGeometry(1,1,12),CY=new THREE.CylinderGeometry(1,1,1,16),BX=new THREE.BoxGeometry(1,1,1);
+ const br=C("#6a3c1e"),brD=C("#4a2812"),brL=C("#9a6234"),cr=C("#ecd6a8"),crL=C("#fdf3e0"),orn=C("#f0a020"),blk=C("#1a1418"),wh=C("#ffffff"),iris=C("#6b3a14"),cap=C("#2a2530"),gold=C("#e0b040"),bur=C("#6b1f2c");
+ // からだ
+ M(S,br,0,.92,0,.78,.92,.72);M(S,cr,0,.82,.42,.54,.62,.34);
+ for(let r=0;r<3;r++)for(let k=-1;k<=1;k++){if(r==2&&k)continue;const o=M(CO,brL,k*.18,1.05-r*.2,.74-r*.02,.05,.07,.03);o.rotation.x=Math.PI}
+ // 頭（ゆれる）
+ const head=new THREE.Group();head.position.set(0,1.5,0);root.add(head);
+ M(S,br,0,0,0,.72,.6,.66,head);
+ [-1,1].forEach(sx=>{M(S,cr,sx*.24,0,.42,.34,.36,.15,head);M(S,crL,sx*.24,.01,.5,.28,.3,.07,head);
+  M(S,wh,sx*.24,.02,.55,.2,.21,.09,head);M(S2,iris,sx*.24,.01,.62,.14,.15,.05,head);M(S2,blk,sx*.24,.01,.66,.08,.085,.03,head);M(S2,wh,sx*.24+.05,.06,.685,.035,.035,.015,head);
+  const bw=M(BX,brD,sx*.24,.2,.5,.22,.05,.05,head);bw.rotation.z=sx*-.25;
+  const t=M(CO,brD,sx*.42,.42,.02,.1,.28,.1,head);t.rotation.z=sx*-.5});
+ const bk=M(CO,orn,0,-.1,.62,.08,.2,.08,head);bk.rotation.x=Math.PI*.92;
+ // 角帽
+ M(CY,cap,0,.52,0,.34,.16,.34,head);const bd=M(BX,cap,0,.62,0,.95,.05,.95,head);bd.rotation.y=Math.PI/4;M(S2,gold,0,.66,0,.06,.04,.06,head);
+ const ts=M(CY,gold,.5,.48,0,.012,.28,.012,head);M(S2,gold,.5,.32,0,.045,.07,.045,head);
+ // 蝶ネクタイ
+ [-1,1].forEach(sx=>{const o=M(CO,bur,sx*.09,1.1,.66,.07,.12,.05);o.rotation.z=sx*Math.PI/2});M(S2,bur,0,1.1,.68,.04,.04,.03);
+ // つばさ（手）と足
+ const limbs=[];
+ const foot=sx=>{const g=new THREE.Group();g.position.set(sx*.26,.12,.22);root.add(g);[-1,0,1].forEach(k=>{const o=M(S2,orn,k*.07,-.06,.12,.04,.04,.1,g);o.rotation.y=k*.3});return g};
+ const wing=sx=>{const g=new THREE.Group();g.position.set(sx*.72,1.25,0);root.add(g);const o=M(S,brD,sx*.04,-.38,0,.16,.5,.4,g);o.rotation.z=sx*.12;M(S,br,sx*.03,-.3,.06,.12,.38,.3,g);return g};
+ limbs.push(foot(-1),wing(-1),foot(1),wing(1));
+ // 本（つばさで持つ）
+ const book=new THREE.Group();book.position.set(0,.9,.78);book.rotation.x=-.5;root.add(book);M(BX,bur,0,0,0,.5,.36,.07,book);M(BX,crL,0,0,.04,.46,.32,.03,book);M(BX,gold,0,.12,.06,.3,.02,.01,book);
+ body.userData.r=.9;body.userData.limbs=limbs;body.userData.tail=null;body.userData.root=root;body.userData.hp=null;body.userData.head=head;
+ const sc=h/2.0;root.scale.setScalar(sc);
+ body.traverse(o=>{if(o.isMesh){o.castShadow=true;o.userData.actor=a}});return body}
+try{const _mkB=makeBody;makeBody=function(ci,h,a){if(ci==="owl"){try{return owlBody(h,a)}catch(e){}}return _mkB(ci,h,a)}}catch(e){}
 
 function say(a,t){a.pop=.35;const b=a.d.querySelector(".bub");if(a.holder&&me&&me.holder&&(a===me||a.holder.position.distanceTo(me.holder.position)<12))voice(a,t);const X=a.sx??a.x;const k=X<24?["10%","-12%","22%"]:X>76?["90%","-88%","78%"]:["50%","-50%","50%"];b.style.setProperty("--bl",k[0]);b.style.setProperty("--bx",k[1]);b.style.setProperty("--ba",k[2]);b.textContent=t;b.classList.add("on");a.d.classList.remove("pop");void a.d.offsetWidth;a.d.classList.add("pop");clearTimeout(a.st);a.st=setTimeout(()=>b.classList.remove("on"),3400)}
 function heart(a){const h=a.d.querySelector(".heart");h.classList.remove("on");void h.offsetWidth;h.classList.add("on")}
@@ -4343,10 +4390,10 @@ function dress(){open(`<h3>着がえる</h3><button class="btn sub" onclick="__a
  $("sheetin").querySelectorAll(".ch").forEach(b=>b.onclick=()=>{st.ch=+b.dataset.i;setLook(me,st.ch);me.data.c=st.ch;sheet.classList.remove("on");save()})}
 let QS=[["ポイ活は1日どれくらい時間かかりますか？","まゆ",4,"慣れたら10分くらいです"],["物販の写真、どうやったらきれいに撮れる？","けんた",2,"窓ぎわの自然光がおすすめ"],["美容モニターって本当に送り返すだけ？","さくら",6,"届いたら使ってアンケートして返送です"]];
 function post(){open(`<h3>質問ポスト</h3><p class="note" style="margin:0 0 10px">その場にいない人も、あとから答えられます。答えてもらえたら通知が届きます。</p><div id="ql">`+QS.map(q=>`<div class="q">${esc(q[0])}<small>${esc(q[1])}さん・回答${q[2]}件</small>${q[3]?`<div class="ans">${esc(q[3])}</div>`:""}</div>`).join("")+`</div><form id="pf" class="say" style="padding:6px 0 0"><input id="pq" maxlength="40" placeholder="質問を書く（40文字まで）"><button>置く</button></form>`);
- $("pf").onsubmit=e=>{e.preventDefault();const v=$("pq").value.trim();if(!v)return;if(BAD.test(v)){toast("その言葉は置けません");return}QS.unshift([v,"はち",0,""]);$("ql").insertAdjacentHTML("afterbegin",`<div class="q">${esc(v)}<small>はちさん・回答0件</small></div>`);$("pq").value="";toast("ポストに置きました")}}
+ $("pf").onsubmit=e=>{e.preventDefault();const v=$("pq").value.trim();if(!v)return;if(BAD.test(v)){toast("その言葉は置けません");return}QS.unshift([v,MYN,0,""]);$("ql").insertAdjacentHTML("afterbegin",`<div class="q">${esc(v)}<small>${esc(MYN)}さん・回答0件</small></div>`);$("pq").value="";toast("ポストに置きました")}}
 function board(){open(`<h3>実績の看板</h3><p class="note" style="margin:0 0 10px">金額は出さず、個数だけ出します。押せるのは「すごい！」だけです。</p>`+[["けんた","ブランド品なおしを1個仕上げました",8],["まゆ","物販で3個売れました",12],["みき","美容モニターをクリア",5],["しょう","物販で今週7個",15]].map((r,i)=>`<div class="q"><b>${r[0]}さん</b>　${r[1]}<button class="clap" data-i="${i}">すごい！ <span>${r[2]}</span></button></div>`).join(""));
  $("sheetin").querySelectorAll(".clap").forEach(b=>b.onclick=()=>{if(b.classList.contains("on"))return;b.classList.add("on");const s=b.querySelector("span");s.textContent=+s.textContent+1})}
-function owl(){const t=T[st.type];open(`<div class="pf"><div class="pfi"><img class="av-img" src="${IMG[16]}" alt=""></div><div><h3>フクロウ館長</h3><span class="tag">案内係</span></div></div><p style="margin:10px 0 14px">${t.n}のはちさんには、<b>${pmOf(t.r[0][0])[0]}</b>から遊ぶのがおすすめです。</p>
+function owl(){const t=T[st.type];open(`<div class="pf"><div class="pfi"><img class="av-img" src="${IMG[16]}" alt=""></div><div><h3>フクロウ館長</h3><span class="tag">案内係</span></div></div><p style="margin:10px 0 14px">${t.n}の${esc(MYN)}さんには、<b>${pmOf(t.r[0][0])[0]}</b>から遊ぶのがおすすめです。</p>
  <div class="row2"><button class="btn" id="o2">${pmOf(t.r[0][0])[0]}へ行く</button><button class="btn sub" id="o1">シアターを見る</button></div>`);
  $("o1").onclick=()=>thSheet();
  $("o2").onclick=()=>{sheet.classList.remove("on");pmGo(t.r[0][0])}}
