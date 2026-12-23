@@ -4010,14 +4010,44 @@ const EMB=(()=>{try{return window.parent&&window.parent!==window&&!!window.paren
 const embP=()=>EMB?window.parent:window;
 netTok=function(){try{const m=window.$memberstackDom||(EMB&&window.parent.$memberstackDom);return m&&m.getMemberCookie?m.getMemberCookie():""}catch(e){return""}};
 netLive=function(){let h="";try{h=embP().location.hostname}catch(e){h=location.hostname}return /webflow\.io$|finbook/i.test(h)&&!!netTok()};
-/* コイン・ジェムの販売は、規約と特商法表記の改定を出すまで「準備中」。親ページで MACHI_PAY_OPEN=true にすると開く */
-const emb_buy=netBuy;netBuy=async function(pack,sample){let open=false;try{open=embP().MACHI_PAY_OPEN===true}catch(e){}
+/* コイン・ジェムの販売：開いている。止めたいときは親ページで MACHI_PAY_OPEN=false */
+const emb_buy=netBuy;netBuy=async function(pack,sample){let open=true;try{open=embP().MACHI_PAY_OPEN!==false}catch(e){}
  if(NET.on&&!open){au();toast("コイン・ジェムの販売は、もうすぐ始まります");return}return emb_buy(pack,sample)};
 netBuy2=async function(pack,sample){if(!NET.on){document.getElementById("sheet").classList.remove("on");sample();return}
  try{toast("お支払い画面をひらいています…");await netPush(true);let back="";try{back=embP().location.href}catch(e){back=location.href}const j=await netCall("/checkout",{pack,back});embP().location.href=j.url}catch(e){toast("いまは買えませんでした。少しあとでもう一度お試しください")}};
 if(EMB){document.head.insertAdjacentHTML("beforeend",`<style>#emb-home{position:fixed;left:0;top:46%;z-index:120;border:0;border-radius:0 99px 99px 0;background:#6B1F2C;color:#fff;font:800 13px "M PLUS Rounded 1c",sans-serif;padding:8px 16px 8px 12px;box-shadow:0 3px 0 #3e0f18,0 6px 14px #0003;display:flex;align-items:center;gap:6px}#emb-home svg{width:16px;height:16px}body.bding #emb-home{display:none}<\/style>`);
  setTimeout(()=>{const b=document.createElement("button");b.id="emb-home";b.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>ホームへ`;b.onclick=e=>{e.stopPropagation();try{netPush(true)}catch(_){}try{window.parent.postMessage("machi-close","*")}catch(_){}};document.body.appendChild(b)},0)}
 window.__emb=EMB;
+
+/* 売る画面のそばに出す表記（特商法：通信販売の表示）と、ゲーム内通貨のきまり */
+function tkSheet(){open(`<div class="tks"><h3>特定商取引法に基づく表記（みんなのまち）</h3><table>
+<tr><th>販売事業者</th><td>TOA SOVIE（個人事業主）</td></tr><tr><th>運営責任者</th><td>倉八勇介</td></tr>
+<tr><th>所在地</th><td>〒810-0001 福岡県福岡市中央区天神2丁目2番12号 T&amp;Jビルディング7F</td></tr>
+<tr><th>電話番号</th><td>ご請求いただいた場合、遅滞なく開示します。下のメールアドレスへご連絡ください。</td></tr>
+<tr><th>メールアドレス</th><td>toasovie.unei888@gmail.com（通常3営業日以内に返信）</td></tr>
+<tr><th>販売価格（税込）</th><td>コイン10,000枚 1,000円／ジェム60個 120円／ジェム330個 610円／ジェム700個 1,220円</td></tr>
+<tr><th>商品代金以外の料金</th><td>インターネットの通信料はお客様のご負担です。</td></tr>
+<tr><th>支払方法・時期</th><td>クレジットカード（Stripe）。購入手続きの完了時にお支払いいただきます。</td></tr>
+<tr><th>引渡し時期</th><td>決済の完了後、みんなのまちを開いたときに付与します。</td></tr>
+<tr><th>返品・キャンセル</th><td>デジタル商品のため、購入後の返品・返金・キャンセルはできません。ただし、法令により必要な場合、二重決済など誤った請求があった場合、当方の責任で付与できなかった場合は、返金その他の対応をします。</td></tr>
+<tr><th>有効期限</th><td>ありません。退会によりアカウントを削除した場合、未使用分は消えます。</td></tr>
+<tr><th>動作環境</th><td>インターネットにつながるスマートフォン・タブレット・パソコン（Chrome・Safari・Edgeなどの最新版）</td></tr>
+<tr><th>未成年の方</th><td>保護者の同意を得てからご購入ください。</td></tr></table>
+<button class="btn sub" id="tk-r">ゲーム内通貨のきまり</button></div>`);$("tk-r").onclick=()=>{au();rlSheet()}}
+function rlSheet(){open(`<div class="tks"><h3>ゲーム内通貨のきまり</h3><ul>
+<li><b>コイン</b>は遊ぶとたまります。早く集めたい人は買うこともできます。家具・種・服などに使えます。</li>
+<li><b>ジェム</b>は買って手に入れます。家を広げる・王冠など、特別な物に使えます。勝負には使えません。</li>
+<li>コイン・ジェム・メダル・チップは、みんなのまちの中だけで使えます。お金や商品、おかねの図書館のコインには替えられず、ほかの人に渡したり売ったりもできません。</li>
+<li>有効期限はありません。有料プランを解約しても消えません。退会してアカウントを削除すると、未使用分は消えます。</li>
+<li>障害で買った分が消えて戻せないときは、購入の記録をもとに付け直します。</li>
+<li>みんなのまちを終わらせるときは、30日前までにお知らせし、法令に従って未使用分の払い戻しなどをします。</li>
+<li>お金を払って引くくじ（ガチャ）はありません。ゲームの勝ち負けで、お金や買ったコイン・ジェムが増えたり減ったりすることもありません。</li>
+<li>不正なやり方で手に入れたコイン・ジェム・アイテムは取り消すことがあります。</li></ul>
+<button class="btn sub" id="tk-t">特定商取引法に基づく表記</button></div>`);$("tk-t").onclick=()=>{au();tkSheet()}}
+const emb_cf=netConfirm;netConfirm=function(pack,go){emb_cf(pack,go);try{const n=$("sheetin").querySelector(".ncf .note");if(n){n.innerHTML=n.innerHTML.replace(/<a[\s\S]*<\/a>/,"");n.insertAdjacentHTML("beforeend",`<span class="tkl"><button type="button" id="cf-tk">特定商取引法に基づく表記</button><button type="button" id="cf-rl">ゲーム内通貨のきまり</button></span>`);const keep=()=>{const b=$("sheetin").querySelector(".ncb");return b};$("cf-tk").onclick=e=>{e.preventDefault();au();tkSheet()};$("cf-rl").onclick=e=>{e.preventDefault();au();rlSheet()}}}catch(e){}};
+const emb_gs=gemShop;gemShop=function(){emb_gs();try{const L=$("sheetin").querySelector(".gs");if(L&&!L.querySelector(".tkl"))L.insertAdjacentHTML("beforeend",`<p class="note tkl"><button type="button" id="gs-tk">特定商取引法に基づく表記</button><button type="button" id="gs-rl">ゲーム内通貨のきまり</button></p>`);$("gs-tk").onclick=()=>{au();tkSheet()};$("gs-rl").onclick=()=>{au();rlSheet()}}catch(e){}};window.__gem=gemShop;
+const emb_wl=walletSheet;walletSheet=function(){emb_wl();try{const L=$("sheetin").querySelector(".cset");if(L&&!L.querySelector(".tkl"))L.insertAdjacentHTML("beforeend",`<p class="note tkl"><button type="button" id="wl-tk">特定商取引法に基づく表記</button><button type="button" id="wl-rl">ゲーム内通貨のきまり</button></p>`);$("wl-tk").onclick=()=>{au();tkSheet()};$("wl-rl").onclick=()=>{au();rlSheet()}}catch(e){}};window.__wallet=walletSheet;
+document.head.insertAdjacentHTML("beforeend",`<style>.tks h3{font-size:17px;color:#6B1F2C;margin:0 0 10px}.tks table{width:100%;border-collapse:collapse;font-size:12px;line-height:1.55}.tks th{width:32%;text-align:left;vertical-align:top;background:#f5efe4;color:#6b5240;padding:7px 8px;border-bottom:2px solid #fff;font-weight:800}.tks td{padding:7px 8px;border-bottom:1px solid #efe4d0;color:#4a3a2a}.tks ul{margin:0 0 12px;padding-left:18px;font-size:13px;line-height:1.65;color:#4a3a2a}.tks li{margin-bottom:6px}.tks .btn{margin-top:10px}.tkl{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.tkl button{border:0;background:#f5efe4;color:#6B1F2C;font-weight:800;font-size:11.5px;border-radius:99px;padding:5px 10px;text-decoration:underline}<\/style>`);
 
 function say(a,t){a.pop=.35;const b=a.d.querySelector(".bub");if(a.holder&&me&&me.holder&&(a===me||a.holder.position.distanceTo(me.holder.position)<12))voice(a,t);const X=a.sx??a.x;const k=X<24?["10%","-12%","22%"]:X>76?["90%","-88%","78%"]:["50%","-50%","50%"];b.style.setProperty("--bl",k[0]);b.style.setProperty("--bx",k[1]);b.style.setProperty("--ba",k[2]);b.textContent=t;b.classList.add("on");a.d.classList.remove("pop");void a.d.offsetWidth;a.d.classList.add("pop");clearTimeout(a.st);a.st=setTimeout(()=>b.classList.remove("on"),3400)}
 function heart(a){const h=a.d.querySelector(".heart");h.classList.remove("on");void h.offsetWidth;h.classList.add("on")}
