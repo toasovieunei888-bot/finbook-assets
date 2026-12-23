@@ -159,6 +159,73 @@ h3:after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--gol
 .dock button.on svg{stroke:var(--gold)}
 .dock button.sep{color:#E49A8C;border:none}
 .dock button .dot{position:absolute;margin:-2px 0 0 18px;width:7px;height:7px;border-radius:50%;background:var(--red)}
+
+section{margin:0 -18px;padding:48px 24px;position:relative;overflow:hidden}
+.lp1{min-height:100vh;min-height:100svh;background:radial-gradient(120% 70% at 50% 35%,#263556 0%,#1C2840 45%,#131D31 100%);color:#EEEDE7;display:flex;flex-direction:column;align-items:center;justify-content:center;padding-top:40px}
+.seigaiha{position:absolute;inset:0;width:100%;height:100%}
+.ki{position:relative;font-family:"Shippori Mincho B1",serif;font-size:13px;letter-spacing:.25em;color:#E9CF8A;margin-bottom:18px}
+.env{position:relative;width:228px;height:340px;cursor:pointer;perspective:900px}
+.env .noshi{position:absolute;inset:0;margin:0;transition:transform .9s cubic-bezier(.6,0,.3,1),opacity .7s .2s;z-index:2}
+.env .noshi:after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.55) 45%,transparent 60%);background-size:250% 100%;background-position:120% 0;animation:sheen 2.4s .6s ease-out 1 both;pointer-events:none}
+@keyframes sheen{to{background-position:-60% 0}}
+.env:focus-visible{outline:2px solid #E9CF8A;outline-offset:6px}
+.naka{position:absolute;inset:0;background:#FBFAF6;border-radius:2px;z-index:1;opacity:0;transform:translateY(30px) scale(.94);transition:transform .9s .35s cubic-bezier(.2,.9,.3,1),opacity .6s .35s;display:flex;flex-direction:row-reverse;justify-content:center;gap:12px;padding:30px 14px;color:#1C2840;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+.naka .vt,.naka .vbody,.naka .vsmall{writing-mode:vertical-rl;font-family:"Shippori Mincho B1",serif}
+.naka .vt{font-size:26px;font-weight:800;letter-spacing:.3em;color:#C23A22}
+.naka .vbody{font-size:19px;font-weight:700;line-height:1.9;letter-spacing:.12em}
+.naka .vsmall{font-size:12px;line-height:2;color:#5D6472;letter-spacing:.1em}
+.naka .nin{position:absolute;left:14px;bottom:16px;width:52px;height:52px;border:2px solid #C23A22;color:#C23A22;font-family:"Shippori Mincho B1",serif;font-weight:800;font-size:13px;line-height:1.25;display:grid;place-items:center;text-align:center;transform:rotate(-6deg)}
+.opened .env .noshi{transform:translateY(118%) rotate(6deg);opacity:0}
+.opened .naka{opacity:1;transform:none}
+.env{transition:width .6s .3s,height .6s .3s}.opened .env{width:316px;height:400px}
+.tapme{position:relative;margin-top:22px;font-size:13px;letter-spacing:.12em;color:#C9CED8;text-align:center}
+.lp1:not(.opened) .tapme{animation:breathe 2.6s ease-in-out infinite}
+@keyframes breathe{50%{opacity:.45}}
+.opened .tapme{font-family:"Shippori Mincho B1",serif;font-size:17px;color:#EEEDE7;letter-spacing:.06em}
+.btn.gold{position:relative;background:linear-gradient(135deg,#C9A45E,#E9CF8A 50%,#B38B4D);color:#1C2840;max-width:300px;margin-top:20px}
+.lp2{background:#131D31;color:#EEEDE7;text-align:center;padding-top:36px}
+.cdlabel{font-family:"Shippori Mincho B1",serif;letter-spacing:.2em;font-size:13px;color:#E9CF8A}
+.cd{display:flex;justify-content:center;align-items:baseline;gap:4px;margin:10px 0 24px;font-variant-numeric:tabular-nums}
+.cd b{font-family:"Shippori Mincho B1",serif;font-size:44px;font-weight:800;line-height:1}
+.cd i{font-style:normal;font-size:12px;color:#9AA3B5;margin-right:8px}
+.seats{display:grid;gap:12px;text-align:left}
+.seats>div{display:grid;grid-template-columns:52px 1fr 64px;align-items:center;gap:10px;font-size:13px}
+.seats em{font-style:normal;color:#E49A8C;font-weight:700;text-align:right}
+.sbar{height:6px;background:#2A3858;border-radius:3px;overflow:hidden}.sbar i{display:block;height:100%;background:linear-gradient(90deg,#B38B4D,#E9CF8A)}
+.mihon{font-size:11px;color:#7F8899;margin-top:14px}
+.lp3{background:#EEEDE7;padding:52px 0 40px}
+.vhead{writing-mode:vertical-rl;font-family:"Shippori Mincho B1",serif;font-weight:800;font-size:30px;line-height:1.5;letter-spacing:.14em;margin:0 24px 22px auto;height:260px;color:#1C2840}
+.vhead.vlight{color:#EEEDE7}
+.reel{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:0 24px 8px;scrollbar-width:none}
+.reel::-webkit-scrollbar{display:none}
+.sc{flex:0 0 74%;scroll-snap-align:center;min-height:330px;background:var(--c);color:#EEEDE7;border-radius:3px;padding:24px 22px;position:relative;display:flex;flex-direction:column}
+.sc:after{content:"";position:absolute;inset:7px;border:1px solid rgba(233,207,138,.35);pointer-events:none}
+.scday{font-family:"Shippori Mincho B1",serif;font-weight:800;font-size:56px;line-height:1;color:#E9CF8A}
+.scday small{font-size:16px;margin-left:4px;color:#EEEDE7}
+.sct{font-family:"Shippori Mincho B1",serif;font-weight:800;font-size:26px;margin:auto 0 10px}
+.scl{font-size:14px;line-height:1.8;color:#D9DCE3}
+.scmon{position:absolute;right:20px;top:22px;--kbg:#1C2840}
+.hk2{width:56px;height:56px;border:3px solid #E49A8C;border-radius:50%;color:#E49A8C;display:grid;place-items:center;font-family:"Shippori Mincho B1",serif;font-weight:800;font-size:24px;transform:rotate(-10deg)}
+.swipe{font-size:11px;color:#5D6472;text-align:center;margin-top:10px;letter-spacing:.1em}
+.lp4{background:#5A2A2A;color:#EEEDE7;padding-top:52px}
+.sr1{font-size:14px;line-height:1.9;margin-bottom:18px}
+.yoso,.shugi{background:rgba(0,0,0,.18);border:1px solid rgba(233,207,138,.3);padding:16px;margin:10px 0}
+.ytitle{font-family:"Shippori Mincho B1",serif;font-weight:700;margin-bottom:8px;color:#E9CF8A}
+.ybar{display:flex;height:34px;font-size:12px;font-weight:700;margin-bottom:6px}
+.ybar i{font-style:normal;background:#E9CF8A;color:#1C2840;display:flex;align-items:center;padding-left:10px}
+.ybar b{flex:1;background:#2A1C1C;display:flex;align-items:center;justify-content:flex-end;padding-right:10px}
+.lp4 .small{color:#D4B8B4}
+.srow{display:flex;justify-content:space-between;border-bottom:1px solid rgba(233,207,138,.2);padding:8px 0;font-size:14px}
+.srow span{font-family:"Shippori Mincho B1",serif;font-weight:800;color:#E9CF8A}
+.lp5{background:#EEEDE7;padding-top:40px}
+.anshin{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line);margin-bottom:20px}
+.anshin div{background:#F8F7F2;padding:14px;font-size:12.5px;line-height:1.6;color:var(--sub)}
+.anshin b{display:block;font-family:"Shippori Mincho B1",serif;font-size:16px;color:var(--ink);margin-bottom:2px}
+.lp5 .price{text-align:center;margin:10px 0 6px}
+.lp5 .price span{display:block;font-size:12px;color:var(--sub)}
+.lp5 .price b{font-size:40px}
+.lp5 .price small{display:block;font-size:12px;color:var(--sub);font-family:"Zen Kaku Gothic New",sans-serif;font-weight:500}
+@media (prefers-reduced-motion:reduce){.env .noshi,.naka{transition:none}.env .noshi:after,.lp1 .tapme{animation:none}}
 </style>
 </head>
 <body>
@@ -249,60 +316,78 @@ const bar=(t,right="")=>`<div class="bar"><button class="back" data-a="back" ari
 
 /* ===================== 画面 ===================== */
 const V={};
-V.top=()=>`
-<div class="noshi" aria-label="仮婚">
- <div class="tan"><span>仮婚</span></div>
- <svg class="mizuhiki" viewBox="0 0 228 84" aria-hidden="true"><g fill="none" stroke-linecap="round">
-  ${[0,1,2,3,4].map(i=>`<path d="M0 ${30+i*5} C70 ${30+i*5} 80 ${12+i*5} 114 ${24+i*5} C148 ${12+i*5} 158 ${30+i*5} 228 ${30+i*5}" stroke="${i%2?"#C23A22":"#B38B4D"}" stroke-width="2.2"/>`).join("")}
-  <ellipse cx="96" cy="36" rx="20" ry="13" stroke="#B38B4D" stroke-width="2.4"/><ellipse cx="132" cy="36" rx="20" ry="13" stroke="#C23A22" stroke-width="2.4"/>
-  ${[0,1,2,3,4].map(i=>`<path d="M114 ${40+i*3} C${100-i*6} ${60+i*4} ${86-i*8} ${70+i*2} ${74-i*10} ${80}" stroke="${i%2?"#C23A22":"#B38B4D"}" stroke-width="2"/><path d="M114 ${40+i*3} C${128+i*6} ${60+i*4} ${142+i*8} ${70+i*2} ${154+i*10} 80" stroke="${i%2?"#C23A22":"#B38B4D"}" stroke-width="2"/>`).join("")}
- </g></svg>
- <div class="sub">十四日間</div>
- <div class="in">仮</div>
-</div>
-<p class="herocopy">14日間だけ、<br>知らない人の妻（夫）になる。</p>
-<p class="herosub">審査制・20歳以上・顔は最後まで見せない</p>
-<div class="card dark">
- <div class="small">たとえば5日目の夜に届くもの</div>
- <div class="mincho" style="font-size:19px;font-weight:700;margin:6px 0">義母から留守電「来週、3泊してもいい？」</div>
- <div style="font-size:14px">あなただけに：実は、義母にもう合鍵を渡している</div>
- <div style="font-size:14px">相手だけに：その週末、まだ言っていない旅行がある</div>
- <div class="small" style="margin-top:6px">→ 話すか、黙るか。黙っていると、12日目に義母が合鍵で来る</div>
-</div>
-<div class="pts">
- <div><b>顔は最後</b><span>14日目まで顔も本名も出さない</span></div>
- <div><b>相手はガチャ</b><span>16タイプの色を選んで回す</span></div>
- <div><b>家名が付く</b><span>判を押すと、2人の家の名前が決まる</span></div>
-</div>
-<h3>毎日のこと</h3>
-<div class="card beige" style="font-size:14px">
- 8:00　「おはよう」を押すと、相手の今日の一言が見える<br>
- 12:00　相手から昼ごはんの一コマが届く<br>
- 帰宅　「ただいま」を押すと、相手から「おかえり」が届く<br>
- 21:00　夫婦の事件が1つ届く（答えで翌日が変わる）
-</div>
-<h3>14日間の山場</h3>
-<div class="card" style="font-size:14px">
- 1日目 仮婚届に判を押し、家訓を決める<br>
- 5日目 義母から留守電<br>
- 6日目 初めての3分通話<br>
- 8日目 罪の告白と弁護<br>
- 11日目 封蝋の手紙<br>
- 14日目 「継続」「離婚」「まだ決められない」の判決
-</div>
-<h3>安心して入れる理由</h3>
-<div class="card" style="font-size:14px">
- ✓ 全員、身分証で本人確認・20歳以上のみ<br>
- ✓ 連絡先やSNSのIDは、書いても自動で伏せ字になる<br>
- ✓ いつでも押せる「別居ボタン」で即終了<br>
- ✓ 片方だけが離婚を選んでも、どちらが選んだかは伝わらない<br>
- ✓ 会う段階に進むときは、2人とも独身証明書を提出
-</div>
-<h3>料金（予定）</h3>
-<div class="card" style="font-size:14px">1回 1,980円（うち1,000円は預かり金。14日完走で返金）<br><span class="small">2回目以降は月2,980円で、毎月新しい仮婚ができます</span></div>
-<button class="btn red" data-a="start">${S.grp&&S.signed?"わが家に帰る":"仮婚をはじめる"}</button>
-<button class="btn line" data-a="invite">友達と同じ期に申し込む</button>
-<div class="demo">これはデモ版です。相手は架空の人物で、課金も本人確認も実際には行われません。<br><button data-a="reset">最初からやり直す</button></div>`;
+const LP={open:false};
+function nextKi(){const n=new Date();const d=new Date(n);d.setHours(21,0,0,0);const add=(8-d.getDay())%7||7;d.setDate(d.getDate()+add);return d}
+function cd(){const ms=nextKi()-new Date();const s=Math.max(0,Math.floor(ms/1000));const dd=Math.floor(s/86400),hh=Math.floor(s%86400/3600),mm=Math.floor(s%3600/60),ss=s%60;return {dd,hh:String(hh).padStart(2,"0"),mm:String(mm).padStart(2,"0"),ss:String(ss).padStart(2,"0")}}
+const KANJI=["","一","二","三","四","五","六","七","八","九","十","十一","十二","十三","十四"];
+const STORY=[
+ [1,"判を押す","仮婚届に判を押した瞬間、2人の家名と家紋が決まる。","#1C2840"],
+ [5,"義母が来る","留守電「来週、3泊してもいい？」。あなたにだけ、合鍵の秘密が届く。","#5A2A2A"],
+ [6,"声を知る","3分だけ、通話が開く。顔はまだ知らない。","#24384F"],
+ [8,"罪を告白する","相手の小さな罪を、あなたが弁護する。","#3D3352"],
+ [9,"誘拐される","「今夜21時、同じ映画を見ること。拒否権はない」","#1F3A35"],
+ [11,"封蝋の手紙","LINEが止まる日。便箋1枚だけで気持ちを渡す。","#4A3A25"],
+ [14,"判決","継続か、離婚か。2人とも継続のときだけ、顔が見える。","#2A1C1C"]
+];
+function mizuhiki(w){return `<svg class="mizuhiki" viewBox="0 0 228 84" aria-hidden="true"><defs><linearGradient id="gd" x1="0" x2="1"><stop offset="0" stop-color="#8E6A2E"/><stop offset=".45" stop-color="#E9CF8A"/><stop offset=".55" stop-color="#F6E3AE"/><stop offset="1" stop-color="#8E6A2E"/></linearGradient></defs><g fill="none" stroke-linecap="round">
+  ${[0,1,2,3,4].map(i=>`<path d="M0 ${30+i*5} C70 ${30+i*5} 80 ${12+i*5} 114 ${24+i*5} C148 ${12+i*5} 158 ${30+i*5} 228 ${30+i*5}" stroke="${i%2?"#C23A22":"url(#gd)"}" stroke-width="2.4"/>`).join("")}
+  <ellipse cx="96" cy="36" rx="20" ry="13" stroke="url(#gd)" stroke-width="2.6"/><ellipse cx="132" cy="36" rx="20" ry="13" stroke="#C23A22" stroke-width="2.6"/><ellipse cx="114" cy="46" rx="9" ry="11" stroke="url(#gd)" stroke-width="2.4"/>
+  ${[0,1,2,3,4].map(i=>`<path d="M114 ${40+i*3} C${100-i*6} ${60+i*4} ${86-i*8} ${70+i*2} ${74-i*10} 82" stroke="${i%2?"#C23A22":"url(#gd)"}" stroke-width="2.1"/><path d="M114 ${40+i*3} C${128+i*6} ${60+i*4} ${142+i*8} ${70+i*2} ${154+i*10} 82" stroke="${i%2?"#C23A22":"url(#gd)"}" stroke-width="2.1"/>`).join("")}
+ </g></svg>`}
+V.top=()=>{const c=cd();return `
+<section class="lp1 ${LP.open?"opened":""}">
+ <svg class="seigaiha" aria-hidden="true"><defs><pattern id="sgh" width="40" height="20" patternUnits="userSpaceOnUse"><g fill="none" stroke="#B38B4D" stroke-opacity=".13"><circle cx="20" cy="20" r="18"/><circle cx="20" cy="20" r="12"/><circle cx="20" cy="20" r="6"/><circle cx="0" cy="10" r="18"/><circle cx="40" cy="10" r="18"/></g></pattern></defs><rect width="100%" height="100%" fill="url(#sgh)"/></svg>
+ <div class="ki">第一期 ・ ${nextKi().getMonth()+1}月${nextKi().getDate()}日 21時 開始</div>
+ <div class="env" data-a="openEnv" role="button" aria-label="祝儀袋を開封する">
+  <div class="naka"><div class="vt">招待状</div><div class="vbody">あなたを<br>仮婚 第一期に<br>ご招待します</div><div class="vsmall">十四日間だけ<br>知らない人の妻（夫）に<br>なってください</div><div class="nin">仮婚<br>役場</div></div>
+  <div class="noshi">
+   <div class="tan"><span>仮婚</span></div>
+   ${mizuhiki()}
+   <div class="sub">十四日間</div>
+   <div class="in">仮</div>
+  </div>
+ </div>
+ <div class="tapme">${LP.open?"14日間だけ、<br>知らない人の妻（夫）になる。":"祝儀袋をタップして開封"}</div>
+ ${LP.open?`<button class="btn gold" data-a="start">${S.grp&&S.signed?"わが家に帰る":"招待を受ける"}</button>`:""}
+</section>
+
+<section class="lp2">
+ <div class="cdlabel">第一期の入籍まで</div>
+ <div class="cd" id="cd"><b>${c.dd}</b><i>日</i><b>${c.hh}</b><i>時間</i><b>${c.mm}</b><i>分</i><b>${c.ss}</b><i>秒</i></div>
+ <div class="seats">
+  <div><span>妻の席</span><div class="sbar"><i style="width:60%"></i></div><em>残り12席</em></div>
+  <div><span>夫の席</span><div class="sbar"><i style="width:93%"></i></div><em>残り2席</em></div>
+ </div>
+ <div class="mihon">席の数は見本です。夫の席は、妻の席の数までしか開きません。</div>
+</section>
+
+<section class="lp3">
+ <h2 class="vhead">十四日間で<br>起きること</h2>
+ <div class="reel">${STORY.map(([d,t,l,col])=>`<div class="sc" style="--c:${col}"><div class="scday">${KANJI[d]}<small>日目</small></div><div class="sct">${t}</div><div class="scl">${l}</div>${d===1?`<div class="scmon">${kamon(64,"#E9CF8A",0)}</div>`:""}${d===14?'<div class="scmon"><div class="hk2">判</div></div>':""}</div>`).join("")}</div>
+ <div class="swipe">横にスワイプ</div>
+</section>
+
+<section class="lp4">
+ <h2 class="vhead vlight">友達は<br>参列者になれる</h2>
+ <div class="sanretsu">
+  <div class="sr1">あなたが送った参列状から、友達はあなたの家の様子を見守れます。見えるのは、あなたが公開した家名・家紋・事件の結果だけです。</div>
+  <div class="yoso"><div class="ytitle">月島家の判決予想（見本）</div><div class="ybar"><i style="width:64%">継続 64%</i><b>離婚 36%</b></div><div class="small">参列者12人の予想</div></div>
+  <div class="shugi"><div class="ytitle">ご祝儀を贈る</div><div class="srow"><span>300円</span>問い詰め券を1枚</div><div class="srow"><span>500円</span>特別事件を1つ</div><div class="srow"><span>1,000円</span>2人に初デートの予告状</div></div>
+ </div>
+</section>
+
+<section class="lp5">
+ <div class="anshin">
+  <div><b>本人確認</b>全員、身分証で20歳以上か確認</div>
+  <div><b>顔は最後</b>14日目まで顔も本名も出ない</div>
+  <div><b>伏せ字</b>連絡先を書くと自動で隠れる</div>
+  <div><b>別居ボタン</b>いつでも押せて、すぐ終われる</div>
+ </div>
+ <div class="price"><span>参加費</span><b>1,980円</b><small>うち1,000円は、14日間を完走すると戻ってきます</small></div>
+ <button class="btn red" data-a="start">${S.grp&&S.signed?"わが家に帰る":"招待を受ける"}</button>
+ <button class="btn line" data-a="invite">友達と同じ期に申し込む</button>
+ <div class="demo">デモ版です。相手は架空の人物で、課金も本人確認も行われません。<br><button data-a="reset">最初からやり直す</button></div>
+</section>`};
 
 V.reg=()=>{const p=S.prof;return bar("申込")+`
 <h2>あなたのことを教えてください</h2>
@@ -508,6 +593,7 @@ function render(){document.getElementById("app").innerHTML=(V[S.scr]||V.top)();a
 function after(){
  const lt=document.getElementById("lt");if(lt)lt.oninput=()=>{document.getElementById("lc").textContent=lt.value.length+"字（30字以上）"};
  if(S.scr==="spin")runSpin();
+ if(S.scr==="top"){clearInterval(window._cd);window._cd=setInterval(()=>{const e=document.getElementById("cd");if(!e)return clearInterval(window._cd);const c=cd();e.innerHTML=`<b>${c.dd}</b><i>日</i><b>${c.hh}</b><i>時間</i><b>${c.mm}</b><i>分</i><b>${c.ss}</b><i>秒</i>`},1000)}
  const c=document.getElementById("chat");if(c)c.scrollTop=c.scrollHeight;
  const ci=document.getElementById("ci");if(ci)ci.onkeydown=e=>{if(e.key==="Enter"&&!e.isComposing)act("send")};
  if(S.scr==="home"&&S.grp&&!S.chat[S.day]){const D=DAYS[S.day];S.chat[S.day]=[];if(LUNCH[S.day])S.chat[S.day].push({w:"photo",t:LUNCH[S.day]});(D.chat||[]).forEach(t=>S.chat[S.day].push({w:"p",t}));save()}
@@ -520,6 +606,7 @@ const MASK=/(\d{2,4}-?\d{2,4}-?\d{3,4}|[\w.+-]+@[\w-]+\.[\w.]+|https?:\/\/\S+|@[
 
 function act(a,v,b){const pt=partner();
  switch(a){
+ case"openEnv":if(!LP.open){LP.open=true;render()}break;
  case"back":if(history.length>1)history.back();else go("top");break;
  case"start":if(S.grp&&S.signed)go("home");else go("reg");break;
  case"invite":{const u=location.href.split("#")[0];const t="一緒に仮婚しよう。同じ期に申し込むと、毎晩同じ事件が届くから答え合わせできる "+u;if(navigator.share)navigator.share({text:t}).catch(()=>{});else{try{navigator.clipboard.writeText(t);toast("招待文をコピーしました")}catch(e){toast(t)}}break}
