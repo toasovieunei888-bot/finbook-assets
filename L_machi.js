@@ -7,12 +7,16 @@ if(window.__mc)return;window.__mc=1;
 /* ゲーム本体：GitHubの最新を読む（直すたびにWebflowを書き換えなくていい）。読めないときは固定の版 */
 var GAMES=['https://raw.githubusercontent.com/toasovieunei888-bot/finbook-assets/main/machi/index.html','https://cdn.jsdelivr.net/gh/toasovieunei888-bot/finbook-assets@a83ee99/machi/index.html'];
 var css=''+
-'#mcBtn{position:fixed;z-index:61;border:0;padding:5px 13px 5px 5px;display:none;flex-direction:row;align-items:center;gap:8px;background:linear-gradient(#fffdf6,#fbf0d8);border-radius:99px;box-shadow:0 0 0 2.5px #C9A86A,0 4px 0 2.5px #8a6a2c,0 9px 16px rgba(0,0,0,.22);font-family:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN",sans-serif;-webkit-tap-highlight-color:transparent;cursor:pointer;animation:mcBob 2.6s ease-in-out infinite}'+
-'#mcBtn .mcc{position:relative;flex:0 0 46px;width:46px;height:46px;border-radius:50%;background:radial-gradient(circle at 50% 30%,#9fe0ff 0,#5cc0f2 45%,#3a9ee0 100%);box-shadow:0 0 0 2.5px #fff,0 0 0 4px #C9A86A;overflow:hidden}'+
+'#mcBtn{position:fixed;z-index:61;border:0;padding:6px 16px 6px 6px;display:none;flex-direction:row;align-items:center;gap:9px;background:linear-gradient(160deg,#8a2a3c 0%,#6B1F2C 55%,#4a1420 100%);border-radius:99px;box-shadow:0 0 0 3px #E9CF98,0 5px 0 3px #8a6a2c,0 10px 22px rgba(107,31,44,.45);font-family:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN",sans-serif;-webkit-tap-highlight-color:transparent;cursor:pointer;overflow:visible;animation:mcBob 2.6s ease-in-out infinite}'+
+'#mcBtn::before{content:"";position:absolute;inset:-3px;border-radius:99px;box-shadow:0 0 0 0 rgba(240,180,41,.7);animation:mcRing 2.2s ease-out infinite;pointer-events:none}'+
+'#mcBtn::after{content:"";position:absolute;inset:0;border-radius:99px;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.35) 50%,transparent 65%);background-size:250% 100%;animation:mcShine 3.2s ease-in-out infinite;pointer-events:none}'+
+'@keyframes mcRing{0%{box-shadow:0 0 0 0 rgba(240,180,41,.75)}70%{box-shadow:0 0 0 14px rgba(240,180,41,0)}100%{box-shadow:0 0 0 0 rgba(240,180,41,0)}}'+
+'@keyframes mcShine{0%,55%{background-position:150% 0}100%{background-position:-60% 0}}'+
+'#mcBtn .mcc{position:relative;flex:0 0 54px;width:54px;height:54px;border-radius:50%;background:radial-gradient(circle at 50% 30%,#9fe0ff 0,#5cc0f2 45%,#3a9ee0 100%);box-shadow:0 0 0 3px #fff,0 0 0 5px #E9CF98;overflow:hidden}'+
 '#mcBtn .mcc svg{position:absolute;left:0;top:0;width:100%;height:100%}'+
-'#mcBtn .mct{display:flex;flex-direction:column;align-items:flex-start;line-height:1.1}'+
-'#mcBtn .mcg{background:linear-gradient(135deg,#ffcf4a,#f0a020);color:#6B1F2C;font-size:10.5px;font-weight:900;letter-spacing:.08em;border-radius:99px;padding:2px 8px;box-shadow:0 1.5px 0 #b9760a;white-space:nowrap}'+
-'#mcBtn .mcn{margin-top:4px;color:#6B1F2C;font-size:13.5px;font-weight:900;white-space:nowrap;letter-spacing:.02em}'+
+'#mcBtn .mct{position:relative;z-index:1;display:flex;flex-direction:column;align-items:flex-start;line-height:1.1}'+
+'#mcBtn .mcg{background:linear-gradient(135deg,#ffe08a,#f0a020);color:#6B1F2C;font-size:11.5px;font-weight:900;letter-spacing:.1em;border-radius:99px;padding:2px 9px;box-shadow:0 1.5px 0 #b9760a;white-space:nowrap}'+
+'#mcBtn .mcn{margin-top:4px;color:#fff6dc;font-size:15.5px;font-weight:900;white-space:nowrap;letter-spacing:.03em;text-shadow:0 2px 0 rgba(0,0,0,.25)}'+
 '#mcBtn .mcd{position:absolute;left:-4px;top:-8px;min-width:20px;height:20px;border-radius:10px;background:#e8503a;color:#fff;font-size:11px;font-weight:900;display:grid;place-items:center;box-shadow:0 0 0 2.5px #fff;z-index:3;animation:mcPop .5s ease-in-out 3}'+
 '#mcBtn .mcd.new{background:linear-gradient(135deg,#ffe08a,#f0b429);color:#6B1F2C;font-size:9px;letter-spacing:.04em;padding:0 5px;animation:none}'+
 '#mcBtn .mcb{position:absolute;right:4px;bottom:calc(100% + 10px);background:#fff;color:#5b3a1e;font-size:12px;font-weight:900;border-radius:12px;padding:6px 10px;white-space:nowrap;box-shadow:0 3px 10px rgba(0,0,0,.18);opacity:0;transform:translateY(4px);transition:opacity .35s,transform .35s;pointer-events:none}'+
