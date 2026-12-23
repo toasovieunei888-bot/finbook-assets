@@ -14,6 +14,55 @@ var CFG = {
 };
 
 var CSS = `
+
+#cp4 .door{display:block;width:calc(100% - 32px);margin:10px 16px 14px;text-align:left;border:0;border-radius:22px;padding:16px;font-family:inherit;cursor:pointer;position:relative;color:var(--ink)}
+#cp4 .door.dz{background:linear-gradient(160deg,#FF9E74,var(--coral) 60%,#E9643A);color:#fff;box-shadow:0 6px 0 var(--coral-d)}
+#cp4 .door.dc{background:var(--card);border:2px solid var(--line);box-shadow:0 6px 0 rgba(120,90,40,.16)}
+#cp4 .dtag{display:inline-block;font-size:11px;font-weight:800;border-radius:999px;padding:3px 11px;background:#fff;color:var(--coral-d)}
+#cp4 .dc .dtag{background:var(--leaf);color:#fff}
+#cp4 .doff{position:absolute;right:16px;top:12px;font-size:38px;font-weight:800;line-height:1;color:#FFF3C4;text-align:right}
+#cp4 .doff small{display:block;font-size:11px}
+#cp4 .doff em{font-style:normal;font-size:16px}
+#cp4 .dnm{display:block;font-size:23px;font-weight:800;margin:8px 0 10px}
+#cp4 .dfe{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+#cp4 .dfe span{background:rgba(255,255,255,.2);border-radius:13px;padding:8px 4px;text-align:center;font-size:20px;line-height:1.2}
+#cp4 .dfe i{display:block;font-style:normal;font-size:11px;font-weight:800;margin-top:3px}
+#cp4 .dnote{display:block;margin-top:10px;background:rgba(0,0,0,.14);border-radius:12px;padding:7px 10px;font-size:11.5px;font-weight:800}
+#cp4 .dgo{display:block;margin-top:12px;text-align:center;border-radius:14px;padding:12px;font-size:16px;font-weight:800;background:#fff;color:var(--coral-d);box-shadow:0 3px 0 rgba(0,0,0,.12)}
+#cp4 .dc .dgo{background:linear-gradient(135deg,#6FC868,var(--leaf));color:#fff;box-shadow:0 3px 0 var(--leaf-d)}
+#cp4 .dtx{display:block;font-size:12.5px;font-weight:700;color:var(--in2);line-height:1.6}
+#cp4 .dct{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+#cp4 .dct span{background:#F4EEDB;border-radius:13px;padding:8px 11px;font-size:11px;font-weight:800;color:var(--in2)}
+#cp4 .dct small{display:block;font-size:10.5px}
+#cp4 .dct b{font-size:22px;color:var(--leaf-d);margin-right:2px}
+#cp4 .dif{margin:4px 16px 0;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:13px 12px;box-shadow:var(--sh)}
+#cp4 .dif>b{font-size:14px;font-weight:800}
+#cp4 .dif table{width:100%;border-collapse:collapse;margin-top:6px;font-size:11.5px;font-weight:700;line-height:1.5}
+#cp4 .dif th{text-align:left;color:var(--coral-d);font-size:11.5px;padding:5px 4px}
+#cp4 .dif th:last-child{color:var(--leaf-d)}
+#cp4 .dif td{border-top:1px solid var(--line);padding:7px 4px;vertical-align:top}
+#cp4 .dif td:first-child{color:var(--in2);white-space:nowrap;width:52px}
+#cp4 button.cback{font-family:inherit;cursor:pointer}
+#cp4 .zex{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 16px 0}
+#cp4 .zex div{background:linear-gradient(160deg,#FF9E74,var(--coral));color:#fff;border-radius:15px;padding:10px 12px}
+#cp4 .zex small{display:block;font-size:11px;font-weight:800}
+#cp4 .zex s{display:block;font-size:12px;opacity:.85}
+#cp4 .zex b{font-size:24px;font-weight:800}
+#cp4 .zex i{font-style:normal;font-size:12px}
+#cp4 .zst{margin:12px 16px 0;background:var(--card);border:2px solid var(--line);border-radius:19px;padding:15px;box-shadow:var(--sh)}
+#cp4 .zh{display:block;font-size:16px;font-weight:800}
+#cp4 .zp{font-size:11.5px;font-weight:700;color:var(--in2);margin-top:2px}
+#cp4 .zst ol{list-style:none;counter-reset:z;margin-top:10px}
+#cp4 .zst li{counter-increment:z;position:relative;padding:0 0 10px 40px;font-size:13.5px}
+#cp4 .zst li:before{content:counter(z);position:absolute;left:0;top:0;width:28px;height:28px;border-radius:50%;background:var(--coral);color:#fff;font-weight:800;display:grid;place-items:center}
+#cp4 .zst li small{display:block;font-size:11.5px;color:var(--in2);font-weight:700}
+#cp4 .zbt{display:block;margin-top:6px;text-align:center;border-radius:14px;padding:14px;font-size:16px;font-weight:800;background:linear-gradient(135deg,#FF9E74,var(--coral));color:#fff;text-decoration:none;box-shadow:0 4px 0 var(--coral-d)}
+#cp4 .zbt2{display:block;margin-top:10px;text-align:center;border-radius:14px;padding:12px;font-size:14px;font-weight:800;background:#F4EEDB;color:var(--coral-d);text-decoration:none}
+#cp4 .zwait{margin-top:10px;font-size:12px;font-weight:800;color:var(--coral-d)}
+#cp4 .z3{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:8px}
+#cp4 .z3 span{background:#F4EEDB;border-radius:13px;padding:9px 4px;text-align:center;font-size:10.5px;font-weight:800;color:var(--in2)}
+#cp4 .z3 b{display:block;font-size:17px;color:var(--coral-d)}
+#cp4 .zwarn{margin:12px 16px 0;background:#FFF1E8;border:2px dashed var(--coral);border-radius:14px;padding:10px 12px;font-size:11.5px;font-weight:800;color:var(--coral-d);line-height:1.6}
 #cp4{--ink:#5A4632;--in2:#A5906F;--in3:#BCAE90;--line:#EFE4C9;--card:#FFFDF4;
   --leaf:#4FAE49;--leaf-d:#3D8C39;--gold:#F7C948;--gold-d:#DCA31F;--coral:#FF8A5C;--coral-d:#E06A3E;
   --sh:0 4px 0 rgba(120,90,40,.13);
@@ -222,11 +271,57 @@ var GUIDE = {
   online:["💻 オンラインサービス（会員特典）", [["🔍","サービスを<br>選ぶ"],["💬","申し込み<br>ボタン"],["💻","オンラインで<br>受ける"]]]
 };
 
-function shell(){
+function gate(){
   return '' +
+  '<div id="cp4gate">' +
   '<div class="h">' +
     '<a href="' + CFG.backUrl + '" class="cback">← ホームに戻る</a>' +
-    '<h1>🎟 クーポン・会員価格</h1><p>お金の図書館の会員だけの特典</p>' +
+    '<h1>🎟 クーポン・お得</h1><p>お得は2種類。<b>使い方と登録がちがう</b>ので分けています</p>' +
+  '</div>' +
+  '<button class="door dz" id="cp4go-closed" type="button">' +
+    '<span class="dtag">会員だけの通販</span><span class="doff"><small>最大</small>54<em>%OFF</em></span>' +
+    '<b class="dnm">超割引ショップ</b>' +
+    '<span class="dfe"><span>🥩<i>食品が中心</i></span><span>📦<i>家に届く</i></span><span>📋<i>8,000点以上</i></span></span>' +
+    '<span class="dnote">⏱ はじめに1回だけ登録（承認まで2〜3営業日）</span>' +
+    '<span class="dgo">ショップへ行く ›</span>' +
+  '</button>' +
+  '<button class="door dc" id="cp4go-coupon" type="button">' +
+    '<span class="dtag">登録なし・見せるだけ</span>' +
+    '<b class="dnm">提携先クーポン</b>' +
+    '<span class="dtx">福岡の提携店と、知り合いのネットショップ。お店で画面を見せる／コードを入れるだけ。</span>' +
+    '<span class="dct"><span><small>お店</small><b id="cp4dn1">0</b>件</span><span><small>ネットショップ・サービス</small><b id="cp4dn2">0</b>件</span></span>' +
+    '<span class="dgo">クーポンを見る ›</span>' +
+  '</button>' +
+  '<div class="dif"><b>2つのちがい</b>' +
+    '<table><tr><th></th><th>超割引ショップ</th><th>提携先クーポン</th></tr>' +
+    '<tr><td>なにが</td><td>食品・日用品</td><td>お店の料理・施術、ネットの商品</td></tr>' +
+    '<tr><td>登録</td><td>最初に1回（別のサイト）</td><td>いらない</td></tr>' +
+    '<tr><td>使い方</td><td>ネットで買う→家に届く</td><td>画面を見せる／コードを入れる</td></tr>' +
+    '<tr><td>支払い</td><td>ショップで払う</td><td>お店・ネットショップで払う</td></tr></table></div>' +
+  '</div>' +
+  '<div id="cp4closed" style="display:none">' +
+  '<div class="h"><button class="cback cbk" type="button">← もどる</button>' +
+    '<h1>🛒 超割引ショップ</h1><p>おかねの図書館の会員だけが入れる通販です</p></div>' +
+  '<div class="zex"><div><small>例：松のや 12食</small><s>7,200円</s><b>4,036<i>円</i></b></div><div><small>1回で浮く額</small><b>3,164<i>円</i></b></div></div>' +
+  '<div class="zst"><b class="zh">はじめての人は登録から</b><p class="zp">ショップは別の会社（One Group）のサイトです。登録は1回だけ。</p>' +
+    '<ol><li><b>下のボタンから登録画面をひらく</b><small>おかねの図書館専用の登録画面です</small></li>' +
+    '<li><b>名前・メールを入れて登録</b><small>おかねの図書館と同じ名前で登録してください</small></li>' +
+    '<li><b>2〜3営業日で承認のメール</b><small>届いたら、ログインして買い物できます</small></li></ol>' +
+    '<a class="zbt" id="cp4zreg" target="_blank" rel="noopener">登録画面をひらく</a>' +
+    '<a class="zbt2" id="cp4zlog" target="_blank" rel="noopener">登録ずみの人：ショップにログイン</a>' +
+    '<p class="zwait" id="cp4zwait" style="display:none">登録画面の準備中です。もうしばらくお待ちください。</p>' +
+  '</div>' +
+  '<div class="zst"><b class="zh">買い物のしかた</b><div class="z3"><span><b>選ぶ</b>食品・日用品</span><span><b>払う</b>ショップで決済</span><span><b>届く</b>自宅へ配送</span></div>' +
+    '<p class="zp" style="margin-top:10px">注文・お届け・返品のお問い合わせはショップ（One Group）へ。おかねの図書館では受けられません。</p></div>' +
+  '<div class="zwarn">登録画面のアドレスは会員だけのものです。SNSやほかの人には送らないでください。退会すると、ショップも使えなくなります。</div>' +
+  '</div>';
+}
+
+function shell(){
+  return gate() + '<div id="cp4main" style="display:none">' +
+  '<div class="h">' +
+    '<button class="cback cbk" type="button">← もどる</button>' +
+    '<h1>🎟 提携先クーポン</h1><p>登録はいりません。お店では画面を見せるだけ</p>' +
   '</div>' +
   '<div class="tabs">' +
     '<button class="tab on" data-t="shop" type="button"><span class="ti">🏪</span><span class="tl">実店舗</span><i id="cp4n1">0</i></button>' +
@@ -269,6 +364,7 @@ function shell(){
     '<div class="empty" id="cp4oempty" style="display:none"></div>' +
   '</div>' +
 
+  '</div>' +
   /* ---- 店舗クーポンのモーダル ---- */
   '<div class="mod" id="cp4mod"><div class="mc">' +
     '<button class="mx" id="cp4x" type="button">✕</button>' +
@@ -904,6 +1000,24 @@ function boot(){
   if(first && first!=="shop" && !cnt[first]) first = "";
   if(!first) first = "shop";
   setTab(first);
+  /* ▼ 入口（超割引ショップ／提携先クーポン） */
+  var gateEl=$("#cp4gate"), mainEl=$("#cp4main"), clEl=$("#cp4closed");
+  try{ $("#cp4dn1").textContent = cnt.shop||0; $("#cp4dn2").textContent = (cnt.goods||0)+(cnt.online||0); }catch(e){}
+  var regU = (mount.getAttribute("data-closed-reg")||"").trim(), logU = (mount.getAttribute("data-closed-login")||"").trim();
+  if(isUrl(regU)) $("#cp4zreg").href = regU; else { $("#cp4zreg").style.display="none"; $("#cp4zwait").style.display="block"; }
+  if(isUrl(logU)) $("#cp4zlog").href = logU; else $("#cp4zlog").style.display="none";
+  function screen(n){
+    gateEl.style.display = n==="gate" ? "" : "none";
+    mainEl.style.display = n==="coupon" ? "" : "none";
+    clEl.style.display = n==="closed" ? "" : "none";
+    try{ sessionStorage.setItem("cp4screen", n); }catch(e){}
+    var top = root.getBoundingClientRect().top + window.pageYOffset; if(window.pageYOffset > top) window.scrollTo(0, top);
+  }
+  $("#cp4go-coupon").addEventListener("click", function(){ screen("coupon"); });
+  $("#cp4go-closed").addEventListener("click", function(){ screen("closed"); });
+  root.querySelectorAll(".cbk").forEach(function(b){ b.addEventListener("click", function(){ screen("gate"); }); });
+  var sc = ""; try{ sc = sessionStorage.getItem("cp4screen")||""; }catch(e){}
+  screen(hs ? "coupon" : (sc==="coupon"||sc==="closed" ? sc : "gate"));
   /* 位置情報：開くたびに許可を聞かない。すでに許可済みの人だけ黙って近い順にする。
      まだの人は「近い順」を押したときに聞く */
   try{
