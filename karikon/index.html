@@ -845,7 +845,7 @@ function act(a,v,b){const pt=partner();
  case"next":if(!(S.vow[S.day]&&S.vow[S.day].p))return toast("今夜の誓いを押すと、次の日に進めます");if(S.day<10){S.day++;S.tab="home";save();render();window.scrollTo(0,0)}break;
  case"accuse":{const d=S.day;if(!DAYS[d].secret)return toast("今日は、相手に秘密は届いていません");if(S.acc[d])return toast("今日はもう問い詰めました");if(S.tickets<1)return toast("問い詰め券がありません（追加は300円）");if(!confirm("問い詰め券を使って、相手の秘密を聞きますか？"))return;S.tickets--;S.acc[d]=1;if(Math.random()<.7){S.score+=3;alert(`${pt.n}の秘密：\n${DAYS[d].pa}`)}else{S.score-=6;alert(`今回、${pt.n}は秘密を隠していませんでした。\n疑った側として、あなたが謝ります。`)}save();render();break}
  case"separate":if(confirm("別居ボタンを押すと、仮婚はすぐに終了します。よろしいですか？")){S.ended=true;save();render()}break;
- case"verdict":S.verdict=v;S.pv=S.score>=115?"継続":S.score>=95?"延長":"離婚";save();render();window.scrollTo(0,0);break;
+ case"verdict":S.verdict=v;S.pv=S.score>=133?"継続":S.score>=113?"延長":"離婚";save();render();window.scrollTo(0,0);break;
  case"buy":S.paid[v]=true;save();render();toast("購入しました（デモ）");break;
  case"img":makeImg(v);break;
  }
