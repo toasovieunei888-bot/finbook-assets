@@ -4049,6 +4049,241 @@ const emb_wl=walletSheet;walletSheet=function(){emb_wl();try{const L=$("sheetin"
 document.head.insertAdjacentHTML("beforeend",`<style>.tks h3{font-size:17px;color:#6B1F2C;margin:0 0 10px}.tks table{width:100%;border-collapse:collapse;font-size:12px;line-height:1.55}.tks th{width:32%;text-align:left;vertical-align:top;background:#f5efe4;color:#6b5240;padding:7px 8px;border-bottom:2px solid #fff;font-weight:800}.tks td{padding:7px 8px;border-bottom:1px solid #efe4d0;color:#4a3a2a}.tks ul{margin:0 0 12px;padding-left:18px;font-size:13px;line-height:1.65;color:#4a3a2a}.tks li{margin-bottom:6px}.tks .btn{margin-top:10px}.tkl{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.tkl button{border:0;background:#f5efe4;color:#6B1F2C;font-weight:800;font-size:11.5px;border-radius:99px;padding:5px 10px;text-decoration:underline}<\/style>`);
 /* おさいふのアイコンを、画面上のコインと同じ見た目に（ただの丸をやめる） */
 (function(){const s=document.createElement("style");s.textContent='.wr .wi{position:relative}.wr .wi::after{position:absolute;inset:0;text-align:center;font:900 18px/36px "M PLUS Rounded 1c","Noto Sans JP",sans-serif}.w-coin .wi{background:radial-gradient(circle at 35% 30%,#fff6c8 0 18%,#ffd54a 19% 55%,#e9a51a 56% 100%);box-shadow:inset 0 0 0 3px #c9850c,0 2px 0 #a86c08}.w-coin .wi::after{content:"¥";color:#a8680a}.w-medal .wi::after{content:"★";color:#6b1f2c;font-size:15px}.w-pt .wi::after{content:"P";color:#f2daad;font-size:17px}';document.head.appendChild(s)})();
+/* ================= ボードゲーム館：オセロ・バリケード（1対1の頭脳戦） =================
+   ・全画面の専用テーブルで遊ぶ（小さいシートの中ではやらない）
+   ・相手の強さを3段階（やさしい／ふつう／つよい）。勝つとメダル（強いほど多い） */
+const BGCSS=`
+.bgv{position:fixed;inset:0;z-index:3000;display:none;flex-direction:column;align-items:center;color:#f7ead0;font-family:"M PLUS Rounded 1c","Noto Sans JP",sans-serif;
+ background:radial-gradient(120% 70% at 50% 0%,#7a2434 0%,#4a121d 55%,#2a0910 100%);overflow:hidden;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+.bgv.on{display:flex}
+.bgv::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(45deg,rgba(255,255,255,.025) 0 2px,transparent 2px 14px);pointer-events:none}
+.bg-top{position:relative;width:100%;max-width:520px;display:flex;align-items:center;justify-content:space-between;padding:calc(10px + env(safe-area-inset-top)) 12px 4px}
+.bg-top button{border:0;border-radius:99px;background:rgba(255,255,255,.1);color:#f7ead0;font:900 13px inherit;font-family:inherit;padding:8px 13px;box-shadow:inset 0 0 0 1.5px rgba(201,168,106,.45)}
+.bg-top b{font-size:17px;letter-spacing:.12em;color:#e9cf98;text-shadow:0 2px 0 #2a0910}
+.bg-vs{position:relative;width:100%;max-width:520px;display:flex;align-items:stretch;gap:8px;padding:6px 12px}
+.bg-pl{flex:1;display:flex;align-items:center;gap:8px;border-radius:16px;padding:7px 10px;background:rgba(0,0,0,.22);box-shadow:inset 0 0 0 1.5px rgba(201,168,106,.25);transition:box-shadow .25s,background .25s}
+.bg-pl.turn{background:rgba(201,168,106,.16);box-shadow:inset 0 0 0 2px #e9cf98,0 0 18px rgba(233,207,152,.35)}
+.bg-pl .fc{width:38px;height:38px;border-radius:50%;overflow:hidden;flex:0 0 38px;background:#f2daad;box-shadow:0 0 0 2px #c9a86a;display:grid;place-items:center}
+.bg-pl .fc svg{width:100%;height:100%}
+.bg-pl .nm{display:flex;flex-direction:column;line-height:1.15;min-width:0;flex:1}
+.bg-pl .nm small{font-size:10.5px;color:#cfb58a;font-weight:800}
+.bg-pl .nm b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bg-pl .sc{flex:none;font-size:22px;font-weight:900;color:#fff;display:flex;align-items:center;gap:5px}
+.bg-pl.r{flex-direction:row-reverse;text-align:right}.bg-pl.r .nm{align-items:flex-end}
+.bg-msg{position:relative;height:30px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:900;color:#f2daad;letter-spacing:.04em}
+.bg-msg i{display:inline-block;width:6px;height:6px;margin-left:3px;border-radius:50%;background:#f2daad;animation:bgDot 1s infinite}.bg-msg i:nth-child(2){animation-delay:.15s}.bg-msg i:nth-child(3){animation-delay:.3s}
+@keyframes bgDot{0%,100%{opacity:.25;transform:translateY(0)}50%{opacity:1;transform:translateY(-3px)}}
+.bg-stage{position:relative;flex:1;width:100%;display:flex;align-items:center;justify-content:center;padding:4px 10px;min-height:0}
+.bg-ctl{position:relative;width:100%;max-width:520px;display:flex;gap:8px;justify-content:center;padding:8px 12px calc(14px + env(safe-area-inset-bottom))}
+.bg-ctl button{border:0;border-radius:14px;padding:11px 14px;font:900 14px inherit;font-family:inherit;color:#4a121d;background:linear-gradient(#f7e2b6,#d9b878);box-shadow:0 4px 0 #8a6a2c;flex:1;max-width:200px}
+.bg-ctl button.sub{color:#f2daad;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1.5px rgba(201,168,106,.5)}
+.bg-ctl button.on{background:linear-gradient(#ffe7a6,#f0b429);box-shadow:0 4px 0 #a8730d,0 0 0 2px #fff}
+.bg-ctl button:disabled{opacity:.4}
+.bg-ctl button:active{transform:translateY(2px);box-shadow:0 2px 0 #8a6a2c}
+/* 相手えらび */
+.bg-pick{position:relative;width:100%;max-width:440px;padding:6px 16px;display:flex;flex-direction:column;gap:10px;overflow:auto}
+.bg-pick h2{margin:6px 0 0;text-align:center;font-size:24px;font-weight:900;color:#f7e2b6;letter-spacing:.08em;text-shadow:0 3px 0 #2a0910}
+.bg-pick p{margin:0 0 6px;text-align:center;font-size:13px;color:#d9c299;line-height:1.6}
+.bg-lv{display:flex;align-items:center;gap:12px;border:0;border-radius:18px;padding:12px;background:linear-gradient(#fff8ea,#f2e0bd);color:#4a121d;font-family:inherit;text-align:left;box-shadow:0 5px 0 #8a6a2c,0 10px 20px rgba(0,0,0,.25)}
+.bg-lv:active{transform:translateY(3px);box-shadow:0 2px 0 #8a6a2c}
+.bg-lv .fc{width:54px;height:54px;flex:0 0 54px;border-radius:50%;overflow:hidden;background:#f2daad;box-shadow:0 0 0 3px #c9a86a}
+.bg-lv .fc svg{width:100%;height:100%}
+.bg-lv b{display:block;font-size:17px;font-weight:900}
+.bg-lv small{display:block;font-size:12px;color:#7a5a3a;font-weight:700;margin-top:2px}
+.bg-lv em{margin-left:auto;font-style:normal;font-size:12px;font-weight:900;color:#fff;background:#6b1f2c;border-radius:99px;padding:5px 10px;white-space:nowrap}
+.bg-st{color:#e8a21a;letter-spacing:1px;font-size:13px}
+/* 結果 */
+.bg-res{position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;background:rgba(20,4,8,.55);opacity:0;pointer-events:none;transition:opacity .3s}
+.bg-res.on{opacity:1;pointer-events:auto}
+.bg-rc{width:min(86vw,340px);border-radius:24px;padding:22px 18px 16px;text-align:center;background:linear-gradient(#fff8ea,#f2e0bd);color:#4a121d;box-shadow:0 0 0 3px #c9a86a,0 18px 40px rgba(0,0,0,.45);transform:scale(.85);transition:transform .35s cubic-bezier(.2,1.4,.4,1)}
+.bg-res.on .bg-rc{transform:none}
+.bg-rc .rt{font-size:34px;font-weight:900;letter-spacing:.1em}
+.bg-rc .rt.win{color:#b8860b;text-shadow:0 2px 0 #fff3c4}
+.bg-rc .rs{font-size:14px;font-weight:800;color:#7a5a3a;margin:4px 0 14px}
+.bg-rc .rm{display:inline-flex;align-items:center;gap:6px;background:#6b1f2c;color:#f7e2b6;font-weight:900;border-radius:99px;padding:6px 14px;font-size:14px;margin-bottom:14px}
+.bg-rc .rb{display:flex;gap:8px}.bg-rc .rb button{flex:1;border:0;border-radius:14px;padding:12px;font:900 14px inherit;font-family:inherit;color:#fff;background:#6b1f2c;box-shadow:0 4px 0 #3e0f18}
+.bg-rc .rb button.sub{background:#fff;color:#6b1f2c;box-shadow:0 0 0 2px #c9a86a,0 4px 0 #c9a86a}
+.bg-ban{position:absolute;left:50%;top:44%;z-index:4;transform:translate(-50%,-50%) scale(.6);opacity:0;pointer-events:none;background:#f7e2b6;color:#6b1f2c;font-weight:900;font-size:22px;border-radius:16px;padding:12px 26px;box-shadow:0 0 0 3px #c9a86a,0 10px 30px rgba(0,0,0,.4);transition:all .3s cubic-bezier(.2,1.4,.4,1)}
+.bg-ban.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+/* オセロ */
+.ot-b{position:relative;width:min(94vw,calc(100vh - 290px),480px);aspect-ratio:1;border-radius:14px;padding:3.2%;
+ background:linear-gradient(145deg,#8a5a32,#5a3418);box-shadow:0 0 0 3px #c9a86a,0 0 0 6px #4a2a12,0 18px 36px rgba(0,0,0,.5),inset 0 2px 0 rgba(255,255,255,.2)}
+.ot-g{width:100%;height:100%;display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);gap:1.5px;background:#0f3b26;border-radius:6px;overflow:hidden;box-shadow:inset 0 0 0 1.5px #0a2a1a}
+.ot-c{position:relative;background:radial-gradient(circle at 30% 25%,#2f8a58,#1e6b42 70%);border:0;padding:0}
+.ot-c[data-i="18"]::before,.ot-c[data-i="22"]::before,.ot-c[data-i="42"]::before,.ot-c[data-i="46"]::before{content:"";position:absolute;right:-7%;bottom:-7%;width:14%;height:14%;border-radius:50%;background:#0a2a1a;z-index:1}
+.ot-c .hn{position:absolute;inset:36%;border-radius:50%;background:rgba(255,255,255,.28);box-shadow:0 0 0 2px rgba(255,255,255,.18);animation:otHn 1.6s ease-in-out infinite}
+@keyframes otHn{0%,100%{transform:scale(.8);opacity:.6}50%{transform:scale(1);opacity:1}}
+.ot-d{position:absolute;inset:9%;perspective:260px}
+.ot-f{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .42s cubic-bezier(.3,.1,.3,1)}
+.ot-f.w{transform:rotateY(180deg)}
+.ot-f i{position:absolute;inset:0;border-radius:50%;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.ot-f i:first-child{background:radial-gradient(circle at 35% 30%,#5a5a60,#18181c 55%,#050507);box-shadow:0 3px 0 rgba(0,0,0,.45),inset 0 -2px 3px rgba(255,255,255,.12)}
+.ot-f i:last-child{transform:rotateY(180deg);background:radial-gradient(circle at 35% 30%,#ffffff,#eceae4 55%,#bdb8ad);box-shadow:0 3px 0 rgba(0,0,0,.35),inset 0 -2px 3px rgba(0,0,0,.12)}
+.ot-d.otpp{animation:otPop .32s cubic-bezier(.2,1.6,.4,1)}
+@keyframes otPop{from{transform:scale(.25)}70%{transform:scale(1.08)}to{transform:scale(1)}}
+.ot-c .lm{position:absolute;left:50%;top:50%;width:16%;height:16%;margin:-8% 0 0 -8%;border-radius:50%;background:#e8503a;z-index:2;box-shadow:0 0 0 2px #fff}
+.ot-s{width:20px;height:20px;border-radius:50%;display:inline-block}
+.ot-s.k{background:radial-gradient(circle at 35% 30%,#5a5a60,#111)}.ot-s.w{background:radial-gradient(circle at 35% 30%,#fff,#cfcac0);box-shadow:inset 0 0 0 1px #aaa}
+/* バリケード */
+.bq-b{position:relative;width:min(94vw,calc(100vh - 300px),480px);aspect-ratio:1;border-radius:14px;padding:2.4%;background:linear-gradient(145deg,#2a2630,#17141b);box-shadow:0 0 0 3px #c9a86a,0 0 0 6px #3a1a22,0 18px 36px rgba(0,0,0,.5)}
+.bq-in{position:relative;width:100%;height:100%}
+.bq-c{position:absolute;border-radius:12%;background:linear-gradient(160deg,#3a3640,#2c2832);box-shadow:inset 0 -2px 0 rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.06)}
+.bq-c.gr{background:linear-gradient(160deg,#7a2a36,#5a1a26)}.bq-c.gb{background:linear-gradient(160deg,#2c4a7a,#1f355c)}
+.bq-c.mv{cursor:pointer}.bq-c.mv::after{content:"";position:absolute;inset:30%;border-radius:50%;background:rgba(242,218,173,.35);box-shadow:0 0 0 2px rgba(242,218,173,.5);animation:otHn 1.4s ease-in-out infinite}
+.bq-p{position:absolute;border-radius:50%;transition:left .32s cubic-bezier(.3,1.3,.5,1),top .32s cubic-bezier(.3,1.3,.5,1);z-index:3;pointer-events:none}
+.bq-p::before{content:"";position:absolute;inset:14%;border-radius:50%}
+.bq-p.r::before{background:radial-gradient(circle at 35% 30%,#ff9a8a,#e8403a 55%,#9a1a1a);box-shadow:0 4px 0 #5a0e0e,0 0 14px rgba(232,64,58,.6)}
+.bq-p.b::before{background:radial-gradient(circle at 35% 30%,#9ad0ff,#3a7fe0 55%,#173a8a);box-shadow:0 4px 0 #0e2250,0 0 14px rgba(58,127,224,.6)}
+.bq-w{position:absolute;border-radius:3px;z-index:2;pointer-events:none;animation:bqW .28s cubic-bezier(.2,1.5,.4,1)}
+.bq-w.r{background:linear-gradient(#ff6a5a,#d8302a);box-shadow:0 0 8px rgba(232,64,58,.55)}.bq-w.b{background:linear-gradient(#6aa8ff,#2a6ad0);box-shadow:0 0 8px rgba(58,127,224,.55)}
+.bq-w.gh{animation:none;opacity:.75;background:repeating-linear-gradient(45deg,#7fe07a 0 4px,#4fb04a 4px 8px)}.bq-w.gh.ng{background:repeating-linear-gradient(45deg,#ff8a7a 0 4px,#c0302a 4px 8px)}
+@keyframes bqW{from{transform:scale(.3);opacity:0}to{transform:none;opacity:1}}
+.bq-hit{position:absolute;inset:0;z-index:4}
+.bq-wc{display:inline-flex;align-items:center;gap:4px;font-size:20px}.bq-wc::before{content:"";width:16px;height:6px;border-radius:2px;background:currentColor}
+.bq-wc.r{color:#ff7a6a}.bq-wc.b{color:#7ab0ff}
+.bq-tip{position:relative;font-size:11.5px;color:#d9c299;text-align:center;margin-top:-2px;height:16px}
+`;
+(function(){const s=document.createElement("style");s.textContent=BGCSS;document.head.appendChild(s)})();
+let BGV=null;
+function bgShell(){if(!BGV){BGV=document.createElement("div");BGV.className="bgv";document.body.appendChild(BGV)}BGV.classList.add("on");try{sheet.classList.remove("on")}catch(e){}return BGV}
+function bgClose(){if(BGV){BGV.classList.remove("on");BGV.innerHTML=""}OT.alive=false;BQ.alive=false}
+const BGLV=[{k:0,n:"やさしい",who:"見習いのリス",fa:5,st:"★☆☆",m:1,d:"はじめての人に。ときどき見のがしてくれる"},{k:1,n:"ふつう",who:"ディーラーのネコ",fa:16,st:"★★☆",m:2,d:"ちゃんと考えて打ってくる"},{k:2,n:"つよい",who:"館長のフクロウ",fa:0,st:"★★★",m:3,d:"先の先まで読む。勝てたら自慢していい"}];
+function bgFace(i){try{return face(A[i])}catch(e){return ""}}
+function bgPick(title,lead,start){const v=bgShell();v.innerHTML=`<div class="bg-top"><button id="bgx">‹ もどる</button><b>${title}</b><span style="width:70px"></span></div>
+ <div class="bg-pick"><h2>${title}</h2><p>${lead}</p>${BGLV.map(l=>`<button class="bg-lv" data-k="${l.k}"><span class="fc">${bgFace(l.fa)}</span><span><b>${l.n} <span class="bg-st">${l.st}</span></b><small>${l.who}｜${l.d}</small></span><em>勝つと メダル+${l.m}</em></button>`).join("")}</div>`;
+ v.querySelector("#bgx").onclick=bgClose;v.querySelectorAll(".bg-lv").forEach(b=>b.onclick=()=>{au();beep(660,.08,"sine",.05);start(+b.dataset.k)})}
+function bgFrame(title,lv,me,op){const L=BGLV[lv],v=bgShell();v.innerHTML=`<div class="bg-top"><button id="bgx">‹ やめる</button><b>${title}</b><button id="bgre">最初から</button></div>
+ <div class="bg-vs"><div class="bg-pl" id="bgp0"><span class="fc" style="background:#fff">${me.ic}</span><span class="nm"><small>あなた</small><b>${me.n}</b></span><span class="sc" id="bgs0"></span></div>
+ <div class="bg-pl r" id="bgp1"><span class="fc">${bgFace(L.fa)}</span><span class="nm"><small>${L.n} ${L.st}</small><b>${L.who}</b></span><span class="sc" id="bgs1"></span></div></div>
+ <div class="bg-msg" id="bgm"></div><div class="bg-stage" id="bgst"></div><div class="bg-ctl" id="bgc"></div><div class="bg-ban" id="bgban"></div>
+ <div class="bg-res" id="bgres"><div class="bg-rc"><div class="rt" id="bgrt"></div><div class="rs" id="bgrs"></div><div id="bgrm"></div><div class="rb"><button class="sub" id="bgr2">もどる</button><button id="bgr1">もう一回</button></div></div></div>`;
+ v.querySelector("#bgx").onclick=bgClose;return v}
+function bgTurn(i,msg,think){const v=BGV;["bgp0","bgp1"].forEach((id,k)=>v.querySelector("#"+id).classList.toggle("turn",k==i));v.querySelector("#bgm").innerHTML=msg+(think?"<i></i><i></i><i></i>":"")}
+function bgBan(t,ms=1100){const b=BGV.querySelector("#bgban");b.textContent=t;b.classList.add("on");clearTimeout(b.t);b.t=setTimeout(()=>b.classList.remove("on"),ms)}
+function bgResult(win,draw,sub,lv,label,again,winKey){const v=BGV,L=BGLV[lv];v.querySelector("#bgrt").textContent=draw?"引き分け":win?"勝ち！":"負け…";v.querySelector("#bgrt").className="rt"+(win?" win":"");
+ v.querySelector("#bgrs").textContent=sub;v.querySelector("#bgrm").innerHTML=win?`<span class="rm">メダル +${L.m}</span>`:`<span class="rs" style="display:block;margin:-6px 0 14px">${lv<2?"もう一回で勝てるかも":"つよいに勝てたら本物"}</span>`;
+ v.querySelector("#bgres").classList.add("on");v.querySelector("#bgr1").onclick=again;v.querySelector("#bgr2").onclick=bgClose;
+ try{if(win){G.win[winKey]=(G.win[winKey]||0)+1;gsave();medal(L.m,`${label}（${L.n}）で勝ち`);jingle();ev("win")}else ev("play")}catch(e){}}
+
+/* ---------------- オセロ ---------------- */
+const OT={alive:false};
+const OTW=[120,-20,20,5,5,20,-20,120,-20,-40,-5,-5,-5,-5,-40,-20,20,-5,15,3,3,15,-5,20,5,-5,3,3,3,3,-5,5,5,-5,3,3,3,3,-5,5,20,-5,15,3,3,15,-5,20,-20,-40,-5,-5,-5,-5,-40,-20,120,-20,20,5,5,20,-20,120];
+const OTD=[[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]];
+function otFlips(b,i,p){if(b[i])return[];const r0=i>>3,c0=i&7,out=[];for(const[dr,dc]of OTD){let r=r0+dr,c=c0+dc;const t=[];while(r>=0&&r<8&&c>=0&&c<8&&b[r*8+c]==-p){t.push(r*8+c);r+=dr;c+=dc}if(t.length&&r>=0&&r<8&&c>=0&&c<8&&b[r*8+c]==p)out.push(...t)}return out}
+function otMoves(b,p){const m=[];for(let i=0;i<64;i++){const f=otFlips(b,i,p);if(f.length)m.push([i,f])}return m}
+function otEval(b,p){let s=0,n=0;for(let i=0;i<64;i++){s+=b[i]*OTW[i];if(b[i])n++}const mob=otMoves(b,1).length-otMoves(b,-1).length;
+ if(n>52){let d=0;for(let i=0;i<64;i++)d+=b[i];return p*(d*30+s*.2)}return p*(s+mob*8)}
+function otAB(b,p,d,a,be){const ms=otMoves(b,p);if(!d)return otEval(b,p);if(!ms.length){if(!otMoves(b,-p).length){let x=0;for(const v of b)x+=v;return p*x*1000}return -otAB(b,-p,d-1,-be,-a)}
+ ms.sort((x,y)=>OTW[y[0]]-OTW[x[0]]);for(const[i,f]of ms){const nb=b.slice();nb[i]=p;f.forEach(k=>nb[k]=p);const v=-otAB(nb,-p,d-1,-be,-a);if(v>a)a=v;if(a>=be)break}return a}
+function otCpuPick(b,lv){const ms=otMoves(b,-1);if(!ms.length)return null;if(lv==0){if(Math.random()<.45)return ms[Math.floor(Math.random()*ms.length)];return ms.sort((x,y)=>(OTW[y[0]]+y[1].length*2)-(OTW[x[0]]+x[1].length*2))[0]}
+ const D=lv==1?2:5;let best=null,bv=-1e9;for(const m of ms){const nb=b.slice();nb[m[0]]=-1;m[1].forEach(k=>nb[k]=-1);const v=-otAB(nb,1,D-1,-1e9,1e9)+Math.random()*(lv==1?6:.5);if(v>bv){bv=v;best=m}}return best}
+function otOpen(){bgPick("オセロ","はさんでひっくり返す。角を取った方が強い。<br>相手をえらんでね",otStart)}
+function otStart(lv){const v=bgFrame("オセロ",lv,{n:"黒（先手）",ic:'<span class="ot-s k" style="width:26px;height:26px"></span>'});
+ Object.assign(OT,{alive:true,lv,b:Array(64).fill(0),turn:1,last:-1,busy:false,hint:true});OT.b[27]=OT.b[36]=-1;OT.b[28]=OT.b[35]=1;
+ v.querySelector("#bgre").onclick=()=>otStart(lv);
+ const st=v.querySelector("#bgst");st.innerHTML=`<div class="ot-b"><div class="ot-g">${Array.from({length:64},(_,i)=>`<button class="ot-c" data-i="${i}"></button>`).join("")}</div></div>`;
+ v.querySelector("#bgc").innerHTML=`<button class="sub" id="oth">ヒント ON</button><button class="sub" id="otu">1手もどす</button>`;
+ v.querySelector("#oth").onclick=()=>{OT.hint=!OT.hint;v.querySelector("#oth").textContent="ヒント "+(OT.hint?"ON":"OFF");otDraw()};
+ v.querySelector("#otu").onclick=()=>{if(OT.busy||!OT.hist||!OT.hist.length)return;const h=OT.hist.pop();OT.b=h.b;OT.last=h.last;OT.turn=1;otDraw();bgTurn(0,"あなたの番です")};
+ OT.hist=[];st.querySelectorAll(".ot-c").forEach(c=>c.onclick=()=>otTap(+c.dataset.i));otDraw(true);bgTurn(0,"あなたの番です（黒）")}
+function otDraw(init){const v=BGV;if(!v||!OT.alive)return;const cells=v.querySelectorAll(".ot-c"),mv=OT.turn==1&&!OT.busy?otMoves(OT.b,1).map(m=>m[0]):[];
+ cells.forEach((c,i)=>{const p=OT.b[i];let d=c.querySelector(".ot-d");if(p&&!d){d=document.createElement("div");d.className="ot-d"+(init?"":" otpp");d.innerHTML=`<div class="ot-f${p<0?" w":""}"><i></i><i></i></div>`;c.appendChild(d)}
+  if(p&&d)d.firstChild.classList.toggle("w",p<0);if(!p&&d)d.remove();
+  let h=c.querySelector(".hn");const sh=OT.hint&&mv.includes(i);if(sh&&!h){h=document.createElement("span");h.className="hn";c.appendChild(h)}if(!sh&&h)h.remove();
+  let l=c.querySelector(".lm");if(i==OT.last&&!l){l=document.createElement("span");l.className="lm";c.appendChild(l)}if(i!=OT.last&&l)l.remove()});
+ let k=0,w=0;OT.b.forEach(x=>{if(x>0)k++;if(x<0)w++});v.querySelector("#bgs0").innerHTML=`<span class="ot-s k"></span>${k}`;v.querySelector("#bgs1").innerHTML=`${w}<span class="ot-s w"></span>`}
+function otPlay(i,f,p){OT.b[i]=p;OT.last=i;otDraw();const r0=i>>3,c0=i&7;beep(p>0?520:440,.07,"sine",.06);
+ f.sort((a,b)=>Math.max(Math.abs((a>>3)-r0),Math.abs((a&7)-c0))-Math.max(Math.abs((b>>3)-r0),Math.abs((b&7)-c0)));
+ return new Promise(res=>{f.forEach((k,n)=>setTimeout(()=>{if(!OT.alive)return;OT.b[k]=p;otDraw();beep(700+n*40,.04,"triangle",.03)},120+n*70));setTimeout(res,180+f.length*70+260)})}
+function otTap(i){if(!OT.alive||OT.busy||OT.turn!=1)return;const f=otFlips(OT.b,i,1);if(!f.length){if(!OT.b[i])beep(160,.08,"square",.03);return}
+ OT.hist.push({b:OT.b.slice(),last:OT.last});OT.busy=true;au();otPlay(i,f,1).then(()=>{OT.busy=false;otNext(-1)})}
+function otNext(p){if(!OT.alive)return;const mine=otMoves(OT.b,p),theirs=otMoves(OT.b,-p);
+ if(!mine.length&&!theirs.length)return otEnd();
+ if(!mine.length){bgBan(p==1?"あなたはパス":"相手はパス");setTimeout(()=>otNext(-p),1100);return}
+ OT.turn=p;if(p==1){otDraw();bgTurn(0,"あなたの番です");return}
+ OT.busy=true;otDraw();bgTurn(1,"考えています",1);setTimeout(()=>{if(!OT.alive)return;const m=otCpuPick(OT.b,OT.lv);otPlay(m[0],m[1],-1).then(()=>{OT.busy=false;otNext(1)})},500+Math.random()*500)}
+function otEnd(){let k=0,w=0;OT.b.forEach(x=>{if(x>0)k++;if(x<0)w++});otDraw();bgTurn(-1,"おわり");setTimeout(()=>bgResult(k>w,k==w,`黒 ${k} − 白 ${w}`,OT.lv,"オセロ",()=>otStart(OT.lv),"ot"),700)}
+
+/* ---------------- バリケード ---------------- */
+const BQ={alive:false};
+const BQN=9,BQC=10,BQG=2.6,BQP=BQC+BQG,BQT=BQN*BQC+(BQN-1)*BQG;
+function bqBlocked(W,r,c,r2,c2){if(r2<0||r2>8||c2<0||c2>8)return true;
+ if(c==c2){const rr=Math.min(r,r2);return W.has(`h${rr},${c}`)||W.has(`h${rr},${c-1}`)}
+ const cc=Math.min(c,c2);return W.has(`v${r},${cc}`)||W.has(`v${r-1},${cc}`)}
+function bqDist(W,p,goal){const seen=new Int8Array(81).fill(-1),q=[p.r*9+p.c];seen[q[0]]=0;let h=0;
+ while(h<q.length){const x=q[h++],r=(x/9)|0,c=x%9;if(r==goal)return seen[x];for(const[dr,dc]of[[1,0],[-1,0],[0,1],[0,-1]]){const r2=r+dr,c2=c+dc;if(bqBlocked(W,r,c,r2,c2))continue;const y=r2*9+c2;if(seen[y]<0){seen[y]=seen[x]+1;q.push(y)}}}return 99}
+function bqPath(W,p,goal){const prev=new Int16Array(81).fill(-2),q=[p.r*9+p.c];prev[q[0]]=-1;let h=0,end=-1;
+ while(h<q.length){const x=q[h++],r=(x/9)|0,c=x%9;if(r==goal){end=x;break}for(const[dr,dc]of[[1,0],[-1,0],[0,1],[0,-1]]){const r2=r+dr,c2=c+dc;if(bqBlocked(W,r,c,r2,c2))continue;const y=r2*9+c2;if(prev[y]==-2){prev[y]=x;q.push(y)}}}
+ const path=[];while(end>=0){path.unshift(end);end=prev[end]}return path}
+const BQGOAL=[0,8];
+function bqWallOk(W,P,o,r,c){if(r<0||r>7||c<0||c>7)return false;const k=`${o}${r},${c}`;if(W.has(k)||W.has(`${o=="h"?"v":"h"}${r},${c}`))return false;
+ if(o=="h"&&(W.has(`h${r},${c-1}`)||W.has(`h${r},${c+1}`)))return false;if(o=="v"&&(W.has(`v${r-1},${c}`)||W.has(`v${r+1},${c}`)))return false;
+ W.add(k);const ok=bqDist(W,P[0],0)<99&&bqDist(W,P[1],8)<99;W.delete(k);return ok}
+function bqMoves(W,P,i){const me=P[i],op=P[1-i],out=[];for(const[dr,dc]of[[1,0],[-1,0],[0,1],[0,-1]]){const r=me.r+dr,c=me.c+dc;if(bqBlocked(W,me.r,me.c,r,c))continue;
+ if(r==op.r&&c==op.c){const r2=r+dr,c2=c+dc;if(!bqBlocked(W,r,c,r2,c2))out.push([r2,c2]);else{for(const[er,ec]of dr?[[0,1],[0,-1]]:[[1,0],[-1,0]]){const r3=r+er,c3=c+ec;if(!bqBlocked(W,r,c,r3,c3))out.push([r3,c3])}}}else out.push([r,c])}return out}
+function bqScore(W,P,i){return bqDist(W,P[1-i],BQGOAL[1-i])-bqDist(W,P[i],BQGOAL[i])}
+function bqCands(W,P,i,walls){const A=[];bqMoves(W,P,i).forEach(([r,c])=>A.push({t:"m",r,c}));if(walls>0){const op=P[1-i],path=bqPath(W,op,BQGOAL[1-i]),S=new Set();
+ for(let k=0;k+1<path.length;k++){const a=path[k],b=path[k+1],r1=(a/9)|0,c1=a%9,r2=(b/9)|0,c2=b%9;
+  if(c1==c2){const r=Math.min(r1,r2);[c1-1,c1].forEach(c=>S.add(`h${r},${c}`))}else{const c=Math.min(c1,c2);[r1-1,r1].forEach(r=>S.add(`v${r},${c}`))}}
+ S.forEach(k=>{const o=k[0],[r,c]=k.slice(1).split(",").map(Number);if(bqWallOk(W,P,o,r,c))A.push({t:"w",o,r,c})})}return A}
+function bqApply(W,P,i,a){const P2=[{...P[0]},{...P[1]}];if(a.t=="m"){P2[i].r=a.r;P2[i].c=a.c;return[W,P2]}const W2=new Set(W);W2.add(`${a.o}${a.r},${a.c}`);return[W2,P2]}
+function bqEvalAct(W,P,i,a,wl){const[W2,P2]=bqApply(W,P,i,a);if(P2[i].r==BQGOAL[i])return 999;let s=bqScore(W2,P2,i);if(a.t=="w")s-=.25+(10-wl)*.02;return s}
+function bqCpu(){const W=BQ.W,P=BQ.P,lv=BQ.lv,wl=BQ.wl[1];let C=bqCands(W,P,1,lv==0&&Math.random()<.7?0:wl);
+ if(lv==0){const mv=C.filter(a=>a.t=="m");if(Math.random()<.35)return mv[Math.floor(Math.random()*mv.length)]}
+ let best=null,bv=-1e9;
+ for(const a of C){let v=bqEvalAct(W,P,1,a,wl);
+  if(lv==2&&v<900){const[W2,P2]=bqApply(W,P,1,a);let worst=1e9;for(const b of bqCands(W2,P2,0,BQ.wl[0])){const[W3,P3]=bqApply(W2,P2,0,b);if(P3[0].r==0){worst=-999;break}const s=bqScore(W3,P3,1)-(b.t=="w"?-.2:0);if(s<worst)worst=s}v=v*.35+worst*.65+(a.t=="w"?-.1:0)}
+  v+=Math.random()*(lv==2?.05:.4);if(v>bv){bv=v;best=a}}return best}
+function bqOpen(){bgPick("バリケード","先に向こう側へ着いた方が勝ち。<br>壁（バリケード）で相手の道をふさげ。ただし完全にふさぐのは禁止",bqStart)}
+function bqXY(r,c){return[(c*BQP)/BQT*100,(r*BQP)/BQT*100]}
+function bqStart(lv){const v=bgFrame("バリケード",lv,{n:"赤（下から）",ic:'<span style="width:24px;height:24px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff9a8a,#e8403a 55%,#9a1a1a)"></span>'});
+ Object.assign(BQ,{alive:true,lv,W:new Set(),Wl:[],P:[{r:8,c:4},{r:0,c:4}],wl:[10,10],turn:0,mode:"m",o:"h",ghost:null,busy:false});
+ v.querySelector("#bgre").onclick=()=>bqStart(lv);
+ const st=v.querySelector("#bgst"),cw=BQC/BQT*100;let cells="";for(let r=0;r<9;r++)for(let c=0;c<9;c++){const[x,y]=bqXY(r,c);cells+=`<div class="bq-c${r==0?" gr":r==8?" gb":""}" data-r="${r}" data-c="${c}" style="left:${x}%;top:${y}%;width:${cw}%;height:${cw}%"></div>`}
+ st.innerHTML=`<div style="display:flex;flex-direction:column;align-items:center;gap:6px"><div class="bq-b"><div class="bq-in" id="bqin">${cells}<div class="bq-p r" id="bqp0"></div><div class="bq-p b" id="bqp1"></div><div class="bq-hit" id="bqhit"></div></div></div><div class="bq-tip" id="bqtip"></div></div>`;
+ ["bqp0","bqp1"].forEach(id=>{const e=v.querySelector("#"+id);e.style.width=e.style.height=cw+"%"});
+ v.querySelector("#bgc").innerHTML=`<button id="bqm" class="on">コマを動かす</button><button id="bqw">壁を置く</button><button class="sub" id="bqo" style="max-width:96px;display:none">向き：横</button>`;
+ v.querySelector("#bqm").onclick=()=>bqMode("m");v.querySelector("#bqw").onclick=()=>bqMode("w");v.querySelector("#bqo").onclick=()=>{BQ.o=BQ.o=="h"?"v":"h";v.querySelector("#bqo").textContent="向き："+(BQ.o=="h"?"横":"縦");if(BQ.ghost){BQ.ghost.o=BQ.o;bqGhost()}};
+ const hit=v.querySelector("#bqhit");hit.addEventListener("pointerdown",bqTapEv);hit.addEventListener("pointermove",e=>{if(e.pointerType=="mouse"&&BQ.mode=="w")bqHover(e)});
+ bqDraw();bgTurn(0,"あなたの番です（赤）");bqTip()}
+function bqTip(){const t=BGV&&BGV.querySelector("#bqtip");if(t)t.textContent=BQ.mode=="w"?"すき間をタップ → もう一度タップで決定":"光っているマスをタップして進む"}
+function bqMode(m){if(BQ.turn!=0||BQ.busy)return;if(m=="w"&&!BQ.wl[0]){bgBan("もう壁がありません");return}BQ.mode=m;BQ.ghost=null;const v=BGV;v.querySelector("#bqm").classList.toggle("on",m=="m");v.querySelector("#bqw").classList.toggle("on",m=="w");v.querySelector("#bqo").style.display=m=="w"?"":"none";bqGhost();bqDraw();bqTip()}
+function bqLoc(e){const r=e.currentTarget.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*BQT,y=(e.clientY-r.top)/r.height*BQT;return{x,y}}
+function bqSlot(x,y){const k=v=>Math.max(0,Math.min(7,Math.round((v+BQG/2)/BQP-1)));return{r:k(y),c:k(x)}}
+function bqHover(e){const{x,y}=bqLoc(e),s=bqSlot(x,y);BQ.ghost={o:BQ.o,r:s.r,c:s.c};bqGhost()}
+function bqTapEv(e){if(!BQ.alive||BQ.busy||BQ.turn!=0)return;au();const{x,y}=bqLoc(e);
+ if(BQ.mode=="m"){const c=Math.floor(x/BQP),r=Math.floor(y/BQP);if(bqMoves(BQ.W,BQ.P,0).some(([a,b])=>a==r&&b==c))bqDo(0,{t:"m",r,c});else beep(160,.08,"square",.03);return}
+ const s=bqSlot(x,y),g=BQ.ghost;if(g&&g.r==s.r&&g.c==s.c&&g.o==BQ.o){if(bqWallOk(BQ.W,BQ.P,g.o,g.r,g.c)){BQ.ghost=null;bqGhost();bqDo(0,{t:"w",o:g.o,r:g.r,c:g.c})}else{beep(160,.1,"square",.03);bgBan("そこは置けません",900)}return}
+ BQ.ghost={o:BQ.o,r:s.r,c:s.c};bqGhost();beep(600,.04,"sine",.03)}
+function bqWallEl(o,r,c){const e=document.createElement("div"),a=(BQC/BQT)*100,g=(BQG/BQT)*100,L=(2*BQC+BQG)/BQT*100;
+ if(o=="h"){e.style.left=(c*BQP/BQT*100)+"%";e.style.top=(((r+1)*BQP-BQG)/BQT*100+g*.15)+"%";e.style.width=L+"%";e.style.height=(g*.7)+"%"}
+ else{e.style.top=(r*BQP/BQT*100)+"%";e.style.left=(((c+1)*BQP-BQG)/BQT*100+g*.15)+"%";e.style.height=L+"%";e.style.width=(g*.7)+"%"}return e}
+function bqGhost(){const v=BGV;if(!v)return;const old=v.querySelector(".bq-w.gh");if(old)old.remove();const g=BQ.ghost;if(!g||BQ.mode!="w")return;
+ const e=bqWallEl(g.o,g.r,g.c);e.className="bq-w gh"+(bqWallOk(BQ.W,BQ.P,g.o,g.r,g.c)?"":" ng");v.querySelector("#bqin").appendChild(e)}
+function bqDraw(){const v=BGV;if(!v||!BQ.alive)return;BQ.P.forEach((p,i)=>{const e=v.querySelector("#bqp"+i),[x,y]=bqXY(p.r,p.c);e.style.left=x+"%";e.style.top=y+"%"});
+ const mv=BQ.turn==0&&!BQ.busy&&BQ.mode=="m"?bqMoves(BQ.W,BQ.P,0):[];v.querySelectorAll(".bq-c").forEach(c=>c.classList.toggle("mv",mv.some(([a,b])=>a==+c.dataset.r&&b==+c.dataset.c)));
+ v.querySelector("#bgs0").innerHTML=`<span class="bq-wc r">${BQ.wl[0]}</span>`;v.querySelector("#bgs1").innerHTML=`<span class="bq-wc b">${BQ.wl[1]}</span>`;
+ const w=v.querySelector("#bqw");if(w){w.textContent=`壁を置く（${BQ.wl[0]}）`;w.disabled=!BQ.wl[0]}}
+function bqDo(i,a){BQ.busy=true;if(a.t=="m"){BQ.P[i]={r:a.r,c:a.c};beep(i?440:560,.06,"sine",.06)}else{BQ.W.add(`${a.o}${a.r},${a.c}`);BQ.wl[i]--;const e=bqWallEl(a.o,a.r,a.c);e.className="bq-w "+(i?"b":"r");BGV.querySelector("#bqin").appendChild(e);beep(220,.12,"square",.05);beep(330,.08,"square",.04,.06)}
+ if(i==0&&BQ.mode=="w"&&!BQ.wl[0])BQ.mode="m";bqDraw();
+ setTimeout(()=>{if(!BQ.alive)return;if(BQ.P[0].r==0)return bqEnd(true);if(BQ.P[1].r==8)return bqEnd(false);
+  if(i==0){BQ.turn=1;bqDraw();bgTurn(1,"考えています",1);setTimeout(()=>{if(!BQ.alive)return;const a2=bqCpu();bqDo(1,a2)},450+Math.random()*450)}
+  else{BQ.turn=0;BQ.busy=false;if(BQ.mode=="w"&&!BQ.wl[0])BQ.mode="m";const v=BGV;v.querySelector("#bqm").classList.toggle("on",BQ.mode=="m");v.querySelector("#bqw").classList.toggle("on",BQ.mode=="w");v.querySelector("#bqo").style.display=BQ.mode=="w"?"":"none";
+   bqDraw();const d0=bqDist(BQ.W,BQ.P[0],0),d1=bqDist(BQ.W,BQ.P[1],8);bgTurn(0,`あなたの番です｜ゴールまで あなた${d0}・相手${d1}`);bqTip()}},380)}
+function bqEnd(win){BQ.busy=true;bqDraw();bgTurn(-1,"おわり");setTimeout(()=>bgResult(win,false,win?"先にゴールへ着いた！":"相手が先にゴールした",BQ.lv,"バリケード",()=>bqStart(BQ.lv),"bq"),600)}
+
+/* ---------------- メニューに出す ---------------- */
+try{const ip=PLAY.findIndex(p=>p.k=="bb");
+ PLAY.splice(ip<0?PLAY.length:ip,0,
+ {k:"ot",t:"オセロ",d:"はさんでひっくり返す定番。強さを3段階から選べる",rw:"メダル +1〜3",ic:()=>`<svg viewBox="0 0 64 64"><rect x="6" y="6" width="52" height="52" rx="8" fill="#1e6b42" stroke="#c9a86a" stroke-width="3"/><path d="M32 8V56M8 32H56" stroke="#0f3b26" stroke-width="1.5"/><circle cx="20" cy="20" r="8.5" fill="#18181c"/><circle cx="44" cy="20" r="8.5" fill="#f3f0e8"/><circle cx="20" cy="44" r="8.5" fill="#f3f0e8"/><circle cx="44" cy="44" r="8.5" fill="#18181c"/></svg>`,c:"#1e6b42",st:()=>`勝ち ${G.win.ot||0}回`,go:()=>otOpen()},
+ {k:"bq",t:"バリケード",d:"壁で相手の道をふさぎながら、先に向こう岸へ。頭脳戦",rw:"メダル +1〜3",ic:()=>`<svg viewBox="0 0 64 64"><rect x="6" y="6" width="52" height="52" rx="8" fill="#24202a" stroke="#c9a86a" stroke-width="3"/><g fill="#3a3640"><rect x="11" y="11" width="11" height="11" rx="2"/><rect x="26" y="11" width="11" height="11" rx="2"/><rect x="41" y="11" width="11" height="11" rx="2"/><rect x="11" y="26" width="11" height="11" rx="2"/><rect x="26" y="26" width="11" height="11" rx="2"/><rect x="41" y="26" width="11" height="11" rx="2"/><rect x="11" y="41" width="11" height="11" rx="2"/><rect x="26" y="41" width="11" height="11" rx="2"/><rect x="41" y="41" width="11" height="11" rx="2"/></g><rect x="11" y="23" width="26" height="2.6" rx="1" fill="#e8403a"/><rect x="38" y="26" width="2.6" height="26" rx="1" fill="#3a7fe0"/><circle cx="31.5" cy="46.5" r="4" fill="#e8403a"/><circle cx="46.5" cy="16.5" r="4" fill="#3a7fe0"/></svg>`,c:"#3a2a4a",st:()=>`勝ち ${G.win.bq||0}回`,go:()=>bqOpen()});
+ HGRP[1][1].splice(HGRP[1][1].indexOf("bb")<0?HGRP[1][1].length:HGRP[1][1].indexOf("bb"),0,"ot","bq");
+ HOW.ot=["黒（あなた）から交互に石を置く","相手の石を自分の石ではさむと、ひっくり返る","ひっくり返せる場所にしか置けない（光る点が置ける場所）","最後に石が多い方が勝ち。角は取られにくいので強い"];
+ HOW.bq=["あなたは赤。上の赤い列に先に着いたら勝ち","自分の番に「1マス進む」か「壁を1枚置く」のどちらか","壁は2マス分。相手の近道をふさいで遠回りさせよう","ただし、ゴールへの道を完全にふさぐ置き方はできない。壁は1人10枚"];
+}catch(e){}
+/* トランプ館のメニューに「ボードゲーム」を足す */
+try{const _pv=pv_poiTalk;pv_poiTalk=function(){_pv();const t=$("sheetin").querySelector(".cdt");if(!t||t.querySelector('[data-k="ot"]'))return;
+ [["ot","オセロ","1対1・3段階"],["bq","バリケード","1対1・頭脳戦"]].forEach(x=>{const b=document.createElement("button");b.className="cdb";b.dataset.k=x[0];b.innerHTML=`<b>${x[1]}</b><small>${x[2]}</small><em>NEW</em>`;b.onclick=()=>{au();const p=PLAY.find(q=>q.k==x[0]);if(p)playGo(p)};t.insertBefore(b,t.firstChild)})}}catch(e){}
 
 function say(a,t){a.pop=.35;const b=a.d.querySelector(".bub");if(a.holder&&me&&me.holder&&(a===me||a.holder.position.distanceTo(me.holder.position)<12))voice(a,t);const X=a.sx??a.x;const k=X<24?["10%","-12%","22%"]:X>76?["90%","-88%","78%"]:["50%","-50%","50%"];b.style.setProperty("--bl",k[0]);b.style.setProperty("--bx",k[1]);b.style.setProperty("--ba",k[2]);b.textContent=t;b.classList.add("on");a.d.classList.remove("pop");void a.d.offsetWidth;a.d.classList.add("pop");clearTimeout(a.st);a.st=setTimeout(()=>b.classList.remove("on"),3400)}
 function heart(a){const h=a.d.querySelector(".heart");h.classList.remove("on");void h.offsetWidth;h.classList.add("on")}
