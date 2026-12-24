@@ -6504,6 +6504,46 @@ try{const _ao=arcOpen;arcOpen=function(){_ao();try{const sc=document.querySelect
 .arc-bc b{font-size:18px;font-weight:900;color:#6b1f2c}.arc-bc small{font-size:10.5px;color:#8a6a50}.arc-bc em{font-style:normal;font-size:11px;font-weight:900;color:#d0203a}`;document.head.appendChild(s)})();
 window.__brag={bragMoment,bragShow,chShow,chAfter,chRead,BRAG};
 
+/* ================= 会員以外の「体験」：挑戦状リンクから1ゲームだけ遊べる → 結果のあとに入会の案内 =================
+   ・公開ページ /challenge が、このゲームを #trial&ch=... 付きで開く
+   ・会員はログインして会員ページで受けて立てる（会員の人はこちら） */
+const TRIAL=/(^|[#&?])trial(=|&|$)/.test(location.hash)||!!window.__MACHI_TRIAL;
+const TRIAL_JOIN="https://finbook888moneyplan.webflow.io/";
+function trialMemberUrl(){let q="";try{q=(location.hash.match(/ch=([^&]+)/)||[])[1]||""}catch(e){}return"https://finbook888moneyplan.webflow.io/finbook-standard-member"+(q?"?ch="+q:"")}
+/* 自慢の文：リンクは誰でも開ける体験ページへ */
+try{const _bl=bragLink;bragLink=function(o){return _bl(o).replace(/\/finbook-standard-member\?/,"/challenge?")}}catch(e){}
+/* 送ったあと：「これ何？」と聞かれたときの説明文 */
+const TRIAL_EXPLAIN="おかねの図書館っていう、副業とお金の勉強ができる会員サービスの中のゲームだよ。勝つとコインがたまって、自分の家を豪華にできる。リンクから登録なしで1回だけ挑戦できるから、やってみて！";
+try{const _bs=bragShow;bragShow=function(o,again){_bs(o,again);try{["bg-line","bg-x","bg-img"].forEach(id=>{const b=$(id);if(!b)return;const f=b.onclick;b.onclick=async function(){await f.apply(this,arguments);setTimeout(trialExplain,900)}})}catch(e){}}}catch(e){}
+function trialExplain(){if($("txp"))return;const d=document.createElement("div");d.id="txp";d.innerHTML=`<div class="txp-c"><b>友だちに「これ何？」と聞かれたら</b><p>${TRIAL_EXPLAIN}</p><div><button id="txp-c">この文をコピー</button><button class="sub" id="txp-x">閉じる</button></div><small>相手が入会すると、紹介の特典があなたにも届きます</small></div>`;document.body.appendChild(d);
+ $("txp-c").onclick=()=>{try{navigator.clipboard.writeText(TRIAL_EXPLAIN)}catch(e){}toast("コピーしました。聞かれたら貼ってね");d.remove()};$("txp-x").onclick=()=>d.remove()}
+if(TRIAL){
+ try{bragMoment=function(){}}catch(e){}
+ const boot=()=>{try{st.type="a"+TT[0][0];st.ch=T[st.type].c;go("plaza")}catch(e){}let c=null;try{c=chRead()}catch(e){}if(!c)c={k:"fish",sc:10,nm:"おかねの図書館",id:"trial"};trialShow(c)};
+ window.trialShow=c=>{CH=c;const old=$("trial");if(old)old.remove();
+  const u={fish:"匹",bug:"匹",quiz:"点"}[c.k]||"",isQ=!!u;const T0=document.createElement("div");T0.id="trial";
+  T0.innerHTML=`<div class="tr-bg"></div><div class="tr-c"><small class="tr-lb">おかねの図書館　みんなのまち</small><div class="tr-env">✉</div><b>${c.nm}さんから<br>挑戦状が届きました</b><div class="tr-g">${BGNM[c.k]}</div>
+  <p class="tr-t">${isQ?`<em>${c.sc}${u}</em>を超えたら、あなたの勝ち`:`「${c.sc>=2?"つよい":"ふつう"}」のCPUに勝てたら、あなたの勝ち`}</p><button id="tr-go">登録なしで挑戦する</button>
+  <a class="tr-m" href="${trialMemberUrl()}" target="_top">会員の人はこちら（ログインして受けて立つ）</a></div>`;document.body.appendChild(T0);
+  $("tr-go").onclick=()=>{au();T0.remove();chStart(c)}};
+ setTimeout(boot,900);
+ /* 結果のあと：仕返しは会員だけ。入会の案内を出す */
+ try{const _ca=chAfter;chAfter=function(k,score,unit){const c=CH;const r=_ca(k,score,unit);setTimeout(()=>{const B=$("chres");if(!B)return;const card=B.querySelector(".ch-card");const won=card&&card.classList.contains("w");
+  const bk=$("ch-back");if(bk){bk.textContent="入会して、仕返しの挑戦状を送る";bk.onclick=()=>{try{top.location.href=TRIAL_JOIN}catch(e){location.href=TRIAL_JOIN}}}
+  card.insertAdjacentHTML("beforeend",`<div class="tr-cta"><b>${won?"この腕前、街で自慢しよう":"会員になると、何回でも練習できる"}</b><ul><li>トランプ・ボードゲーム・1分チャレンジなど20種類以上</li><li>勝つとコイン。コインで自分の家を豪華にできる</li><li>副業とお金の勉強も、同じ会員サービスの中で</li></ul><a href="${TRIAL_JOIN}" target="_top">おかねの図書館をのぞいてみる</a><small>${c?c.nm+"さんの紹介で入ると、2人とも特典があります":""}</small></div>`);
+  const cl=$("ch-cl");if(cl){cl.textContent="挑戦状の画面にもどる";cl.onclick=()=>{B.remove();try{bgClose()}catch(e){}trialShow(c)}}},1800);return r}}catch(e){}
+ (function(){const s=document.createElement("style");s.textContent=`#trial{position:fixed;inset:0;z-index:3400;display:grid;place-items:center;font-family:"M PLUS Rounded 1c",sans-serif}.tr-bg{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 0,#8a2a3c,#2a0c16 60%,#0c0408)}
+ .tr-c{position:relative;width:min(90vw,380px);text-align:center;color:#fff6dc;padding:20px}.tr-lb{display:block;color:#c9a86a;font-weight:800;letter-spacing:.1em;font-size:12px}.tr-env{font-size:70px;margin:10px 0;animation:chEnv 1s ease-in-out infinite}
+ .tr-c>b{display:block;font-size:26px;font-weight:900;line-height:1.35}.tr-g{display:inline-block;margin:10px 0;font-weight:900;color:#4a121d;background:linear-gradient(#fff6d0,#f0c050);padding:4px 16px;border-radius:99px}
+ .tr-t{font-weight:800}.tr-t em{font-style:normal;font-size:30px;color:#ffd76a}#tr-go{display:block;width:100%;margin-top:14px;border:0;border-radius:16px;padding:16px;font:900 17px inherit;font-family:inherit;color:#4a121d;background:linear-gradient(#fff6d0,#f0c050);box-shadow:0 5px 0 #8a6a30;animation:arcP 1.2s ease-in-out infinite}
+ .tr-m{display:block;margin-top:14px;color:#e9cf9a;font-size:12px}
+ .tr-cta{margin-top:12px;padding:12px;border-radius:16px;background:#4a121d;color:#fff6dc;text-align:left}.tr-cta b{display:block;text-align:center;color:#ffd76a}.tr-cta ul{margin:8px 0;padding-left:18px;font-size:12px;line-height:1.7}.tr-cta a{display:block;text-align:center;padding:12px;border-radius:12px;font-weight:900;color:#4a121d;background:linear-gradient(#fff6d0,#f0c050);text-decoration:none}.tr-cta small{display:block;text-align:center;font-size:11px;margin-top:6px;color:#e9cf9a}
+ body.trial #qk-btn,body.trial #mcBtn{display:none!important}`;document.head.appendChild(s);document.body.classList.add("trial")})();
+}
+(function(){const s=document.createElement("style");s.textContent=`#txp{position:fixed;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);z-index:3350;max-width:420px;margin:0 auto;font-family:"M PLUS Rounded 1c",sans-serif;animation:bgPop .35s}
+.txp-c{background:#fffaf0;border-radius:18px;padding:12px 14px;box-shadow:0 0 0 2.5px #c9a86a,0 12px 30px rgba(0,0,0,.35);color:#4a121d}.txp-c b{font-size:14px}.txp-c p{font-size:12.5px;line-height:1.6;margin:6px 0;background:#fff;border-radius:10px;padding:8px}
+.txp-c div{display:flex;gap:8px}.txp-c button{flex:1;border:0;border-radius:12px;padding:10px;font:900 13px inherit;font-family:inherit;color:#fff;background:#6b1f2c}.txp-c button.sub{background:#fff;color:#6b1f2c;box-shadow:0 0 0 2px #c9a86a}.txp-c small{display:block;font-size:11px;color:#8a6a50;margin-top:6px}`;document.head.appendChild(s)})();
+
 function say(a,t){a.pop=.35;const b=a.d.querySelector(".bub");if(a.holder&&me&&me.holder&&(a===me||a.holder.position.distanceTo(me.holder.position)<12))voice(a,t);const X=a.sx??a.x;const k=X<24?["10%","-12%","22%"]:X>76?["90%","-88%","78%"]:["50%","-50%","50%"];b.style.setProperty("--bl",k[0]);b.style.setProperty("--bx",k[1]);b.style.setProperty("--ba",k[2]);b.textContent=t;b.classList.add("on");a.d.classList.remove("pop");void a.d.offsetWidth;a.d.classList.add("pop");clearTimeout(a.st);a.st=setTimeout(()=>b.classList.remove("on"),3400)}
 function heart(a){const h=a.d.querySelector(".heart");h.classList.remove("on");void h.offsetWidth;h.classList.add("on")}
 let myIntro="";
