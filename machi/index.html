@@ -7536,6 +7536,12 @@ function snowMake(){const N=(typeof LITE!="undefined"&&LITE)?250:600,g=new THREE
  const m=new THREE.PointsMaterial({size:.32,map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false,opacity:.9});const P=new THREE.Points(g,m);P.userData.v=v;P.frustumCulled=false;P.renderOrder=5;return P}
 setInterval(()=>{try{if(typeof scene=="undefined"||!snowOn())return;const out=typeof room!="undefined"&&room!="home"&&room!="visit"&&room!="koubou";if(!SNOW){SNOW=snowMake();scene.add(SNOW)}SNOW.visible=out;if(!out)return;
  const p=SNOW.geometry.attributes.position,v=SNOW.userData.v,cx=camLook?camLook.x:0,cz=camLook?camLook.z:0,t=performance.now()/1000;for(let i=0;i<v.length;i++){let y=p.getY(i)-v[i]*.06;let x=p.getX(i)+Math.sin(t+i)*.012;let z=p.getZ(i);if(y<0){y=20+Math.random()*3;x=cx+(Math.random()-.5)*50;z=cz+(Math.random()-.5)*50}p.setXYZ(i,x,y,z)}p.needsUpdate=true}catch(e){}},50);
+/* いえ通りにも朝・昼・夕方・夜。夜は家の窓に明かり、玄関に灯り */
+const isNightNow=()=>{const h=(window.__H!=null?window.__H:new Date().getHours());return h>=18||h<5};
+try{const _atL=applyTime;applyTime=function(r){return _atL(r=="street"?"plaza":r)}}catch(e){}
+try{const _hbL=hBuild;hBuild=function(e,t,name,mine){const H=_hbL(e,t,name,mine);try{if(!isNightNow())return H;const hsl={h:0,s:0,l:0};
+ H.traverse(m=>{if(!m.isMesh||!m.material||!m.material.color||m.material.map)return;m.material.color.getHSL(hsl);if((m.material.emissive&&m.material.emissiveIntensity>.25&&m.material.emissiveIntensity<.4&&m.material.emissive.r>m.material.emissive.b+.1)||(hsl.h>.48&&hsl.h<.64&&hsl.s>.25&&hsl.l>.55)){const c=m.material.clone();c.color.setHex(0xffe6a8);c.emissive=new THREE.Color(0xffc060);c.emissiveIntensity=1.5;m.material=c}});
+ const D=hDims(t),l=new THREE.PointLight(0xffc070,1.4,7,2);l.position.set(0,2.4,D.d/2+1.2);H.add(l)}catch(err){}return H}}catch(e){}
 
 function say(a,t){a.pop=.35;const b=a.d.querySelector(".bub");if(a.holder&&me&&me.holder&&(a===me||a.holder.position.distanceTo(me.holder.position)<12))voice(a,t);const X=a.sx??a.x;const k=X<24?["10%","-12%","22%"]:X>76?["90%","-88%","78%"]:["50%","-50%","50%"];b.style.setProperty("--bl",k[0]);b.style.setProperty("--bx",k[1]);b.style.setProperty("--ba",k[2]);b.textContent=t;b.classList.add("on");a.d.classList.remove("pop");void a.d.offsetWidth;a.d.classList.add("pop");clearTimeout(a.st);a.st=setTimeout(()=>b.classList.remove("on"),3400)}
 function heart(a){const h=a.d.querySelector(".heart");h.classList.remove("on");void h.offsetWidth;h.classList.add("on")}
