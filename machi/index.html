@@ -6796,7 +6796,7 @@ function liveGet(){try{const o=JSON.parse(localStorage.getItem("machi_live")||"n
 onSend=function(m){if(!ON.id)return;const id=ON.id,n=ON.applied;ON.applied++;let k=0;
  const go=()=>netCall("/match/move",{id,n,m}).catch(async e=>{if(++k>15)return;if(e&&e.status==409){try{const j=await netCall("/match/get",{id});const mv=(j.match&&j.match.moves)||[];if(mv[n]&&mv[n].s===j.match.me)return;if(mv.length>n){return}}catch(_){}}setTimeout(go,900)});go()};
 /* 2) 対戦の開始：先手後手の入れ替え・戻れるように記録 */
-const _onS4=onStart;onStart=function(m){let mm=m;const realMe=m.me;if(m.a_name&&m.a_name.endsWith(SIDE_MK)&&m.game!="bq"){const an=m.a_name.slice(0,-SIDE_MK.length);mm=Object.assign({},m,{me:m.me=="a"?"b":"a",a_name:m.b_name,b_name:an,a_look:m.b_look,b_look:m.a_look})}else if(m.a_name&&m.a_name.endsWith(SIDE_MK)){mm=Object.assign({},m,{a_name:m.a_name.slice(0,-SIDE_MK.length)})}
+const _onS4=onStart;onStart=function(m){let mm=m;const realMe=m.me;if(m.a_name&&m.a_name.endsWith(SIDE_MK)){const an=m.a_name.slice(0,-SIDE_MK.length);mm=Object.assign({},m,{me:m.me=="a"?"b":"a",a_name:m.b_name,b_name:an,a_look:m.b_look,b_look:m.a_look})}else if(m.a_name&&m.a_name.endsWith(SIDE_MK)){mm=Object.assign({},m,{a_name:m.a_name.slice(0,-SIDE_MK.length)})}
  const r=_onS4.call(this,mm);ON.side=realMe;ON.firstSide=(mm===m)?"a":"b";liveSave({id:m.id,game:m.game,t:Date.now()});ON.lastSeen=Date.now();rmWatchStop();return r};
 /* 3) 結果が出たら「もう一回」用に見張る（相手が先に押したら知らせる） */
 let RMW=null;function rmWatchStop(){clearInterval(RMW);RMW=null}
@@ -6828,19 +6828,19 @@ async function liveResume(){const o=liveGet();if(!o)return;try{const j=await net
  const real=mv.filter(x=>!(x.m&&x.m.rm)).length,firstMe=(ON.firstSide==mine),myTurn=(real%2==0)==firstMe;
  if(m.game=="c4"){if(c4Check())return;C4.busy=!myTurn}else if(m.game=="gm"){GM.busy=!myTurn}else if(m.game=="ot"){OT.busy=false;OT.turn=myTurn?1:-1;otDraw(true)}
  bgTurn(myTurn?0:1,myTurn?"あなたの番です（対戦にもどりました）":"相手の番です",!myTurn);toast("対戦にもどりました")}catch(e){toast("いまは戻れません")}}
-try{const _bp4=bgPick;bgPick=function(title,lead,start){_bp4(title,lead,start);const o=liveGet();if(!o||o.game=="bq")return;const g=Object.keys(ONG).find(k=>ONG[k][0]==title);if(g!=o.game)return;const box=BGV.querySelector(".bg-pick");if(!box||box.querySelector(".bg-back2"))return;
+try{const _bp4=bgPick;bgPick=function(title,lead,start){_bp4(title,lead,start);const o=liveGet();if(!o)return;const g=Object.keys(ONG).find(k=>ONG[k][0]==title);if(g!=o.game)return;const box=BGV.querySelector(".bg-pick");if(!box||box.querySelector(".bg-back2"))return;
  const b=document.createElement("button");b.className="bg-lv bg-back2";b.innerHTML=`<span class="fc frf">↩</span><span><b>対戦にもどる</b><small>途中で抜けた友だち対戦の続き</small></span><em>続き</em>`;b.onclick=()=>{au();liveResume()};box.insertBefore(b,box.querySelector(".bg-lv"))}}catch(e){}
 /* 6) 相手が止まっているとき：30秒たったら知らせる */
 setInterval(()=>{try{if(!ON.id||ON.over)return;const st=ONG[ON.game][1]();if(!st||!st.busy)return;if(Date.now()-(ON.lastSeen||Date.now())>30000&&!ON.warned){ON.warned=1;toast(`${ON.opp}の通信が止まっているかも。少し待つか、あとで「対戦にもどる」から続きができます`)}}catch(e){}},5000);
 const _onP4=onPoll;onPoll=async function(){const n0=ON.applied;await _onP4.apply(this,arguments);if(ON.applied!==n0){ON.lastSeen=Date.now();ON.warned=0}};
 /* 7) 先手・後手をえらぶ（部屋を作る人／CPU対戦） */
 let SIDE_PICK=0;/*0:先手 1:後手*/
-const _fs4=friendSheet;friendSheet=function(g){_fs4(g);const box=document.querySelector("#sheetin .fr2");if(!box||g=="bq")return;const call=box.querySelector(".fr2-call");if(!call||box.querySelector(".fr2-side"))return;
+const _fs4=friendSheet;friendSheet=function(g){_fs4(g);const box=document.querySelector("#sheetin .fr2");if(!box)return;const call=box.querySelector(".fr2-call");if(!call||box.querySelector(".fr2-side"))return;
  const d=document.createElement("div");d.className="fr2-side";d.innerHTML=`<span>呼ぶ人の順番</span><button data-s="0" class="${SIDE_PICK?"":"on"}">先手</button><button data-s="1" class="${SIDE_PICK?"on":""}">後手</button>`;call.after(d);
  d.querySelectorAll("button").forEach(b=>b.onclick=()=>{SIDE_PICK=+b.dataset.s;d.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b))});
  const nb=box.querySelector("#fr-new");nb.onclick=async()=>{try{const j=await netCall("/match/new",{game:g,name:MYN+(SIDE_PICK?SIDE_MK:""),look:onLook()});onWait(j.match)}catch(e){toast("いまは部屋を作れません。少しして試してください")}}};
 let CPU_SIDE=0;
-try{const _bp5=bgPick;bgPick=function(title,lead,start){_bp5(title,lead,start);const g=Object.keys(ONG).find(k=>ONG[k][0]==title);if(!g||g=="bq")return;const box=BGV.querySelector(".bg-pick");if(!box||box.querySelector(".bg-side"))return;
+try{const _bp5=bgPick;bgPick=function(title,lead,start){_bp5(title,lead,start);const g=Object.keys(ONG).find(k=>ONG[k][0]==title);if(!g)return;const box=BGV.querySelector(".bg-pick");if(!box||box.querySelector(".bg-side"))return;
  const d=document.createElement("div");d.className="bg-side";d.innerHTML=`<span>あなたは</span><button data-s="0" class="${CPU_SIDE?"":"on"}">先手</button><button data-s="1" class="${CPU_SIDE?"on":""}">後手</button>`;const h=box.querySelector("p");(h||box.firstChild).after(d);
  d.querySelectorAll("button").forEach(b=>b.onclick=()=>{au();CPU_SIDE=+b.dataset.s;d.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b))})}}catch(e){}
 function cpuFirst(g){if(!CPU_SIDE)return;setTimeout(()=>{try{
@@ -6915,7 +6915,7 @@ document.addEventListener("pointerdown",e=>{try{const t=e.target.closest&&e.targ
 /* 横にずれない（すぐ遊ぶ・シートを横にスライドしても画面が動かない） */
 (function(){const s=document.createElement("style");s.textContent=`html,body{overflow-x:hidden!important;overscroll-behavior-x:none;max-width:100vw}#sheet,#sheetin,.sheet>div,.qk-ov,.bgv{overflow-x:hidden!important;overscroll-behavior:contain;touch-action:pan-y}`;document.head.appendChild(s)})();
 /* 開いたとき：続きの対戦があれば大きく出す */
-async function resumeAsk(){try{if(typeof TRIAL!=="undefined"&&TRIAL)return;const o=liveGet();if(!o||o.game=="bq"||ON.id)return;if(!onOK())return;const j=await netCall("/match/get",{id:o.id});const m=j.match;if(!m||m.status!="play"){liveSave(null);return}
+async function resumeAsk(){try{if(typeof TRIAL!=="undefined"&&TRIAL)return;const o=liveGet();if(!o||ON.id)return;if(!onOK())return;const j=await netCall("/match/get",{id:o.id});const m=j.match;if(!m||m.status!="play"){liveSave(null);return}
  const opp=(m.me=="a"?m.b_name:m.a_name)||"友だち",G=ONG[m.game];frTop();
  open(`<div class="frw"><small>対戦の続きがあります</small><p style="font-size:17px;font-weight:900;color:#4a141e;margin:10px 0">${nmClean(opp)}との${G[0]}</p><button class="btn" id="rs-go" style="width:100%">続きから遊ぶ</button><div class="row2" style="margin-top:8px"><button class="btn sub" id="rs-no">あとで</button><button class="btn sub" id="rs-end">この対戦を終わる</button></div></div>`);
  $("rs-go").onclick=()=>{au();sheet.classList.remove("on");liveResume()};
@@ -6960,6 +6960,22 @@ setInterval(async()=>{try{if(!onOK())return;if(ON.id&&!ON.over)return;if(iv.clas
 /* 通信が止まっても固まらない */
 const _nc=netCall;netCall=function(path,body){return Promise.race([_nc(path,body),new Promise((_,rej)=>setTimeout(()=>rej(Object.assign(new Error("timeout"),{status:0})),10000))])};
 setInterval(()=>{try{if(ON.busy){if(!ON.bt)ON.bt=Date.now();else if(Date.now()-ON.bt>9000){ON.busy=false;ON.bt=0}}else ON.bt=0}catch(e){}},1000);
+}catch(e){}})();
+/* バリケードも：先手後手をえらべる・途中で抜けても続きから */
+(function(){try{
+const _lr=liveResume;
+liveResume=async function(){const o=liveGet();if(!o||o.game!="bq")return _lr.apply(this,arguments);
+ try{const j=await netCall("/match/get",{id:o.id});const m=j.match;if(!m||m.status!="play"){liveSave(null);toast("その対戦は終わっていました");return}
+  onStart(m);const mine=m.me,mv=m.moves||[];ON.applied=mv.length;const box=BGV.querySelector("#bqin");
+  for(const x of mv){if(!x.m||x.m.rm)continue;const i=x.s==mine?0:1,a=BQ.side=="b"?bqMir(x.m):x.m;
+   if(a.t=="m")BQ.P[i]={r:a.r,c:a.c};else{BQ.W.add(`${a.o}${a.r},${a.c}`);BQ.wl[i]--;const e=bqWallEl(a.o,a.r,a.c);e.className="bq-w "+(i?"b":"r");box&&box.appendChild(e)}}
+  if(BQ.P[0].r==0)return bqEnd(true);if(BQ.P[1].r==8)return bqEnd(false);
+  const real=mv.filter(x=>!(x.m&&x.m.rm)).length,firstMe=(ON.firstSide==mine),myTurn=(real%2==0)==firstMe;
+  BQ.turn=myTurn?0:1;BQ.busy=!myTurn;BQ.mode="m";bqDraw();
+  bgTurn(myTurn?0:1,myTurn?"あなたの番です（対戦にもどりました）":"相手の番です",!myTurn);toast("対戦にもどりました")}catch(e){toast("いまは戻れません")}};
+const _bqs=bqStart;bqStart=function(lv){const r=_bqs.apply(this,arguments);
+ setTimeout(()=>{try{if(BQ.online||ON.id||!CPU_SIDE||!BQ.alive)return;BQ.turn=1;BQ.busy=true;bqDraw();bgTurn(1,"考えています",1);
+  setTimeout(()=>{if(!BQ.alive||BQ.online)return;bqDo(1,bqCpu())},650)}catch(e){}},90);return r};
 }catch(e){}})();
 
 function say(a,t){a.pop=.35;const b=a.d.querySelector(".bub");if(a.holder&&me&&me.holder&&(a===me||a.holder.position.distanceTo(me.holder.position)<12))voice(a,t);const X=a.sx??a.x;const k=X<24?["10%","-12%","22%"]:X>76?["90%","-88%","78%"]:["50%","-50%","50%"];b.style.setProperty("--bl",k[0]);b.style.setProperty("--bx",k[1]);b.style.setProperty("--ba",k[2]);b.textContent=t;b.classList.add("on");a.d.classList.remove("pop");void a.d.offsetWidth;a.d.classList.add("pop");clearTimeout(a.st);a.st=setTimeout(()=>b.classList.remove("on"),3400)}
