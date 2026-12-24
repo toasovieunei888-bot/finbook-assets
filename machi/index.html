@@ -5619,6 +5619,42 @@ try{const _bjD=bjDraw;bjDraw=function(end){_bjD(end);try{const b=document.queryS
 .bjbet-s i{position:absolute;left:0;width:30px;height:12px;border-radius:50%;background:currentColor;box-shadow:0 2px 0 rgba(0,0,0,.45),inset 0 0 0 2px rgba(255,255,255,.8);animation:bjC .35s cubic-bezier(.2,1.5,.4,1) both}
 .bjbet-s i.c0{color:#e8384f}.bjbet-s i.c1{color:#2a5fb0}.bjbet-s i.c2{color:#1e7a4a}.bjbet-s i.c3{color:#1d1d2b}@keyframes bjC{from{transform:translateY(-30px);opacity:0}}
 .bjbet b{font-size:22px;color:#f0c04a;text-shadow:0 2px 0 #000}.bjbet small{font-size:11px;color:#f2daad;font-weight:800}`;document.head.appendChild(s)})();
+/* ---------- ばば抜き：相手の顔を読む ----------
+   ・相手のカードを1回タップ＝指を置く（カードが浮く）→ 相手の表情とひとことが変わる。もう1回タップで引く
+   ・住人ごとにクセ：正直者（ジョーカーだと焦る）・うそつき（ジョーカーだとにっこり）・ポーカーフェイス（ほぼ出ない）
+   ・どの住人も2割はわざと逆の顔。読み当ての記録が残る */
+const BBK={さくら:0,ゆうと:0,みき:0,あや:0,まゆ:1,りょう:1,けんた:1,しょう:2,たく:2};
+const bbKuse=n=>BBK[n]!=null?BBK[n]:tbHash(n)%3;
+const BB_T=[["ジョーカーかどうかが顔に出やすい","正直者"],["顔とウラハラなことが多い","うそつき"],["ほとんど顔に出ない","ポーカーフェイス"]];
+let BBX={sel:-1,say:null,tell:{}};
+function bbTell(n,joker){const k=bbKuse(n);let nerv;if(k==2){nerv=Math.random()<.15?joker:Math.random()<.5}else{nerv=k==0?joker:!joker;if(Math.random()<.2)nerv=!nerv}
+ const L=nerv?[["……っ","sw"],["そ、それは…","sw"],["（目が泳いでいる）","sw"],["や、やめとき？","sw"]]:[["どうぞどうぞ♪","sm"],["それでいいの？","sm"],["ふふっ","sm"],["はやく引いて〜","sm"]];
+ if(k==2&&Math.random()<.6)return["……","pf"];return L[Math.floor(Math.random()*L.length)]}
+try{const _bbT=bbTake;bbTake=function(i,pick){try{const fi=bbFrom(i),t=BB.p[fi],c=t.h[pick],hadJ=t.h.includes(52);
+  if(i==0&&hadJ){const R=LS("machi_bbread",{});const r=R[t.n]||(R[t.n]={ok:0,n:0});r.n++;if(c!=52)r.ok++;SS("machi_bbread",R);
+   BBX.say={k:fi,t:c==52?["ふふ、だまされたね","引いちゃった〜♪"][Math.random()*2|0]:["うそ、読まれた…！","なんで分かったの！？"][Math.random()*2|0],cls:c==52?"sm":"sw",until:Date.now()+2600,rec:`${t.n}の読み当て ${r.ok}/${r.n}`};if(c!=52)try{tbCut("読み勝ち！","GOOD READ","sk")}catch(e){}}
+  else if(i!=0&&c==52){BBX.say={k:i,t:fi==0?"げっ…ジョーカー！":"うわぁ…",cls:"sw",until:Date.now()+2200}}
+  else if(i!=0&&fi==0)BBX.say=null}catch(e){}BBX.sel=-1;BBX.tell={};_bbT(i,pick)}}catch(e){}
+try{const _bbD=bbDraw;bbDraw=function(){_bbD();try{const b=document.querySelector(".stg-b");if(!b||!BB)return;const seats=[...b.querySelectorAll(".pks")];
+ const putBub=(k,txt,cls,rec)=>{const s=seats[k-1];if(!s)return;s.querySelectorAll(".bbsay").forEach(e=>e.remove());const e=document.createElement("div");e.className="bbsay "+cls;e.innerHTML=esc(txt)+(rec?`<small>${esc(rec)}</small>`:"");s.appendChild(e);s.classList.remove("f-sw","f-sm","f-pf");s.classList.add("f-"+cls)};
+ if(BBX.say&&BBX.say.until>Date.now())putBub(BBX.say.k,BBX.say.t,BBX.say.cls,BBX.say.rec);
+ const my=BB.turn==0&&BB.p[0].h.length;if(!my)return;const fi=bbFrom(0),tg=BB.p[fi];
+ const note=b.querySelector(".pkt>.note");if(note)note.innerHTML=`${esc(tg.n)}のカードに<b>タップで指を置く</b> → 顔を見て、<b>もう1回タップで引く</b>`;
+ b.querySelectorAll(".bbpick button").forEach(btn=>{const i=+btn.dataset.i;if(i===BBX.sel)btn.classList.add("bbsel");
+  btn.onclick=e=>{e.stopPropagation();au();if(BBX.sel===i){bbTake(0,i);return}BBX.sel=i;b.querySelectorAll(".bbpick button").forEach(x=>x.classList.toggle("bbsel",+x.dataset.i===i));
+   if(!BBX.tell[i])BBX.tell[i]=bbTell(tg.n,tg.h[i]==52);const[t,c]=BBX.tell[i];putBub(fi,t,c);try{beep(c=="sw"?300:700,.05,"triangle",.03)}catch(e){}if(navigator.vibrate&&c=="sw")navigator.vibrate(15)}});
+ const R=LS("machi_bbread",{})[tg.n];if(R&&R.n>=3){const k=bbKuse(tg.n);const s=seats[fi-1];if(s&&!s.querySelector(".bbkuse"))s.insertAdjacentHTML("beforeend",`<em class="bbkuse">クセ：${R.ok/R.n>=.5?BB_T[k][1]+"かも？":"？？？"}</em>`)}}catch(e){}}}catch(e){}
+(function(){const s=document.createElement("style");s.textContent=`
+.sheet.stg .pks{position:relative}.stg-w[data-g=bb] .pkseats{margin-top:34px!important}
+.bbsay{position:absolute;left:50%;top:-34px;transform:translateX(-50%);background:#fff;color:#3a0e16;font-weight:900;font-size:12px;border-radius:12px;padding:4px 10px;white-space:nowrap;box-shadow:0 3px 8px rgba(0,0,0,.45);z-index:5;animation:bubIn .25s cubic-bezier(.2,1.6,.4,1)}
+.bbsay:after{content:"";position:absolute;left:50%;bottom:-5px;margin-left:-5px;border:5px solid transparent;border-top-color:#fff;border-bottom:0}.bbsay small{display:block;font-size:10px;color:#a0662b}
+.bbsay.sw{background:#eaf4ff}.bbsay.sw:after{border-top-color:#eaf4ff}
+.sheet.stg .pks.f-sw .av-img{animation:bbShk .12s linear 4}.sheet.stg .pks.f-sw:before{content:"";position:absolute;left:58%;top:4px;width:8px;height:11px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:#7cc8ff;box-shadow:inset -2px -2px 0 #3a8ad0;z-index:4;animation:bbDrop 1.2s ease-in infinite}
+.sheet.stg .pks.f-sm .av-img{animation:bbHop .4s ease 2}
+@keyframes bbShk{25%{transform:translateX(-2px)}75%{transform:translateX(2px)}}@keyframes bbDrop{0%{transform:translateY(0);opacity:1}100%{transform:translateY(16px);opacity:0}}@keyframes bbHop{50%{transform:translateY(-5px)}}
+.sheet.stg .bbpick button{transition:transform .18s cubic-bezier(.2,1.5,.4,1)}.sheet.stg .bbpick button.bbsel{transform:translateY(-16px)}.sheet.stg .bbpick button.bbsel .pkc{box-shadow:0 0 0 3px #f0c04a,0 0 18px #f0c04a,0 8px 14px rgba(0,0,0,.5)!important}
+.bbkuse{display:block;font-style:normal;font-size:10px;color:#f0c04a;margin-top:2px}
+.sheet.stg .pkt>.note b{color:#f0c04a}`;document.head.appendChild(s)})();
 
 /* ================= 最初の画面をこだわる =================
    ・開いた瞬間：看板が上から落ちてきて弾む→光が走る→文字・住人の人数・流れる話・ボタン・遊びのカードが順番にポンポン出る
