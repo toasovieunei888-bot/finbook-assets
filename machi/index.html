@@ -6170,6 +6170,86 @@ const _ci=csIcon;csIcon=function(x){if(x[0]=="acc"&&IC[x[1]])return`<svg viewBox
 window.__wearN=()=>Object.keys(ACC).length;
 })();
 
+/* ================= お手本の家：豪邸クラス4部屋を追加（部屋いっぱい・家具が降ってくる登場・カメラが回る・総額表示） ================= */
+(function(){
+const P=(n,d,tag,it,wp,fl)=>({n,d,tag,raw:1,it,wp,fl});
+const LUX=[
+ P("億万長者のペントハウス","夜景の窓、暖炉、グランドピアノ、バーとジャグジー。全部入りの最上階","夜景×金",[
+  ["wl_window",-3.4,2.3],["wl_window",3.4,2.3],["wl_gold",0,2.6],
+  ["lx_fire",0,-6.6],["lt_chand",-2.4,-6.4],["lt_chand",2.4,-6.4],["rg_persia",0,-2],["sf_chest",0,-4],["sf_velvet",-2.9,-1.6],["sf_velvet",2.9,-1.6],["tb_marble",0,-1.8],
+  ["lx_aqua",-5.9,-6.6],["lx_wine",6.6,-6.6],["tb_bar",5.6,-4.2],["ch_stool",4.7,-2.5],["ch_stool",6.4,-2.5],
+  ["lx_gpiano",-5.4,-1.2],["lx_statue",-7.6,-4],["bigplant",-7.6,1.8],["lt_floor",7.5,.2],["bigplant",7.6,-1.6],
+  ["rg_red",0,3.4],["lx_fount",0,2.3],["lx_jacuzzi",-4.8,3.8],["lx_goldbar",5.4,3.6],["lx_chest",3.4,4.8],["lx_safe",7.3,4.6],["lx_statue",-1.8,5],["lx_statue",1.8,5]],"marblew","marble"),
+ P("王様の部屋","天蓋ベッドと金の玉座。像と宝箱に囲まれた、王様だけの寝室","王宮",[
+  ["wl_mona",-3.6,2.3],["wl_monet",3.6,2.3],["wl_gold",0,2.9],
+  ["bd_canopy",0,-5.2],["lt_chand",-3.2,-6.4],["lt_chand",3.2,-6.4],["lx_goldbar",-5.8,-6.4],["lx_goldbar",5.8,-6.4],
+  ["rg_persia",0,-1.4],["lx_statue",-4.8,-2.6],["lx_statue",4.8,-2.6],["lt_candle",-1.9,.2],["lt_candle",1.9,.2],["lx_safe",-7.4,-.6],["lx_fire",7.3,-.6],
+  ["rg_red",0,2.8],["ch_throne",0,1.9],["lx_fount",0,4.8],["lx_chest",-5.8,3.4],["lx_chest",5.8,3.4],["lx_statue",-3,4.8],["lx_statue",3,4.8],["bigplant",-7.6,5],["bigplant",7.6,5],["lx_goldbar",-7.4,2],["lx_goldbar",7.4,2]],"damask","goldtile"),
+ P("夜景のホテルスイート","キングベッドと窓ぎわのジャグジー。泊まりたくなる一流ホテルの部屋","一流ホテル",[
+  ["wl_window",-3.4,2.3],["wl_window",3.4,2.3],["wl_tv",0,2.4],
+  ["bd_king",-3.8,-5],["tb_side",-6.4,-6.2],["tb_side",-1.2,-6.2],["lx_jacuzzi",4.6,-5],["bigplant",7.4,-6.6],["lt_candle",6.9,-3.2],
+  ["rg_persia",2.4,1.2],["sf_l",2.6,0],["tb_glass",2.4,2.2],["lt_floor",6.2,.4],["sf_lounge",6.2,3.6],["lx_wine",7.4,-1.6],
+  ["lx_aqua",-6.8,-1.2],["tb_dining",-3.8,2.8],["lt_chand",-7,4.8],["ch_eames",-.6,4.8],["bigplant",7.6,5.2],["lt_candle",-3.8,2.8]],"navy","herring"),
+ P("エンタメ豪邸","大スクリーンの映画館、DJブース、ビリヤード、バー。友だちが帰りたがらない家","シアター×バー",[
+  ["wl_abstract",-3.4,2.3],["wl_dart",3.6,2.3],
+  ["hb_screen",0,-6.7],["hb_theater",-1.6,-3.6],["hb_theater",1.6,-3.6],["hb_theater",-1.6,-1.4],["hb_theater",1.6,-1.4],["rg_check",0,1.6],["lt_ball",0,1.4],
+  ["hb_dj",-5.6,-6],["lt_neonbar",-7.4,-3.6],["tb_bar",5.8,-6],["ch_stool",4.8,-4.2],["ch_stool",6.7,-4.2],["lx_wine",7.6,-3.4],
+  ["lx_pool",4.4,3],["arcade",-7.2,-.2],["arcade",-7.2,2.2],["hb_drum",-4.4,4.4],["hb_gameset",-1,4.8],["lt_lava",7.6,5],["hb_guitar",-6.8,4.8],["hb_record",7.4,.6]],"neongrid","darkwood")];
+TPL.unshift(...LUX);
+/* 座標：豪邸は部屋の広さそのまま使う */
+const _lay=tplLay;tplLay=function(t){if(!t.raw)return _lay(t);return t.it.filter(x=>FURN[x[0]]).map(([k,x,z])=>FWALL[k]?{k,c:0,r:0,x,z:-9,y:z,rot:0}:{k,c:0,r:0,x,z,rot:0})};
+const val=t=>tplLay(t).reduce((s,l)=>s+(FURN[l.k][1]||0),0);
+/* 登場演出：家具が順番に降ってくる → 金色のタイトル → 総額がカウントアップ */
+let TOK=0;
+function drop(){const my=++TOK,list=[];try{grp.children.forEach(o=>{if(o.userData&&o.userData.furn!=null)list.push(o)})}catch(e){}
+ list.sort((a,b)=>{const la=home.lay[a.userData.furn]||{},lb=home.lay[b.userData.furn]||{};const FL=typeof FLAT!="undefined"?FLAT:{},fa=FL[la.k]?0:1,fb=FL[lb.k]?0:1;return fa-fb||(la.z||0)-(lb.z||0)});
+ list.forEach(o=>{const l=home.lay[o.userData.furn];if(l&&FWALL[l.k])o.position.z+=.14});const base=list.map(o=>({o,y:o.position.y,s:o.scale.clone()}));base.forEach(b=>{b.o.scale.setScalar(.001)});
+ const t0=performance.now(),gap=70;let popped=0;
+ const step=()=>{if(my!==TOK)return;const now=performance.now()-t0;let done=true;
+  base.forEach((b,i)=>{const t=(now-i*gap)/420;if(t<0){done=false;return}if(t>=1){b.o.position.y=b.y;b.o.scale.copy(b.s);if(i>=popped){popped=i+1;try{beep(520+i*22,.05,"triangle",.025)}catch(e){}}return}done=false;
+   const e=1-Math.pow(1-t,3),bo=t>.75?Math.sin((t-.75)/.25*Math.PI)*.08:0;b.o.position.y=b.y+(1-e)*7;b.o.scale.copy(b.s).multiplyScalar(Math.min(1,.3+e*.8)+bo)});
+  if(!done)requestAnimationFrame(step);else{try{jingle()}catch(e){}wow()}};requestAnimationFrame(step)}
+function wow(){if(!TPV)return;const t=TPL[TPV.i];if(!t.raw)return;let w=$("tplwow");if(w)w.remove();w=document.createElement("div");w.id="tplwow";
+ w.innerHTML=`<i>${t.tag}</i><b>${t.n}</b><span>この部屋の家具の総額</span><em id="tplv">0</em><small>コイン</small>`;document.body.appendChild(w);
+ for(let k=0;k<26;k++){const s=document.createElement("u");s.style.left=Math.random()*100+"%";s.style.animationDelay=Math.random()*.6+"s";s.style.background=["#f0d080","#fff4c8","#c9a86a","#ffd34d"][k%4];w.appendChild(s)}
+ const V=val(t),t0=performance.now();const up=()=>{const p=Math.min(1,(performance.now()-t0)/1100),e=$("tplv");if(!e)return;e.textContent=Math.round(V*(1-Math.pow(1-p,3))).toLocaleString();if(p<1)requestAnimationFrame(up);else e.classList.add("pop")};up();
+ setTimeout(()=>{const x=$("tplwow");if(x){x.classList.add("out");setTimeout(()=>x.remove(),500)}},2600)}
+function decSet(wp,fl){if(!TPV)return;if(!TPV.dec)TPV.dec={wp:DEC.wp,fl:DEC.fl};const w=wp||TPV.dec.wp,f=fl||TPV.dec.fl;if(DEC.wp==w&&DEC.fl==f)return;DEC.wp=w;DEC.fl=f;try{const kk=[me.x,me.y];enter("home");place(me,kk[0],kk[1])}catch(e){}}
+function decBack(){if(TPV&&TPV.dec){DEC.wp=TPV.dec.wp;DEC.fl=TPV.dec.fl;return true}return false}
+const _open=tplOpen;tplOpen=function(i){const prev=TPV?TPV.i:-1;_open(i);if(!TPV||room!="home")return;const t=TPL[TPV.i];TOK++;document.body.classList.add("tplon");let du=$("tpldust");if(t.raw&&!du){du=document.createElement("div");du.id="tpldust";for(let k=0;k<22;k++){const d=document.createElement("i");d.style.left=Math.random()*100+"%";d.style.animationDuration=5+Math.random()*6+"s";d.style.animationDelay=-Math.random()*8+"s";d.style.transform=`scale(${.5+Math.random()})`;du.appendChild(d)}document.body.appendChild(du)}if(!t.raw&&du)du.remove();try{decSet(t.wp,t.fl)}catch(e){}
+ const el=$("tplc");if(el){el.classList.toggle("lux",!!t.raw);const sm=el.querySelector(".tpn small");if(sm)sm.innerHTML=t.raw?`<span class="tplux">豪邸クラス</span> ${TPV.i+1}/${TPL.length}`:`お手本の部屋 ${TPV.i+1}/${TPL.length}`;
+  if(t.raw){const m=el.querySelector(".tpm");if(m)m.insertAdjacentHTML("afterbegin",`<div class="tpv">家具 ${tplLay(t).length}点・総額 <b>${val(t).toLocaleString()}コイン</b></div>`);const o=$("tpo");if(o&&o.disabled)o.textContent=`目標まで あと${(tplCost(t).c-coins).toLocaleString()}コイン`}}
+ if(t.raw&&prev!==TPV.i)setTimeout(drop,30);TPV.t0=performance.now()};
+/* カメラ：豪邸は部屋全体が入る高さから、ゆっくり回って見せる */
+try{const _f=follow;follow=function(dt,snap){if(TPV&&room=="home"&&!attract&&TPL[TPV.i]&&TPL[TPV.i].raw){_f(dt,snap);try{stFov(62);const a=Math.sin((performance.now()-(TPV.t0||0))/5200)*.55,k=snap?1:1-Math.exp(-(dt||.016)*3);
+  camPos.lerp(new THREE.Vector3(Math.sin(a)*16,16,Math.cos(a)*16+13),k);camLook.lerp(new THREE.Vector3(Math.sin(a)*1.5,.6,1.6),k);camera3.position.copy(camPos);camera3.lookAt(camLook)}catch(e){}return}_f(dt,snap)}}catch(e){}
+const _end=tplEnd;tplEnd=function(ok){TOK++;const w=$("tplwow");if(w)w.remove();const back=decBack();_end(ok);document.body.classList.remove("tplon");const du=$("tpldust");if(du)du.remove();if(back&&room=="home"){try{const kk=[me.x,me.y];enter("home");place(me,kk[0],kk[1])}catch(e){}}};
+/* 入口ボタンの文言 */
+try{const _bp=bdPanel;bdPanel=function(){_bp();try{const b=document.querySelector("#bd-pan .bd-tpl");if(b&&!b.dataset.lux){b.dataset.lux=1;b.innerHTML=`<i>👑</i><span><b>お手本の家を見てみる</b><small>ペントハウス・王様の部屋・ホテルスイートなど8部屋。家具が降ってきて完成</small></span><em>›</em>`}}catch(e){}}}catch(e){}
+const s=document.createElement("style");s.textContent=`
+#tplc.lux{background:linear-gradient(160deg,#2a0c12,#4a1420 55%,#2a0c12);color:#f8e6b8;box-shadow:0 0 0 2.5px #e0c27a,0 0 0 5px #6b1f2c,0 14px 34px rgba(0,0,0,.5)}
+body.tplon #quest,body.tplon #rec,body.tplon #rv-fab,body.tplon #rf3-brag,body.tplon .ms-pop,body:has(#tplwow) #toast{display:none!important}#tplc.lux p{display:none}#tplc.lux{padding:10px 12px 12px}#tplc.lux .tpm{margin-bottom:8px;padding:6px 8px}
+#tplc.lux .tpn b{color:#ffe7a8;text-shadow:0 2px 0 #3e0f18}#tplc.lux p{color:#e9cf9a}#tplc.lux .tpn button{background:linear-gradient(#f0d080,#c9a86a);color:#4a121d;box-shadow:0 3px 0 #8a6a30}
+#tplc.lux .tpm{background:rgba(255,240,200,.1);color:#f8e6b8;box-shadow:inset 0 0 0 1px rgba(224,194,122,.4)}#tplc.lux .tpm b{color:#ffd76a}
+.tplux{display:inline-block;padding:1px 8px;border-radius:99px;background:linear-gradient(90deg,#c9a86a,#ffe7a8,#c9a86a);color:#4a121d;font-weight:900;background-size:200% 100%;animation:tplSh 2s linear infinite}
+@keyframes tplSh{to{background-position:-200% 0}}.tpv{font-size:13.5px;margin-bottom:3px}
+#tplc.lux .tpb button{background:linear-gradient(#f0d080,#c9a86a);color:#4a121d;box-shadow:0 4px 0 #8a6a30}#tplc.lux .tpb button.sub{background:transparent;color:#f0d080;box-shadow:0 0 0 2px #c9a86a}
+#tplwow{position:fixed;left:0;right:0;top:9%;display:flex;flex-direction:column;align-items:center;gap:2px;z-index:240;text-align:center;pointer-events:none;font-family:"M PLUS Rounded 1c",sans-serif;animation:twIn .5s cubic-bezier(.2,1.4,.4,1)}
+#tplwow.out{transition:.5s;opacity:0;transform:translateY(-20px)}@keyframes twIn{from{transform:scale(.4);opacity:0}}
+#tplwow i{display:inline-block;font-style:normal;font-weight:900;font-size:12px;letter-spacing:.2em;color:#4a121d;background:linear-gradient(90deg,#c9a86a,#ffe7a8,#c9a86a);padding:3px 14px;border-radius:99px}
+#tplwow:before{content:"";position:absolute;left:50%;top:50%;width:360px;height:220px;transform:translate(-50%,-50%);background:radial-gradient(closest-side,rgba(40,8,14,.75),rgba(40,8,14,0));z-index:-1}
+#tplwow b{display:block;position:relative;font-size:30px;font-weight:900;color:#fff3c8;margin:6px 0 2px;text-shadow:0 3px 0 #6b1f2c,0 0 22px rgba(255,200,90,.9),0 0 3px #000}
+#tplwow span{display:block;margin-top:4px;font-size:12px;font-weight:800;color:#fff;text-shadow:0 1px 3px #000}
+#tplwow em{display:inline-block;line-height:1.1;margin-top:2px;font-style:normal;font-size:46px;font-weight:900;background:linear-gradient(#fff6d0,#f0c050 60%,#b8862a);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 #4a121d) drop-shadow(0 0 10px rgba(255,200,90,.7))}
+#tplwow em.pop{animation:twP .35s}@keyframes twP{50%{transform:scale(1.25)}}#tplwow small{font-weight:900;color:#ffe7a8;margin-left:4px;text-shadow:0 2px 0 #4a121d}
+#tplwow u{position:absolute;top:40%;width:7px;height:12px;border-radius:2px;animation:twC 1.6s ease-out forwards;opacity:0}
+#tpldust{position:fixed;inset:0;z-index:150;pointer-events:none;background:radial-gradient(ellipse at 50% 30%,rgba(255,210,120,.0) 40%,rgba(60,10,20,.28) 100%)}
+#tpldust i{position:absolute;bottom:-10px;width:6px;height:6px;border-radius:50%;background:radial-gradient(#fff6d0,#f0c050 50%,rgba(240,192,80,0) 70%);box-shadow:0 0 8px #ffd76a;animation:tdF linear infinite}
+@keyframes tdF{0%{transform:translateY(0);opacity:0}15%{opacity:1}100%{transform:translateY(-95vh) translateX(20px);opacity:0}}
+@keyframes twC{0%{opacity:1;transform:translateY(0) rotate(0)}100%{opacity:0;transform:translateY(240px) rotate(540deg)}}`;document.head.appendChild(s);
+window.__tplN=()=>TPL.length;
+})();
+
 function say(a,t){a.pop=.35;const b=a.d.querySelector(".bub");if(a.holder&&me&&me.holder&&(a===me||a.holder.position.distanceTo(me.holder.position)<12))voice(a,t);const X=a.sx??a.x;const k=X<24?["10%","-12%","22%"]:X>76?["90%","-88%","78%"]:["50%","-50%","50%"];b.style.setProperty("--bl",k[0]);b.style.setProperty("--bx",k[1]);b.style.setProperty("--ba",k[2]);b.textContent=t;b.classList.add("on");a.d.classList.remove("pop");void a.d.offsetWidth;a.d.classList.add("pop");clearTimeout(a.st);a.st=setTimeout(()=>b.classList.remove("on"),3400)}
 function heart(a){const h=a.d.querySelector(".heart");h.classList.remove("on");void h.offsetWidth;h.classList.add("on")}
 let myIntro="";
