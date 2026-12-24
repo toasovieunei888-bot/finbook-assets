@@ -5828,6 +5828,131 @@ setTimeout(()=>{try{topNews()}catch(e){}},700);
 .tpw-n{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;border-radius:14px;padding:9px 12px;background:#fff;box-shadow:0 0 0 2px #f3c1a8,0 3px 0 #e6a27f;font-size:13px;font-weight:800;color:#4a141e}
 .tpw-n i{font-style:normal;font-size:18px}.tpw-n span{flex:1}.tpw-n b{color:#c0392b}.tpw-n em{font-style:normal;font-size:18px;color:#c0392b}`;document.head.appendChild(s)})();
 
+/* ================= 家具を大幅に増やす（第4弾）=================
+   ソファ・ベッド・テーブル・いす・照明・ぜいたく・趣味・かべ・ラグをカテゴリごとに細かく。色ちがいも。
+   高級品はコインが高い（遊んでためる目標）。組み合わせボーナスも追加 */
+(function(){
+const C={gray:0x8a8f99,navy:0x2f3f6a,must:0xd9a332,pink:0xf2a7bd,green:0x4f8a5a,cream:0xf1e6cf,brown:0x7a4a2a,black:0x2a2a30,white:0xf4f2ee,red:0xb8323f,blue:0x3f7ac0,gold:0xf0b429,wood:0xb0773f,dark:0x5b3a1e,marble:0xece9e3,purple:0x7a4ab0,teal:0x2f8f8a};
+const N={},S={},CAT={},IC={},WALL={},TOP={},FLAT={},SURF={},BLD={};
+function item(k,name,price,cat,sz,build,icon,opt){N[k]=[name,price,opt&&opt.flat?0:1];S[k]=sz;(CAT[cat]=CAT[cat]||[]).push(k);BLD[k]=build;IC[k]=icon;if(opt){if(opt.wall)WALL[k]=1;if(opt.top)TOP[k]=1;if(opt.flat)FLAT[k]=1;if(opt.surf)SURF[k]=opt.surf}}
+const hx=c=>"#"+c.toString(16).padStart(6,"0");
+/* --- 作り方の部品 --- */
+const sofa=(c,w,o)=>f=>{const B=(a,b,d,cc,x,y,z,oo)=>box(f,a,b,d,cc,x,y,z,oo);o=o||{};const leg=o.leg??0x3b2a1a,s=w||2.4;
+ if(!o.noleg)[[-s/2+.15,-.35],[s/2-.15,-.35],[-s/2+.15,.35],[s/2-.15,.35]].forEach(([x,z])=>B(.08,.14,.08,leg,x,0,z));
+ B(s,.38,.95,c,0,.14,0,o.mat);B(s,.62,.25,c,0,.5,-.36,o.mat);B(.25,.42,.95,c,-s/2+.12,.5,0,o.mat);B(.25,.42,.95,c,s/2-.12,.5,0,o.mat);
+ const n=Math.max(1,Math.round(s/1.1));for(let i=0;i<n;i++){const cw=(s-.5)/n;B(cw-.05,.16,.7,o.cush??c,-s/2+.25+cw*(i+.5),.52,.06,o.mat)}
+ if(o.pillow)[[-s/2+.55,0xffffff],[s/2-.55,o.pillow]].forEach(([x,pc])=>{const p=box(f,.42,.38,.14,pc,x,.66,-.18);p.rotation.x=-.25});
+ if(o.button)for(let i=0;i<5;i++)add(f,new THREE.SphereGeometry(.03,6,4),M(0x2a1a10),-s/2+.5+i*(s-1)/4,.85,-.23)};
+const lsofa=c=>f=>{sofa(c,2.6,{pillow:0xffd34d})(f);const g=new THREE.Group();sofa(c,1.6,{noleg:1})(g);g.rotation.y=-Math.PI/2;g.position.set(1.05,0,1.1);f.add(g)};
+const chairF=(c,o)=>f=>{const B=(a,b,d,cc,x,y,z,oo)=>box(f,a,b,d,cc,x,y,z,oo);o=o||{};[[-.25,-.25],[.25,-.25],[-.25,.25],[.25,.25]].forEach(([x,z])=>B(.05,.45,.05,o.leg??0x3b2a1a,x,0,z));B(.6,.1,.6,c,0,.45,0);B(.6,.7,.08,c,0,.55,-.26)};
+const bedF=(c,w,o)=>f=>{const B=(a,b,d,cc,x,y,z,oo)=>box(f,a,b,d,cc,x,y,z,oo);o=o||{};const L=2.6;B(w,.35,L,o.frame??0x7a4a2a,0,0,0);B(w-.1,.3,L-.15,0xffffff,0,.35,.05);B(w-.1,.12,L*.62,c,0,.62,.4);B(w,1.1,.12,o.frame??0x7a4a2a,0,0,-L/2);[-.5,.5].slice(0,w>1.6?2:1).forEach(x=>B(w>1.6?.7:.8,.18,.4,0xffffff,w>1.6?x*w/2:0,.66,-L/2+.4));
+ if(o.canopy){[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a,b])=>B(.08,2.6,.08,0xf0b429,a*w/2,0,b*L/2));B(w+.1,.08,L+.1,0xf0b429,0,2.6,0);[-1,1].forEach(a=>{const m=box(f,.05,2.3,L,0xfff3f6,a*w/2,.25,0);m.material=M(0xfff3f6,{transparent:true,opacity:.55})})}};
+const tableF=(top,leg,w,d,h,o)=>f=>{const B=(a,b,dd,cc,x,y,z,oo)=>box(f,a,b,dd,cc,x,y,z,oo);o=o||{};B(w,.07,d,top,0,h,0,o.mat);if(o.round){}[[-w/2+.12,-d/2+.12],[w/2-.12,-d/2+.12],[-w/2+.12,d/2-.12],[w/2-.12,d/2-.12]].forEach(([x,z])=>B(.07,h,.07,leg,x,0,z))};
+const cyl=(f,rt,rb,h,c,x,y,z,o)=>add(f,new THREE.CylinderGeometry(rt,rb,h,18),M(c,o||{}),x,y,z);
+const sph=(f,r,c,x,y,z,o)=>add(f,new THREE.SphereGeometry(r,14,10),M(c,o||{}),x,y,z);
+const glow=(c,i)=>({emissive:c,emissiveIntensity:i||1.2});
+/* --- アイコン部品 --- */
+const icSofa=c=>`<rect x="5" y="12" width="30" height="18" rx="4" fill="${c}"/><rect x="5" y="10" width="30" height="7" rx="3" fill="${c}" opacity=".75"/><rect x="9" y="17" width="10" height="9" rx="2" fill="#fff" opacity=".25"/><rect x="21" y="17" width="10" height="9" rx="2" fill="#fff" opacity=".25"/>`;
+const icBed=c=>`<rect x="9" y="4" width="22" height="32" rx="3" fill="#7a4a2a"/><rect x="11" y="6" width="18" height="28" rx="2" fill="#fff"/><rect x="11" y="16" width="18" height="18" rx="2" fill="${c}"/><rect x="13" y="8" width="14" height="5" rx="2" fill="#eee"/>`;
+const icTable=c=>`<rect x="6" y="11" width="28" height="18" rx="3" fill="${c}"/><rect x="9" y="14" width="22" height="12" rx="2" fill="#fff" opacity=".2"/>`;
+const icRound=c=>`<circle cx="20" cy="20" r="13" fill="${c}"/><circle cx="20" cy="20" r="9" fill="#fff" opacity=".2"/>`;
+const icChair=c=>`<rect x="12" y="13" width="16" height="16" rx="3" fill="${c}"/><rect x="12" y="9" width="16" height="6" rx="2" fill="${c}" opacity=".7"/>`;
+const icLamp=c=>`<circle cx="20" cy="20" r="11" fill="${c}" opacity=".35"/><circle cx="20" cy="20" r="6" fill="${c}"/>`;
+const icFrame=(c,in1)=>`<rect x="5" y="8" width="30" height="24" rx="1" fill="${c}"/><rect x="8" y="11" width="24" height="18" fill="${in1}"/>`;
+const icRug=(a,b)=>`<rect x="4" y="9" width="32" height="22" rx="3" fill="${a}"/><rect x="8" y="13" width="24" height="14" rx="2" fill="${b}"/>`;
+const icBox=(a,b)=>`<rect x="8" y="8" width="24" height="24" rx="4" fill="${a}"/><rect x="12" y="12" width="16" height="16" rx="3" fill="${b}"/>`;
+/* ========== ソファ ========== */
+[["sf_gray","グレーのソファ",C.gray,40],["sf_navy","ネイビーのソファ",C.navy,45],["sf_must","からし色のソファ",C.must,45],["sf_pink","くすみピンクのソファ",C.pink,45],["sf_green","深緑のソファ",C.green,50],["sf_cream","クリームのソファ",C.cream,45]].forEach(([k,n,c,p])=>item(k,n,p,"ソファ",2.5,sofa(c,2.3,{pillow:0xffffff}),icSofa(hx(c))));
+item("sf_l","L字の大きなソファ",140,"ソファ",3,lsofa(C.gray),icSofa("#8a8f99")+`<rect x="27" y="12" width="8" height="24" rx="3" fill="#8a8f99"/>`);
+item("sf_chest","本革チェスターフィールド",220,"ソファ",2.6,sofa(0x6a3a1e,2.4,{button:1,mat:{roughness:.45},leg:0x2a1a10}),icSofa("#6a3a1e"));
+item("sf_chestb","黒革チェスターフィールド",240,"ソファ",2.6,sofa(0x1e1e22,2.4,{button:1,mat:{roughness:.35},leg:0x2a1a10}),icSofa("#1e1e22"));
+item("sf_velvet","ベルベットの丸ソファ",260,"ソファ",2.4,f=>{const s=cyl(f,1.1,1.1,.45,0x5a2a7a,0,.22,0,{roughness:.6});const b=add(f,new THREE.TorusGeometry(1,.22,10,24,Math.PI*1.2),M(0x5a2a7a,{roughness:.6}),0,.65,0);b.rotation.x=Math.PI/2;b.rotation.z=Math.PI*.9;sph(f,.18,0xf0b429,0,.52,.6,{metalness:.7,roughness:.3})},icRound("#5a2a7a"));
+item("sf_lounge","ラウンジチェア",120,"ソファ",1.3,f=>{const B=(a,b,d,cc,x,y,z,oo)=>box(f,a,b,d,cc,x,y,z,oo);B(.9,.12,.9,0x3b2a1a,0,.3,0);const s=B(.85,.16,.8,0x1e1e22,0,.42,0,{roughness:.4});const bk=B(.85,.9,.14,0x1e1e22,0,.5,-.38,{roughness:.4});bk.rotation.x=-.25;cyl(f,.05,.05,.3,0x9aa3ad,0,0,0);B(.6,.1,.6,0x3b2a1a,0,.15,.9);B(.55,.14,.5,0x1e1e22,0,.25,.9,{roughness:.4})},icChair("#1e1e22"));
+item("sf_bed","ソファベッド",90,"ソファ",2.6,sofa(0x4f6f8a,2.5,{pillow:0xffd34d}),icSofa("#4f6f8a"));
+item("sf_cloud","ふかふか雲ソファ",180,"ソファ",2.6,f=>{[[-.8,.35],[0,.4],[.8,.35]].forEach(([x,y])=>{const s=sph(f,.6,0xffffff,x,y,0);s.scale.set(1,.7,1)});[[-.6,.85],[.2,.9],[.85,.8]].forEach(([x,y])=>{const s=sph(f,.45,0xf6f7fb,x,y,-.35);s.scale.set(1,.8,.7)})},icSofa("#f6f7fb"));
+item("sf_pouf","丸いスツールクッション",25,"ソファ",.8,f=>{const s=cyl(f,.38,.38,.42,0xf2a7bd,0,.21,0);sph(f,.05,0xffffff,0,.43,0)},icRound("#f2a7bd"),{});
+/* ========== ベッド ========== */
+item("bd_king","キングサイズベッド",160,"ベッド",3.4,bedF(0x3f5f8a,2.6),icBed("#3f5f8a"));
+item("bd_pink","ピンクのベッド",70,"ベッド",3,bedF(0xf2a7bd,1.8,{frame:0xffffff}),icBed("#f2a7bd"));
+item("bd_canopy","天蓋つきベッド",420,"ベッド",3.4,bedF(0xb8323f,2.4,{canopy:1,frame:0xf0e0c0}),icBed("#b8323f")+`<rect x="7" y="2" width="26" height="4" fill="#f0b429"/>`);
+item("bd_bunk","二段ベッド",110,"ベッド",3,f=>{bedF(0x4a7fc1,1.3)(f);const g=new THREE.Group();bedF(0xe8604c,1.3)(g);g.position.y=1.5;f.add(g);[[-.65,-1.3],[.65,-1.3],[-.65,1.3],[.65,1.3]].forEach(([x,z])=>box(f,.1,2.4,.1,0x7a4a2a,x,0,z));for(let i=0;i<5;i++)box(f,.5,.05,.05,0x7a4a2a,.9,.3+i*.4,1.2)},icBed("#4a7fc1"));
+item("bd_futon","和のふとん",35,"ベッド",2.6,f=>{box(f,1.3,.16,2.4,0xffffff,0,0,0);box(f,1.3,.12,1.6,0x3f5f8a,0,.16,.35);box(f,.7,.14,.35,0xf1e6cf,0,.16,-.9)},icBed("#3f5f8a"),{flat:1});
+item("bd_hammock","ハンモック",80,"ベッド",2.6,f=>{[-1.2,1.2].forEach(x=>cyl(f,.05,.05,1.8,0x7a4a2a,x,.9,0));const h=add(f,new THREE.CylinderGeometry(.5,.5,2.3,16,1,true,0,Math.PI),M(0xf2a75a,{side:THREE.DoubleSide}),0,1.1,0);h.rotation.z=Math.PI/2;h.rotation.y=Math.PI},icRug("#f2a75a","#ffd8a8"));
+/* ========== テーブル ========== */
+item("tb_glass","ガラスのテーブル",60,"テーブル",2,tableF(0xbfe6ff,0x9aa3ad,1.8,1,.45,{mat:{transparent:true,opacity:.45,metalness:.3,roughness:.05}}),icTable("#bfe6ff"),{surf:.52});
+item("tb_marble","大理石のテーブル",180,"テーブル",2.2,f=>{box(f,2,.1,1.1,C.marble,0,.72,0,{roughness:.15});cyl(f,.25,.4,.72,0xd8d4cc,0,.36,0,{roughness:.2})},icTable("#ece9e3"),{surf:.82});
+item("tb_chabu","ちゃぶ台",25,"テーブル",1.6,f=>{cyl(f,.75,.75,.06,0x8a5a32,0,.35,0);[[-.4,0],[.4,0],[0,-.4],[0,.4]].forEach(([x,z])=>box(f,.06,.35,.06,0x5b3a1e,x,0,z))},icRound("#8a5a32"),{surf:.41});
+item("tb_dining","6人がけダイニング",120,"テーブル",3,f=>{tableF(0x8a5a32,0x5b3a1e,2.6,1.1,.75)(f);[-1,0,1].forEach(i=>[-1,1].forEach(s=>{const g=new THREE.Group();chairF(0xf1e6cf)(g);g.position.set(i*.8,0,s*.85);g.rotation.y=s>0?Math.PI:0;f.add(g)}))},icTable("#8a5a32"),{surf:.82});
+item("tb_bar","バーカウンター",260,"テーブル",2.8,f=>{box(f,2.6,1.05,.6,0x2a1a10,0,0,0);box(f,2.75,.08,.75,0x8a5a32,0,1.05,0,{roughness:.3});box(f,2.6,.06,.02,C.gold,0,.95,.31,{metalness:.7,roughness:.3});[-.8,0,.8].forEach(x=>{cyl(f,.04,.04,.75,0x9aa3ad,x,.38,.75);cyl(f,.2,.2,.08,0xb8323f,x,.78,.75)})},icTable("#2a1a10"),{surf:1.13});
+item("tb_side","サイドテーブル",20,"テーブル",.8,f=>{cyl(f,.3,.3,.05,0xffffff,0,.55,0);cyl(f,.03,.03,.55,C.gold,0,.27,0,{metalness:.7});cyl(f,.2,.2,.03,C.gold,0,.01,0,{metalness:.7})},icRound("#ffffff"),{surf:.6});
+/* ========== いす ========== */
+item("ch_gaming","ゲーミングチェア",90,"いす",1.2,f=>{cyl(f,.35,.35,.05,0x2b2b33,0,.05,0);cyl(f,.05,.05,.4,0x2b2b33,0,.3,0);box(f,.6,.14,.6,0x1e1e22,0,.5,0);box(f,.62,1.1,.14,0x1e1e22,0,.62,-.28);box(f,.18,1,.15,0xe8384f,-.22,.66,-.27,glow(0xe8384f,.4));box(f,.18,1,.15,0xe8384f,.22,.66,-.27,glow(0xe8384f,.4))},icChair("#e8384f"));
+item("ch_rock","ロッキングチェア",60,"いす",1.2,f=>{chairF(0x8a5a32)(f);[-.27,.27].forEach(x=>{const r=add(f,new THREE.TorusGeometry(.6,.03,6,20,Math.PI*.55),M(0x5b3a1e),x,.62,0);r.rotation.y=Math.PI/2;r.rotation.z=Math.PI*1.22})},icChair("#8a5a32"));
+item("ch_stool","バースツール",20,"いす",.7,f=>{cyl(f,.22,.22,.08,0xb8323f,0,.78,0);cyl(f,.04,.04,.78,0x9aa3ad,0,.39,0);cyl(f,.22,.22,.03,0x9aa3ad,0,0,0)},icRound("#b8323f"));
+item("ch_eames","デザイナーズチェア",45,"いす",1,chairF(0xffffff,{leg:0xb0773f}),icChair("#ffffff"));
+item("ch_throne","金の玉座",900,"いす",1.6,f=>{box(f,1.2,.5,1,C.gold,0,0,0,{metalness:.8,roughness:.25});box(f,1,.15,.85,0xb8323f,0,.5,.05);box(f,1.2,2,.2,C.gold,0,.5,-.45,{metalness:.8,roughness:.25});box(f,.9,1.5,.06,0xb8323f,0,.75,-.34);[-.55,.55].forEach(x=>box(f,.15,.4,.9,C.gold,x,.5,0,{metalness:.8,roughness:.25}));[-.45,0,.45].forEach(x=>add(f,new THREE.ConeGeometry(.12,.35,6),M(C.gold,{metalness:.8,roughness:.25}),x,2.65,-.45));sph(f,.12,0xe8384f,0,2.2,-.33,{metalness:.4,roughness:.2})},icChair("#f0b429"));
+/* ========== 照明 ========== */
+item("lt_chand","シャンデリア（スタンド）",320,"照明",1.4,f=>{cyl(f,.04,.06,2.4,C.gold,0,1.2,0,{metalness:.8});cyl(f,.35,.4,.06,C.gold,0,0,0,{metalness:.8});for(let i=0;i<8;i++){const a=i/8*Math.PI*2;cyl(f,.02,.02,.5,C.gold,Math.cos(a)*.35,2.3,Math.sin(a)*.35,{metalness:.8});sph(f,.08,0xfff3c4,Math.cos(a)*.55,2.5,Math.sin(a)*.55,glow(0xffd36b,1.4))}for(let i=0;i<12;i++){const a=i/12*Math.PI*2;sph(f,.04,0xeaf6ff,Math.cos(a)*.45,2.15,Math.sin(a)*.45,{metalness:.2,roughness:.05})}},icLamp("#ffd36b"));
+item("lt_ball","ミラーボール",150,"照明",1,f=>{cyl(f,.03,.03,1.6,0x9aa3ad,0,.8,0);cyl(f,.25,.3,.05,0x2b2b33,0,0,0);const b=sph(f,.38,0xdfe8f2,0,1.95,0,{metalness:1,roughness:.12,emissive:0x8899ff,emissiveIntensity:.25});b.userData.tick=(dt,t)=>{b.rotation.y=t/700};try{fx.push(b)}catch(e){}},icLamp("#b8c6ff"));
+item("lt_lava","ラバランプ",30,"照明",.4,f=>{cyl(f,.1,.14,.12,0x2b2b33,0,0,0);cyl(f,.08,.12,.4,0xff5fa8,0,.12,0,{transparent:true,opacity:.6,emissive:0xff2a8a,emissiveIntensity:.8});sph(f,.06,0xffd34d,0,.3,0,glow(0xffaa00,1))},icLamp("#ff5fa8"),{top:1});
+item("lt_candle","キャンドルセット",18,"照明",.4,f=>{[[-.08,.18],[.08,.13],[0,.1]].forEach(([x,h],i)=>{cyl(f,.05,.05,h,0xfff6e6,x,0,i*.06-.05);sph(f,.025,0xffb347,x,h+.03,i*.06-.05,glow(0xff8a00,2))})},icLamp("#ffb347"),{top:1});
+item("lt_neonbar","ネオン管ライト",45,"照明",1.8,f=>{box(f,1.8,.08,.08,0x4dffe0,0,1.4,0,glow(0x00ffd0,1.8));box(f,1.8,.08,.08,0xff4dd8,0,1.1,0,glow(0xff00c8,1.8))},icLamp("#4dffe0"),{wall:1});
+item("lt_floor","アーチのフロアライト",70,"照明",1.4,f=>{cyl(f,.25,.28,.1,0x2b2b33,0,0,0);const a=add(f,new THREE.TorusGeometry(.9,.03,6,24,Math.PI*.6),M(0x9aa3ad),.45,.9,0);a.rotation.z=Math.PI*.25;sph(f,.22,0xffffff,1.2,1.65,0,glow(0xfff1b0,1))},icLamp("#fff1b0"));
+item("lt_paper","和紙のあかり",28,"照明",.8,f=>{const s=cyl(f,.28,.28,.7,0xfff6e0,0,.1,0,glow(0xffd8a0,.7));box(f,.5,.1,.5,0x5b3a1e,0,0,0)},icLamp("#fff6e0"));
+/* ========== ぜいたく ========== */
+item("lx_fire","暖炉",350,"ぜいたく",2.4,f=>{box(f,2.4,1.8,.7,0xd8cbb4,0,0,0);box(f,1.4,.95,.2,0x1e1e22,0,.15,.3);box(f,2.6,.12,.85,0xece9e3,0,1.8,0);[[-.3,0],[0,.05],[.3,0]].forEach(([x,y])=>{const c=add(f,new THREE.ConeGeometry(.15,.5,8),M(0xff8a2a,glow(0xff5a00,2)),x,.45+y,.38);c.userData.tick=(dt,t)=>{c.scale.y=.85+Math.sin(t/120+x*9)*.2};try{fx.push(c)}catch(e){}})},icBox("#d8cbb4","#ff8a2a"));
+item("lx_gpiano","グランドピアノ",480,"ぜいたく",2.8,f=>{const s=new THREE.Shape();s.moveTo(-1,-.7);s.lineTo(1,-.7);s.lineTo(1,0);s.quadraticCurveTo(1,1.3,-.2,1.3);s.lineTo(-1,1.3);s.lineTo(-1,-.7);const g=add(f,new THREE.ExtrudeGeometry(s,{depth:.4,bevelEnabled:false}),M(0x111114,{roughness:.15,metalness:.2}),0,.75,0);g.rotation.x=-Math.PI/2;box(f,2,.1,.35,0xffffff,0,.95,-.9);[[-.85,-.6],[.85,-.6],[-.85,1.1]].forEach(([x,z])=>box(f,.12,.75,.12,0x111114,x,0,z));const lid=box(f,1.8,.04,1.6,0x111114,0,1.4,.4,{roughness:.15});lid.rotation.x=-.5},icBox("#111114","#ffffff"));
+item("lx_jacuzzi","ジャグジー",650,"ぜいたく",2.6,f=>{cyl(f,1.2,1.2,.75,0xf4f2ee,0,0,0);cyl(f,1.02,1.02,.06,0x5ec8f0,0,.68,0,{transparent:true,opacity:.85,emissive:0x2a9ad0,emissiveIntensity:.4});for(let i=0;i<10;i++)sph(f,.05,0xffffff,Math.cos(i)*.6,.73,Math.sin(i*1.7)*.6,{transparent:true,opacity:.8})},icRound("#5ec8f0"));
+item("lx_pool","ビリヤード台",380,"ぜいたく",3,f=>{box(f,2.6,.75,1.5,0x5b3a1e,0,0,0);box(f,2.4,.05,1.3,0x1e7a4a,0,.75,0);[[-1.2,-.65],[1.2,-.65],[-1.2,.65],[1.2,.65],[0,-.65],[0,.65]].forEach(([x,z])=>cyl(f,.07,.07,.02,0x111111,x,.79,z));[0xffffff,0xe8384f,0xf0b429,0x2a5fb0,0x111111].forEach((c,i)=>sph(f,.06,c,-.4+i*.18,.85,(i%2)*.15))},icTable("#1e7a4a"),{surf:.85});
+item("lx_wine","ワインセラー",240,"ぜいたく",1.4,f=>{box(f,1.3,2.2,.6,0x2a1a10,0,0,0);box(f,1.1,1.9,.05,0x9fd7f5,0,.15,.3,{transparent:true,opacity:.35});for(let r=0;r<5;r++)for(let c=0;c<4;c++){const b=cyl(f,.05,.05,.3,[0x5a0e1e,0x2a4a1a][(r+c)%2],-.38+c*.25,.35+r*.35,.12);b.rotation.x=Math.PI/2}},icBox("#2a1a10","#5a0e1e"));
+item("lx_safe","金庫",160,"ぜいたく",1,f=>{box(f,.9,1,.8,0x3a3f47,0,0,0,{metalness:.6,roughness:.35});const d=cyl(f,.15,.15,.06,0xc9ced6,0,.55,.42,{metalness:.8});d.rotation.x=Math.PI/2;box(f,.06,.25,.06,0xc9ced6,.3,.45,.42,{metalness:.8})},icBox("#3a3f47","#c9ced6"));
+item("lx_goldbar","金の延べ棒の山",800,"ぜいたく",1.2,f=>{for(let r=0;r<3;r++)for(let i=0;i<4-r;i++)box(f,.32,.14,.16,C.gold,-.5+i*.34+r*.17,r*.14,0,{metalness:.9,roughness:.2,emissive:0x5a3a00,emissiveIntensity:.25})},icBox("#f0b429","#ffe08a"));
+item("lx_chest","宝箱",140,"ぜいたく",1,f=>{box(f,.9,.5,.6,0x8a5a32,0,0,0);const l=box(f,.92,.18,.62,0x7a4a2a,0,.5,0);box(f,.95,.06,.06,C.gold,0,.3,.31,{metalness:.8});for(let i=0;i<6;i++)sph(f,.06,C.gold,-.3+i*.12,.52,.05,{metalness:.9,emissive:0x5a3a00,emissiveIntensity:.3})},icBox("#8a5a32","#f0b429"));
+item("lx_statue","大理石の像",300,"ぜいたく",1.2,f=>{box(f,.7,.8,.7,C.marble,0,0,0,{roughness:.2});cyl(f,.18,.25,.9,C.marble,0,.8,0,{roughness:.2});sph(f,.18,C.marble,0,1.85,0,{roughness:.2});box(f,.7,.12,.12,C.marble,0,1.5,0)},icBox("#ece9e3","#ffffff"));
+item("lx_aqua","かべ一面の大水槽",520,"ぜいたく",3,f=>{box(f,3,1.8,.5,0x2b2b33,0,0,0);box(f,2.8,1.6,.05,0x2fa8e0,0,.1,.26,{transparent:true,opacity:.75,emissive:0x1a78b0,emissiveIntensity:.5});[[ -.8,.8,0xff8a3a],[.3,1.2,0xffd34d],[.9,.6,0xff5fa8],[-.2,.5,0x4dffe0]].forEach(([x,y,c])=>{const s=sph(f,.1,c,x,y,.2,glow(c,.4));s.scale.set(1.6,1,.6);s.userData.tick=(dt,t)=>{s.position.x=x+Math.sin(t/900+y*5)*.25};try{fx.push(s)}catch(e){}});for(let i=0;i<5;i++)cyl(f,.03,.05,.4+i%3*.2,0x3f9a3a,-1.2+i*.6,.1,.15)},icBox("#2fa8e0","#4dffe0"));
+item("lx_fount","室内の噴水",420,"ぜいたく",2,f=>{cyl(f,.9,1,.4,C.marble,0,0,0,{roughness:.2});cyl(f,.8,.8,.05,0x6fc3ff,0,.36,0,glow(0x3a9ad0,.4));cyl(f,.12,.16,1,C.marble,0,.4,0);cyl(f,.45,.3,.15,C.marble,0,1.4,0);const w=sph(f,.18,0xbfe8ff,0,1.62,0,{transparent:true,opacity:.75,emissive:0x7cc8ff,emissiveIntensity:.6});w.userData.tick=(dt,t)=>{w.scale.setScalar(1+Math.sin(t/180)*.15)};try{fx.push(w)}catch(e){}},icRound("#6fc3ff"));
+/* ========== 趣味 ========== */
+item("hb_dj","DJブース",210,"趣味",2,f=>{box(f,2,1,.8,0x1e1e22,0,0,0);box(f,2,.06,.02,0xff4dd8,0,.85,.41,glow(0xff00c8,1.6));[-.5,.5].forEach(x=>{const t=cyl(f,.25,.25,.04,0x111111,x,1.02,0);cyl(f,.06,.06,.05,0xe8384f,x,1.04,0)});box(f,.4,.05,.4,0x3a3f47,0,1,0)},icBox("#1e1e22","#ff4dd8"));
+item("hb_theater","映画館シート（2席）",160,"趣味",2,f=>{[-.5,.5].forEach(x=>{box(f,.9,.45,.9,0xb8323f,x,0,0);box(f,.9,1,.2,0xb8323f,x,.45,-.36);box(f,.12,.25,.9,0x2a1a10,x-.45,.45,0)});cyl(f,.12,.1,.2,0xffffff,.05,.7,.2);sph(f,.1,0xffe08a,.05,.85,.2)},icChair("#b8323f"));
+item("hb_screen","プロジェクタースクリーン",180,"趣味",3,f=>{box(f,3,.1,.15,0x2b2b33,0,1.8,0);box(f,2.8,1.6,.03,0xffffff,0,.2,.05,glow(0x9fd7f5,.25))},icFrame("#2b2b33","#ffffff"),{wall:1});
+item("hb_treadmill","ランニングマシン",130,"趣味",2,f=>{box(f,.9,.25,2,0x2b2b33,0,0,0);box(f,.75,.03,1.8,0x111111,0,.25,0);[-.4,.4].forEach(x=>box(f,.06,1.2,.06,0x9aa3ad,x,.25,-.9));box(f,.9,.35,.12,0x2b2b33,0,1.35,-.9);box(f,.5,.2,.02,0x4dffe0,0,1.42,-.83,glow(0x00ffd0,1))},icTable("#2b2b33"));
+item("hb_sandbag","サンドバッグ",50,"趣味",1,f=>{cyl(f,.04,.04,2.4,0x2b2b33,-.5,1.2,0);box(f,.6,.05,.05,0x2b2b33,-.2,2.35,0);cyl(f,.28,.28,1.1,0xb8323f,0,1,0)},icRound("#b8323f"));
+item("hb_scope","天体望遠鏡",95,"趣味",1,f=>{[0,2.1,4.2].forEach(a=>{const l=cyl(f,.02,.02,1.1,0x9aa3ad,Math.sin(a)*.2,.5,Math.cos(a)*.2);l.rotation.z=Math.sin(a)*.3;l.rotation.x=-Math.cos(a)*.3});const t=cyl(f,.08,.1,1,0xffffff,0,1.25,.1);t.rotation.x=-1}, icRound("#ffffff"));
+item("hb_guitar","ギターとスタンド",70,"趣味",.8,f=>{const b=sph(f,.25,0xd9732a,0,.35,0);b.scale.set(1,1.2,.3);const b2=sph(f,.19,0xd9732a,0,.7,0);b2.scale.set(1,1,.3);box(f,.07,.75,.05,0x3b2a1a,0,.8,0);box(f,.1,.15,.05,0x3b2a1a,0,1.52,0)},icRound("#d9732a"));
+item("hb_drum","ドラムセット",280,"趣味",2.2,f=>{const k=cyl(f,.4,.4,.35,0xb8323f,0,.4,0);k.rotation.x=Math.PI/2;[[-.6,.55,-.2],[.6,.55,-.2],[-.35,.8,.15],[.35,.8,.15]].forEach(([x,y,z])=>cyl(f,.2,.2,.18,0xb8323f,x,y,z));[[-.9,1.2],[.9,1.3]].forEach(([x,y])=>{cyl(f,.02,.02,y,0x9aa3ad,x,y/2,-.3);cyl(f,.3,.3,.02,C.gold,x,y,-.3,{metalness:.8})})},icRound("#b8323f"));
+item("hb_record","レコードプレーヤー",55,"趣味",.7,f=>{box(f,.6,.12,.5,0x8a5a32,0,0,0);cyl(f,.2,.2,.02,0x111111,-.05,.13,0);box(f,.04,.04,.3,0x9aa3ad,.2,.14,0)},icRound("#111111"),{top:1});
+item("hb_bonsai","盆栽",40,"趣味",.5,f=>{box(f,.4,.1,.25,0x2a4a7a,0,0,0);cyl(f,.04,.06,.2,0x5b3a1e,0,.1,0);[[0,.35,0,.16],[.12,.3,0,.12],[-.12,.32,0,.12]].forEach(([x,y,z,r])=>{const s=sph(f,r,0x3f7a3a,x,y,z);s.scale.y=.6})},icRound("#3f7a3a"),{top:1});
+item("hb_gameset","ゲーム機とモニター",120,"趣味",1.4,f=>{box(f,1.2,.08,.4,0x2b2b33,0,.02,0);box(f,1.1,.65,.05,0x111111,0,.2,-.1);box(f,1,.55,.06,0x7a5ab0,0,.25,-.09,glow(0x7a5ab0,.8));box(f,.3,.08,.2,0xffffff,0,.1,.12)},icBox("#111111","#7a5ab0"),{top:1});
+item("hb_kotatsu2","ゲーム部屋の大型モニター",200,"趣味",2.6,f=>{box(f,2.6,1.5,.08,0x111111,0,.6,0);box(f,2.45,1.35,.09,0x2a3a7a,0,.67,.01,glow(0x4a6aff,.9));cyl(f,.05,.05,.6,0x2b2b33,0,.3,0);box(f,.8,.05,.4,0x2b2b33,0,0,0)},icFrame("#111111","#4a6aff"));
+/* ========== かべ ========== */
+item("wl_window","夜景の大きな窓",260,"かべ",2.8,f=>{box(f,2.8,1.8,.08,0xffffff,0,0,0);box(f,2.6,1.6,.09,0x1a2450,0,.1,.01,glow(0x1a2450,.4));for(let i=0;i<14;i++)box(f,.12+((i*7)%5)*.03,.3+((i*13)%7)*.12,.02,0x2a3460,-1.2+i*.18,.1,.06);for(let i=0;i<30;i++)box(f,.04,.04,.02,0xffe08a,-1.2+((i*37)%24)/10,.15+((i*53)%12)/10,.07,glow(0xffd36b,1.4));box(f,.06,1.6,.1,0xffffff,0,.1,.02)},icFrame("#ffffff","#1a2450"),{wall:1});
+item("wl_monet","名画「睡蓮」",200,"かべ",1.8,f=>{box(f,1.8,1.3,.08,C.gold,0,0,0,{metalness:.7,roughness:.3});box(f,1.6,1.1,.09,0x6fa8c8,0,.1,0);for(let i=0;i<8;i++){const s=add(f,new THREE.CircleGeometry(.08,10),M([0x4f9a5a,0xf2a7bd][i%2]),-.6+(i*.17),.3+(i%3)*.2,.06)}},icFrame("#f0b429","#6fa8c8"),{wall:1});
+item("wl_mona","名画「ほほえむ人」",240,"かべ",1.2,f=>{box(f,1.1,1.5,.08,C.gold,0,0,0,{metalness:.7,roughness:.3});box(f,.95,1.32,.09,0x5a6a3a,0,.09,0);sph(f,.18,0xd8b080,0,1,.06);box(f,.4,.45,.02,0x2a1a10,0,.45,.06)},icFrame("#f0b429","#5a6a3a"),{wall:1});
+item("wl_abstract","モダンアート",90,"かべ",1.6,f=>{box(f,1.6,1.2,.06,0xffffff,0,0,0);box(f,.6,.6,.07,0xe8384f,-.35,.4,0);add(f,new THREE.CircleGeometry(.3,20),M(0x2a5fb0),.35,.75,.04);box(f,1.2,.08,.07,0x111111,0,.25,0);box(f,.08,1,.07,0x111111,.1,.1,0)},icFrame("#ffffff","#e8384f"),{wall:1});
+item("wl_shelf","かべ一面の本棚",190,"かべ",3,f=>{box(f,3,2.2,.35,0x7a4a2a,0,0,0);for(let r=0;r<4;r++){box(f,2.9,.05,.32,0x5b3a1e,0,.2+r*.5,.02);for(let i=0;i<16;i++)box(f,.12,.35+((i*7+r)%4)*.03,.25,[0xe8384f,0x2a5fb0,0xf0b429,0x3f9a3a,0xffffff,0x7a5ab0][(i+r)%6],-1.35+i*.18,.25+r*.5,.05)}},icBox("#7a4a2a","#e8384f"),{wall:1});
+item("wl_gold","金の額縁の鏡",150,"かべ",1.2,f=>{box(f,1.1,1.5,.08,C.gold,0,0,0,{metalness:.8,roughness:.25});box(f,.9,1.3,.09,0xdfeffc,0,.1,0,{metalness:.7,roughness:.05})},icFrame("#f0b429","#dfeffc"),{wall:1});
+item("wl_dart","ダーツボード",40,"かべ",.9,f=>{const d=cyl(f,.4,.4,.06,0x111111,0,.45,0);d.rotation.x=Math.PI/2;[.32,.22,.12,.04].forEach((r,i)=>{const c=cyl(f,r,r,.065,[0xe8384f,0xf1e6cf,0x3f9a3a,0xe8384f][i],0,.45,.005);c.rotation.x=Math.PI/2})},icRound("#e8384f"),{wall:1});
+item("wl_tv","かべかけ大型テレビ",230,"かべ",2.8,f=>{box(f,2.8,1.6,.08,0x111111,0,0,0);box(f,2.65,1.45,.09,0x5ec8f0,0,.08,.01,glow(0x2a8fc8,.7))},icFrame("#111111","#5ec8f0"),{wall:1});
+item("wl_ivy","かべのグリーン",35,"かべ",1.8,f=>{for(let i=0;i<14;i++){const s=sph(f,.16,[0x3f8a3a,0x6cbf52][i%2],-.8+(i%7)*.27,1.4-Math.floor(i/7)*.3-(i%3)*.12,.05);s.scale.z=.4}},icBox("#3f8a3a","#6cbf52"),{wall:1});
+/* ========== ラグ ========== */
+const rugF=(a,b,w,d,round)=>f=>{const g=round?new THREE.CircleGeometry(w/2,32):new THREE.PlaneGeometry(w,d);const m=add(f,g,M(a),0,.02,0);m.rotation.x=-Math.PI/2;const g2=round?new THREE.CircleGeometry(w/2-.25,32):new THREE.PlaneGeometry(w-.4,d-.4);const n=add(f,g2,M(b),0,.025,0);n.rotation.x=-Math.PI/2};
+item("rg_persia","ペルシャじゅうたん",220,"ラグ",3.2,f=>{rugF(0x7a1e2a,0xb8323f,3.2,2.2)(f);for(let i=0;i<6;i++){const s=add(f,new THREE.CircleGeometry(.18,6),M(0xf0b429),-1+i*.4,.03,0);s.rotation.x=-Math.PI/2}const c=add(f,new THREE.CircleGeometry(.5,8),M(0x1e2a5a),0,.031,0);c.rotation.x=-Math.PI/2},icRug("#7a1e2a","#b8323f"),{flat:1});
+[["rg_rpink","まるいラグ（ピンク）",0xf2a7bd,0xffd6e2],["rg_rgray","まるいラグ（グレー）",0x8a8f99,0xc9ced6],["rg_rblue","まるいラグ（ブルー）",0x3f7ac0,0x9fc6ef]].forEach(([k,n,a,b])=>item(k,n,22,"ラグ",2.4,rugF(a,b,2.4,2.4,1),icRound(hx(a)),{flat:1}));
+item("rg_tatami","たたみ（2枚）",60,"ラグ",2.6,f=>{[-.48,.48].forEach(x=>{const m=add(f,new THREE.PlaneGeometry(.92,1.85),M(0xc9b77a),x,.02,0);m.rotation.x=-Math.PI/2;const e=add(f,new THREE.PlaneGeometry(.94,.06),M(0x2a3a5a),x,.025,-.9);e.rotation.x=-Math.PI/2})},icRug("#c9b77a","#d8c98e"),{flat:1});
+item("rg_grass","しばふマット",30,"ラグ",2.6,rugF(0x4f9a3a,0x6cbf52,2.6,1.8),icRug("#4f9a3a","#6cbf52"),{flat:1});
+item("rg_red","レッドカーペット",120,"ラグ",3.4,f=>{rugF(C.gold,0xb8323f,1.2,3.4)(f)},icRug("#f0b429","#b8323f"),{flat:1});
+item("rg_check","チェッカーのラグ",40,"ラグ",2.4,f=>{for(let r=0;r<4;r++)for(let c=0;c<4;c++){const m=add(f,new THREE.PlaneGeometry(.6,.6),M((r+c)%2?0x111111:0xffffff),-.9+c*.6,.02,-.9+r*.6);m.rotation.x=-Math.PI/2}},icRug("#111111","#ffffff"),{flat:1});
+/* ---- 登録 ---- */
+Object.assign(FURN,N);Object.assign(FSZ,S);Object.assign(FIC,IC);Object.assign(FWALL,WALL);Object.assign(FTOP,TOP);Object.assign(FFLAT,FLAT);Object.assign(FSURF,SURF);
+const order=["ソファ","ベッド","テーブル","いす","照明","ぜいたく","趣味"];
+order.slice().reverse().forEach(c=>{if(CAT[c])FCAT.splice(2,0,[c,CAT[c]])});
+const wc=FCAT.find(c=>c[0]=="かべ");if(wc)wc[1].push(...CAT["かべ"]);const rc=FCAT.find(c=>c[0]=="ラグ");if(rc)rc[1].push(...CAT["ラグ"]);
+const _fb4=fBuild;fBuild=function(k){if(BLD[k]){const f=new THREE.Group();try{BLD[k](f)}catch(e){console.warn(k,e)}return f}return _fb4(k)};
+FSET.push(["高級ラウンジ",["sf_chest|sf_chestb|sf_velvet","lt_chand","rg_persia"],60],["ホームシアター",["hb_screen|wl_tv","hb_theater","lt_neonbar|lt_candle"],50],["バー",["tb_bar","ch_stool","lx_wine"],60],
+ ["和室",["rg_tatami","tb_chabu","lt_paper|bd_futon"],40],["王様の部屋",["ch_throne","bd_canopy","lx_goldbar|lx_chest"],120],["ジム",["hb_treadmill","hb_sandbag"],30],["音楽スタジオ",["hb_drum|lx_gpiano","hb_guitar","hb_dj|hb_record"],50],["ナイトプール風",["lx_jacuzzi","lt_ball","wl_window"],80]);
+})();
+(function(){const s=document.createElement("style");s.textContent=`.rf3cat,.bd-cat{display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:6px}.rf3cat::-webkit-scrollbar,.bd-cat::-webkit-scrollbar{display:none}.rf3cat button,.bd-cat button{flex:none;white-space:nowrap}`;document.head.appendChild(s)})();
+
 function say(a,t){a.pop=.35;const b=a.d.querySelector(".bub");if(a.holder&&me&&me.holder&&(a===me||a.holder.position.distanceTo(me.holder.position)<12))voice(a,t);const X=a.sx??a.x;const k=X<24?["10%","-12%","22%"]:X>76?["90%","-88%","78%"]:["50%","-50%","50%"];b.style.setProperty("--bl",k[0]);b.style.setProperty("--bx",k[1]);b.style.setProperty("--ba",k[2]);b.textContent=t;b.classList.add("on");a.d.classList.remove("pop");void a.d.offsetWidth;a.d.classList.add("pop");clearTimeout(a.st);a.st=setTimeout(()=>b.classList.remove("on"),3400)}
 function heart(a){const h=a.d.querySelector(".heart");h.classList.remove("on");void h.offsetWidth;h.classList.add("on")}
 let myIntro="";
