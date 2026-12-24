@@ -7554,7 +7554,7 @@ function visitLines(b){const L=home.lay||[],FN=k=>(FURN[k]||["家具"])[0],out=[
  out.push("おじゃましまーす！","いい匂いがする部屋だね");return out}
 try{const _enV=enter;enter=function(r){const x=_enV.apply(this,arguments);try{if(r=="home"&&typeof BOTS!="undefined"&&BOTS.length){const today=new Date().toDateString();if(VISIT.d!=today){VISIT.d=today;VISIT.n=0}
   if(VISIT.n<3&&Math.random()<.45){VISIT.n++;SS("machi_visit",VISIT);setTimeout(()=>{try{if(room!="home")return;const b=BOTS[Math.floor(Math.random()*BOTS.length)];const a=mkAv(b.c,b.n,58,72,"",b);a.tap=()=>{try{prof(a)}catch(e){}};avs.push(a);a.tx=a.x;a.ty=a.y;a.metMe=true;
-   setTimeout(()=>{try{lookAt(a,me)}catch(e){}const ls=visitLines(b);say(a,ls[Math.floor(Math.random()*Math.min(ls.length,ls.length-2))]||ls[0]);try{toast(`${nmClean(b.n)}が遊びに来ました`)}catch(e){}},2600);
+   setTimeout(()=>{try{lookAt(a,me)}catch(e){}const ls=visitLines(b);say(a,ls[Math.floor(Math.random()*Math.min(ls.length,ls.length-2))]||ls[0]);try{toast(`${nmClean(b.n)}が遊びに来ました`)}catch(e){}try{frAdd(b.n,2,'came')}catch(e){}},2600);
    setTimeout(()=>{try{if(room=="home"&&avs.includes(a)){const ls=visitLines(b);say(a,ls[Math.floor(Math.random()*ls.length)])}}catch(e){}},9000)}catch(e){}},1400)}}}catch(e){}return x}}catch(e){}
 /* ===== 住人の家の中：住人ごとに性格が分かる部屋（家具・色・あかり・ひとこと）（12/25）===== */
 const VTH=[
@@ -7581,6 +7581,25 @@ try{const _bvV=buildVisit;buildVisit=function(g){let real=null;try{real=typeof m
  spots.push({p:new THREE.Vector3(0,0,10.5),r:2.4,verb:"ハート",tag:"ハートをおくる",fn:()=>{const k=VIS+today();if(MAIL.sent[k]){toast("ハートは1日1回までです");return}MAIL.sent[k]=1;msave();sparkle(me.holder.position.clone().setY(2));beep(1200,.1,"sine",.04);toast(`${nmClean(VIS)}に ハートを送りました`);ev("like")}})}}catch(e){}
 /* 住人の部屋のあかり */
 try{const _dl=dlitApply;dlitApply=function(force){try{if(typeof room!="undefined"&&room=="visit"){const want=VISL||0;if(want===DLIT_ON&&!force)return;DLIT_ON=want;const L=DLIT[want];scene.traverse(o=>{if(!o.isLight)return;if(!o.userData.dl0)o.userData.dl0={c:o.color.clone(),i:o.intensity};const b=o.userData.dl0;if(!L[1]){o.color.copy(b.c);o.intensity=b.i;return}o.color.copy(b.c).lerp(new THREE.Color(L[1]),.75);o.intensity=b.i*L[2]});return}}catch(e){}return _dl(force)}}catch(e){}
+/* ===== 住人と仲良し度：話す・家に行く・ハートで上がる。上がると呼び方が変わり、プレゼントをくれる（12/25）===== */
+let FRD=LS("machi_frd",{});
+const FRL=[[0,"はじめまして"],[10,"知り合い"],[30,"友だち"],[60,"親友"],[100,"大親友"]];
+const frLv=n=>{const p=(FRD[n]||{}).p||0;let l=0;FRL.forEach((x,i)=>{if(p>=x[0])l=i});return l};
+function frAdd(n,pts,why){try{if(!n||!BOTS.find(b=>b.n==n))return;const d=new Date().toDateString(),o=FRD[n]||(FRD[n]={p:0,k:{}});const key=why+d;if(o.k[key])return;o.k[key]=1;
+ Object.keys(o.k).forEach(k=>{if(!k.endsWith(d))delete o.k[k]});const before=frLv(n);o.p+=pts;SS("machi_frd",FRD);const after=frLv(n);
+ if(after>before){setTimeout(()=>frLevelUp(n,after),900)}}catch(e){}}
+function frLevelUp(n,lv){try{const pool=Object.keys(FURN).filter(k=>!/^my/.test(k)&&!FURN[k][3]&&FURN[k][1]>=15&&FURN[k][1]<=120);const k=pool[Math.abs(hstr(n+lv))%pool.length];home.own[k]=(home.own[k]||0)+1;SS("machi_home",home);try{save()}catch(e){}
+ const a=(typeof avs!="undefined"?avs:[]).concat(typeof npcs!="undefined"?npcs:[]).find(x=>x&&((x.data&&x.data.n==n)||x.name==n));const nm=nmClean(n),line=lv>=3?`${nmClean(MYN)}とはもう${FRL[lv][1]}だね！ これ、あげる！`:`これ、よかったら使って！`;
+ if(a)try{say(a,line)}catch(e){}try{showGet(`${nm}と「${FRL[lv][1]}」になった！`,`プレゼント：${FURN[k][0]}（部屋づくりに入りました）`)}catch(e){toast(`${nm}と${FRL[lv][1]}に！ ${FURN[k][0]}をもらった`)}try{jingle()}catch(e){}}catch(e){}}
+function frHearts(n){const l=frLv(n),p=(FRD[n]||{}).p||0,nx=FRL[l+1];return`<div class="frh"><span>${"♥".repeat(l+1)}<i>${"♥".repeat(4-l)}</i></span><b>${FRL[l][1]}</b>${nx?`<small>あと${nx[0]-p}で「${nx[1]}」</small>`:`<small>いちばん仲良し！</small>`}</div>`}
+/* 話す（プロフィールを開く）で +3 */
+try{const _pf=prof;prof=function(a){const r=_pf.apply(this,arguments);try{const n=a&&((a.data&&a.data.n)||a.name);if(n&&BOTS.find(b=>b.n==n)&&a!==me){frAdd(n,3,"talk");const L=$("sheetin");if(L&&!L.querySelector(".frh")){const d=document.createElement("div");d.innerHTML=frHearts(n);const h=L.querySelector("h3,.pf-h,.prh")||L.firstChild;h&&h.after?h.after(d.firstChild):L.prepend(d.firstChild)}}}catch(e){}return r}}catch(e){}
+/* 家に遊びに行くと +5、ハートで +4 */
+try{const _sv=stVisit;stVisit=function(n){const r=_sv.apply(this,arguments);frAdd(n,5,"visit");return r}}catch(e){}
+try{const _evF=ev;ev=function(k){const r=_evF.apply(this,arguments);try{if(k=="like"&&typeof room!="undefined"&&room=="visit"&&typeof VIS!="undefined")frAdd(VIS,4,"heart")}catch(e){}return r}}catch(e){}
+/* 仲良しになると、あいさつが親しくなる */
+try{const _sayF=say;say=function(a,t){try{const n=a&&((a.data&&a.data.n)||a.name);if(n&&typeof t=="string"&&/^こんにちは、|^あ、.*だ！$/.test(t)){const l=frLv(n),me1=nmClean(MYN);if(l>=4)t=[`${me1}〜！ 会いたかった！`,`あ、${me1}！ 今日なにする？`][Math.random()*2|0];else if(l>=2)t=[`やっほー、${me1}！`,`あ、${me1}だ！ 元気？`][Math.random()*2|0]}}catch(e){}return _sayF.call(this,a,t)}}catch(e){}
+(function(){const s=document.createElement("style");s.textContent=`.frh{display:flex;align-items:center;gap:8px;background:#fff0f4;border-radius:12px;padding:7px 10px;margin:6px 0}.frh span{color:#e8405a;font-size:16px;letter-spacing:1px}.frh span i{color:#f0d0d8;font-style:normal}.frh b{font-size:13px;color:#6b1f2c}.frh small{margin-left:auto;font-size:11px;color:#a07a80;font-weight:700}`;document.head.appendChild(s)})();
 
 function say(a,t){a.pop=.35;const b=a.d.querySelector(".bub");if(a.holder&&me&&me.holder&&(a===me||a.holder.position.distanceTo(me.holder.position)<12))voice(a,t);const X=a.sx??a.x;const k=X<24?["10%","-12%","22%"]:X>76?["90%","-88%","78%"]:["50%","-50%","50%"];b.style.setProperty("--bl",k[0]);b.style.setProperty("--bx",k[1]);b.style.setProperty("--ba",k[2]);b.textContent=t;b.classList.add("on");a.d.classList.remove("pop");void a.d.offsetWidth;a.d.classList.add("pop");clearTimeout(a.st);a.st=setTimeout(()=>b.classList.remove("on"),3400)}
 function heart(a){const h=a.d.querySelector(".heart");h.classList.remove("on");void h.offsetWidth;h.classList.add("on")}
