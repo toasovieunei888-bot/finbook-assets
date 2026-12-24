@@ -6477,7 +6477,7 @@ function chAfter(k,score,unit){if(!CH||CH.k!=k)return false;const c=CH,isQ=unit!
   const cl=()=>B.remove();$("ch-cl").onclick=cl;
   if(won)$("ch-back").onclick=()=>{au();cl();bragShow(isQ?{key:"rv"+k+score,k,sc:score,unit,kind:"score",label:BGNM[k],big:`${score}${unit}`,title:`${c.nm}さんに勝った`}:{key:"rv"+k,k,sc:2,kind:"lv",label:BGNM[k],big:"返り討ち",title:`${c.nm}さんの挑戦に勝った`},1)};
   else $("ch-re").onclick=()=>{au();cl();try{sheet.classList.remove("on")}catch(e){}try{bgClose()}catch(e){}chStart(c)}},1700);return true}
-setTimeout(()=>{try{const c=chRead();if(!c)return;const seen=LS("machi_chseen",{});if(seen[c.id])return;seen[c.id]=1;SS("machi_chseen",seen);CH=c;setTimeout(()=>chShow(c),2500)}catch(e){}},1500);
+setTimeout(()=>{try{if(typeof TRIAL!="undefined"&&TRIAL)return;const c=chRead();if(!c)return;const seen=LS("machi_chseen",{});if(seen[c.id])return;seen[c.id]=1;SS("machi_chseen",seen);CH=c;setTimeout(()=>chShow(c),2500)}catch(e){}},1500);
 /* ---------- ゲームセンター：挑戦状と自慢カード帳を一番上に ---------- */
 try{const _ao=arcOpen;arcOpen=function(){_ao();try{const sc=document.querySelector("#arc .arc-sc");if(!sc)return;let h="";
  if(CH)h+=`<button class="arc-ch" id="arcch"><span>✉</span><div><small>挑戦状が届いています</small><b>${CH.nm}さん「${BGNM[CH.k]}」</b></div><em>受けて立つ</em></button>`;
