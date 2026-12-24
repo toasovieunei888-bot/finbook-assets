@@ -125,12 +125,23 @@ return out})();
 function SK(){return'fb_step_'+(MID||'x')}
 function SD(){try{var o=JSON.parse(localStorage.getItem(SK())||'null');if(o&&o.days)return o}catch(e){}return{n:0,days:{},st:0,last:''}}
 function SS(o){try{localStorage.setItem(SK(),JSON.stringify(o))}catch(e){}}
-function stIdx(n){return n<72?n:8+((n-8)%64)}
-function stAct(i){var x=STEP72[i],t=x[0]+x[1];if(/ふり返り/.test(x[0]))return null;if(/第\d+章/.test(t))return["bp","learn","動画をひらく"];if(/1分動画/.test(t))return["bp","top","1分動画をひらく"];if(/報告/.test(x[0]))return['bp','rep','「売れたら」をひらく'];if(/値段/.test(x[0]))return['bp','calc','利益計算をひらく'];if(/モニター|お小遣い|まとめて/.test(t))return['scr','poi','お小遣い作りをひらく'];if(/豆知識/.test(x[0]))return['scr','learn','まなぶをひらく'];return['bp','top','物販をひらく']}
+var STEP2=[["売れ筋から1つ","商品リストで「売れ筋」の印がある商品から1つ出品する","売れている物から出すと早く売れやすい"],
+["まとめて値下げ","2週間売れていない出品を1つ、50円だけ下げる","少しの値下げで動くことがある"],
+["説明文を短く","出品中の1つの説明文を、最初の3行で中身が分かる形に直す","スマホでは最初の3行しか読まれにくい"],
+["新しいジャンル","まだ出していないジャンルを1つ選んで出品する","売れるジャンルが見つかるかもしれない"],
+["いいねの多い順","いいねが一番多い出品を見て、同じ商品をもう1つ出品する","反応がある商品は、もう1つ出しても売れやすい"],
+["売れた商品の記録","今月売れた商品と利益を、物販の利益計算で計算する","どれが一番もうかったか分かる"],
+["週のふり返り","今週の出品数・売れた数・いいね数を書く","数字で自分の進みが分かる"],
+["動画をもう一度","物販の動画で、一番気になった章をもう一度見る","2回目は気づくことが変わる"],
+["お小遣い作りの新着","お小遣い作りの画面で、新しく増えた案件を見る","すぐできる案件が増えていることがある"],
+["今日の出品","リストから1つ出品する","出品数がふえるほど売れるチャンスがふえる"]];
+function stIdx(n){return n<72?n:1000+((n-72)%STEP2.length)}
+function stGet(i){return i>=1000?STEP2[i-1000]:STEP72[i]}
+function stAct(i){var x=stGet(i),t=x[0]+x[1];if(/ふり返り/.test(x[0]))return null;if(/第\d+章/.test(t))return["bp","learn","動画をひらく"];if(/1分動画/.test(t))return["bp","top","1分動画をひらく"];if(/報告/.test(x[0]))return['bp','rep','「売れたら」をひらく'];if(/値段|利益計算/.test(t))return['bp','calc','利益計算をひらく'];if(/モニター|お小遣い|まとめて/.test(t))return['scr','poi','お小遣い作りをひらく'];if(/豆知識/.test(x[0]))return['scr','learn','まなぶをひらく'];return['bp','top','物販をひらく']}
 function stGo(a){var sh=document.getElementById('smSheet');if(sh)sh.classList.remove('on');setTimeout(function(){try{if(a[0]==='bp'&&window.fbBuppan)window.fbBuppan.open(a[1]);else if(window.showScr)window.showScr(a[1])}catch(e){}},120)}
-function drawStep(el){if(!el)return;var o=SD(),t=dk(),di=o.days[t],done=di!=null,i=done?di:stIdx(o.n),x=STEP72[i],day=(done?o.n:o.n+1),a=stAct(i);
- var nx=STEP72[stIdx(o.n)],pct=Math.min(100,Math.round(Math.min(o.n,72)/72*100));
- var head='<div class="sp-h"><b>今日の1歩</b><span>'+(day>72?'2周目 ':'')+Math.min(day,72)+'日目 / 72</span></div><div class="sp-bar"><i style="width:'+pct+'%"></i></div>';
+function drawStep(el){if(!el)return;var o=SD(),t=dk(),di=o.days[t],done=di!=null,i=done?di:stIdx(o.n),x=stGet(i),day=(done?o.n:o.n+1),a=stAct(i);
+ var nx=stGet(stIdx(o.n)),pct=Math.min(100,Math.round(Math.min(o.n,72)/72*100));
+ var head='<div class="sp-h"><b>今日の1歩</b><span>'+(day>72?'2周目 '+(day-72)+'日目':day+'日目 / 72')+'</span></div><div class="sp-bar"><i style="width:'+pct+'%"></i></div>';
  if(done){el.innerHTML=head+'<div class="sp-ok"><em class="pop">✓</em><div><b>「'+esc(x[0])+'」できた</b><small>'+(o.st>1?o.st+'日つづけています・':'')+'明日は「'+esc(nx[0])+'」</small></div></div>';return}
  el.innerHTML=head+'<div class="sp-t">'+esc(x[0])+'</div><p class="sp-d">'+esc(x[1])+'</p><p class="sp-l">わかること：'+esc(x[2])+'</p><div class="sp-b">'+(a?'<button class="sp-go">'+a[2]+' ›</button>':'')+'<button class="sp-dn">やった</button></div>';
  var g=el.querySelector('.sp-go');if(g)g.onclick=function(){stGo(a)};
