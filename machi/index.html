@@ -4684,6 +4684,30 @@ const _rqMs=renderQuest;renderQuest=function(){_rqMs();const q=$("quest");if(!q)
  }catch(e){}};
 const _ntMs=nextTut;nextTut=function(){const was=tut,T=TUT[was];_ntMs();if(was>=0&&T){coins+=MS_STEP;try{setCoin()}catch(e){}if(tut>=0)setTimeout(()=>msPop("MISSION CLEAR",T.h,`+${MS_STEP}コイン`),250)}};
 setTimeout(()=>{try{renderQuest()}catch(e){}},300);
+/* ---------- 診断：12問のあとは「くわしく」を本線に（かんたん結果は小さな文字リンク） ---------- */
+try{const _dqM=drawQ;drawQ=function(){_dqM();if(st.qi==12&&st.mode!="deep"&&$("q-deep")){
+ $("qtext").innerHTML=`あなたのタイプ、<br>あと少しで はっきりします`;
+ $("qopts").innerHTML=`<div class="dgx"><div class="dgx-t"><span class="dgx-sil">?</span><div><b>いまの候補は 1体</b><small>でも、まだ 70% の当たり具合です</small></div></div>
+  <ul class="dgx-l"><li><i>95%</i>あと12問（約1分）で、ほぼ確定</li><li><i>相性</i>気が合うタイプ・苦手なタイプがわかる</li><li><i>王冠</i>答えきった人だけの「診断の王冠」がもらえる</li></ul>
+  <button class="dgx-go" id="q-deep2">つづけて、くわしく診断する<small>あと12問・約1分</small></button>
+  <button class="dgx-skip" id="q-quick2">いまの結果だけ見る（精度 約70%）</button></div>`;
+ $("q-deep2").onclick=()=>{au();st.mode="deep";drawQ()};$("q-quick2").onclick=()=>{st.mode="quick";finish()}}}}catch(e){}
+/* 会員ホームの中で開いたとき：「ホームへ」が診断の画面の真ん中にかぶらないよう、診断中は左下に小さく置く */
+setInterval(()=>{try{const b=$("emb-home");if(!b)return;const on=document.querySelector(".scr.on");document.body.classList.toggle("emb-low",!!on&&on.id!="s-plaza")}catch(e){}},400);
+(function(){const s=document.createElement("style");s.textContent=`
+body.emb-low #emb-home{top:calc(env(safe-area-inset-top,0px) + 6px)!important;left:auto!important;right:0!important;border-radius:99px 0 0 99px!important;padding:6px 10px 6px 9px!important;font-size:12px!important;opacity:.95}
+.dgx{display:flex;flex-direction:column;gap:10px}
+.dgx-t{display:flex;align-items:center;gap:12px;background:#fff;border-radius:18px;padding:12px 14px;box-shadow:0 2px 0 #e6d7bd}
+.dgx-sil{width:52px;height:52px;flex:none;border-radius:50%;background:radial-gradient(circle at 50% 35%,#8a2a3a,#4e1520);color:#F2DAAD;font-size:26px;font-weight:900;display:grid;place-items:center;box-shadow:0 0 0 3px #C9A86A;animation:dgxP 1.6s ease-in-out infinite}
+@keyframes dgxP{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+.dgx-t b{display:block;font-size:16px;color:#4e1520}.dgx-t small{font-size:12px;color:#8a7060}
+.dgx-l{list-style:none;margin:0;padding:12px 14px;background:#fffaf0;border:2px solid #C9A86A;border-radius:18px;display:grid;gap:8px}
+.dgx-l li{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:700;color:#3a1a12}
+.dgx-l i{flex:none;min-width:46px;text-align:center;font-style:normal;font-size:12px;font-weight:900;color:#fff;background:#6B1F2C;border-radius:99px;padding:3px 8px}
+.dgx-go{border:0;border-radius:18px;padding:16px 12px;font-weight:900;font-size:17px;color:#4e1520;background:linear-gradient(180deg,#fff0c8,#e9c97e);box-shadow:0 4px 0 #9c7a3c,0 8px 18px rgba(156,122,60,.35);position:relative;overflow:hidden}
+.dgx-go small{display:block;font-size:12px;font-weight:800;color:#8a5a2a;margin-top:2px}
+.dgx-go:after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.8),transparent);animation:msShine 2.6s ease-in-out infinite}
+.dgx-skip{border:0;background:none;color:#8a7060;font-size:13px;text-decoration:underline;padding:6px}`;document.head.appendChild(s)})();
 
 /* ================= 会員の家が並ぶ「いえ通り」（横に長い通りを歩いて行き来）＋家の中で合流＋話しかけ通知 =================
    ・本番（ログイン中）は会員の家だけ。見本では住人の家を並べる
