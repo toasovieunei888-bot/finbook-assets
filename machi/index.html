@@ -5208,6 +5208,65 @@ function hstgCheck(){try{const t=homeTier();if(HSTG.t==null){HSTG.t=t;SS("machi_
 setInterval(hstgCheck,3000);
 (function(){const s=document.createElement("style");s.textContent=`.hs2{text-align:center}.hs2 small{font-size:13px;font-weight:800;color:#8a7060}.hs2-r{display:flex;align-items:center;justify-content:center;gap:10px;margin:12px 0}.hs2-r>div{padding:10px 14px;border-radius:14px;background:#f2ece2;color:#9a8a70;font-weight:900}.hs2-r>div.on{background:linear-gradient(180deg,#fff0c8,#e9c97e);color:#4e1520;transform:scale(1.15)}.hs2-r i{font-style:normal;font-size:22px;color:#C9A86A}.hs2 b{display:block;font-size:20px;color:#4e1520}.hs2 p{font-size:13px;color:#5a4030;margin:6px 0}`;document.head.appendChild(s)})();
 
+/* ================= ゲームの記録・連勝・ランキング・「テーブルへ移る」演出 =================
+   ・どのゲームも「何連勝中」「最高何連勝」「勝った回数」を記録。大富豪は「大富豪になった回数」、ポーカー・ブラックジャックは「いまのチップ」
+   ・勝つたびに大きく「3連勝中！」、負けたら「連勝ストップ（最高5連勝）」
+   ・始める前に、そのゲームの部屋へ移る演出（カジノ・和室・大会場）と今週のランキングを見せる
+   ・ランキングは、まちの住人と会員がいっしょに並ぶ（会員がふえたら会員だけに切りかえる） */
+let GS=LS("machi_gs",{});const gsSave2=()=>{SS("machi_gs",GS);try{save()}catch(e){}};
+let CUR_G=null;
+const GNAME={df:"大富豪",ot:"オセロ",c4:"4つならべ",gm:"五目ならべ",bq:"バリケード",pk:"ポーカー",bj:"ブラックジャック",bb:"ばば抜き",nn:"七並べ",jr:"人狼",sj:"神経衰弱",sp:"スピード",pl:"パレット",fish:"1分つり",bug:"1分虫とり",quiz:"1分お金クイズ"};
+const GTHEME={df:["大富豪の間","#3a0e16","#8a2a3a","#f0c04a"],pk:["カジノ　ポーカーテーブル","#0b3a26","#1e7a4a","#f0c04a"],bj:["カジノ　ブラックジャック","#0b3a26","#1e7a4a","#f0c04a"],ot:["オセロ道場","#0f3a2a","#2f7a54","#ffffff"],gm:["碁会所","#3a2a14","#a0662b","#ffe7b0"],c4:["4つならべアリーナ","#0f2350","#2f5fb0","#ffd36b"],bq:["バリケード闘技場","#1a1428","#3a2a4a","#ffd36b"],jr:["月夜の村","#0a1030","#2a2a6a","#ffe08a"],bb:["トランプ館","#3a1a10","#c0503a","#ffe08a"],nn:["トランプ館","#102a4a","#4a7fc1","#ffe08a"],sj:["館長の書斎","#2a1a3a","#7a5ab0","#ffe08a"],sp:["スピード対決","#3a1008","#e8604c","#fff"],pl:["パレット","#2a1a3a","#a05ac0","#fff"],fish:["つり大会","#0a3a5a","#4fb3e6","#fff"],bug:["虫とり大会","#1a3a10","#6cbf52","#fff"],quiz:["お金クイズ王決定戦","#3a2a08","#C9A86A","#fff"]};
+function gsOf(k){return GS[k]||(GS[k]={w:0,p:0,st:0,bs:0,top:0,wk:0,ww:0})}
+function gsWeek(){return Math.floor((Date.now()+9*36e5)/6048e5)}
+function gsRecord(win){const k=CUR_G;if(!k)return;const s=gsOf(k),wk=gsWeek();if(s.wk!=wk){s.wk=wk;s.ww=0}s.p++;let msg=null;
+ if(win){s.w++;s.ww++;s.st++;if(s.st>s.bs)s.bs=s.st;if(k=="df")s.top=(s.top||0)+1;msg=s.st>=2?[`${s.st}連勝中！`,s.st>=s.bs&&s.st>=3?"自己最高記録！":`最高 ${s.bs}連勝`]:["勝ち！",`${GNAME[k]} ${s.w}勝目`]}
+ else{if(s.st>=2)msg=["連勝ストップ",`最高 ${s.bs}連勝　また伸ばそう`];s.st=0}
+ try{if(k=="pk"&&typeof PK!="undefined"&&PK.p)s.chip=PK.p[0].ch;if(k=="bj"&&typeof BJ!="undefined")s.chip=BJ.ch}catch(e){}
+ gsSave2();if(msg)gsBanner(msg[0],msg[1],win)}
+function gsBanner(a,b,win){let o=document.createElement("div");o.className="gs-ban"+(win?" w":"");o.innerHTML=`<b>${a}</b><small>${b}</small>`;document.body.appendChild(o);requestAnimationFrame(()=>o.classList.add("on"));if(win)try{[784,988,1175,1568].forEach((f,i)=>beep(f,.12,"triangle",.05,i*.08))}catch(e){}setTimeout(()=>{o.classList.remove("on");setTimeout(()=>o.remove(),400)},2200)}
+const _evGS=ev;ev=function(k,a){_evGS(k,a);try{if(k=="win")gsRecord(true);else if(k=="play")gsRecord(false)}catch(e){}};
+/* ---------- ランキング（今週） ---------- */
+function gsRank(k){const wk=gsWeek(),r=rnd(wk*97+[...k].reduce((a,c)=>a+c.charCodeAt(0),0)*13);const isScore=["fish","bug","quiz"].includes(k),s=gsOf(k);
+ const base=isScore?{fish:18,bug:40,quiz:16}[k]:6;const L=BOTS.slice(0,12).map((b,i)=>({n:b.n,c:b.c,v:Math.max(1,Math.round(base*(.45+r()*0.9)*(1+(Date.now()%6048e5)/6048e5*.6)))}));
+ const mine=isScore?(QK.best[k]||0):(s.wk==wk?s.ww:0);L.push({n:MYN,c:(st&&st.ch!=null?st.ch:0),v:mine,me:1});L.sort((a,b)=>b.v-a.v);return{L,unit:isScore?{fish:"匹",bug:"匹",quiz:"点"}[k]:"勝",mine}}
+function gsLine(k){const s=gsOf(k);if(k=="df")return`大富豪になった回数 <b>${s.top||0}</b>回　・　${s.st?`<b>${s.st}連勝中</b>`:`最高 ${s.bs}連勝`}`;if(k=="pk"||k=="bj")return`いまのチップ <b>${(s.chip||1000).toLocaleString()}</b>　・　勝ち <b>${s.w}</b>回`;if(["fish","bug","quiz"].includes(k))return`自己ベスト <b>${QK.best[k]||0}</b>　・　あそんだ回数 ${QK.plays[k]||0}回`;return`勝ち <b>${s.w}</b>回　・　${s.st?`<b>${s.st}連勝中</b>`:`最高 ${s.bs}連勝`}`}
+/* ---------- 始める前に「部屋へ移る」 ---------- */
+const GSIT={};function gsIntro(k,go){const T=GTHEME[k];if(!T||Date.now()-(GSIT[k]||0)<90000){go();return}GSIT[k]=Date.now();const{L,unit}=gsRank(k),myi=L.findIndex(x=>x.me);
+ const o=document.createElement("div");o.className="gs-in";o.style.setProperty("--a",T[1]);o.style.setProperty("--b",T[2]);o.style.setProperty("--c",T[3]);
+ o.innerHTML=`<div class="gs-door l"></div><div class="gs-door r"></div><div class="gs-box"><small>WELCOME TO</small><h2>${T[0]}</h2><p class="gs-rec">${gsLine(k)}</p>
+ <div class="gs-rk"><div class="gs-rkh">今週のランキング</div>${L.slice(0,3).map((x,i)=>`<div class="gs-r${x.me?" me":""}"><i class="m${i}">${i+1}</i><span>${esc(x.n)}</span><b>${x.v}${unit}</b></div>`).join("")}${myi>=3?`<div class="gs-r me"><i>${myi+1}</i><span>あなた</span><b>${L[myi].v}${unit}</b></div><div class="gs-next">${myi}位まで あと ${L[myi-1].v-L[myi].v+1}${unit}</div>`:`<div class="gs-next">${myi==0?"いま1位！守りきろう":`1位まで あと ${L[0].v-L[myi].v+1}${unit}`}</div>`}</div>
+ <button class="gs-go">はじめる</button></div>`;document.body.appendChild(o);try{beep(392,.15,"triangle",.04);beep(523,.15,"triangle",.04,.12);beep(659,.25,"triangle",.04,.24)}catch(e){}
+ requestAnimationFrame(()=>o.classList.add("on"));let done=false;const start=()=>{if(done)return;done=true;o.classList.add("out");setTimeout(()=>o.remove(),450);go()};o.querySelector(".gs-go").onclick=e=>{e.stopPropagation();au();start()};o.onclick=start;setTimeout(()=>{if(!done)o.querySelector(".gs-go").classList.add("pulse")},1500)}
+const _enGS=enter;enter=function(){CUR_G=null;return _enGS.apply(this,arguments)};
+const _pgGS=playGo;playGo=function(p){CUR_G=p.k;if(GTHEME[p.k]){gsIntro(p.k,()=>_pgGS(p));return}_pgGS(p)};
+try{const _f=qkFish,_b=qkBug,_q=qkQuiz;qkFish=function(){CUR_G="fish";gsIntro("fish",_f)};qkBug=function(){CUR_G="bug";gsIntro("bug",_b)};qkQuiz=function(){CUR_G="quiz";gsIntro("quiz",_q)};
+ QKG[0][1][0][3]=()=>qkFish();QKG[0][1][1][3]=()=>qkBug();QKG[0][1][2][3]=()=>qkQuiz()}catch(e){}
+/* 1分チャレンジの結果にも順位を出す */
+try{const _qr=qkResult;qkResult=function(k,title,score,unit,again){_qr(k,title,score,unit,again);try{const{L}=gsRank(k),i=L.findIndex(x=>x.me);const el=$("sheetin").querySelector(".qr2-c");if(el)el.insertAdjacentHTML("beforebegin",`<div class="qr2-rk">今週 <b>${i+1}位</b> / ${L.length}人${i>0?`　${i}位まで あと ${L[i-1].v-score+1}${unit}`:"　トップ！"}</div>`)}catch(e){}}}catch(e){}
+/* すぐ遊ぶの一覧にも記録 */
+try{const _qs=quickSheet;quickSheet=function(){_qs();$("sheetin").querySelectorAll(".qks-i").forEach(b=>{const it=QKG[+b.dataset.g][1][+b.dataset.i],k=it[0].replace(/^[pf]:/,""),s=GS[k];if(!s)return;const t=k=="df"&&s.top?`大富豪 ${s.top}回`:s.st>=2?`${s.st}連勝中`:s.w?`${s.w}勝`:"";if(t)b.insertAdjacentHTML("beforeend",`<em class="qks-st${s.st>=2?" hot":""}">${t}</em>`)})}}catch(e){}
+(function(){const s=document.createElement("style");s.textContent=`
+.gs-ban{position:fixed;left:50%;top:26%;z-index:400;transform:translate(-50%,-50%) scale(.4);opacity:0;text-align:center;pointer-events:none;transition:all .35s cubic-bezier(.2,1.5,.4,1)}
+.gs-ban.on{transform:translate(-50%,-50%) scale(1);opacity:1}.gs-ban b{display:block;font-size:44px;font-weight:900;color:#fff;-webkit-text-stroke:2px #4e1520;text-shadow:0 5px 0 #4e1520,0 10px 24px rgba(0,0,0,.35);white-space:nowrap}
+.gs-ban.w b{background:linear-gradient(180deg,#fff6c8,#f0b429);-webkit-background-clip:text;color:transparent;-webkit-text-stroke:0;filter:drop-shadow(0 4px 0 #8a2a10) drop-shadow(0 8px 16px rgba(0,0,0,.35))}
+.gs-ban small{display:inline-block;margin-top:6px;font-size:14px;font-weight:900;color:#fff;background:#6B1F2C;border-radius:99px;padding:4px 14px}
+.gs-in{position:fixed;inset:0;z-index:350;display:grid;place-items:center;background:radial-gradient(circle at 50% 30%,var(--b),var(--a) 70%);opacity:0;transition:opacity .3s;overflow:hidden}
+.gs-in.on{opacity:1}.gs-in.out{opacity:0}
+.gs-in:before{content:"";position:absolute;inset:-50%;background:repeating-conic-gradient(from 0deg,rgba(255,255,255,.06) 0 10deg,transparent 10deg 20deg);animation:gsSp 30s linear infinite}@keyframes gsSp{to{transform:rotate(360deg)}}
+.gs-door{position:absolute;top:0;bottom:0;width:50%;background:linear-gradient(90deg,#2a0a10,#4e1520);z-index:3;transition:transform .6s cubic-bezier(.7,0,.3,1) .15s;box-shadow:0 0 30px rgba(0,0,0,.5)}.gs-door.l{left:0;border-right:3px solid #C9A86A}.gs-door.r{right:0;border-left:3px solid #C9A86A}
+.gs-in.on .gs-door.l{transform:translateX(-102%)}.gs-in.on .gs-door.r{transform:translateX(102%)}
+.gs-box{position:relative;z-index:2;width:min(88vw,360px);text-align:center;color:#fff;transform:scale(.8);transition:transform .5s cubic-bezier(.2,1.4,.4,1) .35s}.gs-in.on .gs-box{transform:scale(1)}
+.gs-box small{letter-spacing:.3em;font-size:11px;font-weight:900;color:var(--c);opacity:.85}.gs-box h2{margin:4px 0 8px;font-size:30px;font-weight:900;color:var(--c);text-shadow:0 3px 0 rgba(0,0,0,.35)}
+.gs-rec{margin:0 0 12px;font-size:13px;color:#fff;opacity:.95}.gs-rec b{color:var(--c);font-size:16px}
+.gs-rk{background:rgba(0,0,0,.28);border:1.5px solid rgba(255,255,255,.18);border-radius:18px;padding:10px 12px;text-align:left}.gs-rkh{font-size:12px;font-weight:900;color:var(--c);margin-bottom:6px;letter-spacing:.1em}
+.gs-r{display:flex;align-items:center;gap:8px;padding:6px 4px;border-bottom:1px solid rgba(255,255,255,.1);font-weight:800}.gs-r span{flex:1}.gs-r b{color:var(--c)}.gs-r.me{background:rgba(255,255,255,.14);border-radius:10px}
+.gs-r i{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:900;background:rgba(255,255,255,.2)}.gs-r i.m0{background:linear-gradient(180deg,#fff3c4,#f0b429);color:#6a4300}.gs-r i.m1{background:linear-gradient(180deg,#f4f4f4,#b8c0c8);color:#3a4450}.gs-r i.m2{background:linear-gradient(180deg,#ffd9b0,#c98a4a);color:#5a3010}
+.gs-next{margin-top:6px;font-size:12px;font-weight:900;color:#ffe08a;text-align:center}
+.gs-go{margin-top:14px;width:100%;border:0;border-radius:18px;padding:15px;font-weight:900;font-size:18px;color:#4e1520;background:linear-gradient(180deg,#fff0c8,#e9c97e);box-shadow:0 5px 0 #9c7a3c}.gs-go.pulse{animation:fshB .5s ease-in-out infinite alternate}
+.qr2-rk{margin:10px 0 0;font-size:14px;font-weight:800;color:#4e1520}.qr2-rk b{font-size:20px;color:#e8604c}
+.qks-i{position:relative}.qks-st{position:absolute;top:-6px;right:-4px;font-style:normal;font-size:10px;font-weight:900;color:#fff;background:#6B1F2C;border-radius:8px;padding:2px 6px}.qks-st.hot{background:#e8384f;animation:fshB .5s ease-in-out infinite alternate}`;document.head.appendChild(s)})();
+
 function say(a,t){a.pop=.35;const b=a.d.querySelector(".bub");if(a.holder&&me&&me.holder&&(a===me||a.holder.position.distanceTo(me.holder.position)<12))voice(a,t);const X=a.sx??a.x;const k=X<24?["10%","-12%","22%"]:X>76?["90%","-88%","78%"]:["50%","-50%","50%"];b.style.setProperty("--bl",k[0]);b.style.setProperty("--bx",k[1]);b.style.setProperty("--ba",k[2]);b.textContent=t;b.classList.add("on");a.d.classList.remove("pop");void a.d.offsetWidth;a.d.classList.add("pop");clearTimeout(a.st);a.st=setTimeout(()=>b.classList.remove("on"),3400)}
 function heart(a){const h=a.d.querySelector(".heart");h.classList.remove("on");void h.offsetWidth;h.classList.add("on")}
 let myIntro="";
