@@ -6760,7 +6760,7 @@ onWait=function(m){frTop();const G=ONG[m.game],url=frLink(m),txt=`${G[0]}しよ�
  let alive=true;$("fr-x").onclick=()=>{alive=false;netCall("/match/end",{id:m.id}).catch(()=>{});sheet.classList.remove("on")};
  const t=setInterval(async()=>{if(!alive||!sheet.classList.contains("on")){clearInterval(t);if(alive)netCall("/match/end",{id:m.id}).catch(()=>{});return}
   try{const j=await netCall("/match/get",{id:m.id});if(j.match&&j.match.status=="play"){clearInterval(t);alive=false;onStart(j.match)}}catch(e){}},1500)};
-function frTop(){try{sheet.classList.add('fr-top');if(!sheet.__frObs){sheet.__frObs=1;new MutationObserver(()=>{if(!sheet.classList.contains('on'))sheet.classList.remove('fr-top')}).observe(sheet,{attributes:true,attributeFilter:['class']})}}catch(e){}}
+function frTop(){try{sheet.classList.add('fr-top');if(!sheet.__frObs){sheet.__frObs=1;new MutationObserver(()=>{if(!sheet.classList.contains('on')&&sheet.classList.contains('fr-top'))sheet.classList.remove('fr-top')}).observe(sheet,{attributes:true,attributeFilter:['class']})}}catch(e){}}
 /* リンクから来た人：自動で入る */
 (function(){let code=null;try{const q=(parent.location.search||"")+"&"+(location.search||"").slice(1)+"&"+(location.hash||"").slice(1);const mm=q.match(/[?&]mj=(\d{4})/);if(mm)code=mm[1]}catch(e){}
  if(!code)return;let n=0;const tryJoin=()=>{n++;try{if(typeof onOK==="function"&&onOK()){toast("友だちの部屋に入ります…");onJoin({code});try{const u=new URL(parent.location.href);u.searchParams.delete("mj");parent.history.replaceState(null,"",u.toString())}catch(e){}return}}catch(e){}if(n<40)setTimeout(tryJoin,500)};setTimeout(tryJoin,1200)})();
@@ -6768,6 +6768,34 @@ function frTop(){try{sheet.classList.add('fr-top');if(!sheet.__frObs){sheet.__fr
 .fr2 h3{margin:0 0 12px}.fr2-call{display:block;width:100%;text-align:center;padding:16px 12px!important;background:#06c755!important;color:#fff!important;box-shadow:0 5px 0 #04913e!important}.fr2-call b{display:block;font-size:19px}.fr2-call small{display:block;font-size:12px;font-weight:800;opacity:.92;margin-top:2px}
 .fr2-or{display:flex;align-items:center;gap:8px;margin:18px 0 8px;font-size:12px;font-weight:800;color:#a0662b}.fr2-or:before,.fr2-or:after{content:"";flex:1;height:1px;background:#e3c487}
 .fr2 .frj{display:flex;gap:8px;align-items:stretch}.fr2 .frj input{flex:1;min-width:0;border:2px solid #e3c487;border-radius:12px;padding:12px;font-size:18px;font-weight:900;letter-spacing:.3em;text-align:center;background:#fff}.fr2 .frj .btn{flex:0 0 96px}.fr2-n{font-size:11px;color:#8a6a50;text-align:center;margin:10px 0 0}`;document.head.appendChild(s)})();
+/* すぐ対戦（だれかと）・もう一回（同じ相手と） */
+let QK_OK=null;async function qkProbe(){if(QK_OK!==null)return QK_OK;try{await netCall("/match/quick?probe=1");QK_OK=true}catch(e){QK_OK=false}return QK_OK}
+const _fs3=friendSheet;friendSheet=function(g){_fs3(g);const box=document.querySelector("#sheetin .fr2");if(!box)return;
+ qkProbe().then(ok=>{if(!ok||!document.body.contains(box)||box.querySelector(".fr2-quick"))return;const b=document.createElement("button");b.className="btn fr2-quick";b.innerHTML="<b>だれかとすぐ対戦</b><small>いま遊びたい人と自動でマッチング</small>";box.querySelector("h3").after(b);b.onclick=()=>{au();qkStart(g)}})};
+function qkStart(g){frTop();const G=ONG[g];
+ open(`<div class="frw"><small>${G[0]}・相手をさがしています</small><div class="frd"><i></i><i></i><i></i></div><p>見つかったら自動ではじまります</p><div class="row2"><button class="btn sub" id="qk-fr">友だちを呼ぶ</button><button class="btn sub" id="qk-x">やめる</button></div></div>`);
+ let alive=true,cur=null;const t0=Date.now();const stop=()=>{if(alive&&cur&&cur.status=="wait")netCall("/match/end",{id:cur.id}).catch(()=>{});alive=false};
+ $("qk-x").onclick=()=>{stop();sheet.classList.remove("on")};$("qk-fr").onclick=()=>{stop();friendSheet(g)};
+ const loop=async()=>{if(!alive)return;if(!sheet.classList.contains("on")){stop();return}
+  try{const j=await netCall("/match/quick",{game:g,name:MYN,look:onLook()});cur=j.match;if(cur&&cur.status=="play"){alive=false;onStart(cur);return}}catch(e){}
+  if(Date.now()-t0>120000){stop();open(`<div class="frw"><small>いまは相手が見つかりませんでした</small><p>友だちを呼ぶと、すぐ遊べます</p><div class="row2"><button class="btn" id="qk-fr2">友だちを呼ぶ</button><button class="btn sub" id="qk-re">もう一度さがす</button></div></div>`);frTop();$("qk-fr2").onclick=()=>friendSheet(g);$("qk-re").onclick=()=>qkStart(g);return}
+  setTimeout(loop,2500)};loop()}
+/* もう一回：オンライン対戦の結果画面の「もう一回」は、同じ相手ともう一度 */
+const _onS3=onStart;onStart=function(m){ON.last=m.id;ON.lastOpp=(m.me=="a"?m.b_name:m.a_name)||"友だち";ON.lastGame=m.game;try{BGV.querySelector("#bgres").classList.remove("on")}catch(e){}return _onS3.apply(this,arguments)};
+const _bgr3=bgResult;bgResult=function(win,draw,sub,lv,label,again,winKey){_bgr3.apply(this,arguments);try{const v=BGV,isOn=ON.last&&v.querySelector("#bgp1 .nm small")&&v.querySelector("#bgp1 .nm small").textContent=="友だち対戦";if(!isOn)return;
+ const b=v.querySelector("#bgr1");b.textContent=`${ON.lastOpp}さんともう一回`;b.onclick=()=>{au();reMatch()}}catch(e){}};
+async function reMatch(){const old=ON.last,g=ON.lastGame,opp=ON.lastOpp;
+ try{const j=await netCall("/match/rematch",{id:old,name:MYN,look:onLook()});if(j.match.status=="play"){onStart(j.match);return}reWait(old,j.match,opp)}
+ catch(e){if(e.status==404&&e.code!="none"){try{const j=await netCall("/match/new",{game:g,name:MYN,look:onLook()});onWait(j.match)}catch(_){toast("いまは部屋を作れません")}}else toast("いまはもう一回できません。少しして試してください")}}
+function reWait(old,m,opp){frTop();open(`<div class="frw"><small>もう一回</small><div class="frd"><i></i><i></i><i></i></div><p>${opp}さんが「もう一回」を押すと、すぐはじまります</p><div class="row2"><button class="btn sub" id="re-x">やめる</button></div></div>`);
+ let alive=true;$("re-x").onclick=()=>{alive=false;netCall("/match/end",{id:m.id}).catch(()=>{});sheet.classList.remove("on")};
+ const loop=async()=>{if(!alive||!sheet.classList.contains("on")){if(alive)netCall("/match/end",{id:m.id}).catch(()=>{});return}
+  try{const j=await netCall("/match/rematch",{id:old,name:MYN,look:onLook()});if(j.match&&j.match.status=="play"){alive=false;onStart(j.match);return}m=j.match||m}catch(e){}setTimeout(loop,2000)};setTimeout(loop,2000)}
+/* 下のメニューの吹き出しは初日だけ・「まずここ」1つだけ（ボタンにかぶるため） */
+navTip=function(){try{const t=$("nav-tip");if(!window.__MACHI_D0){if(t)t.remove();document.querySelectorAll(".nav-hl").forEach(x=>x.classList.remove("nav-hl"));return}}catch(e){}};
+(function(){const s=document.createElement("style");s.textContent=`.fr2-quick{display:block;width:100%;text-align:center;padding:14px 12px!important;margin-bottom:10px}.fr2-quick b{display:block;font-size:18px}.fr2-quick small{display:block;font-size:11.5px;font-weight:800;opacity:.9;margin-top:2px}
+#nav-tip{display:none!important}
+#emb-home{padding:6px 10px 6px 7px!important;font-size:11.5px!important;opacity:.9}`;document.head.appendChild(s)})();
 
 function say(a,t){a.pop=.35;const b=a.d.querySelector(".bub");if(a.holder&&me&&me.holder&&(a===me||a.holder.position.distanceTo(me.holder.position)<12))voice(a,t);const X=a.sx??a.x;const k=X<24?["10%","-12%","22%"]:X>76?["90%","-88%","78%"]:["50%","-50%","50%"];b.style.setProperty("--bl",k[0]);b.style.setProperty("--bx",k[1]);b.style.setProperty("--ba",k[2]);b.textContent=t;b.classList.add("on");a.d.classList.remove("pop");void a.d.offsetWidth;a.d.classList.add("pop");clearTimeout(a.st);a.st=setTimeout(()=>b.classList.remove("on"),3400)}
 function heart(a){const h=a.d.querySelector(".heart");h.classList.remove("on");void h.offsetWidth;h.classList.add("on")}
