@@ -4693,7 +4693,7 @@ setTimeout(()=>{try{renderQuest()}catch(e){}},300);
 const ST2={per:7,gap:7.1,x0:-9,entry:null};
 let VISID=null;
 const mpHome=n=>MP.homes.find(h=>h.name==n)||null;
-function st2List(){if(onOK())return MP.homes.map(h=>({n:h.name,id:h.id,real:1,here:h.here||0}));return BOTS.slice(0,14).map(b=>({n:b.n,demo:1,here:0}))}
+function st2List(){if(onOK())return MP.homes.map(h=>({n:h.name,id:h.id,real:1,here:h.here||0,hearts:h.hearts||0}));return BOTS.slice(0,14).map(b=>({n:b.n,demo:1,here:0}))}
 function st2Pages(){return Math.max(1,Math.ceil(st2List().length/ST2.per))}
 const st2X=i=>ST2.x0+i*ST2.gap;
 const st2End=()=>st2X(ST2.per)+3.5;
@@ -4701,7 +4701,7 @@ try{ST_LOTS[1]=[st2X(0),-9.5,0]}catch(e){}
 stPages=st2Pages;
 stLotsNow=function(){const L=st2List(),p=ST_PAGE%st2Pages(),ns=L.slice(p*ST2.per,p*ST2.per+ST2.per),out=[];
  if(p==0)out.push({n:lgMe2(),lot:[st2X(0),-9.5,0],mine:1});
- ns.forEach((o,i)=>out.push({n:o.n,lot:[st2X(i+1),-9.5,0],real:o.real,demo:o.demo,here:o.here,id:o.id}));return out};
+ ns.forEach((o,i)=>out.push({n:o.n,lot:[st2X(i+1),-9.5,0],real:o.real,demo:o.demo,here:o.here,id:o.id,hearts:o.hearts||0}));return out};
 function lgMe2(){return MYN}
 /* 歩ける範囲を通りの長さまで広げる */
 const _blkT2=blocked;blocked=function(x,y){if(room!="street")return _blkT2(x,y);const X=x*3,Y=y*4,R=ROOMS.street;const xmax=(st2End()*10+150);if(Y<R.walk[0]*4||Y>R.walk[1]*4||X<8||X>xmax-6)return true;return OBS.street.some(o=>o.length==3?Math.hypot(X-o[0],(Y-o[1])*1.1)<o[2]+2:X>o[0]-3&&X<o[2]+3&&Y>o[1]-1&&Y<o[3]+2)};
@@ -4711,12 +4711,14 @@ buildStreet=function(g){
  const n0=g.children.length;terrain(g,{flat:1});g.children.slice(n0).forEach(o=>{if(o.isMesh&&o.geometry&&o.geometry.parameters&&o.geometry.parameters.width==100){o.scale.y=.0001;o.position.y=-.02}});sky(g);const E=st2End(),Lx=E+16;
  patch(g,Lx,6,0xc9bfae,(E-15)/2,0,.02);patch(g,Lx,.3,0xf6f0e4,(E-15)/2,-3,.03);patch(g,Lx,.3,0xf6f0e4,(E-15)/2,3,.03);for(let i=0;i<Math.ceil(Lx/4);i++)patch(g,1.6,.18,0xffffff,-14+i*4,0,.035);
  patch(g,3.2,16,0xe8dcc6,-4.5,11.5,.025);
+ const TOP3=onOK()?MP.homes.filter(h=>h.hearts>0).sort((a,b)=>b.hearts-a.hearts).slice(0,3).map(h=>h.name):[];
  const L=stLots();OBS.street=[[0,0,(E+6)*10+150,40]];const hot=[];
  L.forEach(o=>{const H=hBuild(o.e,o.t,o.n,o.mine);H.scale.setScalar(.86);H.position.set(o.lot[0],0,o.lot[1]);H.rotation.y=o.lot[2];if(o.mine)H.userData.myhouse=1;H.userData.hname=o.n;g.add(H);
   const D=hDims(o.t),sc=.86,X=(o.lot[0]+15)*10,Y=(o.lot[1]+20)*10;OBS.street.push([X-D.w*5*sc-4,Y-D.d*5*sc-4,X+D.w*5*sc+4,Y+D.d*5*sc+4]);
   const sp=new THREE.Vector3(o.lot[0],0,o.lot[1]).add(new THREE.Vector3(0,0,(D.d/2+2.1)*sc)),P=pct(sp);
   const go=()=>o.mine?stEnterMine():stVisit(o.n);
-  const tag=o.mine?"入る":o.here?`${o.here}人いる`:o.real?"会員":"見本";
+  const rk=TOP3.indexOf(o.n);const tag=o.mine?"入る":o.here?`${o.here}人いる`:o.hearts?`♥${o.hearts}`:o.real?"会員":"見本";
+  if(rk>=0){const cr=new THREE.Group(),gm=M(0xf0c04a,{metalness:.6,roughness:.3,emissive:0x5a3a00,emissiveIntensity:.3});add(cr,new THREE.CylinderGeometry(.55,.6,.35,10,1,true),gm,0,0,0);for(let i=0;i<5;i++){const a=i/5*Math.PI*2;add(cr,new THREE.ConeGeometry(.13,.4,5),gm,Math.cos(a)*.55,.35,Math.sin(a)*.55)}add(cr,new THREE.SphereGeometry(.11,8,6),M(0xe8384f),0,.05,.6);cr.position.set(o.lot[0],(.35+hDims(o.t).h+(o.e.s==2?3.6:2.6))*.86+1.5,o.lot[1]);cr.userData.spin=1;g.add(cr);const iv=setInterval(()=>{if(!cr.parent){clearInterval(iv);return}cr.rotation.y+=.04},40);timers.push(iv)}
   hot.push({x:P.x,y:P.y-4,h:2,fn:go,lbl:[o.mine?`${o.n}の家（あなた）`:`${o.n}の家`,tag],at:[o.lot[0],(.35+D.h+(o.e.s==2?3.6:2.6))*sc,o.lot[1]],here:o.here});
   spots.push({p:sp,r:2,verb:"入る",tag:o.mine?"自分の家に入る":`${o.n}さんの家に入る${o.here?`（いま${o.here}人）`:""}`,fn:go});
   if(o.here){const glow=add(g,new THREE.SphereGeometry(.32,12,10),M(0x7dff9a,{emissive:0x3ad66a,emissiveIntensity:1.4}),o.lot[0]+D.w*.42*sc,(.35+D.h)*sc+.5,o.lot[1]+D.d*.5*sc)}
@@ -4729,7 +4731,7 @@ buildStreet=function(g){
  if(np>1){st2Sign(g,E-1.5,5.2,`つぎの通り → ${(pg+1)%np+1}/${np}`,0x4a7fc1);const p=new THREE.Vector3(E-1.5,0,6.5);spots.push({p,r:1.8,verb:"つぎへ",tag:"となりの通りへ（ほかの会員の家）",fn:goNext});hot.push({x:pct(p).x,y:pct(p).y-4,h:2,fn:goNext,lbl:["つぎの通り",`${(pg+1)%np+1}/${np}`],at:[E-1.5,3.2,5.2]})}
  if(pg>0){st2Sign(g,-12.5,5.2,`← まえの通り`,0x4a7fc1);const p=new THREE.Vector3(-12.5,0,6.5);spots.push({p,r:1.8,verb:"もどる",tag:"まえの通りへ",fn:goPrev});hot.push({x:pct(p).x,y:pct(p).y-4,h:2,fn:goPrev,lbl:["まえの通り",""],at:[-12.5,3.2,5.2]})}
  /* 通りの入口の案内板 */
- const bd=new THREE.Group();box(bd,4.6,2.1,.18,0x6b1f2c,0,.9,0);add(bd,new THREE.PlaneGeometry(4.3,1.7),label(onOK()?`会員の住宅街　${pg+1}丁目`:`住宅街（見本）　${pg+1}丁目`,640,250,"#6b1f2c","#f2daad"),0,1.95,.1);[-2,2].forEach(x=>add(bd,new THREE.CylinderGeometry(.08,.08,3,6),M(0x3a1a12),x,1.5,0));bd.position.set(-8.5,0,15.5);g.add(bd);
+ const bd=new THREE.Group();box(bd,4.6,2.1,.18,0x6b1f2c,0,.9,0);add(bd,new THREE.PlaneGeometry(4.3,1.7),label(TOP3.length?`今週のすてきな家　1位 ${TOP3[0]}${TOP3[1]?`・2位 ${TOP3[1]}`:""}`:onOK()?`会員の住宅街　${pg+1}丁目`:`住宅街（見本）　${pg+1}丁目`,640,250,"#6b1f2c","#f2daad"),0,1.95,.1);[-2,2].forEach(x=>add(bd,new THREE.CylinderGeometry(.08,.08,3,6),M(0x3a1a12),x,1.5,0));bd.position.set(-8.5,0,15.5);g.add(bd);
  hot.push({x:35,y:96,h:2,fn:()=>travel("plaza"),lbl:["ひろばへ",""],at:[-4.5,1,19]});
  ROOMS.street.hot=hot;ROOMS.street.name=onOK()?`会員の住宅街 ${pg+1}丁目`:"いえ通り";
  for(let x=-14;x<E+8;x+=9){tree(g,x,-17,.8)}
@@ -4755,7 +4757,7 @@ const _bvT2=buildVisit;buildVisit=function(g){let h=mpHome(VIS);if(!h)return _bv
  buildRoom(g,"home");const ST0=[{k:"bed",c:1,r:0,rot:0},{k:"plant",c:3,r:0,rot:0},{k:"rug",c:2,r:2,rot:0},{k:"chair",c:3,r:2,rot:0},{k:"table",c:2,r:1,rot:0},{k:"lamp",c:0,r:1,rot:0}];if(!(h.home&&h.home.lay&&h.home.lay.length)){h=Object.assign({},h,{home:{lay:ST0}});try{const sg=new THREE.Group();box(sg,4.2,.9,.12,0xfff6e0,0,0,0);add(sg,new THREE.PlaneGeometry(4,.7),label("ひっこし したて！",1024,180,"#fff6e0","#6b1f2c"),0,.45,.07);sg.position.set(0,3.2,-9.0);g.add(sg)}catch(e){}}if(h.home&&h.home.lay){const mine=home.lay;try{home.lay=JSON.parse(JSON.stringify(h.home.lay)).filter(l=>FURN[l.k]);rr3Add(g)}catch(e){}finally{home.lay=mine;try{homeObs()}catch(e){}}}
  try{add(g,new THREE.PlaneGeometry(6,.9),label(`${VIS}の家`,512,100,"#6b1f2c","#ffffff"),0,5.4,-9.02)}catch(e){}
  spots.push({p:new THREE.Vector3(0,0,10.5),r:2.4,verb:"伝言",tag:`${VIS}さんにメッセージを残す`,fn:()=>talkSheet({id:h.id,name:VIS})});
- spots.push({p:new THREE.Vector3(-4,0,10.5),r:2,verb:"ハート",tag:"ハートをおくる",fn:()=>{const k=VIS+today();if(MAIL.sent[k]){toast("ハートは1日1回までです");return}MAIL.sent[k]=1;msave();sparkle(me.holder.position.clone().setY(2));beep(1200,.1,"sine",.04);try{netCall("/poke",{to:h.id,kind:"msg",text:`${MYN}さんが あなたの家にハートを送りました`,name:MYN,room:"h:"+h.id})}catch(e){}toast(`${VIS}さんに ハートを送りました`);ev("like")}})};
+ spots.push({p:new THREE.Vector3(-4,0,10.5),r:2,verb:"ハート",tag:"ハートをおくる",fn:()=>{const k=VIS+today();if(MAIL.sent[k]){toast("ハートは1日1回までです");return}MAIL.sent[k]=1;msave();sparkle(me.holder.position.clone().setY(2));beep(1200,.1,"sine",.04);try{netCall("/poke",{to:h.id,kind:"msg",text:`${MYN}さんが あなたの家にハートを送りました`,name:MYN,room:"h:"+h.id})}catch(e){}try{netCall("/heart",{to:h.id})}catch(e){}toast(`${VIS}さんに ハートを送りました`);ev("like")}})};
 /* ---------- 同じ場所にいる会員を見せる（家の中も） ---------- */
 async function mpMe(){try{if(MP.myId||!onOK())return;const j=await netCall("/me");if(j&&j.player&&j.player.ms_id)MP.myId=j.player.ms_id}catch(e){}}
 setTimeout(mpMe,3000);setInterval(mpMe,30000);
