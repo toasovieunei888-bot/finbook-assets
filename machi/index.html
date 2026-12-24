@@ -6709,6 +6709,20 @@ try{const _dgs=dgShow;dgShow=function(d,trial){_dgs.apply(this,arguments);try{co
 .duo-j{opacity:0;animation:duoin .5s ease forwards;background:linear-gradient(135deg,#6B1F2C,#8a3340);border:1px solid #C9A86A;border-radius:12px;padding:10px 12px}
 .duo-j b{display:block;font-size:16px;color:#fff}.duo-j p{margin:4px 0;font-size:12.5px;color:#F2DAAD;line-height:1.5}.duo-j small{font-size:11.5px;color:#e9c98a}#dgres .dg-c{max-height:92vh;overflow-y:auto}
 @keyframes duoin{to{opacity:1;transform:none}}`;document.head.appendChild(s)})();
+/* 回数だけを数える（だれかは送らない。キーの名前だけ） */
+const EV_URL="https://minna-no-machi-api.toasovie-unei888.workers.dev/ev?k=";const EV_SENT={};
+function ev(k){if(EV_SENT[k])return;EV_SENT[k]=1;try{if(/^file:/.test(location.protocol)&&!window.__EVTEST)return;if(window.__EVTEST){window.__EVLOG=(window.__EVLOG||[]).concat(k);return}fetch(EV_URL+k,{mode:"no-cors",keepalive:true}).catch(()=>{})}catch(e){}}
+(function(){try{
+ if(TRIAL){ev("t_open");if(typeof DGQ!=="undefined"&&DGQ)ev("t_dg_open")}
+ else{const jd=d=>new Date(d.getTime()+9*3600e3).toISOString().slice(0,10),today=jd(new Date()),y=jd(new Date(Date.now()-864e5));let last=null,first=null;
+  try{last=localStorage.getItem("fb_ev_last");first=localStorage.getItem("fb_ev_first")}catch(e){}
+  if(last!==today){ev("m_open");if(!first){ev("m_new");try{localStorage.setItem("fb_ev_first",today)}catch(e){}}else{if(last===y)ev("m_ret1");if(first===jd(new Date(Date.now()-7*864e5)))ev("m_ret7")}try{localStorage.setItem("fb_ev_last",today)}catch(e){}}}
+}catch(e){}})();
+document.addEventListener("click",e=>{if(!TRIAL)return;const t=e.target.closest&&e.target.closest("button,a");if(!t)return;
+ if(t.id==="tr-go")ev("t_start");
+ else if(t.matches(".dgs-l,.dgs-x,#dg-send")||/LINE|送る|Xに/.test(t.textContent||""))ev("t_send");
+ else if(t.tagName==="A"&&(t.href||"").indexOf(TRIAL_JOIN)===0)ev("t_peek")},true);
+try{if(TRIAL){const rs=document.getElementById("s-result");if(rs)new MutationObserver(()=>{if(rs.classList.contains("on"))ev("t_done")}).observe(rs,{attributes:true,attributeFilter:["class"]})}}catch(e){}
 
 function say(a,t){a.pop=.35;const b=a.d.querySelector(".bub");if(a.holder&&me&&me.holder&&(a===me||a.holder.position.distanceTo(me.holder.position)<12))voice(a,t);const X=a.sx??a.x;const k=X<24?["10%","-12%","22%"]:X>76?["90%","-88%","78%"]:["50%","-50%","50%"];b.style.setProperty("--bl",k[0]);b.style.setProperty("--bx",k[1]);b.style.setProperty("--ba",k[2]);b.textContent=t;b.classList.add("on");a.d.classList.remove("pop");void a.d.offsetWidth;a.d.classList.add("pop");clearTimeout(a.st);a.st=setTimeout(()=>b.classList.remove("on"),3400)}
 function heart(a){const h=a.d.querySelector(".heart");h.classList.remove("on");void h.offsetWidth;h.classList.add("on")}
