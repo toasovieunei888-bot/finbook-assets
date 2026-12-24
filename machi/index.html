@@ -4505,7 +4505,7 @@ try{const ip=PLAY.findIndex(p=>p.k=="bq");PLAY.splice(ip<0?PLAY.length:ip+1,0,
 try{const _bgm=buildGame;buildGame=function(g){_bgm(g);try{
  const tbl=(x,z,top,lbl,lc,tc,fn)=>{const T=new THREE.Group();add(T,new THREE.CylinderGeometry(1.7,1.7,.2,20),M(0x8a5a32),0,1,0);add(T,new THREE.CylinderGeometry(.25,.4,1,10),M(0x5b3a1e),0,.5,0);
   [0,2.1,4.2].forEach(a=>add(T,new THREE.CylinderGeometry(.38,.38,.55,10),M(0xc0503a),Math.cos(a)*2.5,.28,Math.sin(a)*2.5));top(T);T.position.set(x,0,z);g.add(T);
-  add(g,new THREE.PlaneGeometry(3.6,.75),label(lbl,512,100,lc,tc),x,3.2,z);spots.push({p:new THREE.Vector3(x,0,z+2.4),r:2,verb:"あそぶ",fn});try{OBS.game.push([x*10+150,z*10+200,19])}catch(e){}};
+  add(g,new THREE.PlaneGeometry(3.6,.75),label(lbl,512,100,lc,tc),x,3.2,z);spots.push({p:new THREE.Vector3(x,0,z+2.4),r:2.8,verb:"あそぶ",tag:lbl+"で あそぶ",fn});try{OBS.game.push([x*10+150,z*10+200,19])}catch(e){}};
  const pg=k=>()=>{const p=PLAY.find(q=>q.k==k);if(p)playGo(p)};
  // オセロ：緑の盤に白黒の石
  tbl(-11,-4.5,T=>{box(T,1.9,.08,1.9,0x1e6b42,0,1.15,0);[[-.4,-.4,1],[.4,-.4,0],[-.4,.4,0],[.4,.4,1],[0,.8,1]].forEach(([a,b,k])=>add(T,new THREE.CylinderGeometry(.18,.18,.07,14),M(k?0x18181c:0xf3f0e8),a,1.24,b))},"オセロ","#1e6b42","#ffffff",pg("ot"));
@@ -6855,6 +6855,9 @@ function cpuFirstLater(g){setTimeout(()=>{try{const on=(g=="c4"?C4:g=="gm"?GM:OT
 .fr2-side button,.bg-side button{border:2px solid #e3c487;background:#fff;color:#6b1f2c;border-radius:99px;padding:6px 16px;font:900 13px inherit;font-family:inherit}.fr2-side button.on,.bg-side button.on{background:#6b1f2c;color:#fff;border-color:#6b1f2c}
 .bg-back2{background:linear-gradient(#fff3c4,#f0d27a)!important}#bgrep{margin-right:6px}`;document.head.appendChild(s)})();
 try{const _oa4=onApply;onApply=function(x){if(x&&typeof x=="object"&&x.rm)return Promise.resolve();return _oa4.apply(this,arguments)}}catch(e){}
+/* 吹き出しを大きく・押しやすく（吹き出しを押すだけで遊べる） */
+(function(){try{const e=$("npt");if(e){e.style.pointerEvents="auto";e.style.cursor="pointer";e.addEventListener("click",ev=>{ev.stopPropagation();try{const a=$("act");if(a)a.click()}catch(_){}})}
+ const s=document.createElement("style");s.textContent=`.npt{padding:8px 16px 6px!important;border-width:3px!important;border-radius:18px!important}.npt b{font-size:16px!important}.npt i{font-size:11px!important;padding:1px 10px!important;margin-top:3px!important}`;document.head.appendChild(s)}catch(e){}})();
 
 function say(a,t){a.pop=.35;const b=a.d.querySelector(".bub");if(a.holder&&me&&me.holder&&(a===me||a.holder.position.distanceTo(me.holder.position)<12))voice(a,t);const X=a.sx??a.x;const k=X<24?["10%","-12%","22%"]:X>76?["90%","-88%","78%"]:["50%","-50%","50%"];b.style.setProperty("--bl",k[0]);b.style.setProperty("--bx",k[1]);b.style.setProperty("--ba",k[2]);b.textContent=t;b.classList.add("on");a.d.classList.remove("pop");void a.d.offsetWidth;a.d.classList.add("pop");clearTimeout(a.st);a.st=setTimeout(()=>b.classList.remove("on"),3400)}
 function heart(a){const h=a.d.querySelector(".heart");h.classList.remove("on");void h.offsetWidth;h.classList.add("on")}
