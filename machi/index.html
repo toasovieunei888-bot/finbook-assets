@@ -4957,6 +4957,82 @@ window.loanSheet=loanSheet;
 .ln .lne{background:#f6f8fb;border-radius:14px;padding:12px}.ln .lne>b{font-size:14px;color:#2a3a4a}.ln .lne p{margin:4px 0 6px;font-size:12px;color:#556}
 .ln .lng2{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px dashed #d8dee8;font-size:13px}.ln .lng2 em{font-style:normal;font-weight:900;color:#2a3a4a}.ln .lng2 em.r{color:#c0392b}`;document.head.appendChild(s)})();
 
+/* ================= まちの評価（★）・草むしり・住人の引っ越し・日替わりの行商人 =================
+   どうぶつの森の「島の評価」をまねた仕組み：
+   ・毎日、自分の家のまわりと広場に雑草が生える（来ない日が続くほど増える）
+   ・草むしり・部屋のすてき度・家の大きさで「まちの評価」が上がる
+   ・★が上がるたびに、新しい住人が引っ越してくる／館長の夜ライブ／金のフクロウ像
+   ・広場には毎日ちがう行商人が来る（今日だけの品・カブの特別買い取り・占い） */
+let WD=LS("machi_weeds",{d:0,list:[],tot:0,last:0}),RTG=LS("machi_rate",{best:1,news:[]});
+const wdSave=()=>{SS("machi_weeds",WD);try{save()}catch(e){}},rtSave=()=>{SS("machi_rate",RTG);try{save()}catch(e){}};
+function wdDay(){const d=today();if(WD.d==d)return;const gap=WD.d?Math.min(4,Math.max(1,Math.round((Date.parse(String(d).replace(/(\d{4})(\d\d)(\d\d)/,"$1-$2-$3"))-Date.parse(String(WD.d).replace(/(\d{4})(\d\d)(\d\d)/,"$1-$2-$3")))/864e5))):2;
+ const r=rnd(d*13+7),add=gap*3;for(let i=0;i<add&&WD.list.length<12;i++){const st=r()<.55;WD.list.push(st?{r:"street",x:-12.5+r()*14,z:-5.6+r()*4.2}:{r:"plaza",x:-13+r()*26,z:10+r()*10})}WD.d=d;wdSave()}
+function rateScore(){wdDay();let s=22;try{s+=Math.min(26,homeScore()/6)}catch(e){}try{s+=homeTier()*8}catch(e){}s+=Math.min(18,(WD.tot||0)/4);s+=Math.min(10,(RTG.newN||0)*2);s-=WD.list.length*4;return Math.max(0,Math.min(100,Math.round(s)))}
+const RSTAR=[0,30,45,60,76,90];const rateStars=()=>{const v=rateScore();let n=1;RSTAR.forEach((t,i)=>{if(i&&v>=t)n=i});return Math.max(1,n)};
+const RREW=[null,null,["住人がひとり引っ越してきた","広場で見かけたら話しかけてみよう"],["館長の夜ライブ解禁","毎晩20〜23時、広場の噴水で館長が演奏します"],["もうひとり引っ越してきた","行商人が品物を1つ多く持ってくるようになった"],["金のフクロウ像が建った","広場の真ん中に、まちの自慢の像が立ちます"]];
+const NEWRES=[{n:"こはる",c:2,i:"となり町から引っ越してきました！"},{n:"だいち",c:10,i:"まちの評判を聞いて来ました"},{n:"るな",c:16,i:"きれいな街に住みたくて"},{n:"はやと",c:5,i:"草むしり、手伝いますよ"}];
+function rateCheck(silent){const n=rateStars();if(n>(RTG.best||1)){for(let k=(RTG.best||1)+1;k<=n;k++){if(k==2||k==4){const nr=NEWRES[RTG.newN||0];if(nr){RTG.newN=(RTG.newN||0)+1;BOTS.push({n:nr.n,c:nr.c,t:"a"+nr.c,i:nr.i,k:[0,0,0],r:"plaza"})}}const rw=RREW[k];if(rw&&!silent)setTimeout(()=>{try{celebrate(`まちの評価 ★${k}！ ${rw[0]}`,rw[1])}catch(e){}},600+k*200)}RTG.best=n;rtSave()}}
+/* 引っ越してきた住人を広場に戻す（ページを開き直しても住んでいる） */
+try{for(let i=0;i<(RTG.newN||0);i++){const nr=NEWRES[i];if(nr&&!BOTS.some(b=>b.n==nr.n))BOTS.push({n:nr.n,c:nr.c,t:"a"+nr.c,i:nr.i,k:[0,0,0],r:"plaza"})}}catch(e){}
+/* 雑草を置く */
+function wdMesh(){const g=new THREE.Group(),m1=M(0x2f6a22),m2=M(0x4f8f2c),m3=M(0x8a7a3a);add(g,new THREE.SphereGeometry(.32,8,6),m1,0,.08,0).scale.set(1.3,.35,1.3);for(let i=0;i<7;i++){const a=i/7*Math.PI*2;const c=add(g,new THREE.ConeGeometry(.09,.7+Math.random()*.35,4),i%3==2?m3:i%2?m1:m2,Math.cos(a)*.2,.35,Math.sin(a)*.2);c.rotation.z=Math.cos(a)*.45;c.rotation.x=-Math.sin(a)*.45}return g}
+function wdPlace(){try{wdDay();const r=room=="street"?(ST_PAGE%st2Pages()==0?"street":null):room=="plaza"?"plaza":null;if(!r)return;
+ WD.list.forEach((w,i)=>{if(w.r!=r)return;const m=wdMesh();m.position.set(w.x,0,w.z);m.userData.wd=1;grp.add(m);const p=new THREE.Vector3(w.x,0,w.z);
+  spots.push({p,r:1.25,verb:"むしる",tag:"雑草をむしる（まちの評価が上がる）",fn:()=>wdPull(w,m)})})}catch(e){}}
+function wdPull(w,m){const i=WD.list.indexOf(w);if(i<0)return;WD.list.splice(i,1);WD.tot=(WD.tot||0)+1;wdSave();try{grp.remove(m)}catch(e){}const k=spots.findIndex(s=>s.fn&&s.p.x==w.x&&s.p.z==w.z);if(k>=0)spots.splice(k,1);
+ try{sparkle(new THREE.Vector3(w.x,.6,w.z));beep(520,.06,"triangle",.05);beep(780,.08,"sine",.04,.06)}catch(e){}
+ if(Math.random()<.3){coins+=1;setCoin();toast(`雑草をむしった　+1コイン（のこり${WD.list.length}）`)}else toast(WD.list.length?`雑草をむしった（のこり${WD.list.length}）`:"雑草がぜんぶなくなった！まちがきれいになった");ev("weed");rateCheck()}
+/* ★5：金のフクロウ像／★3：夜ライブ */
+function rtDecor(){try{if(room!="plaza")return;const n=Math.max(rateStars(),RTG.best||1);
+ if(n>=5){const g=new THREE.Group();add(g,new THREE.CylinderGeometry(1.1,1.3,1.1,8),M(0xd8cfc0),0,.55,0);const gm=M(0xf0c04a,{metalness:.6,roughness:.3,emissive:0x5a3a00,emissiveIntensity:.25});add(g,new THREE.SphereGeometry(.75,14,12),gm,0,1.8,0).scale.set(1,1.15,.9);add(g,new THREE.SphereGeometry(.55,14,12),gm,0,2.75,0);[-1,1].forEach(s=>{add(g,new THREE.ConeGeometry(.14,.35,6),gm,s*.3,3.25,0);add(g,new THREE.SphereGeometry(.17,10,8),M(0xffffff),s*.2,2.8,.45);add(g,new THREE.SphereGeometry(.09,8,6),M(0x1a1a22),s*.2,2.8,.58)});g.position.set(-9,0,15);grp.add(g);spots.push({p:new THREE.Vector3(-9,0,17),r:1.6,verb:"見る",tag:"金のフクロウ像（まちの評価★5のしるし）",fn:()=>rateSheet()})}
+ const h=new Date().getHours();if(n>=3&&h>=20&&h<23){toast("いま広場で 館長の夜ライブ中！噴水へ");const iv=setInterval(()=>{if(room!="plaza"){clearInterval(iv);return}try{const s=new THREE.Sprite(new THREE.SpriteMaterial({map:fxTex("star").map,color:[0xffd36b,0x7ad0ff,0xff8fab][Math.random()*3|0],transparent:true,depthWrite:false}));s.position.set((Math.random()-.5)*3,3+Math.random(),-2+(Math.random()-.5)*2);s.scale.set(.35,.35,1);s.userData.life=0;grp.add(s);fx.push(s);if(Math.random()<.4)beep([523,587,659,784,880][Math.random()*5|0],.18,"triangle",.025)}catch(e){}},500);timers.push(iv)}}catch(e){}}
+/* ---------- 日替わりの行商人 ---------- */
+const PEDS=[
+ {k:"furn",n:"家具売りのツネキチ",c:4,say:"今日だけの家具、あるよ",col:"#a0662b"},
+ {k:"kabu",n:"カブ買いのウリボー",c:14,say:"きょうはカブを高く買うよ",col:"#6cbf52"},
+ {k:"seed",n:"花の種のレイコ",c:13,say:"めずらしい花の種、どう？",col:"#ff8fab"},
+ {k:"fort",n:"占いのミミ",c:11,say:"今日の運勢、見ていく？",col:"#7a5ab0"}];
+let pedToday=()=>PEDS[(today()*7+3)%PEDS.length];
+let PEDS_D=LS("machi_ped",{d:0,bought:{}});const pedSave=()=>SS("machi_ped",PEDS_D);
+function pedSheet(){const p=pedToday(),d=today();if(PEDS_D.d!=d){PEDS_D={d,bought:{}};pedSave()}const extra=Math.max(rateStars(),RTG.best||1)>=4;
+ let body="";
+ if(p.k=="furn"){const rare=Object.keys(FURN).filter(k=>FURN[k][3]);const r=rnd(d*3+1),picks=[rare[Math.floor(r()*rare.length)]];if(extra){const o=rare.filter(k=>k!=picks[0]);picks.push(o[Math.floor(r()*o.length)])}
+  body=`<div class="pdg">${picks.map(k=>{const pr=Math.round(FURN[k][1]*.7),own=(home.own[k]||0)>0,done=PEDS_D.bought[k];return`<button class="pdi" data-f="${k}"${done?" disabled":""}><b>${FURN[k][0]}</b><small>${done?"買った":`<s>${FURN[k][1]}</s> ${pr}コイン（今日だけ3割引き）`}</small></button>`}).join("")}</div>`}
+ if(p.k=="kabu"){const{P}=kabuPrices(),s=kabuSlot(),now=s>=0?P[s]:0,sp=Math.round(now*1.25);body=s<0?`<p>日曜は買い取りがお休み。また明日来るよ。</p>`:`<p>いまの市場は <b>${now}</b>コイン。ぼくは <b style="color:#2f7a54">${sp}</b>コインで買うよ（今日だけ）。</p>${kabu.n?`<button class="pdb" id="pd-k">カブ ${kabu.n}個 を ${sp*kabu.n}コインで売る</button>`:`<p class="note">カブを持っていません。日曜に やさい市場で仕入れてね。</p>`}`}
+ if(p.k=="seed"){const done=PEDS_D.bought.seed;body=`<p>植えると花だんに めずらしい色の花が咲く種。花だんができたら使えるよ。</p><button class="pdb" id="pd-s"${done?" disabled":""}>${done?"買った":"金色の花の種を買う（40コイン）"}</button>`}
+ if(p.k=="fort"){const r=rnd(d*11+[...MYN].reduce((a,c)=>a+c.charCodeAt(0),0)),L=["大吉","中吉","小吉","吉","末吉"],lk=L[Math.floor(r()*L.length)],tips=["売り時は思ったより早めに","人に親切にすると、まわりまわって返ってくる","今日は家計簿をつけると発見あり","カブは焦らず、グラフを見て","話しかけた相手から、いい知らせが来るかも"],col=["赤","青","みどり","金","白"];
+  body=`<div class="pdf"><small>${esc(MYN)}さんの今日の運勢</small><b>${lk}</b><p>${tips[Math.floor(r()*tips.length)]}</p><p class="note">ラッキーカラー：${col[Math.floor(r()*col.length)]}</p></div>${PEDS_D.bought.fort?"":`<button class="pdb" id="pd-f">お礼をして占ってもらう（+まちの評価）</button>`}`}
+ open(`<div class="pd"><div class="pdh" style="--c:${p.col}"><span>${face(A[p.c])}</span><div><small>今日だけ来ている行商人</small><b>${p.n}</b><em>「${p.say}」</em></div></div>${body}<p class="note" style="margin-top:10px">行商人は毎日入れかわります。明日はだれが来るかな。</p></div>`);
+ $("sheetin").querySelectorAll(".pdi").forEach(b=>b.onclick=()=>{const k=b.dataset.f,pr=Math.round(FURN[k][1]*.7);if(coins<pr){toast(`コインがあと ${pr-coins} 足りません`);return}coins-=pr;setCoin();home.own[k]=(home.own[k]||0)+1;SS("machi_home",home);PEDS_D.bought[k]=1;pedSave();jingle();toast(`${FURN[k][0]} を買った！部屋づくりで置けます`);ev("buy");pedSheet()});
+ const kb=$("pd-k");if(kb)kb.onclick=()=>{const{P}=kabuPrices(),s=kabuSlot(),sp=Math.round(P[s]*1.25),g=sp*kabu.n,pf=g-kabu.buy*kabu.n;coins+=g;setCoin();showGet(`カブを ${g}コインで売った！`,pf>=0?`もうけ ${pf}コイン`:`${-pf}コインの損`);kabu={n:0,buy:0,wk:0};SS("machi_kabu",kabu);ev("kabu");pedSheet()};
+ const sb=$("pd-s");if(sb)sb.onclick=()=>{if(coins<40){toast("コインが足りません");return}coins-=40;setCoin();PEDS_D.bought.seed=1;pedSave();const I=LS("machi_seeds",{gold:0});I.gold=(I.gold||0)+1;SS("machi_seeds",I);jingle();toast("金色の花の種を手に入れた");pedSheet()};
+ const fb=$("pd-f");if(fb)fb.onclick=()=>{PEDS_D.bought.fort=1;pedSave();WD.tot=(WD.tot||0)+2;wdSave();beep(1046,.12,"sine",.05);toast("ミミ「いい一日を！」まちの評価が少し上がった");rateCheck();pedSheet()}}
+function pedPlace(){try{if(room!="plaza")return;const p=pedToday();const x=4.5,z=21;const a=mkAv(p.c,p.n,(x*10+150)/3,(z*10+200)/4,"",{n:p.n,i:p.say});a.tap=()=>{au();pedSheet()};avs.push(a);
+ const g=new THREE.Group();box(g,2.2,.1,1.2,0x8a5a32,0,1.0,0);[-1,1].forEach(s=>add(g,new THREE.CylinderGeometry(.05,.05,1.9,6),M(0x5b3a1e),s*1.0,.95,-.5));const cl=M(new THREE.Color(p.col).getHex());box(g,2.4,.08,1.4,new THREE.Color(p.col).getHex(),0,1.9,-.2);g.position.set(x+1.8,0,z-1.4);grp.add(g);
+ add(grp,new THREE.PlaneGeometry(3,.6),label("今日の行商人",512,100,p.col,"#ffffff"),x+1.8,2.5,z-1.4);
+ spots.push({p:new THREE.Vector3(x+1,0,z+1),r:1.8,verb:"話す",tag:`${p.n}（今日だけ）`,fn:()=>pedSheet()});timers.push(setTimeout(()=>say(a,p.say),900))}catch(e){}}
+/* ---------- まちの評価の画面 ---------- */
+function rateSheet(){const v=rateScore(),n=rateStars(),nx=RSTAR[n+1];rateCheck();
+ const tips=[[WD.list.length>0,`雑草が ${WD.list.length}本 生えている（むしると上がる）`,()=>goStreet("me")],[homeScore()<120,"部屋に家具を置いて、すてき度を上げる",()=>{try{bdOpen()}catch(e){decoSheet()}}],[homeTier()<3,"家を大きくする（ローンでもOK）",()=>loanSheet()],[true,"行商人をのぞいてみる",()=>pedSheet()]].filter(t=>t[0]);
+ open(`<div class="rt"><h3>まちの評価</h3><div class="rts">${[1,2,3,4,5].map(i=>`<i class="${i<=n?"on":""}">★</i>`).join("")}</div><div class="rtbar"><i style="width:${v}%"></i></div><small class="rtn">${nx?`次の★まで あと ${nx-v} ポイント`:"最高評価！"}</small>
+ <div class="rtr">${[2,3,4,5].map(k=>`<div class="${n>=k?"ok":""}"><b>★${k}</b><span>${RREW[k][0]}</span></div>`).join("")}</div>
+ <h4>評価を上げるには</h4>${tips.map((t,i)=>`<button class="rtt" data-i="${i}">${t[1]}<i>›</i></button>`).join("")}</div>`);
+ $("sheetin").querySelectorAll(".rtt").forEach(b=>b.onclick=()=>{au();sheet.classList.remove("on");tips[+b.dataset.i][2]()})}
+window.rateSheet=rateSheet;window.pedSheet=pedSheet;
+try{PLAY.splice(1,0,{k:"rate",t:"まちの評価",d:"草むしり・部屋づくり・家の大きさで★が上がる。★で住人が引っ越してくる",rw:"★で住人がふえる",ic:()=>`<svg viewBox="0 0 64 64"><path d="M32 6l7.6 15.4 17 2.5-12.3 12 2.9 16.9L32 44.8 16.8 52.8l2.9-16.9-12.3-12 17-2.5z" fill="#f0b429" stroke="#b07a10" stroke-width="3"/></svg>`,c:"#f0b429",st:()=>"★".repeat(rateStars())+"☆".repeat(5-rateStars()),go:()=>rateSheet()})}catch(e){}
+const _enRT=enter;enter=function(r){const x=_enRT.apply(this,arguments);setTimeout(()=>{wdPlace();if(r=="plaza"){pedPlace();rtDecor()}},120);return x};
+setTimeout(()=>{try{rateCheck(true)}catch(e){}},1500);
+(function(){const s=document.createElement("style");s.textContent=`
+.rt h3{margin-bottom:6px}.rt .rts{display:flex;gap:4px;justify-content:center;font-size:34px}.rt .rts i{font-style:normal;color:#e6dcc8}.rt .rts i.on{color:#f0b429;text-shadow:0 2px 0 #b07a10}
+.rt .rtbar{height:12px;border-radius:99px;background:#efe4d0;overflow:hidden;margin:6px 0 2px}.rt .rtbar i{display:block;height:100%;background:linear-gradient(90deg,#C9A86A,#f0b429)}.rt .rtn{display:block;text-align:center;font-size:12px;color:#8a7060;font-weight:800}
+.rt .rtr{margin:12px 0;display:grid;gap:6px}.rt .rtr>div{display:flex;gap:8px;align-items:center;background:#f7f2e8;border-radius:12px;padding:8px 10px;color:#9a8a70;font-size:13px}.rt .rtr>div b{color:#bba98c}.rt .rtr>div.ok{background:#fff3d6;color:#4e1520}.rt .rtr>div.ok b{color:#f0b429}
+.rt h4{margin:6px 0;font-size:14px;color:#4e1520}.rtt{display:flex;justify-content:space-between;align-items:center;width:100%;border:0;border-radius:12px;padding:12px;margin-bottom:6px;background:#6B1F2C;color:#fff;font-weight:800;font-size:13px;text-align:left}.rtt i{font-style:normal;font-size:18px;color:#F2DAAD}
+.pd .pdh{display:flex;gap:10px;align-items:center;background:color-mix(in srgb,var(--c) 15%,#fffaf0);border-radius:16px;padding:10px;margin-bottom:10px}.pd .pdh>span{width:56px;height:56px;flex:none;border-radius:50%;overflow:hidden;background:#fff}.pd .pdh>span img,.pd .pdh>span svg{width:100%;height:100%}
+.pd .pdh small{display:block;font-size:11px;color:#8a7060}.pd .pdh b{display:block;font-size:17px;color:#3a1a12}.pd .pdh em{font-style:normal;font-size:13px;color:#6a5040}
+.pd .pdg{display:grid;gap:8px}.pdi{border:2px solid #C9A86A;background:#fff;border-radius:14px;padding:12px;text-align:left}.pdi b{display:block;font-size:15px;color:#3a1a12}.pdi small{font-size:12px;color:#8a5a00;font-weight:800}.pdi small s{color:#b0a090}.pdi:disabled{opacity:.5}
+.pdb{display:block;width:100%;border:0;border-radius:14px;padding:13px;font-weight:900;font-size:14px;color:#4e1520;background:linear-gradient(180deg,#fff0c8,#e9c97e);box-shadow:0 3px 0 #9c7a3c;margin-top:8px}.pdb:disabled{opacity:.5}
+.pd .pdf{text-align:center;background:#f4effa;border-radius:16px;padding:14px}.pd .pdf small{font-size:12px;color:#7a5ab0}.pd .pdf b{display:block;font-size:36px;color:#5a3a90;margin:4px 0}.pd .pdf p{margin:4px 0;font-size:13px}`;document.head.appendChild(s)})();
+
 function say(a,t){a.pop=.35;const b=a.d.querySelector(".bub");if(a.holder&&me&&me.holder&&(a===me||a.holder.position.distanceTo(me.holder.position)<12))voice(a,t);const X=a.sx??a.x;const k=X<24?["10%","-12%","22%"]:X>76?["90%","-88%","78%"]:["50%","-50%","50%"];b.style.setProperty("--bl",k[0]);b.style.setProperty("--bx",k[1]);b.style.setProperty("--ba",k[2]);b.textContent=t;b.classList.add("on");a.d.classList.remove("pop");void a.d.offsetWidth;a.d.classList.add("pop");clearTimeout(a.st);a.st=setTimeout(()=>b.classList.remove("on"),3400)}
 function heart(a){const h=a.d.querySelector(".heart");h.classList.remove("on");void h.offsetWidth;h.classList.add("on")}
 let myIntro="";
