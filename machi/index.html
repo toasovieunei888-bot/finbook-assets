@@ -5815,6 +5815,18 @@ try{const _qsE=quickSheet;quickSheet=function(){_qsE();const h=document.querySel
 .exgoal{position:fixed;left:50%;bottom:calc(120px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:430;background:#fff;color:#4a141e;border:2px solid #e9c97e;border-radius:18px;padding:10px 16px;font-size:14px;font-weight:900;box-shadow:0 8px 24px rgba(0,0,0,.3);text-align:center;animation:bubIn .35s cubic-bezier(.2,1.6,.4,1);white-space:nowrap}
 .exgoal small{display:block;font-size:12px;color:#7a5a40;margin-top:2px}.exgoal b{color:#c0392b}.exgoal.ok{background:linear-gradient(180deg,#fff3c4,#f0b429);cursor:pointer}.exgoal.out{opacity:0;transition:opacity .4s}
 .qks-goal{display:flex;align-items:center;gap:6px;margin:6px 0 2px;background:#fff7e0;border:1.5px solid #e9c97e;border-radius:12px;padding:6px 10px;font-size:12.5px;font-weight:800;color:#5b3a1e}.qks-goal b{color:#6B1F2C;font-size:15px}.qks-goal span{color:#c0392b}`;document.head.appendChild(s)})();
+/* ---------- 「おかえりなさい」カードに、留守の間に起きたこと ---------- */
+function topNews(){const tp=$("s-top"),w=tp&&tp.querySelector(".tpw");if(!w||w.querySelector(".tpw-news"))return;const box=document.createElement("div");box.className="tpw-news";w.querySelector(".tpw-c").after(box);
+ const add=(ic,html,go)=>{const d=document.createElement("button");d.className="tpw-n";d.innerHTML=`<i>${ic}</i><span>${html}</span><em>›</em>`;d.onclick=()=>{try{au()}catch(e){}$("cont").click();if(go)setTimeout(go,1200)};box.appendChild(d);d.animate([{transform:"translateX(30px)",opacity:0},{transform:"none",opacity:1}],{duration:380,easing:"cubic-bezier(.2,1.4,.4,1)"})};
+ try{const nx=exNext();if(nx&&G.med>=nx.p)add("🏠",`メダルがたまった！ 家に<b>「${nx.n}」</b>をつけられる`,()=>{try{extSheet()}catch(e){}})}catch(e){}
+ let tries=0;const net=()=>{if(typeof NET=="undefined"||!NET.on){if(++tries<12)setTimeout(net,1000);return}
+  netCall("/pokes",{peek:1}).then(j=>{if(j&&j.n>0)add("💌",`<b>${esc(j.last||"会員")}さん</b>から メッセージ ${j.n}件`)}).catch(()=>{});
+  netCall("/homes").then(j=>{if(!j)return;const h=j.myHearts||0,seen=LS("machi_seenhearts",0);if(h>seen)add("❤️",`留守の間に あなたの家へ <b>ハート +${h-seen}</b>`);SS("machi_seenhearts",h);
+   const here=(j.homes||[]).filter(x=>x.here>0).length;if(here)add("🏡",`いま <b>${here}軒</b>の家に だれかが来ています`,()=>{try{goStreet("me")}catch(e){}})}).catch(()=>{})};net()}
+setTimeout(()=>{try{topNews()}catch(e){}},700);
+(function(){const s=document.createElement("style");s.textContent=`.tpw-news{display:grid;gap:6px;margin-top:10px}.tpw-news:empty{display:none}
+.tpw-n{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;border-radius:14px;padding:9px 12px;background:#fff;box-shadow:0 0 0 2px #f3c1a8,0 3px 0 #e6a27f;font-size:13px;font-weight:800;color:#4a141e}
+.tpw-n i{font-style:normal;font-size:18px}.tpw-n span{flex:1}.tpw-n b{color:#c0392b}.tpw-n em{font-style:normal;font-size:18px;color:#c0392b}`;document.head.appendChild(s)})();
 
 function say(a,t){a.pop=.35;const b=a.d.querySelector(".bub");if(a.holder&&me&&me.holder&&(a===me||a.holder.position.distanceTo(me.holder.position)<12))voice(a,t);const X=a.sx??a.x;const k=X<24?["10%","-12%","22%"]:X>76?["90%","-88%","78%"]:["50%","-50%","50%"];b.style.setProperty("--bl",k[0]);b.style.setProperty("--bx",k[1]);b.style.setProperty("--ba",k[2]);b.textContent=t;b.classList.add("on");a.d.classList.remove("pop");void a.d.offsetWidth;a.d.classList.add("pop");clearTimeout(a.st);a.st=setTimeout(()=>b.classList.remove("on"),3400)}
 function heart(a){const h=a.d.querySelector(".heart");h.classList.remove("on");void h.offsetWidth;h.classList.add("on")}
