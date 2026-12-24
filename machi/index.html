@@ -7429,6 +7429,63 @@ try{const _bdpM=bdPanel;bdPanel=function(){_bdpM();try{const m=$("bd-pan")&&$("b
 .mygrid i{display:block;box-shadow:inset 0 0 0 .5px rgba(0,0,0,.08)}
 .mytools{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:10px 0 6px}.mytools button{border:0;border-radius:99px;padding:7px 12px;font-weight:800;font-size:12px;background:#f5efe4;color:#7a6050}.mytools button.on{background:#6b1f2c;color:#fff}
 .mypal{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;width:min(88vw,340px);margin:0 auto}.mypal button{aspect-ratio:1;border:2px solid #fff;border-radius:50%;box-shadow:0 0 0 1.5px #d8c0a0}.mypal button.on{box-shadow:0 0 0 3px #6b1f2c;transform:scale(1.12)}`;document.head.appendChild(s)})();
+/* ===== 部屋診断：置いた家具・色・あかり・庭・マイデザインから「あなたはこういう人」（12/25）===== */
+const RDX=[
+ ["ミニマリスト","物は少なく、気に入った物だけ。決めたらブレない人","お金：必要な物にだけ使える。貯める力は最強クラス","#e9e4da"],
+ ["コレクター","好きな物に囲まれたい。集めはじめると止まらない人","お金：好きな物には全力。でも価値が上がる物を選ぶ目もある","#c9a86a"],
+ ["夜ふかし派","夜の時間がいちばん自分らしい。考え事は夜に進む人","お金：ひらめきで動くタイプ。夜の買い物だけ気をつけて","#3a3a6a"],
+ ["ガジェット好き","便利な物・新しい物にすぐ気づく。効率を考えるのが好きな人","お金：時間を買う使い方がうまい。副業ツールとも相性がいい","#4a7fc1"],
+ ["いやし系","植物とやわらかい物。ここに来ると落ち着く、と言われる人","お金：無理をしない。長く続けるのが得意","#6cbf52"],
+ ["推し活","好きなものを全力で飾る。熱量で人を巻きこむ人","お金：好きなことでお金を生むセンスがある","#ff6fa8"],
+ ["おもてなし派","人を呼びたくなる部屋。気づかいが自然にできる人","お金：人のために使って、人から返ってくるタイプ","#f0b429"],
+ ["ラグジュアリー","いい物を知っている。部屋に入った瞬間「おっ」と思わせる人","お金：高い物を買うだけじゃなく、価値を見る目がある","#6b1f2c"],
+ ["クリエイター","世界に1つの物を作りたい。自分の色を出せる人","お金：作った物がお金になるタイプ。発信と相性がいい","#9a4fd0"],
+ ["ロマンチスト","あかりや雰囲気にこだわる。物語のある暮らしをする人","お金：思い出にお金を使える。体験への投資が上手","#ff9a50"],
+ ["こだわり職人","色や向きを1つずつ決める。細かい所まで手をぬかない人","お金：調べてから買う。失敗が少ない","#8a5a32"],
+ ["ガーデナー","外まで自分の世界。育てることが好きで、待てる人","お金：コツコツ育てる投資と相性がいい","#3f8a3a"]];
+function rdScore(){const L=(typeof home!="undefined"&&home.lay)||[],cat=k=>(FCAT.find(c=>c[1].includes(k))||["?"])[0],n=L.length;
+ const c={家電:0,家具:0,かざり:0,かべ:0,ラグ:0,my:0};let val=0,col=0,dark=0;
+ L.forEach(l=>{if(/^my/.test(l.k)){c.my++}else{const t=cat(l.k);if(c[t]!=null)c[t]++}val+=(FURN[l.k]||[0,0])[1];if(l.v){col++;if(l.v==2||l.v==6)dark++}});
+ const plants=L.filter(l=>/plant|flower|cactus|tree|xtree|bigplant/.test(l.k)).length,games=L.filter(l=>/game|arcade|pcdesk|speaker|bigtv|tv/.test(l.k)).length,hosts=L.filter(l=>/table|sofa|kitchen|coffee|chair|kotatsu/.test(l.k)).length,posters=L.filter(l=>/poster|neon|garland|myp/.test(l.k)).length;
+ const lt=home.light||0,gd=(typeof GDN!="undefined")?Object.keys(GDN.o||{}).length+Object.keys(GDN.t||{}).length*.3:0,mydraw=(typeof MYD!="undefined")?MYD.filter(Boolean).length:0;
+ const S=[n<=5?9:n<=8?4:0, n>=22?9:n*.3, (lt==2||lt==4?7:0)+dark*1.5, c.家電*1.2+games*1.5, plants*2+(lt==1?2:0), posters*2.2+(lt==4?3:0), hosts*1.4, val/400+L.filter(l=>(FURN[l.k]||[0,0])[1]>=80).length*1.2, mydraw*3+c.my*2.5, (lt==3?8:lt==1?3:0)+L.filter(l=>/lamp|candle/.test(l.k)).length*1.5, col*1.6, gd*.6];
+ return{S,n,val,top:Object.entries(c).sort((a,b)=>b[1]-a[1])[0][0]}}
+function rdType(){const{S}=rdScore();let bi=0;S.forEach((v,i)=>{if(v>S[bi])bi=i});const sorted=S.map((v,i)=>[v,i]).sort((a,b)=>b[0]-a[0]);return{main:bi,sub:sorted[1][1],S}}
+function rdCard(t){const T=RDX[t.main],sub=RDX[t.sub],c=document.createElement("canvas");c.width=1080;c.height=1350;const x=c.getContext("2d");
+ const g=x.createLinearGradient(0,0,0,1350);g.addColorStop(0,"#fff8ec");g.addColorStop(1,"#f2daad");x.fillStyle=g;x.fillRect(0,0,1080,1350);
+ x.fillStyle="#6b1f2c";x.fillRect(0,0,1080,150);x.fillStyle="#F2DAAD";x.font="bold 44px sans-serif";x.textAlign="center";x.fillText("みんなのまち　部屋診断",540,95);
+ try{renderer.render(scene,camera3);const cv=renderer.domElement;const w=cv.width,h=cv.height,s=Math.min(w,h*.75);x.save();x.beginPath();x.roundRect?x.roundRect(90,200,900,560,40):x.rect(90,200,900,560);x.clip();x.drawImage(cv,(w-s)/2,(h-s*.62)/2,s,s*.62,90,200,900,560);x.restore()}catch(e){}
+ x.strokeStyle="#C9A86A";x.lineWidth=8;x.strokeRect(90,200,900,560);
+ x.fillStyle="#8a6a4a";x.font="bold 40px sans-serif";x.fillText("わたしの部屋は…",540,850);
+ x.fillStyle=T[3]=="#e9e4da"?"#6b1f2c":T[3];x.font="900 104px sans-serif";x.fillText(T[0]+"タイプ",540,980);
+ x.fillStyle="#3a1a12";x.font="bold 38px sans-serif";const wrap=(s,y)=>{const a=s.match(/.{1,22}/g)||[];a.forEach((l,i)=>x.fillText(l,540,y+i*52))};wrap(T[1],1060);
+ x.fillStyle="#6b1f2c";x.font="bold 34px sans-serif";wrap(T[2],1185);
+ x.fillStyle="#8a6a4a";x.font="bold 30px sans-serif";x.fillText(`ちょっと${sub[0]}も入ってる`,540,1300);return c}
+function rdOpen(){try{if(typeof BD!="undefined"&&BD.on)bdClose()}catch(e){}const sc=rdScore();
+ if(sc.n<3){open(`<div class="rdx"><h3>部屋診断</h3><p class="note">家具をあと${3-sc.n}つ置くと、部屋からあなたのタイプが分かります。</p><div class="rebt"><button id="rd-go" class="ok">部屋づくりへ</button></div></div>`);$("rd-go").onclick=()=>{au();sheet.classList.remove("on");setTimeout(()=>roomEdit(),150)};return}
+ const t=rdType(),T=RDX[t.main];try{RR3_VIEW=true}catch(e){}
+ setTimeout(()=>{const cv=rdCard(t),url=cv.toDataURL("image/jpeg",.86);
+  open(`<div class="rdx"><div class="rdx-h"><small>あなたの部屋から分かること</small><b style="color:${T[3]=="#e9e4da"?"#6b1f2c":T[3]}">${T[0]}タイプ</b></div><img class="rdx-img" src="${url}" alt="">
+  <p class="rdx-t">${T[1]}</p><p class="rdx-m">${T[2]}</p>
+  <div class="rdx-bars">${RDX.map((r,i)=>[r,t.S[i]]).sort((a,b)=>b[1]-a[1]).slice(0,4).map(([r,v])=>`<div><span>${r[0]}</span><i><em style="width:${Math.min(100,v/Math.max(1,t.S[t.main])*100)}%;background:${r[3]}"></em></i></div>`).join("")}</div>
+  <p class="note" style="margin:8px 0">家具・色・あかり・庭・マイデザインを変えると、タイプも変わります。</p>
+  <div class="rebt"><button id="rd-send" class="ok">画像を送る</button><button id="rd-edit">部屋を変える</button></div></div>`);
+  try{RR3_VIEW=false}catch(e){}
+  $("rd-edit").onclick=()=>{au();sheet.classList.remove("on");setTimeout(()=>roomEdit(),150)};
+  $("rd-send").onclick=async()=>{au();const txt=`わたしの部屋、「${T[0]}タイプ」だった。あなたの部屋は何タイプ？`;try{const bl=await new Promise(r=>cv.toBlob(r,"image/jpeg",.9));const f=new File([bl],"room.jpg",{type:"image/jpeg"});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:txt});try{ev("rd_send")}catch(e){}return}}catch(e){if(e&&e.name=="AbortError")return}
+   try{const a=document.createElement("a");a.href=url;a.download="room.jpg";a.click()}catch(e){}window.open("https://line.me/R/share?text="+encodeURIComponent(txt),"_blank");try{ev("rd_send")}catch(e){}};
+  try{ev("rd_open")}catch(e){}},500)}
+window.rdOpen=rdOpen;
+try{const _bdpR=bdPanel;bdPanel=function(){_bdpR();try{const m=$("bd-pan")&&$("bd-pan").querySelector(".bd-more");if(m&&!m.querySelector("#bd-rd")){const b=document.createElement("button");b.id="bd-rd";b.textContent="部屋診断";b.onclick=()=>{au();rdOpen()};m.appendChild(b)}}catch(e){}}}catch(e){}
+/* 家の中に「部屋診断」ボタン（ながめるの下） */
+setTimeout(()=>{try{const b=document.createElement("button");b.id="rd-fab";b.innerHTML=`<span>部屋診断</span>`;b.onclick=e=>{e.stopPropagation();au();rdOpen()};const m=$("map");(m&&m.parentNode||document.body).appendChild(b);
+ setInterval(()=>{b.style.display=(typeof room!="undefined"&&room=="home"&&!document.body.classList.contains("bding"))?"flex":"none"},500)}catch(e){}},800);
+(function(){const s=document.createElement("style");s.textContent=`
+#rd-fab{position:absolute;right:12px;top:calc(env(safe-area-inset-top,0px) + 252px);z-index:30;border:0;border-radius:99px;padding:9px 14px;font-weight:900;font-size:13px;color:#fff;background:linear-gradient(135deg,#9a4fd0,#6b1f2c);box-shadow:0 3px 0 #3a0f18;display:none;align-items:center}
+.rdx-h{text-align:center;margin-bottom:6px}.rdx-h small{display:block;font-size:12px;color:#8a6a4a;font-weight:800}.rdx-h b{font-size:28px;font-weight:900}
+.rdx-img{display:block;width:100%;max-width:340px;margin:0 auto;border-radius:14px;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+.rdx-t{font-size:15px;font-weight:800;color:#3a1a12;text-align:center;margin:10px 0 2px}.rdx-m{font-size:13px;color:#6b1f2c;text-align:center;margin:0 0 8px;font-weight:700}
+.rdx-bars div{display:flex;align-items:center;gap:8px;margin:4px 0;font-size:12px;font-weight:800;color:#5a3a2a}.rdx-bars span{width:92px;flex:none}.rdx-bars i{flex:1;height:10px;border-radius:99px;background:#f0e6d6;overflow:hidden}.rdx-bars em{display:block;height:100%;border-radius:99px}`;document.head.appendChild(s)})();
 
 function say(a,t){a.pop=.35;const b=a.d.querySelector(".bub");if(a.holder&&me&&me.holder&&(a===me||a.holder.position.distanceTo(me.holder.position)<12))voice(a,t);const X=a.sx??a.x;const k=X<24?["10%","-12%","22%"]:X>76?["90%","-88%","78%"]:["50%","-50%","50%"];b.style.setProperty("--bl",k[0]);b.style.setProperty("--bx",k[1]);b.style.setProperty("--ba",k[2]);b.textContent=t;b.classList.add("on");a.d.classList.remove("pop");void a.d.offsetWidth;a.d.classList.add("pop");clearTimeout(a.st);a.st=setTimeout(()=>b.classList.remove("on"),3400)}
 function heart(a){const h=a.d.querySelector(".heart");h.classList.remove("on");void h.offsetWidth;h.classList.add("on")}
