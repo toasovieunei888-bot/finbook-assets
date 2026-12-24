@@ -21,7 +21,7 @@ var css=''+
 '#mcBtn .mcd.new{background:linear-gradient(135deg,#ffe08a,#f0b429);color:#6B1F2C;font-size:9px;letter-spacing:.04em;padding:0 5px;animation:none}'+
 '#mcBtn .mcb{position:absolute;right:4px;bottom:calc(100% + 10px);background:#fff;color:#5b3a1e;font-size:12px;font-weight:900;border-radius:12px;padding:6px 10px;white-space:nowrap;box-shadow:0 3px 10px rgba(0,0,0,.18);opacity:0;transform:translateY(4px);transition:opacity .35s,transform .35s;pointer-events:none}'+
 '#mcBtn .mcb::after{content:"";position:absolute;right:22px;bottom:-6px;border:6px solid transparent;border-top-color:#fff;border-bottom:0}'+
-'#mcBtn .mcb.on{opacity:1;transform:none}'+
+'#mcBtn .mcb.on{opacity:1;transform:none;animation:mcbPop .45s cubic-bezier(.2,1.6,.4,1)}@keyframes mcbPop{0%{transform:scale(.5) translateY(8px);opacity:0}100%{transform:none;opacity:1}}#mcBtn .mcb{transform-origin:85% 100%;font-size:12.5px;padding:7px 12px;white-space:normal;width:max-content;max-width:min(280px,calc(100vw - 24px));line-height:1.45;text-align:left}#mcBtn .mcb .mbt{display:inline-block;font-size:10.5px;color:#fff;background:#6B1F2C;border-radius:99px;padding:1px 8px;margin-right:6px;vertical-align:1px}'+
 '#mcBtn:active{transform:scale(.95)}'+
 '#mcBtn .sp{position:absolute;width:6px;height:6px;border-radius:50%;background:#fff;opacity:0;animation:mcSp 2.4s linear infinite}'+
 '@keyframes mcBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}'+
@@ -51,18 +51,31 @@ document.body.appendChild(btn);
 /* ゲームの記録から「きょうやれること」を出して、押したくなる一言にする */
 function LS(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}}
 function today(){var d=new Date();return d.getFullYear()*1e4+(d.getMonth()+1)*100+d.getDate()}
-function hints(){var h=[],n=LS('machi_news')||{},first=!LS('machi_dg');
- if(first)return['家と部屋を自分で作れる','どうぶつになって街を歩こう','大富豪・人狼・ポーカーも'];
- if(n.day!==today()||!n.fuku)h.push('きょうのふくびき 引ける！');
- if(PK.n>0)h.unshift((PK.last||'会員')+'さんからメッセージ');h.push('みんなの家を見に行こう','部屋をもようがえしよう','大富豪で勝負しよう');return h}
+function hints(){var h=[],n=LS('machi_news')||{},first=!LS('machi_dg'),d=today(),R=function(a){return a[(d+h.length)%a.length]};
+ if(first)return[['NEW','家も部屋も、自分で作れる街'],['カジノ','ポーカー・ブラックジャック卓あり'],['大富豪','革命・8切り・縛りの本格ルール'],['人狼','月夜の村で、今夜だれかが消える…']];
+ if(PK.n>0)h.push(['メッセージ',(PK.last||'会員')+'さんから届いています']);
+ var gs=LS('machi_gs')||{},nm={df:'大富豪',pk:'ポーカー',bj:'ブラックジャック',bb:'ばば抜き',ot:'オセロ',c4:'4つならべ',gm:'五目ならべ',sp:'スピード',nn:'七並べ',sj:'神経衰弱',pl:'パレット',jr:'人狼'},bk=null,bs=0;
+ for(var k in gs){if(nm[k]&&(gs[k].st||0)>bs){bs=gs[k].st;bk=k}}
+ if(bk&&bs>=2)h.push([nm[bk],bs+'連勝中！'+((gs[bk].bs||0)<=bs?'自己ベスト更新中':'あと'+((gs[bk].bs||0)-bs+1)+'勝で最高記録')]);
+ if(gs.df&&gs.df.top)h.push(['大富豪','大富豪になった回数 '+gs.df.top+'回。次は何回目？']);
+ var q=LS('machi_qk');if(q&&q.best){var qn={fish:'1分つり',bug:'1分虫とり',quiz:'お金クイズ'};for(var k2 in qn)if(q.best[k2]){h.push(['自己ベスト',qn[k2]+' '+q.best[k2]+(k2=='quiz'?'点':'匹')+'…塗りかえられる？']);break}}
+ var w=LS('machi_weeds');if(w&&w.length>=3)h.push(['まちの評価','家の前に雑草が'+w.length+'本…住人が帰っちゃう？']);
+ var br=LS('machi_bbread');if(br){var nn=Object.keys(br)[0];if(nn)h.push(['ばば抜き',nn+'の読み当て '+br[nn].ok+'/'+br[nn].n+'。クセ、見抜けた？'])}
+ if(n.day!==d||!n.fuku)h.push(['ふくびき','きょうの1回、まだ引いてない！']);
+ h.push(R([['大富豪','けんたが3連勝中…止めに行く？'],['大富豪','りょうが「革命」をねらってる'],['大富豪','今週の大富豪、まだ空席あり']]));
+ h.push(R([['ばば抜き','まゆがジョーカーを持ってニヤニヤ…'],['ばば抜き','さくらは顔に出る。読めるかな？'],['ばば抜き','うそつき住人にだまされるな']]));
+ h.push(R([['カジノ','ポーカー卓にひと席あいてます'],['カジノ','ディーラーのミケが待ってるよ'],['カジノ','チップを倍にできたらメダル']]));
+ h.push(R([['人狼','今夜、村でだれかが消える…'],['人狼','占い師はだれ？ うそをついてるのは？']]));
+ h.push(R([['対戦','友だちとオセロで勝負できる'],['対戦','合言葉4けたで友だちと1対1'],['1分チャレンジ','60秒で何匹つれる？']]));
+ return h}
 /* まちで話しかけられたら、ホームのボタンに赤い数字と「〇〇さんからメッセージ」を出す */
 var PK={n:0,last:''};
 function pkPeek(){try{if(document.hidden||(ov&&ov.classList.contains('on'))||!window.$memberstackDom)return;var t=$memberstackDom.getMemberCookie&&$memberstackDom.getMemberCookie();if(!t)return;
- fetch('https://minna-no-machi-api.toasovie-unei888.workers.dev/pokes',{method:'POST',headers:{authorization:'Bearer '+t,'content-type':'application/json'},body:'{"peek":1}'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j)return;var was=PK.n;PK.n=j.n||0;PK.last=j.last||'';if(PK.n>was&&btn.style.display!=='none'){bub.textContent=(PK.last||'会員')+'さんからメッセージ';bub.classList.add('on');setTimeout(function(){bub.classList.remove('on')},3500)}place()}).catch(function(){})}catch(e){}}
+ fetch('https://minna-no-machi-api.toasovie-unei888.workers.dev/pokes',{method:'POST',headers:{authorization:'Bearer '+t,'content-type':'application/json'},body:'{"peek":1}'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j)return;var was=PK.n;PK.n=j.n||0;PK.last=j.last||'';if(PK.n>was&&btn.style.display!=='none'){bub.innerHTML='<b class="mbt">メッセージ</b>'+(PK.last||'会員')+'さんから届いています';bub.classList.add('on');setTimeout(function(){bub.classList.remove('on')},3500)}place()}).catch(function(){})}catch(e){}}
 setTimeout(pkPeek,2500);setInterval(pkPeek,45000);document.addEventListener('visibilitychange',function(){if(!document.hidden)pkPeek()});
 function dot(){if(PK.n>0)return PK.n>9?'9+':String(PK.n);var n=LS('machi_news')||{},first=!LS('machi_dg');if(first)return 'new';return (n.day!==today()||!n.fuku)?'!':''}
 var bub=btn.querySelector('.mcb'),hi=0;
-setInterval(function(){if(btn.style.display==='none')return;var H=hints();bub.textContent=H[hi++%H.length];bub.classList.add('on');setTimeout(function(){bub.classList.remove('on')},2600)},4200);
+setInterval(function(){if(btn.style.display==='none')return;var H=hints();var x=H[hi++%H.length];bub.innerHTML=typeof x=='string'?x:'<b class="mbt">'+x[0]+'</b>'+x[1];bub.classList.add('on');setTimeout(function(){bub.classList.remove('on')},3400)},5000);
 
 /* 「副業」の丸の上に置く。ホーム画面のときだけ出す */
 function place(){var big=document.getElementById('fhBig'),home=document.getElementById('scr-home'),ov=document.getElementById('mcOv');
