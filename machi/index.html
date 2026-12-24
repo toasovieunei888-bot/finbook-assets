@@ -5481,7 +5481,7 @@ const _openSTG=open;open=function(h){const og=stgOf(h);
  if(!g){sheet.classList.remove("stg");_openSTG(h);return}
  if(STGE.g!=g){STGE={g,keys:{},txt:"",first:true}}
  const T=GTHEME[g]||["", "", "", ""],s=gsOf(g);
- const rec=g=="pk"||g=="bj"?`チップ <b>${(s.chip||(g=="bj"&&typeof BJ!="undefined"&&BJ?BJ.ch:1000)).toLocaleString()}</b>`:s.st>=2?`<b>${s.st}連勝中</b>`:`勝ち <b>${s.w}</b>回`;
+ const liveCh=(()=>{try{if(g=="pk"&&PK&&PK.p)return PK.p[0].ch;if(g=="bj"&&BJ)return BJ.ch}catch(e){}return s.chip||1000})();const rec=g=="pk"||g=="bj"?`チップ <b>${(+liveCh||0).toLocaleString()}</b>`:s.st>=2?`<b>${s.st}連勝中</b>`:`勝ち <b>${s.w}</b>回`;
  const night=g=="jr"&&typeof JR!="undefined"&&JR&&JR.phase&&JR.phase!="day";
  _openSTG(`<div class="stg-w th-${STG_T[g]}${night?" nt":""}" data-tbl data-g="${g}"><div class="stg-amb"></div>
  <div class="tb-top"><button class="tb-x" id="stg-x">✕</button><div class="tb-ttl"><small>${T[0]}</small><b>${GNAME[g]}</b></div><div class="tb-rec">${rec}</div></div>
@@ -5495,8 +5495,8 @@ function stgAnim(){const root=document.querySelector(".stg-b");if(!root)return;c
  cards.forEach(c=>{const key=stgPath(c,root),html=c.outerHTML;now[key]=html;const prev=old[key];
   if(prev===undefined){if(k>40)return;const r=c.getBoundingClientRect(),d=(STGE.first?k*45:k*70);k++;c.style.opacity=0;
    setTimeout(()=>{c.style.opacity="";c.animate([{transform:`translate(${dx-r.left-r.width/2}px,${dy-r.top-r.height/2}px) rotate(${(Math.random()-.5)*160}deg) scale(.55)`},{transform:"none"}],{duration:340,easing:"cubic-bezier(.2,.85,.3,1.1)"});if(k<14)try{beep(1300+Math.random()*400,.015,"square",.01)}catch(e){}},d)}
-  else if(prev!==html){const wasBack=prev.indexOf("back")>=0&&html.indexOf("back")<0;c.animate(wasBack?[{transform:"rotateY(90deg) scale(1.1)"},{transform:"rotateY(0) scale(1.1)",offset:.6},{transform:"none"}]:[{transform:"scale(1.15)",filter:"brightness(1.4)"},{transform:"none"}],{duration:wasBack?380:260,easing:"ease-out"});if(wasBack)try{beep(700,.03,"triangle",.03)}catch(e){}}});
- STGE.keys=now;STGE.first=false}
+  else if(prev!==html){const wasBack=prev.indexOf("back")>=0&&html.indexOf("back")<0;if(wasBack){const fd=(STGE.fl=(STGE.fl||0)+1)*260;c.classList.add("back","flipw");setTimeout(()=>{c.classList.remove("back","flipw");c.animate([{transform:"rotateY(90deg) scale(1.15)"},{transform:"rotateY(0) scale(1.15)",offset:.6},{transform:"none"}],{duration:420,easing:"ease-out"});try{beep(600+fd%400,.04,"triangle",.04)}catch(e){}},fd);return}c.animate(wasBack?[{transform:"rotateY(90deg) scale(1.1)"},{transform:"rotateY(0) scale(1.1)",offset:.6},{transform:"none"}]:[{transform:"scale(1.15)",filter:"brightness(1.4)"},{transform:"none"}],{duration:wasBack?380:260,easing:"ease-out"});if(wasBack)try{beep(700,.03,"triangle",.03)}catch(e){}}});
+ STGE.keys=now;STGE.first=false;STGE.fl=0}
 const STG_CUT=[
  [["ストレートフラッシュ"],"ストレートフラッシュ","STRAIGHT FLUSH","rv"],[["フォーカード"],"フォーカード","FOUR OF A KIND","rv"],[["フルハウス"],"フルハウス","FULL HOUSE","ct"],
  [["フラッシュ","ストレートフラッシュ"],"フラッシュ","FLUSH","ct"],[["ストレート","ストレートフラッシュ"],"ストレート","STRAIGHT","ct"],[["スリーカード"],"スリーカード","THREE OF A KIND","sk"],
@@ -5587,6 +5587,19 @@ const _evBG=ev;ev=function(k,a){_evBG(k,a);try{if(BGV&&BGV.classList.contains("o
 .qk-ov.qz .qk-ox button{border:0;border-radius:50%;aspect-ratio:1;font-size:54px;font-weight:900;color:#fff;box-shadow:0 8px 0 rgba(0,0,0,.35),0 0 24px rgba(255,255,255,.2)}.qk-ov.qz .qk-ox .o{background:radial-gradient(circle at 40% 30%,#ff8a8a,#e8384f)}.qk-ov.qz .qk-ox .x{background:radial-gradient(circle at 40% 30%,#8ac8ff,#2a6ad0)}
 .qk-ov.qz #qk-f,.qk-ov.qz #qk-cb{color:#f0c04a;font-weight:900;text-align:center;font-size:16px}`;document.head.appendChild(s)})();
 (function(){const s=document.createElement("style");s.textContent=`.sheet.stg #sheetin:has(.bjrow){background:transparent!important;box-shadow:none!important;padding:0!important;border-radius:0!important}`;document.head.appendChild(s)})();
+/* ---------- ポーカー：賭けたチップが席からポットへ飛ぶ／勝った人へポットが流れこむ ---------- */
+let PKFX=null;
+function chipFly(from,to,n,cb){const R=e=>{const r=e.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]};if(!from||!to)return;const[a,b]=R(from),[c,d]=R(to);const k=Math.min(8,Math.max(2,Math.ceil(n/20)));
+ for(let i=0;i<k;i++){const e=document.createElement("i");e.className="chipfx c"+(i%4);e.style.left=a+"px";e.style.top=b+"px";document.body.appendChild(e);const mx=(a+c)/2+(Math.random()-.5)*60,my=Math.min(b,d)-40-Math.random()*40;
+  e.animate([{transform:"translate(-50%,-50%) scale(.6)"},{transform:`translate(calc(${mx-a}px - 50%),calc(${my-b}px - 50%)) scale(1.1)`,offset:.5},{transform:`translate(calc(${c-a}px - 50%),calc(${d-b}px - 50%)) scale(.8)`}],{duration:520,delay:i*60,easing:"cubic-bezier(.4,0,.3,1)",fill:"forwards"});setTimeout(()=>e.remove(),600+i*60)}
+ setTimeout(()=>{try{beep(1800,.03,"square",.02);beep(2200,.03,"square",.02,.05)}catch(e){}cb&&cb()},520)}
+try{const _pkD=pkDraw;pkDraw=function(show){const prev=PKFX;_pkD(show);try{const pot=document.querySelector(".stg-b .pkhd em");if(!pot||!PK)return;
+ const seats=[...document.querySelectorAll(".stg-b .pks")],meEl=document.querySelector(".stg-b .pkme .pkhc");const now={pot:PK.pot,hand:PK.hand,b:PK.p.map(p=>p.bet||0),ch:PK.p.map(p=>p.ch)};
+ if(prev&&prev.hand==now.hand){PK.p.forEach((p,i)=>{const d=(now.b[i]||0)-(prev.b[i]||0);if(d>0)chipFly(i==0?meEl:seats[i-1]&&seats[i-1].querySelector(".av-img"),pot,d)});
+  if(show&&!prev.show){PK.p.forEach((p,i)=>{const g=now.ch[i]-prev.ch[i];if(g>0)setTimeout(()=>chipFly(pot,i==0?meEl:seats[i-1]&&seats[i-1].querySelector(".av-img"),g),450)})}}
+ now.show=!!show;PKFX=now}catch(e){}}}catch(e){}
+/* 伏せたカードが表になるときは、1枚ずつ順番にめくる（ショーダウンの緊張感） */
+(function(){const s=document.createElement("style");s.textContent=`.sheet.stg .pkc.flipw>*{visibility:hidden}.chipfx{position:fixed;z-index:450;width:18px;height:18px;border-radius:50%;pointer-events:none;box-shadow:0 2px 0 rgba(0,0,0,.35),inset 0 0 0 3px rgba(255,255,255,.85),inset 0 0 0 5px currentColor;background:currentColor}.chipfx.c0{color:#e8384f}.chipfx.c1{color:#2a5fb0}.chipfx.c2{color:#1e7a4a}.chipfx.c3{color:#1d1d2b}`;document.head.appendChild(s)})();
 
 /* ================= 最初の画面をこだわる =================
    ・開いた瞬間：看板が上から落ちてきて弾む→光が走る→文字・住人の人数・流れる話・ボタン・遊びのカードが順番にポンポン出る
