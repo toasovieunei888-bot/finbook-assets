@@ -156,3 +156,5 @@ css();who().then(function(){markLogin();var sh=document.getElementById('smSheet'
  hook();var n=0,iv=setInterval(function(){hook();if(++n>40)clearInterval(iv)},500)});
 window.fbDiary={open:function(){var s=document.getElementById('smSheet');if(s){s.classList.add('on')}},data:DB};
 })();
+/* 友だち対戦のリンク（?mj=1234）から来たら、みんなのまちを自動で開く（中のゲームが部屋に入る） */
+(function(){try{if(!/[?&]mj=\d{4}/.test(location.search))return;var n=0;(function w(){if(window.fbMachi&&window.fbMachi.open){try{window.fbMachi.open()}catch(e){}return}if(++n<60)setTimeout(w,500)})()}catch(e){}})();
