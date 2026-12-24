@@ -5465,13 +5465,10 @@ function tbConfetti(){const box=document.querySelector(".tb-res");if(!box)return
 const STG_K=["pk","bj","bb","nn","sp","sj","pl","jr"];
 const STG_T={pk:"casino",bj:"casino",bb:"trump",nn:"trump",sp:"trump",sj:"study",pl:"pal",jr:"night"};
 let STGE={g:null,keys:{},txt:""};
-function stgDetect(h){if(h.indexOf("data-tbl")>=0)return null;
- if(h.indexOf('id="jrg"')>=0)return"jr";
- if(CUR_G&&STG_K.includes(CUR_G)){const nm=GNAME[CUR_G];if(h.indexOf('class="pkt"')>=0||h.indexOf("bjrow")>=0||h.indexOf('class="gx ')>=0||h.indexOf(nm)>=0||(CUR_G=="jr"&&h.indexOf("人狼")>=0))return CUR_G}
- return null}
-const STG_M={pk:"<b>ポーカー</b>",bj:"ブラックジャック",bb:"<b>ばば抜き</b>",nn:'gxt">七並べ',sp:'gxt">スピード',sj:"<b>神経衰弱</b>",pl:'gxt">パレット',jr:'id="jrg"'};
+function stgDetect(h){if(h.indexOf("data-tbl")>=0)return null;return stgOf(h)}
+const STG_M={pk:['pkhd"><b>ポーカー','<h3>ポーカー'],bj:['<h3>ブラックジャック'],bb:['pkhd"><b>ばば抜き','<h3>ばば抜き'],nn:['gxt">七並べ'],sp:['gxt">スピード'],sj:['pkhd"><b>神経衰弱','<h3>神経衰弱'],pl:['gxt">パレット'],jr:['id="jrg"','<h3>人狼']};
 let STOPG=null;
-function stgOf(h){for(const k in STG_M)if(h.indexOf(STG_M[k])>=0)return k;return null}
+function stgOf(h){for(const k in STG_M)if(STG_M[k].some(m=>h.indexOf(m)>=0))return k;return null}
 try{const _pgS=playGo;playGo=function(p){if(p&&p.k==STOPG)STOPG=null;return _pgS(p)}}catch(e){}
 const _openSTG=open;open=function(h){const og=stgOf(h);
  if(og&&(og===STOPG||(CUR_G&&STG_K.includes(CUR_G)&&og!==CUR_G))){ /* やめたゲーム・切り替えたゲームの残りの動きで画面が戻らないように（見えない所に描いて捨てる） */
@@ -5746,6 +5743,78 @@ try{const _onW=onWait;onWait=function(m){_onW(m);const r=document.querySelector(
 .frg-n{font-size:11.5px;color:#7a6650;margin:0 0 10px;line-height:1.6}
 .frg-or{display:flex;align-items:center;gap:8px;margin:14px 0 6px;font-size:12px;font-weight:800;color:#a0662b}.frg-or:before,.frg-or:after{content:"";flex:1;height:1px;background:#e3c487}
 .frline{display:block;text-align:center;text-decoration:none;background:#06c755!important;color:#fff!important;box-shadow:0 5px 0 #04913e!important;margin:10px 0}`;document.head.appendChild(s)})();
+
+/* ================= 家の外観をもっと面白く ＋ 「遊ぶ→メダル→家が変わる」をはっきりさせる =================
+   ・外観に「シンボル」（噴水・桜・池とカモ・旗・金の像・雪だるま・ネオン看板）と「屋根かざり」（煙突のけむり・イルミネーション・風見鶏・星）を追加
+   ・特別なかべ色・屋根色・ドア（ゴールド・大理石・夜空・瓦・にじ・金のドア）も追加
+   ・特別なものはメダルで交換して手に入れる（1回交換すればずっと使える）。外観はほかの会員からも見える
+   ・ゲームで勝つと「メダル+2 → 噴水まであと3枚」と次の目標を出す
+   ・遊びの一覧の説明文を、思わず押したくなる文に */
+const EXW0=EXW.length,EXR0=EXR.length,EXD0=EXD.length;
+EXW.push([0xf2c94c,"ゴールド"],[0xe8e6e1,"大理石"],[0x24305e,"夜空"]);
+EXR.push([0x3a4a5e,"瓦"],[0xff8fb8,"さくら色"],[0x7a5ab0,"むらさき"]);
+EXD.push([0xf0b429,"金のドア"],[0x2b2b33,"黒鉄"]);
+const EXX=["なし","噴水","桜の木","池とカモ","旗","金の像","雪だるま","ネオン看板"];
+const EXY=["なし","煙突のけむり","イルミネーション","風見鶏","屋根の星"];
+/* 値段（メダル）。0は無料 */
+const EXP={w:{[EXW0]:6,[EXW0+1]:5,[EXW0+2]:8},r:{[EXR0]:4,[EXR0+1]:5,[EXR0+2]:5},d:{[EXD0]:6,[EXD0+1]:3},x:{1:8,2:6,3:7,4:3,5:15,6:4,7:10},y:{1:4,2:9,3:5,4:6}};
+let EXOWN=LS("machi_extown",{});
+const exOwned=(k,i)=>!EXP[k]||!EXP[k][i]||!!EXOWN[k+i];
+if(EXT.x==null)EXT.x=0;if(EXT.y==null)EXT.y=0;
+/* 住人の家にも、ときどき特別なかざり（あこがれの見本） */
+try{const _exOf=extOf;extOf=function(n){const e=_exOf(n),h=Math.abs(hstr(n+"x"));e.x=h%5==0?1+(h>>3)%7:0;e.y=h%4==0?1+(h>>5)%4:0;return e}}catch(e){}
+/* 家を組み立てたあと、シンボル・屋根かざりを足す */
+try{const _hB=hBuild;hBuild=function(e,t,name,mine){const H=_hB(e,t,name,mine);try{exExtra(H,e,t)}catch(er){}return H}}catch(e){}
+function exExtra(H,e,t){const D=hDims(t),yd=D.d/2+.3,top=.35+D.h,X=e.x|0,Y=e.y|0;const g=new THREE.Group();
+ const sp=(r,c,x,y,z,o)=>add(g,new THREE.SphereGeometry(r,12,10),M(c,o||{}),x,y,z),cy=(rt,rb,h,c,x,y,z,o)=>add(g,new THREE.CylinderGeometry(rt,rb,h,14),M(c,o||{}),x,y,z);
+ const sx=-(D.w/2+1.6),sz=yd+1.6;
+ if(X==1){cy(1.1,1.2,.45,0xd8d2c4,sx,.22,sz);cy(.95,.95,.06,0x6fc3ff,sx,.46,sz,{emissive:0x3a9ad0,emissiveIntensity:.35});cy(.12,.16,1.1,0xd8d2c4,sx,.9,sz);cy(.45,.3,.18,0xd8d2c4,sx,1.45,sz);sp(.16,0xbfe8ff,sx,1.68,sz,{emissive:0x7cc8ff,emissiveIntensity:.5})}
+ if(X==2){cy(.18,.24,1.8,0x6b4426,sx,.9,sz);[[0,2.2,0,.95],[.6,2,.3,.7],[-.6,2,-.2,.72],[.1,2.7,-.3,.6]].forEach(a=>sp(a[3],0xffb6cf,sx+a[0],a[1],sz+a[2]));for(let k=0;k<6;k++)sp(.07,0xffd0e0,sx-1+k*.4,.05,sz+.9-(k%2)*.4)}
+ if(X==3){add(g,new THREE.CylinderGeometry(1.3,1.3,.06,20),M(0x4fa8e0,{emissive:0x2a78b0,emissiveIntensity:.25}),sx,.05,sz);[[-.3,0],[.4,.3]].forEach(a=>{sp(.22,0xffffff,sx+a[0],.25,sz+a[1]);sp(.13,0x2e8b57,sx+a[0]+.18,.45,sz+a[1]);add(g,new THREE.ConeGeometry(.05,.14,6),M(0xf0b429),sx+a[0]+.3,.43,sz+a[1]).rotation.z=-Math.PI/2})}
+ if(X==4){cy(.05,.05,3.2,0xdddddd,sx,1.6,sz);const f=box(g,1.1,.7,.04,0x6B1F2C,sx+.58,2.7,sz);box(g,.5,.12,.05,0xC9A86A,sx+.58,2.85,sz)}
+ if(X==5){box(g,1,.6,1,0xe9c97e,sx,0,sz);cy(.35,.42,1.1,0xf0b429,sx,1.15,sz,{metalness:.8,roughness:.25,emissive:0x5a3a00,emissiveIntensity:.2});sp(.38,0xf0b429,sx,1.95,sz,{metalness:.8,roughness:.25,emissive:0x5a3a00,emissiveIntensity:.2});[-1,1].forEach(s=>add(g,new THREE.ConeGeometry(.12,.3,8),M(0xf0b429,{metalness:.8,roughness:.25}),sx+s*.2,2.35,sz))}
+ if(X==6){sp(.55,0xffffff,sx,.5,sz);sp(.4,0xffffff,sx,1.25,sz);sp(.06,0x222222,sx-.13,1.35,sz+.36);sp(.06,0x222222,sx+.13,1.35,sz+.36);add(g,new THREE.ConeGeometry(.07,.35,8),M(0xff8a3a),sx,1.25,sz+.5).rotation.x=Math.PI/2;cy(.28,.32,.35,0xc0392b,sx,1.72,sz)}
+ if(X==7){const lb=add(g,new THREE.PlaneGeometry(2.6,.8),label("★ OPEN ★",512,160,"#ff4d8d","#fff6fb"),0,top-.2,D.d/2+.12);lb.material.emissive=new THREE.Color(0xff4d8d);lb.material.emissiveIntensity=.6}
+ if(Y==1){box(g,.6,1.4,.6,0x9a6a4a,D.w*.28,top+.3,-D.d*.15);[0,1,2].forEach(k=>sp(.28+k*.08,0xeeeeee,D.w*.28+k*.15,top+1.9+k*.55,-D.d*.15,{transparent:true,opacity:.75-k*.18}))}
+ if(Y==2){const n=10;for(let k=0;k<n;k++){const x=-D.w/2+k*(D.w/(n-1));sp(.11,[0xff4d4d,0x4dff88,0xffd84d,0x4dc3ff][k%4],x,top+.05,D.d/2+.35,{emissive:[0xff2a2a,0x2aff66,0xffcc2a,0x2aaaff][k%4],emissiveIntensity:1.2})}}
+ if(Y==3){cy(.04,.04,1.2,0x2b2b33,0,top+2.4,0);const r=box(g,.7,.4,.06,0x2b2b33,.1,top+3,0);add(g,new THREE.ConeGeometry(.1,.3,6),M(0xe8604c),.45,top+3.2,0).rotation.z=-Math.PI/2}
+ if(Y==4){const st=add(g,new THREE.OctahedronGeometry(.45,0),M(0xffe066,{emissive:0xffc000,emissiveIntensity:1}),0,top+3,0);st.scale.set(1,1.3,.4)}
+ H.add(g)}
+/* 外観シートに「シンボル」「屋根かざり」とメダル交換を足す */
+try{const _exS=extSheet;extSheet=function(){_exS();const L=$("sheetin"),box0=L&&L.querySelector(".exs");if(!box0)return;
+ const rb=box0.querySelector(".rebt"),row=(k,arr,lab)=>`<div class="exr"><b>${lab}</b><div>${arr.map((v,i)=>`<button class="ext${EXT[k]==i?" on":""}" data-k="${k}" data-i="${i}">${v}</button>`).join("")}</div></div>`;
+ rb.insertAdjacentHTML("beforebegin",row("x",EXX,"シンボル")+row("y",EXY,"屋根かざり"));
+ const nx=exNext();box0.querySelector(".note").insertAdjacentHTML("afterend",`<div class="exmd"><span class="exmd-m"><i class="mdi"></i>メダル <b>${G.med}</b>枚</span><span class="exmd-t">${nx?(G.med>=nx.p?`「${nx.n}」と交換できる！（${nx.p}枚）`:`あと<b>${nx.p-G.med}</b>枚で「${nx.n}」`):"特別なかざり、ぜんぶ集めた！"}</span><button id="exmd-go">ゲームで<br>ためる</button></div>`);
+ $("exmd-go").onclick=()=>{au();EXT_ON=false;sheet.classList.remove("on");setTimeout(()=>{try{quickSheet()}catch(e){}},200)};
+ L.querySelectorAll("[data-k]").forEach(b=>{const k=b.dataset.k,i=+b.dataset.i,p=EXP[k]&&EXP[k][i];if(p&&!exOwned(k,i)){b.classList.add("exlock");b.insertAdjacentHTML("beforeend",`<em class="exp"><i class="mdi"></i>${p}</em>`)}
+  b.onclick=()=>{au();if(p&&!exOwned(k,i)){exBuy(k,i,p,b);return}EXT[k]=i;SS("machi_ext",EXT);try{save()}catch(e){}extRebuild();try{beep(760,.05,"triangle",.03)}catch(e){}const y=L.parentNode.scrollTop;extSheet();L.parentNode.scrollTop=y}})}}catch(e){}
+function exName(k,i){return k=="x"?EXX[i]:k=="y"?EXY[i]:k=="w"?EXW[i][1]+"のかべ":k=="r"?EXR[i][1]+"の屋根":EXD[i][1]}
+function exNext(){let best=null;for(const k in EXP)for(const i in EXP[k]){if(exOwned(k,+i))continue;const p=EXP[k][i];if(!best||p<best.p)best={k,i:+i,p,n:exName(k,+i)}}return best}
+function exBuy(k,i,p,b){if(G.med<p){toast(`メダルが足りません（あと${p-G.med}枚）。ゲームで勝つとたまります`);b&&b.animate([{transform:"translateX(0)"},{transform:"translateX(-6px)"},{transform:"translateX(6px)"},{transform:"none"}],{duration:260});return}
+ G.med-=p;gsave();EXOWN[k+i]=1;SS("machi_extown",EXOWN);EXT[k]=i;SS("machi_ext",EXT);try{save()}catch(e){}extRebuild();
+ try{[523,659,784,1047].forEach((f,n)=>beep(f,.12,"triangle",.05,n*.08))}catch(e){}try{tbCut("交換した！",exName(k,i),"up me")}catch(e){}
+ const L=$("sheetin");const y=L.parentNode.scrollTop;extSheet();L.parentNode.scrollTop=y}
+/* 勝ったら「次の目標」を出す：遊ぶ→メダル→家が変わる、がつながって見える */
+const _evEX=ev;ev=function(k,a){_evEX(k,a);if(k!="win")return;setTimeout(()=>{try{const nx=exNext();if(!nx)return;const left=nx.p-G.med;const t=document.createElement("div");t.className="exgoal";
+ t.innerHTML=left>0?`<i class="mdi"></i>メダル <b>${G.med}</b>枚<small>あと<b>${left}</b>枚で、家に「${nx.n}」</small>`:`<i class="mdi"></i>メダルがたまった！<small>家に「${nx.n}」をつけられます</small>`;
+ if(left<=0){t.classList.add("ok");t.onclick=()=>{t.remove();sheet.classList.remove("on");try{bgClose()}catch(e){}setTimeout(()=>{try{extSheet()}catch(e){}},300)}}
+ document.body.appendChild(t);setTimeout(()=>{t.classList.add("out");setTimeout(()=>t.remove(),400)},left>0?3200:6000)}catch(e){}},2600)};
+/* ---------- 遊びの一覧：押したくなる説明文 ---------- */
+const PLAY_HOOK={df:["革命で一発逆転。今週の大富豪はだれだ？","勝てば家の飾りが買えるメダル"],jr:["月夜の村に人狼がまぎれこんだ。うそを見抜けるか","人狼側なら、だまし切って勝て"],pk:["あと1枚でフラッシュ…降りる？ 押す？","オールインで一発逆転"],bj:["21を超えたら負け。もう1枚、いく？","ディーラーのミケに勝てるか"],bb:["ジョーカーはどこ？ 相手の顔を読め","住人にはうそつきもいる"],sj:["館長は物覚えがいい。記憶で勝てる？","めくって、覚えて、そろえる"],nn:["わざと止めて、相手を困らせろ","パスは3回まで"],sp:["考えるより先に手を出せ。早い者勝ち","反射神経の勝負"],pl:["最後の1枚で「パレット！」","4人でワイワイ逆転劇"],ot:["角を取れば一気にひっくり返る","館長のフクロウに勝てたら自慢していい"],bq:["壁でふさいで、先に向こう岸へ","1枚の壁が勝負を決める"],c4:["上から落とすだけ。でも読み合いは本気","4つそろえたら勝ち"],gm:["4つ並んだら、もう止められない","止めて、ねらって"]};
+try{PLAY.forEach(p=>{const h=PLAY_HOOK[p.k];if(h){p.d=h[0];if(/メダル/.test(p.rw||""))p.rw=(p.rw||"")+"・家の飾りに"}})}catch(e){}
+const QK_HOOK={fish:"60秒で何匹つれる？",bug:"金色のチョウは高得点",quiz:"連続正解でスコア2倍","p:bj":"21を超えたら負け","p:sj":"館長と記憶勝負","p:sp":"反射神経の早出し","p:df":"革命で一発逆転","p:ot":"角を取って一気に返す","p:c4":"落として4つそろえる","p:gm":"5つ並べたら勝ち","p:bq":"壁でふさいで先にゴール","p:pk":"オールインで逆転","p:bb":"相手の顔を読め","p:nn":"止めて困らせろ","p:jr":"うそを見抜け","f:ot":"合言葉で友だちと","f:c4":"合言葉で友だちと","f:gm":"合言葉で友だちと","f:bq":"合言葉で友だちと"};
+try{QKG.forEach(g=>g[1].forEach(it=>{if(QK_HOOK[it[0]])it[2]=QK_HOOK[it[0]]}))}catch(e){}
+try{const _qsE=quickSheet;quickSheet=function(){_qsE();const h=document.querySelector("#sheetin .qks-h");if(!h)return;const nx=exNext();if(nx)h.insertAdjacentHTML("afterend",`<div class="qks-goal"><i class="mdi"></i>メダル <b>${G.med}</b>枚　<span>${nx.p>G.med?`あと${nx.p-G.med}枚で、家に「${nx.n}」`:`家に「${nx.n}」をつけられる！`}</span></div>`)}}catch(e){}
+(function(){const s=document.createElement("style");s.textContent=`
+.exmd{display:flex;align-items:center;gap:8px;background:linear-gradient(180deg,#fff7e0,#ffeec4);border:2px solid #e9c97e;border-radius:14px;padding:8px 10px;margin:0 0 10px}
+.exmd-m{font-size:13px;font-weight:900;color:#6B1F2C;white-space:nowrap;display:flex;align-items:center;gap:4px}.exmd-m b{font-size:18px}
+.exmd-t{flex:1;font-size:12px;font-weight:800;color:#5b3a1e;line-height:1.4}.exmd-t b{color:#c0392b;font-size:15px}
+#exmd-go{border:0;border-radius:12px;padding:6px 10px;font-size:11.5px;font-weight:900;line-height:1.3;color:#fff;background:#6B1F2C;box-shadow:0 3px 0 #3a0e16}
+.mdi{display:inline-block;width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3b0,#f0b429 55%,#b07a10);box-shadow:inset 0 0 0 1.5px #fff6;vertical-align:-2px}
+.exs .ext.exlock,.exs .exc.exlock{position:relative;opacity:.85}.exp{position:absolute;right:-4px;top:-8px;font-style:normal;font-size:10px;font-weight:900;color:#6B1F2C;background:#fff3c4;border:1.5px solid #e9c97e;border-radius:99px;padding:0 5px;display:flex;align-items:center;gap:2px;white-space:nowrap}.exp .mdi{width:10px;height:10px}
+.exgoal{position:fixed;left:50%;bottom:calc(120px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:430;background:#fff;color:#4a141e;border:2px solid #e9c97e;border-radius:18px;padding:10px 16px;font-size:14px;font-weight:900;box-shadow:0 8px 24px rgba(0,0,0,.3);text-align:center;animation:bubIn .35s cubic-bezier(.2,1.6,.4,1);white-space:nowrap}
+.exgoal small{display:block;font-size:12px;color:#7a5a40;margin-top:2px}.exgoal b{color:#c0392b}.exgoal.ok{background:linear-gradient(180deg,#fff3c4,#f0b429);cursor:pointer}.exgoal.out{opacity:0;transition:opacity .4s}
+.qks-goal{display:flex;align-items:center;gap:6px;margin:6px 0 2px;background:#fff7e0;border:1.5px solid #e9c97e;border-radius:12px;padding:6px 10px;font-size:12.5px;font-weight:800;color:#5b3a1e}.qks-goal b{color:#6B1F2C;font-size:15px}.qks-goal span{color:#c0392b}`;document.head.appendChild(s)})();
 
 function say(a,t){a.pop=.35;const b=a.d.querySelector(".bub");if(a.holder&&me&&me.holder&&(a===me||a.holder.position.distanceTo(me.holder.position)<12))voice(a,t);const X=a.sx??a.x;const k=X<24?["10%","-12%","22%"]:X>76?["90%","-88%","78%"]:["50%","-50%","50%"];b.style.setProperty("--bl",k[0]);b.style.setProperty("--bx",k[1]);b.style.setProperty("--ba",k[2]);b.textContent=t;b.classList.add("on");a.d.classList.remove("pop");void a.d.offsetWidth;a.d.classList.add("pop");clearTimeout(a.st);a.st=setTimeout(()=>b.classList.remove("on"),3400)}
 function heart(a){const h=a.d.querySelector(".heart");h.classList.remove("on");void h.offsetWidth;h.classList.add("on")}
