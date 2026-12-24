@@ -16,7 +16,7 @@ function K(){return 'fb_diary_'+MID}
 function load(){try{return JSON.parse(localStorage.getItem(K())||'{}')}catch(e){return{}}}
 function save(d){try{localStorage.setItem(K(),JSON.stringify(d))}catch(e){}}
 function DB(){var d=load();d.days=d.days||{};d.log=d.log||{};return d}
-function markLogin(){var d=DB();d.log[dk()]=1;if(!d.first)d.first=dk();save(d)}
+function markLogin(){var d=DB();d.log[dk()]=1;try{var sk=+(window._fbsk||0);for(var i=1;i<Math.min(sk,400);i++){var x=new Date(jst().getTime()-i*864e5);d.log[dk(x)]=1}}catch(e){}if(!d.first)d.first=dk();save(d)}
 function esc(s){return String(s||'').replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function fmt(k){var d=fromKey(k);return d.getUTCFullYear()+'年'+(d.getUTCMonth()+1)+'月'+d.getUTCDate()+'日'}
 function qOf(k){var d=fromKey(k),n=Math.floor(d.getTime()/864e5);return QS[n%QS.length]}
