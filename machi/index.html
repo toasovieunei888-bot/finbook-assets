@@ -6994,13 +6994,15 @@ setInterval(async()=>{try{const o=liveGet();const inGame=ON.id&&!ON.over;if(!o||
 /* 「やめる」「最初から」「降参」は、まちがって1回さわっただけでは終わらない（もう一度押すと実行） */
 (function(){try{
 const _bf=bgFrame;bgFrame=function(){const v=_bf.apply(this,arguments);try{(v||BGV).__t0=Date.now()}catch(e){}return v};
-window.addEventListener("click",e=>{try{const b=e.target&&e.target.closest&&e.target.closest("#bgx,#bgre");if(!b||!BGV||!BGV.contains(b))return;
- if(BGV.querySelector("#bgres.on"))return;if(Date.now()-(BGV.__t0||0)<5000)return;
+let TBL_T0=0,TBL_ON=false;try{new MutationObserver(()=>{const on=sheet.classList.contains("on")&&(sheet.classList.contains("tbl")||sheet.classList.contains("stg"));if(on&&!TBL_ON)TBL_T0=Date.now();TBL_ON=on}).observe(sheet,{attributes:true,attributeFilter:["class"]})}catch(e){}
+window.addEventListener("click",e=>{try{const b=e.target&&e.target.closest&&e.target.closest("#bgx,#bgre,#tb-x,#stg-x");if(!b)return;
+ if(b.id=="tb-x"||b.id=="stg-x"){if(Date.now()-TBL_T0<5000)return;const t=$("sheetin").textContent||"";if(/結果|勝ち！|負け…|あなたの順位|もう一回/.test(t.slice(-400))&&!/相手の番|あなたの番/.test(t))return}
+ else{if(!BGV||!BGV.contains(b))return;if(BGV.querySelector("#bgres.on"))return;if(Date.now()-(BGV.__t0||0)<5000)return}
  if(b.__armed&&Date.now()-b.__armed<3500){b.__armed=0;if(b.__old)b.textContent=b.__old;return}
  e.stopImmediatePropagation();e.preventDefault();b.__armed=Date.now();b.__old=b.textContent;
- b.textContent=b.id=="bgx"?"もう一度でやめる":(b.__old=="降参"?"もう一度で降参":"もう一度で最初から");b.classList.add("bg-arm");try{beep(300,.06,"square",.03)}catch(_){}
+ b.textContent=(b.id=="tb-x"||b.id=="stg-x")?"もう一度":b.id=="bgx"?"もう一度でやめる":(b.__old=="降参"?"もう一度で降参":"もう一度で最初から");b.classList.add("bg-arm");try{beep(300,.06,"square",.03)}catch(_){}
  setTimeout(()=>{if(b.isConnected&&b.__armed){b.__armed=0;b.textContent=b.__old;b.classList.remove("bg-arm")}},3500)}catch(_){}} ,true);
-const s=document.createElement("style");s.textContent=`.bg-arm{background:#c0392b!important;color:#fff!important;border-color:#c0392b!important}`;document.head.appendChild(s);
+const s=document.createElement("style");s.textContent=`.bg-arm{background:#c0392b!important;color:#fff!important;border-color:#c0392b!important}.tb-x.bg-arm{width:auto!important;border-radius:99px!important;padding:0 12px!important;font-size:12px!important;white-space:nowrap}`;document.head.appendChild(s);
 }catch(e){}})();
 /* ===== ドキドキパーティー：1台を回して2〜6人で遊ぶ「負けたら罰ゲーム」ミニゲーム集（CPU入りでひとりでも） ===== */
 const PT={gen:0,n:4,cpu:true,P:[],turn:0,g:null,alive:false,stats:{}};
@@ -7031,7 +7033,8 @@ function ptStart(g){const gen=++PT.gen;PT.P=ptPlayers();PT.turn=Math.floor(Math.
   lose(i,why){if(gen!==PT.gen||!PT.alive)return;PT.alive=false;setTimeout(()=>{if(gen===PT.gen)ptLose(g,i,why)},900)},
   later(fn,ms){clearTimeout(PT.tm);PT.tm=setTimeout(()=>{if(PT.alive&&gen===PT.gen)fn()},ms)}};
  ptWho();g.start(ctx);if(g.turn)g.turn(ctx)}
-function ptWho(){const p=PT.P[PT.turn],w=$("pt-who");if(w&&p)w.innerHTML=`<i style="background:${p.c}"></i>${p.n}の番`}
+function ptWho(){const p=PT.P[PT.turn],w=$("pt-who");if(w&&p)w.innerHTML=`<i style="background:${p.c}"></i>${p.n}の番`;
+ try{if(!p||!PT.alive||p.cpu)return;const v=$("pt");if(!v)return;let o=v.querySelector(".pt-pass");if(o)o.remove();o=document.createElement("div");o.className="pt-pass";o.style.setProperty("--c",p.c);o.innerHTML=`<i></i><b>${p.n}</b><small>${PT.cpu?"あなたの番":"スマホをわたして！"}</small>`;v.appendChild(o);setTimeout(()=>o.remove(),1000)}catch(e){}}
 function ptLose(g,i,why){const p=PT.P[i];ptSfx(180,.3,"sawtooth",.06);ptSfx(120,.4,"square",.05);const ba=PTBATSU[Math.floor(Math.random()*PTBATSU.length)];
  PT.stats[p.n]=(PT.stats[p.n]||0)+1;
  $("pt-bd").innerHTML=`<div class="pt-lose"><div class="pt-boom">${why||"アウト！"}</div><div class="pt-lp" style="--c:${p.c}"><i></i><b>${p.n}の負け！</b></div>
@@ -7182,6 +7185,7 @@ try{const _ic=qkIcon;qkIcon=function(it){if(it[0]=="party")return`<svg viewBox="
 .pt-chin{display:flex;flex-direction:column;align-items:center;gap:10px}.pt-bowl{width:260px;height:150px;border-radius:0 0 130px 130px;background:radial-gradient(ellipse at 50% 20%,#f8eed8,#d8c098);border:6px solid #8a5a2a;display:flex;align-items:center;justify-content:center}.pt-dice{display:flex;gap:10px}.pt-dice i{width:48px;height:48px;border-radius:10px;background:#fff;color:#222;font:900 26px/48px sans-serif;text-align:center;font-style:normal;box-shadow:0 3px 0 #bbb}.pt-dice i.d1{color:#e8403a}.pt-dice.roll i{animation:ptRo .2s linear infinite}@keyframes ptRo{to{transform:rotate(360deg)}}
 .pt-yaku{font-size:22px;font-weight:900;color:#ffd36b;min-height:30px}.pt-tbl{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;font-size:12px}.pt-tbl span{display:flex;align-items:center;gap:4px;background:rgba(255,255,255,.08);border-radius:10px;padding:4px 8px}.pt-tbl i{width:10px;height:10px;border-radius:50%;background:var(--c)}.pt-tbl b{color:#ffd36b;margin-left:4px}
 .pt-reels{display:flex;gap:8px;background:#2a2a3a;padding:14px;border-radius:16px;box-shadow:0 0 0 4px #c9a86a}.pt-reel{width:80px;height:100px;border-radius:8px;background:#fff;color:#222;display:grid;place-items:center;font-size:46px;font-weight:900}
+.pt-pass{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);z-index:5;background:rgba(20,6,10,.88);border:3px solid var(--c);border-radius:22px;padding:14px 26px;text-align:center;pointer-events:none;animation:ptPs 1s ease forwards}.pt-pass i{display:block;width:30px;height:30px;border-radius:50%;background:var(--c);margin:0 auto 6px;box-shadow:0 0 0 3px #fff}.pt-pass b{display:block;font-size:26px;color:#F2DAAD}.pt-pass small{font-size:12px;color:#d8c4a8}@keyframes ptPs{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.05)}80%{opacity:1}100%{opacity:0}}
 .pt-tb{text-align:center}.pt-bm{width:170px;height:170px;border:0;border-radius:50%;background:radial-gradient(circle at 35% 30%,#666,#1a1a1a 60%);box-shadow:0 10px 30px #000;position:relative;animation:ptPu 1s ease-in-out infinite}.pt-fz{position:absolute;right:20px;top:-6px;width:18px;height:18px;border-radius:50%;background:#ff6a2a;box-shadow:0 0 18px #ffb02a}@keyframes ptPu{50%{transform:scale(1.07)}}.pt-bm.ex{animation:ptPop .4s forwards}
 `;document.head.appendChild(s)})();
 
