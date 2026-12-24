@@ -698,6 +698,7 @@ function world3(dt,t){if(!me)return;const mp=me.holder.position;
   avs.forEach(a=>{const d=Math.hypot(a.holder.position.x-mp.x,a.holder.position.z-mp.z);if(d<2.6&&!a.metMe){a.metMe=true;a.tx=a.x;a.ty=a.y;lookAt(a,me);say(a,["こんにちは、"+MYN+"さん！","あ、"+MYN+"さんだ！","やっほー！"][Math.random()*3|0])}});
   near=null;let best=3;
   [...npcs,...avs].forEach(a=>{const d=Math.hypot(a.holder.position.x-mp.x,a.holder.position.z-mp.z);if(d<best){best=d;near={k:"talk",a}}});
+  {let sp=null;spots.forEach(o=>{const d=Math.hypot(o.p.x-mp.x,o.p.z-mp.z);if(d<o.r&&(!sp||d<sp.d))sp={k:"spot",o,d}});if(sp&&(!near||sp.d<best+1.2))near=sp}
   if(!near){const p=nearPlay(mp,best);if(p)near=p}
   if(!near)(ROOMS[room].hot||[]).forEach(o=>{const p=W3(o.x,o.y+o.h/2+3);const d=Math.hypot(p.x-mp.x,p.z-mp.z);if(d<3.2&&d<best&&!/ひろばへ/.test(o.lbl[0])){best=d;near={k:"hot",o}}});
   const txt=fish?(fish.hit?"ひく！":"まつ…"):!near?"ジャンプ":near.k=="spot"?near.o.verb:near.k=="talk"?"はなす":near.k=="fly"?"つかまえる":near.k=="dig"?"ほる":near.k=="tree"?"ゆらす":/図書館/.test(near.o.lbl[0])?"はいる":"みる";if(actBtn&&actBtn.dataset.t!==txt){actBtn.dataset.t=txt;actBtn.textContent=txt;actBtn.classList.toggle("on",!!near)}}
@@ -727,7 +728,7 @@ THREE.ShaderLib.sprite.vertexShader=THREE.ShaderChunk.sprite_vert;
 let sun,coinsM=[],ctimer=0,near=null,actBtn;
 function proj(v){v.applyMatrix4(camera3.matrixWorldInverse);const bz=Math.max(0,-v.z-19);v.y-=bz*bz*.016;return v.applyMatrix4(camera3.projectionMatrix)}
 function init3d(){
- renderer=new THREE.WebGLRenderer({antialias:true});renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.82;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.setPixelRatio(Math.min(devicePixelRatio,2));map.prepend(renderer.domElement);
+ renderer=new THREE.WebGLRenderer({antialias:true});renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.82;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));map.prepend(renderer.domElement);
  scene=new THREE.Scene();camera3=new THREE.PerspectiveCamera(38,1,.1,200);camPos=new THREE.Vector3();camLook=new THREE.Vector3();
  hemi=new THREE.HemisphereLight(0xffffff,0x7fa860,.85);scene.add(hemi);sun=new THREE.DirectionalLight(0xfff4e0,.7);sun.position.set(-8,20,10);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.radius=3;Object.assign(sun.shadow.camera,{left:-20,right:20,top:20,bottom:-20,near:1,far:60});sun.shadow.bias=-.0015;scene.add(sun,sun.target);
  ov=document.createElement("div");ov.className="ov";map.appendChild(ov);ray=new THREE.Raycaster();resize3()}
@@ -1704,7 +1705,7 @@ function starterKit(){otoshidama();if(tut>=0||LS("machi_kit",0))return;SS("machi
  pq(()=>celebrate("ミッション全クリア！","はじめてセット：30コイン＋ログインボーナス5コイン・家具「ソファ」「スタンドライト」。あしたも来ると10コイン。下の「あそぶ」から遊べます"))}
 // かるいモード（古いスマホ・電池節約）
 let LITE=LS("machi_lite",0);
-function applyLite(){if(!renderer)return;renderer.setPixelRatio(LITE?1:Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=!LITE;scene&&scene.traverse(o=>{if(o.material)o.material.needsUpdate=true});resize3()}
+function applyLite(){if(!renderer)return;renderer.setPixelRatio(LITE?1:Math.min(devicePixelRatio,1.5));renderer.shadowMap.enabled=!LITE;scene&&scene.traverse(o=>{if(o.material)o.material.needsUpdate=true});resize3()}
 function liteToggle(){LITE=LITE?0:1;SS("machi_lite",LITE);applyLite();toast(LITE?"かるいモード：オン（画質をおとして電池を節約）":"かるいモード：オフ");helpSheet()}
 window.__lite=()=>liteToggle();
 /* ---------- マネトモを連れて歩く ---------- */
@@ -6811,7 +6812,7 @@ async function reMatch(){const old=ON.last,g=ON.lastGame,opp=ON.lastOpp;rmWatchS
    await netCall("/match/move",{id:old,n:mv2.length,m:{rm:nm.code}});posted=true}catch(e){await new Promise(r=>setTimeout(r,500))}}
   reWait2(nm,opp)}catch(e){toast("いまはもう一回できません。少しして試してください")}}
 function reWait2(m,opp){frTop();const G=ONG[m.game],url=frLink(m),txt=`もう一回${G[0]}しよう！\n${url}`;
- open(`<div class="frw"><small>もう一回</small><div class="frd"><i></i><i></i><i></i></div><p>${opp}さんが「もう一回」を押すと、すぐはじまります</p><a class="btn frline" href="https://line.me/R/share?text=${encodeURIComponent(txt)}" target="_blank" rel="noopener">LINEで知らせる</a><div class="row2"><button class="btn sub" id="re-x">やめる</button></div></div>`);
+ open(`<div class="frw"><small>もう一回</small><div class="frd"><i></i><i></i><i></i></div><p>${opp}さんが「もう一回」を押すと、すぐはじまります</p><div class="row2"><button class="btn sub" id="re-x">やめる</button></div></div>`);
  let alive=true;$("re-x").onclick=()=>{alive=false;netCall("/match/end",{id:m.id}).catch(()=>{});sheet.classList.remove("on")};
  const t=setInterval(async()=>{if(!alive||!sheet.classList.contains("on")){clearInterval(t);if(alive)netCall("/match/end",{id:m.id}).catch(()=>{});return}try{const j=await netCall("/match/get",{id:m.id});if(j.match&&j.match.status=="play"){clearInterval(t);alive=false;onStart(j.match)}}catch(e){}},1500)}
 function resultPost(a){try{const[win,draw]=a;const G=ONG[ON.lastGame]||["対戦"];const body=draw?`${ON.lastOpp}さんと${G[0]}で引き分け！いい勝負でした`:win?`${ON.lastOpp}さんに${G[0]}で勝ちました🏆`:`${ON.lastOpp}さんと${G[0]}で対戦、負けた…次は勝つ`;
@@ -6858,6 +6859,59 @@ try{const _oa4=onApply;onApply=function(x){if(x&&typeof x=="object"&&x.rm)return
 /* 吹き出しを大きく・押しやすく（吹き出しを押すだけで遊べる） */
 (function(){try{const e=$("npt");if(e){e.style.pointerEvents="auto";e.style.cursor="pointer";e.addEventListener("click",ev=>{ev.stopPropagation();try{const a=$("act");if(a)a.click()}catch(_){}})}
  const s=document.createElement("style");s.textContent=`.npt{padding:8px 16px 6px!important;border-width:3px!important;border-radius:18px!important}.npt b{font-size:16px!important}.npt i{font-size:11px!important;padding:1px 10px!important;margin-top:3px!important}`;document.head.appendChild(s)}catch(e){}})();
+/* ===== クイズ：時間で勝手に終わらない・4択・答えと解説つき（10問） ===== */
+const QZ4=[
+["1円玉1枚の重さは？",["1g","2g","5g","10g"],0,"1円玉はちょうど1g。重さの基準にもなります"],
+["2024年から出た新しい一万円札の人物は？",["渋沢栄一","福沢諭吉","北里柴三郎","野口英世"],0,"日本の資本主義の父と呼ばれる渋沢栄一です"],
+["新しい五千円札の人物は？",["津田梅子","樋口一葉","与謝野晶子","紫式部"],0,"女子教育に力をつくした津田梅子です"],
+["新しい千円札の人物は？",["北里柴三郎","野口英世","夏目漱石","伊藤博文"],0,"「近代日本医学の父」北里柴三郎です"],
+["10円玉に描かれている建物は？",["平等院鳳凰堂","金閣寺","東大寺","法隆寺"],0,"京都・宇治の平等院鳳凰堂です"],
+["5円玉に描かれているものは？",["稲穂","桜","菊","桐"],0,"稲穂・水・歯車で、農業・水産業・工業を表しています"],
+["100円玉に描かれている花は？",["桜","菊","梅","ひまわり"],0,"100円玉は桜です"],
+["50円玉に描かれている花は？",["菊","桜","梅","桐"],0,"50円玉は菊です"],
+["500円玉の表に描かれている植物は？",["桐","竹","桜","松"],0,"表は桐、裏には竹と橘が描かれています"],
+["お札（日本銀行券）を発行しているのは？",["日本銀行","財務省","造幣局","銀行どこでも"],0,"お札は日本銀行、硬貨は政府が発行しています"],
+["今の消費税の標準の税率は？",["10%","8%","5%","15%"],0,"食料品など一部は軽減税率の8%です"],
+["新NISAの「つみたて投資枠」の1年の上限は？",["120万円","40万円","240万円","360万円"],0,"成長投資枠は240万円、合わせて年360万円までです"],
+["新NISAで生涯に投資できる上限（元本）は？",["1800万円","1000万円","600万円","上限なし"],0,"生涯で1800万円までです"],
+["ふるさと納税の自己負担は、ふつう何円？",["2000円","0円","5000円","1万円"],0,"上限内なら、自己負担2000円で返礼品がもらえます"],
+["年7%でふえると、お金が約2倍になるのは何年後？",["約10年","約3年","約20年","約50年"],0,"「72÷金利」でざっくり分かる、72の法則です"],
+["メルカリで売れたときの販売手数料は？",["売れた金額の10%","5%","100円だけ","無料"],0,"売れた金額の10%が引かれます"],
+["12月にある国民の祝日はいくつ？",["0こ","1こ","2こ","3こ"],0,"天皇誕生日が2月になってから、12月の祝日はありません"],
+["富士山の高さは？",["3776m","3333m","4000m","2999m"],0,"「みななろう（3776）」で覚えます"],
+["日本で一番長い川は？",["信濃川","利根川","石狩川","四万十川"],0,"長野・新潟を流れる信濃川です"],
+["世界で一番大きい海は？",["太平洋","大西洋","インド洋","北極海"],0,"地球の表面の約3分の1が太平洋です"],
+["金（ゴールド）の元素記号は？",["Au","Go","Ag","Gd"],0,"Agは銀です"],
+["太陽の光が地球に届くまでの時間は？",["約8分","約1秒","約1時間","約1日"],0,"光の速さでも約8分20秒かかります"],
+["タコの心臓はいくつ？",["3つ","1つ","2つ","8つ"],0,"体に1つ、えらに2つあります"],
+["1万円を毎日100円ずつ使うと、何日でなくなる？",["100日","10日","30日","1000日"],0,"10000÷100＝100日です"],
+["日本で人口が一番多い都道府県は？",["東京都","大阪府","神奈川県","愛知県"],0,"2番目は神奈川県です"],
+["毎月5000円を1年貯めるといくら？",["6万円","5万円","5万5000円","12万円"],0,"5000×12＝6万円。小さな額でも1年でまとまります"],
+["「固定費」に入るのはどれ？",["スマホ代","外食","服","映画"],0,"毎月決まって出ていくお金。見直すとずっと効きます"],
+["同じ物が、出品中3000円・売れた値段2000円。相場は？",["2000円くらい","3000円くらい","5000円くらい","分からない"],0,"本当の相場は「売れた値段」で見ます"]];
+qkQuiz=function(){try{CUR_G="quiz"}catch(e){}try{sheet.classList.remove("on")}catch(e){}
+ const qs=QZ4.slice().sort(()=>Math.random()-.5).slice(0,10).map(q=>{const o=q[1].map((t,k)=>({t,ok:k==q[2]})).sort(()=>Math.random()-.5);return{q:q[0],o,ex:q[3]}});
+ let i=0,n=0,cb=0;const ov=document.createElement("div");ov.className="qk-ov qz qz2";document.body.appendChild(ov);
+ const draw=()=>{const q=qs[i];ov.innerHTML=`<div class="qk-hd"><b>クイズ</b><span>${i+1} / 10</span><span>${n}問正解</span><button id="qk-x">やめる</button></div>
+  <div class="qz2-c"><div class="qz2-bar"><i style="width:${i*10}%"></i></div><p class="qz2-q">${q.q}</p><div class="qz2-o">${q.o.map((o,k)=>`<button data-k="${k}">${o.t}</button>`).join("")}</div><div class="qz2-f" id="qzf"></div></div>`;
+  $("qk-x").onclick=()=>{ov.remove();try{quickSheet()}catch(e){}};
+  ov.querySelectorAll(".qz2-o button").forEach(b=>b.onclick=()=>{if(ov.__ans)return;ov.__ans=1;const k=+b.dataset.k,ok=q.o[k].ok;ov.querySelectorAll(".qz2-o button").forEach((x,j)=>{if(q.o[j].ok)x.classList.add("ok");else if(j==k)x.classList.add("ng");x.disabled=true});
+   if(ok){n++;cb++;beep(880,.07,"sine",.06);beep(1320,.12,"sine",.05,.07)}else{cb=0;beep(220,.15,"triangle",.05)}
+   $("qzf").innerHTML=`<b class="${ok?"o":"x"}">${ok?(cb>=3?cb+"問連続正解！":"正解！"):"ざんねん"}</b><p>${q.ex}</p><button id="qzn">${i<9?"つぎの問題へ":"結果を見る"}</button>`;
+   $("qzn").onclick=()=>{ov.__ans=0;i++;if(i<10)draw();else{ov.remove();try{qkResult("quiz","お金と雑学クイズ",n,"問",qkQuiz)}catch(e){toast(n+"問正解！")}}}})};
+ draw()};
+(function(){const s=document.createElement("style");s.textContent=`.qz2 .qk-hd span{font-weight:900}.qz2-c{max-width:440px;margin:0 auto;padding:16px}
+.qz2-bar{height:6px;border-radius:9px;background:rgba(255,255,255,.18);overflow:hidden;margin-bottom:16px}.qz2-bar i{display:block;height:100%;background:linear-gradient(90deg,#f0b429,#ffd76a)}
+.qz2-q{font-size:20px;font-weight:900;line-height:1.5;color:#fff;margin:0 0 16px;text-align:center}
+.qz2-o{display:grid;gap:10px}.qz2-o button{border:0;border-radius:16px;padding:15px 14px;font:900 16px inherit;font-family:inherit;background:#fff8ea;color:#4a141e;box-shadow:0 5px 0 #c9a86a;cursor:pointer}
+.qz2-o button:disabled{opacity:1;cursor:default}.qz2-o button.ok{background:#2fb36a!important;color:#fff!important}.qz2-o button.ng{background:#e0505a!important;color:#fff!important}.qz2-o button:active{transform:translateY(3px);box-shadow:0 2px 0 #c9a86a}.qz2-o button.ok{background:#2fb36a;color:#fff;box-shadow:0 5px 0 #1d7a47}.qz2-o button.ng{background:#e0505a;color:#fff;box-shadow:0 5px 0 #9a2a32}
+.qz2-f{margin-top:14px;text-align:center;color:#fff}.qz2-f b{display:block;font-size:22px}.qz2-f b.o{color:#7dffb0}.qz2-f b.x{color:#ffb0b0}.qz2-f p{font-size:13.5px;line-height:1.6;margin:6px 0 12px;color:#f6e8cf}
+.qz2-f button{border:0;border-radius:99px;padding:13px 28px;font:900 16px inherit;font-family:inherit;background:linear-gradient(180deg,#ffe38a,#f0b429);color:#4a1620;box-shadow:0 5px 0 #b07a10}`;document.head.appendChild(s)})();
+/* ===== 押したときの音（ボタン全部） ===== */
+document.addEventListener("pointerdown",e=>{try{const t=e.target.closest&&e.target.closest("button,.btn,a.btn,.bg-lv,.ht,[data-a]");if(!t||t.disabled)return;au();beep(740,.045,"sine",.05);beep(1110,.07,"sine",.035,.035)}catch(_){}},true);
+/* ===== 途中で落ちても、会員ホームで自動でまちを開き直す（合図を残す） ===== */
+(function(){try{const P=parent!==window?parent:null;if(!P)return;const hb=()=>{try{P.localStorage.setItem("machi_hb",String(Date.now()))}catch(e){}};hb();setInterval(hb,4000);
+ document.addEventListener("click",e=>{try{if(e.target.closest&&e.target.closest("#emb-home"))P.localStorage.removeItem("machi_hb")}catch(_){}},true)}catch(e){}})();
 
 function say(a,t){a.pop=.35;const b=a.d.querySelector(".bub");if(a.holder&&me&&me.holder&&(a===me||a.holder.position.distanceTo(me.holder.position)<12))voice(a,t);const X=a.sx??a.x;const k=X<24?["10%","-12%","22%"]:X>76?["90%","-88%","78%"]:["50%","-50%","50%"];b.style.setProperty("--bl",k[0]);b.style.setProperty("--bx",k[1]);b.style.setProperty("--ba",k[2]);b.textContent=t;b.classList.add("on");a.d.classList.remove("pop");void a.d.offsetWidth;a.d.classList.add("pop");clearTimeout(a.st);a.st=setTimeout(()=>b.classList.remove("on"),3400)}
 function heart(a){const h=a.d.querySelector(".heart");h.classList.remove("on");void h.offsetWidth;h.classList.add("on")}
