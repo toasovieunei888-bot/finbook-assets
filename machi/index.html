@@ -701,7 +701,7 @@ function world3(dt,t){if(!me)return;const mp=me.holder.position;
   if(Math.hypot(c.position.x-mp.x,c.position.z-mp.z)<1.1&&(me.jy||0)<1.5){grp.remove(c);coinsM.splice(i,1);coins++;setCoin();sparkle(c.position);floatText("+1コイン");setTimeout(()=>{if(room=="plaza"&&grp)spawnCoin()},20000)}}
  // 近くにいる住人があいさつ・近くのものを調べる
  ctimer+=dt;if(ctimer>.25){ctimer=0;
-  avs.forEach(a=>{const d=Math.hypot(a.holder.position.x-mp.x,a.holder.position.z-mp.z);if(d<2.6&&!a.metMe){a.metMe=true;a.tx=a.x;a.ty=a.y;lookAt(a,me);say(a,["こんにちは、"+MYN+"さん！","あ、"+MYN+"さんだ！","やっほー！"][Math.random()*3|0])}});
+  avs.forEach(a=>{const d=Math.hypot(a.holder.position.x-mp.x,a.holder.position.z-mp.z);if(d<2.6&&!a.metMe){a.metMe=true;a.tx=a.x;a.ty=a.y;lookAt(a,me);say(a,["こんにちは、"+nmClean(MYN)+"！","あ、"+nmClean(MYN)+"だ！","やっほー！"][Math.random()*3|0])}});
   near=null;let best=3;
   [...npcs,...avs].forEach(a=>{const d=Math.hypot(a.holder.position.x-mp.x,a.holder.position.z-mp.z);if(d<best){best=d;near={k:"talk",a}}});
   {let sp=null;spots.forEach(o=>{const d=Math.hypot(o.p.x-mp.x,o.p.z-mp.z);if(d<o.r&&(!sp||d<sp.d))sp={k:"spot",o,d}});if(sp&&(!near||best>1.3))near=sp}
@@ -7502,6 +7502,40 @@ try{const _ex3=extSheet;extSheet=function(){_ex3.apply(this,arguments);try{const
  d.querySelectorAll("[data-k3]").forEach(b=>b.onclick=()=>{au();EXT[b.dataset.k3]=+b.dataset.i;SS("machi_ext",EXT);try{save()}catch(e){}extRebuild();try{gdLive()}catch(e){}try{beep(760,.05,"triangle",.03)}catch(e){}const L=$("sheetin"),y=L.parentNode.scrollTop;extSheet();L.parentNode.scrollTop=y})}catch(e){}}}catch(e){}
 /* extRebuild の後も庭が消えないように */
 try{const _exr=extRebuild;extRebuild=function(){_exr.apply(this,arguments);try{const H=grp.children.find(o=>o.userData&&o.userData.myhouse);const L=stLots().find(o=>o.mine);if(H&&L)H.rotation.y=L.lot[2]}catch(e){}}}catch(e){}
+/* ===== 暮らしの手ざわり：住人が庭にひとこと／マイデザインの旗を庭にも／12月は雪（12/25）===== */
+/* 庭にマイデザインの旗 */
+try{for(let i=0;i<3;i++){GDO["mf"+i]=[`マイデザインの旗${i+1}`,10,"#f2daad"]}const ci=GDCAT.find(c=>c[0]=="小物");if(ci)ci[1].push("mf0","mf1","mf2");
+ const _go=gdObj;gdObj=function(k,rot){const m=/^mf(\d)$/.exec(k);if(!m)return _go(k,rot);const f=new THREE.Group(),i=+m[1],mat=new THREE.MeshStandardMaterial({map:myTex(i),roughness:.9,side:THREE.DoubleSide});
+  const p=add(f,new THREE.CylinderGeometry(.03,.04,1.8,8),M(0x8a5a32),-.32,.9,0);p.castShadow=true;add(f,new THREE.SphereGeometry(.05,8,6),M(0xc9a86a),-.32,1.82,0);const fl=add(f,new THREE.PlaneGeometry(.62,.62),mat,0,1.45,0);fl.castShadow=true;fl.userData.flag=1;f.rotation.y=(rot||0)*Math.PI/2;return f}}catch(e){}
+/* 住人が自分の家の前を通ると、庭や飾りにひとこと */
+const LIFE={last:0,said:{}};
+function lifeLines(){const o=Object.values((typeof GDN!="undefined"&&GDN.o)||{}).map(v=>Array.isArray(v)?v[0]:v),t=Object.values((typeof GDN!="undefined"&&GDN.t)||{}),L=[];
+ const has=re=>o.some(k=>re.test(k));
+ if(has(/^f(r|y|p|b|wh)$/))L.push("お花、きれいに咲いてるね。毎日見に来ちゃう","この花の色の組み合わせ、センスいいなあ");
+ if(has(/sakura/))L.push("さくらの木！ここだけ春みたい");
+ if(has(/bench/))L.push("あのベンチ、ちょっと座ってもいい？");
+ if(has(/lamp/))L.push("夜になると街灯がつくの、いい感じだよね");
+ if(has(/^f[wis]$|hedge/))L.push("さくがあると、ちゃんと『おうち』って感じがするね");
+ if(has(/^mf\d$/))L.push("あの旗、自分でかいたの？ すごい…！","旗の絵、だれが考えたの？ まねしたい");
+ if(has(/fount/))L.push("家の前に噴水って…お金持ちだ…");
+ if(has(/cycle/))L.push("自転車でどこ行くの？ 今度いっしょに行こう");
+ if(t.includes("stone")||t.includes("brick"))L.push("石だたみの道、歩きやすいね");
+ if(t.length+o.length>=25)L.push("ここの庭、通りでいちばん好きかも");
+ if(typeof EXT!="undefined"){if(EXT.wv)L.push("屋根の上のあれ、くるくる回るの？");if(EXT.np)L.push("表札があると、遊びに来やすいね");if(EXT.lp==2)L.push("ちょうちん、お祭りみたい！")}
+ if(!L.length)L.push("この家の前、なにか植えたらもっとよくなりそう","庭はまだこれから？ どんな感じにするの？");return L}
+setInterval(()=>{try{if(typeof room=="undefined"||room!="street"||!me||!me.holder||typeof avs=="undefined")return;if(Date.now()-LIFE.last<9000)return;
+ const L=ST_LOTS[1],gx=L[0],gz=-5.3;const near=avs.filter(a=>a&&a.holder&&!a.me&&Math.hypot(a.holder.position.x-gx,a.holder.position.z-gz)<6);if(!near.length)return;
+ if(me.holder.position.distanceTo(new THREE.Vector3(gx,0,gz))>14)return;const a=near[Math.floor(Math.random()*near.length)],ls=lifeLines();const pool=ls.filter(s=>!LIFE.said[s]);const s=(pool.length?pool:ls)[Math.floor(Math.random()*(pool.length||ls.length))];LIFE.said[s]=1;LIFE.last=Date.now();
+ try{lookAt(a,me)}catch(e){}say(a,s)}catch(e){}},2500);
+/* 住人がときどき自分の庭に寄ってくる */
+setInterval(()=>{try{if(room!="street"||typeof avs=="undefined"||Math.random()<.6)return;const L=ST_LOTS[1];const a=avs[Math.floor(Math.random()*avs.length)];if(!a||!a.holder||a.me)return;if(typeof a.tx!="undefined"){a.tx=(L[0]+(Math.random()-.5)*6)*10+150;a.ty=(-4.2+(Math.random()-.5)*1.5)*10+200}}catch(e){}},7000);
+/* 12月は雪 */
+let SNOW=null;function snowOn(){const d=new Date();return d.getMonth()==11||d.getMonth()<=1}
+function snowMake(){const N=(typeof LITE!="undefined"&&LITE)?250:600,g=new THREE.BufferGeometry(),p=new Float32Array(N*3),v=new Float32Array(N);for(let i=0;i<N;i++){p[i*3]=(Math.random()-.5)*50;p[i*3+1]=Math.random()*22;p[i*3+2]=(Math.random()-.5)*50;v[i]=.6+Math.random()*.9}
+ g.setAttribute("position",new THREE.BufferAttribute(p,3));const c=document.createElement("canvas");c.width=c.height=32;const x=c.getContext("2d"),gr=x.createRadialGradient(16,16,0,16,16,16);gr.addColorStop(0,"rgba(255,255,255,1)");gr.addColorStop(.5,"rgba(255,255,255,.7)");gr.addColorStop(1,"rgba(255,255,255,0)");x.fillStyle=gr;x.fillRect(0,0,32,32);
+ const m=new THREE.PointsMaterial({size:.32,map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false,opacity:.9});const P=new THREE.Points(g,m);P.userData.v=v;P.frustumCulled=false;P.renderOrder=5;return P}
+setInterval(()=>{try{if(typeof scene=="undefined"||!snowOn())return;const out=typeof room!="undefined"&&room!="home"&&room!="visit"&&room!="koubou";if(!SNOW){SNOW=snowMake();scene.add(SNOW)}SNOW.visible=out;if(!out)return;
+ const p=SNOW.geometry.attributes.position,v=SNOW.userData.v,cx=camLook?camLook.x:0,cz=camLook?camLook.z:0,t=performance.now()/1000;for(let i=0;i<v.length;i++){let y=p.getY(i)-v[i]*.06;let x=p.getX(i)+Math.sin(t+i)*.012;let z=p.getZ(i);if(y<0){y=20+Math.random()*3;x=cx+(Math.random()-.5)*50;z=cz+(Math.random()-.5)*50}p.setXYZ(i,x,y,z)}p.needsUpdate=true}catch(e){}},50);
 
 function say(a,t){a.pop=.35;const b=a.d.querySelector(".bub");if(a.holder&&me&&me.holder&&(a===me||a.holder.position.distanceTo(me.holder.position)<12))voice(a,t);const X=a.sx??a.x;const k=X<24?["10%","-12%","22%"]:X>76?["90%","-88%","78%"]:["50%","-50%","50%"];b.style.setProperty("--bl",k[0]);b.style.setProperty("--bx",k[1]);b.style.setProperty("--ba",k[2]);b.textContent=t;b.classList.add("on");a.d.classList.remove("pop");void a.d.offsetWidth;a.d.classList.add("pop");clearTimeout(a.st);a.st=setTimeout(()=>b.classList.remove("on"),3400)}
 function heart(a){const h=a.d.querySelector(".heart");h.classList.remove("on");void h.offsetWidth;h.classList.add("on")}
