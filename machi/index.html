@@ -698,7 +698,7 @@ function world3(dt,t){if(!me)return;const mp=me.holder.position;
   avs.forEach(a=>{const d=Math.hypot(a.holder.position.x-mp.x,a.holder.position.z-mp.z);if(d<2.6&&!a.metMe){a.metMe=true;a.tx=a.x;a.ty=a.y;lookAt(a,me);say(a,["こんにちは、"+MYN+"さん！","あ、"+MYN+"さんだ！","やっほー！"][Math.random()*3|0])}});
   near=null;let best=3;
   [...npcs,...avs].forEach(a=>{const d=Math.hypot(a.holder.position.x-mp.x,a.holder.position.z-mp.z);if(d<best){best=d;near={k:"talk",a}}});
-  {let sp=null;spots.forEach(o=>{const d=Math.hypot(o.p.x-mp.x,o.p.z-mp.z);if(d<o.r&&(!sp||d<sp.d))sp={k:"spot",o,d}});if(sp&&(!near||sp.d<best+1.2))near=sp}
+  {let sp=null;spots.forEach(o=>{const d=Math.hypot(o.p.x-mp.x,o.p.z-mp.z);if(d<o.r&&(!sp||d<sp.d))sp={k:"spot",o,d}});if(sp&&(!near||best>1.3))near=sp}
   if(!near){const p=nearPlay(mp,best);if(p)near=p}
   if(!near)(ROOMS[room].hot||[]).forEach(o=>{const p=W3(o.x,o.y+o.h/2+3);const d=Math.hypot(p.x-mp.x,p.z-mp.z);if(d<3.2&&d<best&&!/ひろばへ/.test(o.lbl[0])){best=d;near={k:"hot",o}}});
   const txt=fish?(fish.hit?"ひく！":"まつ…"):!near?"ジャンプ":near.k=="spot"?near.o.verb:near.k=="talk"?"はなす":near.k=="fly"?"つかまえる":near.k=="dig"?"ほる":near.k=="tree"?"ゆらす":/図書館/.test(near.o.lbl[0])?"はいる":"みる";if(actBtn&&actBtn.dataset.t!==txt){actBtn.dataset.t=txt;actBtn.textContent=txt;actBtn.classList.toggle("on",!!near)}}
@@ -1412,8 +1412,8 @@ function buildGame(g){scene.background=new THREE.Color(0x2b2140);scene.fog=null;
  // メダル交換所
  const C=new THREE.Group();box(C,1.4,1.2,4.6,0xf0b429,0,0,0);box(C,1.5,.15,4.8,0xffd36b,0,1.2,0);for(let i=0;i<3;i++)add(C,new THREE.CylinderGeometry(.3,.3,.1,16),M(0xffd36b,{metalness:.6,roughness:.3}),0,1.5,-1.4+i*1.4).rotation.z=Math.PI/2;
  C.position.set(-13,0,9);g.add(C);add(g,new THREE.PlaneGeometry(4,.8),label("メダル交換所",512,100,"#f0b429","#ffffff"),-12.5,3,9).rotation.y=Math.PI/2;
- spots.push({p:new THREE.Vector3(-5,0,2.4),r:2.2,verb:"あそぶ",fn:()=>{dfSetup()}});
- spots.push({p:new THREE.Vector3(5,0,2.4),r:2.2,verb:"あそぶ",fn:()=>jrSetup()});
+ spots.push({p:new THREE.Vector3(-5,0,-1),r:4.3,verb:"あそぶ",tag:"大富豪で あそぶ",fn:()=>{dfSetup()}});
+ spots.push({p:new THREE.Vector3(5,0,-1),r:4.3,verb:"あそぶ",tag:"人狼で あそぶ",fn:()=>jrSetup()});
  spots.push({p:new THREE.Vector3(0,0,12.2),r:2.4,verb:"しょうぶ",fn:()=>battleMenu()});
  spots.push({p:new THREE.Vector3(-11,0,9),r:2.2,verb:"こうかん",fn:()=>medalShop()});
  const tr=mkAv("owl","館長ライバル",50,70,"npc");tr.tap=()=>battleMenu();npcs.push(tr);timers.push(setTimeout(()=>say(tr,G.mons.length?"しょうぶするかね？":"マネトモを1匹あげよう"),800));
@@ -4506,7 +4506,7 @@ try{const ip=PLAY.findIndex(p=>p.k=="bq");PLAY.splice(ip<0?PLAY.length:ip+1,0,
 try{const _bgm=buildGame;buildGame=function(g){_bgm(g);try{
  const tbl=(x,z,top,lbl,lc,tc,fn)=>{const T=new THREE.Group();add(T,new THREE.CylinderGeometry(1.7,1.7,.2,20),M(0x8a5a32),0,1,0);add(T,new THREE.CylinderGeometry(.25,.4,1,10),M(0x5b3a1e),0,.5,0);
   [0,2.1,4.2].forEach(a=>add(T,new THREE.CylinderGeometry(.38,.38,.55,10),M(0xc0503a),Math.cos(a)*2.5,.28,Math.sin(a)*2.5));top(T);T.position.set(x,0,z);g.add(T);
-  add(g,new THREE.PlaneGeometry(3.6,.75),label(lbl,512,100,lc,tc),x,3.2,z);spots.push({p:new THREE.Vector3(x,0,z+2.4),r:2.8,verb:"あそぶ",tag:lbl+"で あそぶ",fn});try{OBS.game.push([x*10+150,z*10+200,19])}catch(e){}};
+  add(g,new THREE.PlaneGeometry(3.6,.75),label(lbl,512,100,lc,tc),x,3.2,z);spots.push({p:new THREE.Vector3(x,0,z),r:4.1,verb:"あそぶ",tag:lbl+"で あそぶ",fn});try{OBS.game.push([x*10+150,z*10+200,19])}catch(e){}};
  const pg=k=>()=>{const p=PLAY.find(q=>q.k==k);if(p)playGo(p)};
  // オセロ：緑の盤に白黒の石
  tbl(-11,-4.5,T=>{box(T,1.9,.08,1.9,0x1e6b42,0,1.15,0);[[-.4,-.4,1],[.4,-.4,0],[-.4,.4,0],[.4,.4,1],[0,.8,1]].forEach(([a,b,k])=>add(T,new THREE.CylinderGeometry(.18,.18,.07,14),M(k?0x18181c:0xf3f0e8),a,1.24,b))},"オセロ","#1e6b42","#ffffff",pg("ot"));
@@ -6912,6 +6912,15 @@ document.addEventListener("pointerdown",e=>{try{const t=e.target.closest&&e.targ
 /* ===== 途中で落ちても、会員ホームで自動でまちを開き直す（合図を残す） ===== */
 (function(){try{const P=parent!==window?parent:null;if(!P)return;const hb=()=>{try{P.localStorage.setItem("machi_hb",String(Date.now()))}catch(e){}};hb();setInterval(hb,4000);
  document.addEventListener("click",e=>{try{if(e.target.closest&&e.target.closest("#emb-home"))P.localStorage.removeItem("machi_hb")}catch(_){}},true)}catch(e){}})();
+/* 横にずれない（すぐ遊ぶ・シートを横にスライドしても画面が動かない） */
+(function(){const s=document.createElement("style");s.textContent=`html,body{overflow-x:hidden!important;overscroll-behavior-x:none;max-width:100vw}#sheet,#sheetin,.sheet>div,.qk-ov,.bgv{overflow-x:hidden!important;overscroll-behavior:contain;touch-action:pan-y}`;document.head.appendChild(s)})();
+/* 開いたとき：続きの対戦があれば大きく出す */
+async function resumeAsk(){try{if(typeof TRIAL!=="undefined"&&TRIAL)return;const o=liveGet();if(!o||o.game=="bq"||ON.id)return;if(!onOK())return;const j=await netCall("/match/get",{id:o.id});const m=j.match;if(!m||m.status!="play"){liveSave(null);return}
+ const opp=(m.me=="a"?m.b_name:m.a_name)||"友だち",G=ONG[m.game];frTop();
+ open(`<div class="frw"><small>対戦の続きがあります</small><p style="font-size:17px;font-weight:900;color:#4a141e;margin:10px 0">${opp.replace(SIDE_MK,"")}さんとの${G[0]}</p><button class="btn" id="rs-go" style="width:100%">続きから遊ぶ</button><div class="row2" style="margin-top:8px"><button class="btn sub" id="rs-no">あとで</button><button class="btn sub" id="rs-end">この対戦を終わる</button></div></div>`);
+ $("rs-go").onclick=()=>{au();sheet.classList.remove("on");liveResume()};
+ $("rs-no").onclick=()=>sheet.classList.remove("on");$("rs-end").onclick=()=>{netCall("/match/end",{id:m.id}).catch(()=>{});liveSave(null);sheet.classList.remove("on");toast("対戦を終わりました")}}catch(e){}}
+let RS_T=0;const rsTry=()=>{if(++RS_T>20)return;try{if(onOK()&&typeof me!="undefined"&&me){resumeAsk();return}}catch(e){}setTimeout(rsTry,1500)};setTimeout(rsTry,2500);
 
 function say(a,t){a.pop=.35;const b=a.d.querySelector(".bub");if(a.holder&&me&&me.holder&&(a===me||a.holder.position.distanceTo(me.holder.position)<12))voice(a,t);const X=a.sx??a.x;const k=X<24?["10%","-12%","22%"]:X>76?["90%","-88%","78%"]:["50%","-50%","50%"];b.style.setProperty("--bl",k[0]);b.style.setProperty("--bx",k[1]);b.style.setProperty("--ba",k[2]);b.textContent=t;b.classList.add("on");a.d.classList.remove("pop");void a.d.offsetWidth;a.d.classList.add("pop");clearTimeout(a.st);a.st=setTimeout(()=>b.classList.remove("on"),3400)}
 function heart(a){const h=a.d.querySelector(".heart");h.classList.remove("on");void h.offsetWidth;h.classList.add("on")}
