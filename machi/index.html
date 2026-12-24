@@ -6803,7 +6803,7 @@ let RMW=null;function rmWatchStop(){clearInterval(RMW);RMW=null}
 const _bgr4=bgResult;bgResult=function(){_bgr4.apply(this,arguments);try{const v=BGV,s=v.querySelector("#bgp1 .nm small");if(!(ON.last&&s&&s.textContent=="友だち対戦"))return;liveSave(null);
  const b=v.querySelector("#bgr1");b.textContent=`${ON.lastOpp}さんともう一回`;b.onclick=()=>{au();reMatch()};
  const rep=document.createElement("button");rep.className="sub";rep.id="bgrep";rep.textContent="結果をみんなに報告";if(!v.querySelector("#bgrep")){b.parentNode.insertBefore(rep,b);rep.onclick=()=>{au();resultPost(arguments)}}
- rmWatchStop();RMW=setInterval(async()=>{if(!v.querySelector("#bgres.on")){rmWatchStop();return}try{const j=await netCall("/match/get",{id:ON.last});const mv=(j.match&&j.match.moves)||[];const o=mv.find(x=>x.m&&x.m.rm&&x.s!==j.match.me);if(o){b.textContent=`${ON.lastOpp}さんが待っています！もう一回`;b.classList.add("rm-pulse");if(!b.__t){b.__t=1;toast(`${ON.lastOpp}さんが「もう一回」を押しました`);try{jingle()}catch(_){}}}}catch(e){}},2000)}catch(e){}};
+ rmWatchStop();RMW=setInterval(async()=>{if(!v.querySelector("#bgres.on")){rmWatchStop();return}try{const j=await netCall("/match/get",{id:ON.last});const mv=(j.match&&j.match.moves)||[];const o=mv.find(x=>x.m&&x.m.rm&&x.s!==j.match.me);if(o){b.textContent=`${ON.lastOpp}さんが待っています！もう一回`;b.classList.add("rm-pulse");if(!b.__t){b.__t=1;toast(`${ON.lastOpp}さんが「もう一回」を押しました`);try{jingle()}catch(_){}}}}catch(e){}},1000)}catch(e){}};
 async function reMatch(){const old=ON.last,g=ON.lastGame,opp=ON.lastOpp;rmWatchStop();
  try{const j=await netCall("/match/get",{id:old});const om=j.match,mv=(om&&om.moves)||[],mine=om&&om.me;const o=mv.find(x=>x.m&&x.m.rm&&x.s!==mine);
   if(o){await onJoin({code:o.m.rm});return}
@@ -6855,7 +6855,7 @@ function cpuFirstLater(g){setTimeout(()=>{try{const on=(g=="c4"?C4:g=="gm"?GM:OT
 .fr2-side,.bg-side{display:flex;align-items:center;justify-content:center;gap:8px;margin:10px 0 4px}.fr2-side span,.bg-side span{font-size:12px;font-weight:800;color:#a0662b}.bg-side span{color:#f2daad}
 .fr2-side button,.bg-side button{border:2px solid #e3c487;background:#fff;color:#6b1f2c;border-radius:99px;padding:6px 16px;font:900 13px inherit;font-family:inherit}.fr2-side button.on,.bg-side button.on{background:#6b1f2c;color:#fff;border-color:#6b1f2c}
 .bg-back2{background:linear-gradient(#fff3c4,#f0d27a)!important}#bgrep{margin-right:6px}`;document.head.appendChild(s)})();
-try{const _oa4=onApply;onApply=function(x){if(x&&typeof x=="object"&&x.rm)return Promise.resolve();return _oa4.apply(this,arguments)}}catch(e){}
+try{const _oa4=onApply;onApply=function(x){if(x&&typeof x=="object"&&x.rm)return Promise.resolve();if(!BGV||!BGV.classList.contains("on"))return Promise.resolve();return _oa4.apply(this,arguments)}}catch(e){}
 /* 吹き出しを大きく・押しやすく（吹き出しを押すだけで遊べる） */
 (function(){try{const e=$("npt");if(e){e.style.pointerEvents="auto";e.style.cursor="pointer";e.addEventListener("click",ev=>{ev.stopPropagation();try{const a=$("act");if(a)a.click()}catch(_){}})}
  const s=document.createElement("style");s.textContent=`.npt{padding:8px 16px 6px!important;border-width:3px!important;border-radius:18px!important}.npt b{font-size:16px!important}.npt i{font-size:11px!important;padding:1px 10px!important;margin-top:3px!important}`;document.head.appendChild(s)}catch(e){}})();
