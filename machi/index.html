@@ -5455,6 +5455,12 @@ function tbConfetti(){const box=document.querySelector(".tb-res");if(!box)return
 .tb-rstat{display:flex;gap:8px;margin:14px 0}.tb-rstat div{flex:1;background:rgba(255,255,255,.07);border-radius:14px;padding:8px 2px}.tb-rstat b{display:block;font-size:24px;color:#f0c04a}.tb-rstat small{font-size:10px;color:#d8c8a8}
 .tb-b.big{width:100%;font-size:18px;padding:16px}.tb-r2{display:flex;gap:8px;margin-top:10px}
 .tb-cf{position:absolute;top:0;width:8px;height:12px;border-radius:2px;z-index:1}`;document.head.appendChild(s)})();
+/* 5飛ばし：1枚ずつ使ったのと同じ数え方。出した本人は飛ばさない（2人のときは何枚出しても自分の番に戻る） */
+function dfResolve(pi,fx){if(dfActive().length<=1){dfEnd();return}
+ if(fx.cut){DF.log.push("8切り！場が流れた");dfClear(pi);dfNext();return}
+ if(fx.skip){const sk=[];let t=pi,turn=null;for(let g=0;g<20;g++){t=nextP(t);if(t===pi){turn=pi;break}if(sk.length<fx.skip){sk.push(t);continue}turn=t;break}if(turn==null)turn=pi;
+  DF.log.push(`5飛ばし：${sk.map(i=>DF.P[i].n).join("・")} をとばす${turn===pi?`（${DF.P[pi].n}の番にもどる）`:""}`);DF.turn=turn;dfFieldCheck();dfNext();return}
+ DF.turn=nextP(pi);dfFieldCheck();dfNext()}
 
 /* ================= 大富豪以外のゲームも「その部屋に入る」本物のテーブルにする =================
    ・ポーカー/ブラックジャック＝カジノ、ばば抜き/七並べ/スピード＝トランプ館、神経衰弱＝館長の書斎、パレット、人狼＝月夜の村
@@ -5827,6 +5833,19 @@ setTimeout(()=>{try{topNews()}catch(e){}},700);
 (function(){const s=document.createElement("style");s.textContent=`.tpw-news{display:grid;gap:6px;margin-top:10px}.tpw-news:empty{display:none}
 .tpw-n{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;border-radius:14px;padding:9px 12px;background:#fff;box-shadow:0 0 0 2px #f3c1a8,0 3px 0 #e6a27f;font-size:13px;font-weight:800;color:#4a141e}
 .tpw-n i{font-style:normal;font-size:18px}.tpw-n span{flex:1}.tpw-n b{color:#c0392b}.tpw-n em{font-style:normal;font-size:18px;color:#c0392b}`;document.head.appendChild(s)})();
+/* ---------- ゲームでコインがたまる：勝つと多め、負けても少し（1日 300コインまで） ---------- */
+let GCN=LS("machi_gcoin",{d:0,n:0});
+const GC_WIN={df:25,pk:25,jr:25,bj:12,bb:15,nn:15,sp:15,sj:15,pl:15,ot:20,c4:20,gm:20,bq:20},GC_LOSE=6,GC_CAP=300;
+const _evGC=ev;ev=function(k,a){_evGC(k,a);if((k!="win"&&k!="play")||!CUR_G||!GC_WIN[CUR_G])return;const d=today();if(GCN.d!=d){GCN={d,n:0}}
+ const want=k=="win"?GC_WIN[CUR_G]:GC_LOSE,got=Math.max(0,Math.min(want,GC_CAP-GCN.n));if(!got)return;GCN.n+=got;SS("machi_gcoin",GCN);coins+=got;try{setCoin()}catch(e){}try{save()}catch(e){}
+ setTimeout(()=>{const t=document.createElement("div");t.className="gcpop"+(k=="win"?" w":"");t.innerHTML=`<i></i>+${got}<small>${k=="win"?"勝ちボーナス":"参加ボーナス"}　きょう ${GCN.n}/${GC_CAP}</small>`;document.body.appendChild(t);try{[1568,2093].forEach((f,i)=>beep(f,.06,"square",.025,i*.07))}catch(e){}setTimeout(()=>{t.classList.add("out");setTimeout(()=>t.remove(),400)},2200)},900)};
+(function(){const s=document.createElement("style");s.textContent=`.gcpop{position:fixed;left:50%;top:calc(70px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:440;display:flex;align-items:center;gap:8px;background:#fff;border:2px solid #e9c97e;border-radius:99px;padding:6px 16px 6px 8px;font-size:20px;font-weight:900;color:#6B1F2C;box-shadow:0 8px 20px rgba(0,0,0,.3);animation:bubIn .35s cubic-bezier(.2,1.6,.4,1);white-space:nowrap}
+.gcpop i{width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3b0,#f0b429 55%,#b07a10);box-shadow:inset 0 0 0 2px #fff6;animation:gcSp .6s ease-in-out 2}@keyframes gcSp{50%{transform:rotateY(180deg)}}
+.gcpop small{font-size:11px;color:#8a6a50;font-weight:800}.gcpop.w{background:linear-gradient(180deg,#fff7d6,#ffe08a)}.gcpop.out{opacity:0;transition:opacity .4s}`;document.head.appendChild(s)})();
+/* 外観の色を追加（無料） */
+EXW.push([0xf6d6b8,"ピーチ"],[0xc9e4de,"ミント"],[0xd8cfee,"ラベンダー"],[0xb8c4cc,"グレージュ"],[0xffe9a8,"レモン"]);
+EXR.push([0xe8604c,"オレンジ"],[0x2f8f8a,"ターコイズ"],[0xf2f2f2,"しろ"],[0x8a5a32,"くり色"]);
+EXD.push([0x3f9a3a,"みどり"],[0xf2a7bd,"ピンク"],[0x7a5ab0,"むらさき"]);
 
 /* ================= 家具を大幅に増やす（第4弾）=================
    ソファ・ベッド・テーブル・いす・照明・ぜいたく・趣味・かべ・ラグをカテゴリごとに細かく。色ちがいも。
@@ -5952,6 +5971,16 @@ FSET.push(["高級ラウンジ",["sf_chest|sf_chestb|sf_velvet","lt_chand","rg_p
  ["和室",["rg_tatami","tb_chabu","lt_paper|bd_futon"],40],["王様の部屋",["ch_throne","bd_canopy","lx_goldbar|lx_chest"],120],["ジム",["hb_treadmill","hb_sandbag"],30],["音楽スタジオ",["hb_drum|lx_gpiano","hb_guitar","hb_dj|hb_record"],50],["ナイトプール風",["lx_jacuzzi","lt_ball","wl_window"],80]);
 })();
 (function(){const s=document.createElement("style");s.textContent=`.rf3cat,.bd-cat{display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:6px}.rf3cat::-webkit-scrollbar,.bd-cat::-webkit-scrollbar{display:none}.rf3cat button,.bd-cat button{flex:none;white-space:nowrap}`;document.head.appendChild(s)})();
+/* 色ちがいをまとめて追加（ベッド・いす・ラグ・クッション・テーブル） */
+(function(){const CL=[["白",0xf4f2ee],["黒",0x2a2a30],["赤",0xb8323f],["青",0x3f7ac0],["緑",0x4f8a5a],["黄",0xe8b123],["むらさき",0x7a4ab0],["ミント",0x8fd4c0],["オレンジ",0xe8804c],["茶",0x7a4a2a]];
+ const hx=c=>"#"+c.toString(16).padStart(6,"0");const add2=(k,n,p,cat,sz,b,ic,o)=>{FURN[k]=[n,p,o&&o.flat?0:1];FSZ[k]=sz;const fc=FCAT.find(c=>c[0]==cat);if(fc)fc[1].push(k);FIC[k]=ic;if(o&&o.flat)FFLAT[k]=1;if(o&&o.surf)FSURF[k]=o.surf;const _fb=fBuild;fBuild=function(kk){if(kk===k){const f=new THREE.Group();b(f);return f}return _fb(kk)}};
+ CL.forEach(([cn,c],i)=>{
+  add2("cv_bed"+i,`ベッド（${cn}）`,45,"ベッド",3,f=>{box(f,1.8,.35,2.6,0x7a4a2a,0,0,0);box(f,1.7,.3,2.45,0xffffff,0,.35,.05);box(f,1.7,.12,1.6,c,0,.62,.4);box(f,1.8,1.1,.12,0x7a4a2a,0,0,-1.3);box(f,.8,.18,.4,0xffffff,0,.66,-.9)},`<rect x="9" y="4" width="22" height="32" rx="3" fill="#7a4a2a"/><rect x="11" y="16" width="18" height="18" rx="2" fill="${hx(c)}"/>`);
+  add2("cv_chair"+i,`いす（${cn}）`,12,"いす",1,f=>{[[-.25,-.25],[.25,-.25],[-.25,.25],[.25,.25]].forEach(([x,z])=>box(f,.05,.45,.05,0x3b2a1a,x,0,z));box(f,.6,.1,.6,c,0,.45,0);box(f,.6,.7,.08,c,0,.55,-.26)},`<rect x="12" y="13" width="16" height="16" rx="3" fill="${hx(c)}"/>`);
+  add2("cv_cush"+i,`ビーズクッション（${cn}）`,15,"ソファ",1.2,f=>{const s=add(f,new THREE.SphereGeometry(.6,16,12),M(c),0,.36,0);s.scale.set(1,.6,1)},`<ellipse cx="20" cy="21" rx="12" ry="10" fill="${hx(c)}"/>`);
+  add2("cv_rug"+i,`ラグ（${cn}）`,15,"ラグ",2.8,f=>{const m=add(f,new THREE.PlaneGeometry(2.8,1.9),M(c),0,.02,0);m.rotation.x=-Math.PI/2;const n=add(f,new THREE.PlaneGeometry(2.4,1.5),M(0xffffff,{transparent:true,opacity:.25}),0,.025,0);n.rotation.x=-Math.PI/2},`<rect x="4" y="9" width="32" height="22" rx="3" fill="${hx(c)}"/>`,{flat:1});
+  add2("cv_tbl"+i,`カフェテーブル（${cn}）`,20,"テーブル",1.2,f=>{add(f,new THREE.CylinderGeometry(.45,.45,.05,20),M(c),0,.72,0);add(f,new THREE.CylinderGeometry(.04,.04,.72,8),M(0x2b2b33),0,.36,0);add(f,new THREE.CylinderGeometry(.25,.25,.03,16),M(0x2b2b33),0,.01,0)},`<circle cx="20" cy="20" r="12" fill="${hx(c)}"/>`,{surf:.75});
+ })})();
 
 function say(a,t){a.pop=.35;const b=a.d.querySelector(".bub");if(a.holder&&me&&me.holder&&(a===me||a.holder.position.distanceTo(me.holder.position)<12))voice(a,t);const X=a.sx??a.x;const k=X<24?["10%","-12%","22%"]:X>76?["90%","-88%","78%"]:["50%","-50%","50%"];b.style.setProperty("--bl",k[0]);b.style.setProperty("--bx",k[1]);b.style.setProperty("--ba",k[2]);b.textContent=t;b.classList.add("on");a.d.classList.remove("pop");void a.d.offsetWidth;a.d.classList.add("pop");clearTimeout(a.st);a.st=setTimeout(()=>b.classList.remove("on"),3400)}
 function heart(a){const h=a.d.querySelector(".heart");h.classList.remove("on");void h.offsetWidth;h.classList.add("on")}
