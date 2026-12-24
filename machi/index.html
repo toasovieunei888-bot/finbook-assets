@@ -7542,6 +7542,20 @@ try{const _atL=applyTime;applyTime=function(r){return _atL(r=="street"?"plaza":r
 try{const _hbL=hBuild;hBuild=function(e,t,name,mine){const H=_hbL(e,t,name,mine);try{if(!isNightNow())return H;const hsl={h:0,s:0,l:0};
  H.traverse(m=>{if(!m.isMesh||!m.material||!m.material.color||m.material.map)return;m.material.color.getHSL(hsl);if((m.material.emissive&&m.material.emissiveIntensity>.25&&m.material.emissiveIntensity<.4&&m.material.emissive.r>m.material.emissive.b+.1)||(hsl.h>.48&&hsl.h<.64&&hsl.s>.25&&hsl.l>.55)){const c=m.material.clone();c.color.setHex(0xffe6a8);c.emissive=new THREE.Color(0xffc060);c.emissiveIntensity=1.5;m.material=c}});
  const D=hDims(t),l=new THREE.PointLight(0xffc070,1.4,7,2);l.position.set(0,2.4,D.d/2+1.2);H.add(l)}catch(err){}return H}}catch(e){}
+/* 部屋にもたまに住人が遊びに来て、家具・色・マイデザインにひとこと */
+const VISIT=LS("machi_visit",{d:"",n:0});
+function visitLines(b){const L=home.lay||[],FN=k=>(FURN[k]||["家具"])[0],out=[];
+ const top=L.slice().sort((x,y)=>(FURN[y.k]||[0,0])[1]-(FURN[x.k]||[0,0])[1])[0];if(top&&(FURN[top.k]||[0,0])[1]>=40)out.push(`この${FN(top.k)}、いいね…！ どこで見つけたの？`);
+ const col=L.find(l=>l.v);if(col)out.push(`${FN(col.k)}の${(DCOL[col.v]||["色"])[0]}、この部屋にぴったり`);
+ if(L.some(l=>/^my/.test(l.k)))out.push("壁の絵、自分でかいたんでしょ？ 分かるよ、あなたっぽいもん","マイデザイン、今度わたしのもかいてほしいな");
+ if(home.light==2)out.push("夜のあかり、落ち着くね。ずっといたくなる");if(home.light==3)out.push("キャンドルの明かり…ロマンチック！");if(home.light==4)out.push("ネオン！ クラブみたいでテンション上がる");
+ if(L.length<=3)out.push("すっきりしてるね。これからどんな部屋にするの？");if(L.length>=20)out.push("物がいっぱい！ 見てるだけで1日いられる");
+ try{const t=rdType();out.push(`この部屋、なんか「${RDX[t.main][0]}」って感じがする`)}catch(e){}
+ out.push("おじゃましまーす！","いい匂いがする部屋だね");return out}
+try{const _enV=enter;enter=function(r){const x=_enV.apply(this,arguments);try{if(r=="home"&&typeof BOTS!="undefined"&&BOTS.length){const today=new Date().toDateString();if(VISIT.d!=today){VISIT.d=today;VISIT.n=0}
+  if(VISIT.n<3&&Math.random()<.45){VISIT.n++;SS("machi_visit",VISIT);setTimeout(()=>{try{if(room!="home")return;const b=BOTS[Math.floor(Math.random()*BOTS.length)];const a=mkAv(b.c,b.n,58,72,"",b);a.tap=()=>{try{prof(a)}catch(e){}};avs.push(a);a.tx=a.x;a.ty=a.y;a.metMe=true;
+   setTimeout(()=>{try{lookAt(a,me)}catch(e){}const ls=visitLines(b);say(a,ls[Math.floor(Math.random()*Math.min(ls.length,ls.length-2))]||ls[0]);try{toast(`${nmClean(b.n)}が遊びに来ました`)}catch(e){}},2600);
+   setTimeout(()=>{try{if(room=="home"&&avs.includes(a)){const ls=visitLines(b);say(a,ls[Math.floor(Math.random()*ls.length)])}}catch(e){}},9000)}catch(e){}},1400)}}}catch(e){}return x}}catch(e){}
 
 function say(a,t){a.pop=.35;const b=a.d.querySelector(".bub");if(a.holder&&me&&me.holder&&(a===me||a.holder.position.distanceTo(me.holder.position)<12))voice(a,t);const X=a.sx??a.x;const k=X<24?["10%","-12%","22%"]:X>76?["90%","-88%","78%"]:["50%","-50%","50%"];b.style.setProperty("--bl",k[0]);b.style.setProperty("--bx",k[1]);b.style.setProperty("--ba",k[2]);b.textContent=t;b.classList.add("on");a.d.classList.remove("pop");void a.d.offsetWidth;a.d.classList.add("pop");clearTimeout(a.st);a.st=setTimeout(()=>b.classList.remove("on"),3400)}
 function heart(a){const h=a.d.querySelector(".heart");h.classList.remove("on");void h.offsetWidth;h.classList.add("on")}
