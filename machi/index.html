@@ -6408,9 +6408,10 @@ window.__pg={pgMoves,pgApply,pgJudge,pgCpu,PG};
 
 /* ================= 人に言いたくなる仕組み：自慢カード → 挑戦状 → 受けて立つ → 仕返し =================
    ① 自慢できる瞬間（連勝・館長に勝つ・自己ベスト・豪邸）を自動で見つけて、その場で「自慢カード」を作る
-   ② LINE／X／画像で送ると自慢ボーナス（1日3回）。送らなくても「自慢カード帳」に残って、あとで送れる
+   ② 送るかどうかは本人まかせ。ボーナスや「紹介」の言葉は出さない（口コミで自然に広がる形）。送らなくても「思い出アルバム」に残る
    ③ 送る文に「挑戦状リンク」。開いた会員には「○○さんから挑戦状」が出て、同じゲームですぐ勝負
    ④ 勝ったら「仕返しの挑戦状」を送り返せる。負けたら「あと○○で勝てた」ともう1回 */
+const BRAG_ASK="おかねの図書館っていう、お金とか副業のことを学べるサービスがあって、その中にある街のゲーム。トランプとかオセロとか色々あって、地味にハマる。リンクから登録なしで遊べるよ";
 let BRAG=LS("machi_brag",{d:0,n:0,seen:{},list:[],sent:0,beat:0});
 const bragSave=()=>SS("machi_brag",BRAG);
 function bragDay(){const d=today();if(BRAG.d!=d){BRAG.d=d;BRAG.n=0;BRAG.seen={};bragSave()}}
@@ -6418,8 +6419,11 @@ function bragName(){try{return(me&&me.name)||"わたし"}catch(e){return"わた�
 const BGNM={fish:"1分つり",bug:"1分虫とり",quiz:"1分お金クイズ",pg:"ペンギンかさね",ot:"オセロ",c4:"4つならべ",gm:"五目ならべ",bq:"バリケード",df:"大富豪",pk:"ポーカー",bj:"ブラックジャック",bb:"ばば抜き",sj:"神経衰弱",nn:"七並べ",sp:"スピード",jr:"人狼",pl:"パレット"};
 function bragLink(o){let base="https://finbook888moneyplan.webflow.io/finbook-standard-member";try{const L=parent.location;if(/finbook/.test(L.hostname))base=L.origin+L.pathname}catch(e){}
  return base+"?ch="+encodeURIComponent([o.k,o.sc,bragName().slice(0,10)].join("."))}
-function bragText(o){const t=o.kind=="score"?`「${BGNM[o.k]||o.k}」で${o.sc}${o.unit}！`:o.kind=="lv"?`「${BGNM[o.k]}」で${o.big}`:o.title;
- return`${bragName()}、${t}\n${o.kind=="home"?"部屋、見に来て。":"これ抜ける？ 挑戦状おいとくね"}\n（おかねの図書館「みんなのまち」で遊べる）\n${bragLink(o)}`}
+function bragText(o){const g=BGNM[o.k]||"";const L=bragLink(o);
+ if(o.kind=="score")return`${g}で${o.sc}${o.unit}いった。これ抜ける？\n${L}`;
+ if(o.kind=="lv")return`${g}で館長のフクロウに勝った。けっこう強いよこれ\n${L}`;
+ if(o.kind=="streak")return`${g}、${o.big}。だれか止めて\n${L}`;
+ return`部屋こんな感じになった`}
 /* ---------- 自慢カードの画像（720×960） ---------- */
 function bragDraw(o,cb){const W=720,H=960,c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");
  const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,"#7a2434");g.addColorStop(.55,"#4a121d");g.addColorStop(1,"#22070d");x.fillStyle=g;x.fillRect(0,0,W,H);
@@ -6433,20 +6437,21 @@ function bragDraw(o,cb){const W=720,H=960,c=document.createElement("canvas");c.w
   x.fillStyle="#fff";x.font="900 44px 'M PLUS Rounded 1c',sans-serif";x.fillText(o.title,W/2,640);
   x.fillStyle="#e9cf9a";x.font="700 28px 'M PLUS Rounded 1c',sans-serif";x.fillText(`${bragName()}　${new Date().toLocaleDateString("ja-JP")}`,W/2,700);
   x.fillStyle="rgba(240,192,74,.15)";x.fillRect(80,760,W-160,120);x.strokeStyle="#f0c04a";x.lineWidth=3;x.strokeRect(80,760,W-160,120);
-  x.fillStyle="#ffe7a8";x.font="900 38px 'M PLUS Rounded 1c',sans-serif";x.fillText(o.kind=="home"?"見に来てね":"この記録、抜ける？",W/2,815);x.fillStyle="#fff";x.font="700 24px 'M PLUS Rounded 1c',sans-serif";x.fillText(o.kind=="home"?"みんなのまちの住宅街にあります":"会員ならリンクから すぐ挑戦できる",W/2,855);
+  x.fillStyle="#ffe7a8";x.font="900 38px 'M PLUS Rounded 1c',sans-serif";x.fillText(o.kind=="home"?"マイホーム":"この記録、抜ける？",W/2,815);x.fillStyle="#fff";x.font="700 24px 'M PLUS Rounded 1c',sans-serif";x.fillText(o.kind=="home"?"みんなのまちの住宅街にあります":"リンクから すぐ挑戦できる",W/2,855);
   cb(c)};
  try{const a=A[st.ch]||A[0],im=new Image();im.onload=()=>{x.save();x.beginPath();x.arc(W/2,300,120,0,7);x.fillStyle="#fff6dc";x.fill();x.clip();x.drawImage(im,W/2-110,190,220,220);x.restore();x.strokeStyle="#f0c04a";x.lineWidth=8;x.beginPath();x.arc(W/2,300,120,0,7);x.stroke();fin()};im.onerror=fin;im.src=IMG[a[0]=="館長"?16:a[1]]}catch(e){fin()}}
 /* ---------- 自慢の瞬間 ---------- */
 function bragMoment(o){try{bragDay();if(BRAG.seen[o.key])return;BRAG.seen[o.key]=1;BRAG.list=[Object.assign({t:Date.now()},o)].concat(BRAG.list.filter(b=>b.key!=o.key)).slice(0,12);bragSave();
- if($("brag"))return;setTimeout(()=>bragShow(o),1500)}catch(e){}}
+ if($("brag"))return;setTimeout(()=>bragPeek(o),1500)}catch(e){}}
+function bragPeek(o){let P=$("bpeek");if(P)P.remove();P=document.createElement("button");P.id="bpeek";P.innerHTML=`<i>📸</i><span><b>${o.big}</b><small>記念に残す？</small></span>`;document.body.appendChild(P);requestAnimationFrame(()=>P.classList.add("on"));P.onclick=()=>{au();P.remove();bragShow(o,1)};setTimeout(()=>{if(P.parentNode){P.classList.remove("on");setTimeout(()=>P.remove(),300)}},6500)}
 function bragShow(o,again){let B=$("brag");if(B)B.remove();B=document.createElement("div");B.id="brag";
- B.innerHTML=`<div class="bg-card"><i class="bg-x" id="bgx2">✕</i><small class="bg-lb">${again?"自慢カード":"これ、自慢していいやつです"}</small><div class="bg-img"><span class="bg-ld">カードを作っています…</span></div>
- <div class="bg-bt"><button id="bg-line"><b>LINE</b>で自慢する</button><button id="bg-x"><b>X</b>に投稿</button><button id="bg-img">画像で送る</button></div>
- <p class="bg-bn">${BRAG.n<3?`送ると <b>自慢ボーナス +15コイン</b>（今日あと${3-BRAG.n}回）`:"今日の自慢ボーナスは受け取りずみ"}<br><small>送った文には「挑戦状リンク」が入ります。相手が勝ったら、あなたに仕返しのチャンス</small></p>
- <button class="bg-later" id="bg-later">あとで（自慢カード帳に残します）</button></div>`;document.body.appendChild(B);requestAnimationFrame(()=>B.classList.add("on"));try{beep(880,.08,"sine",.05);setTimeout(()=>beep(1175,.1,"sine",.05),100)}catch(e){}
+ B.innerHTML=`<div class="bg-card"><i class="bg-x" id="bgx2">✕</i><small class="bg-lb">記念カード</small><div class="bg-img"><span class="bg-ld">カードを作っています…</span></div>
+ <div class="bg-bt"><button id="bg-line"><b>LINE</b>で送る</button><button id="bg-x"><b>X</b>に投稿</button><button id="bg-img">画像を保存</button></div>
+ <p class="bg-bn"><a href="#" id="bg-ask">「これ何？」って聞かれたら</a></p><div class="bg-ask" id="bg-askt" hidden><p>${BRAG_ASK}</p><button id="bg-askc">コピー</button></div>
+ <button class="bg-later" id="bg-later">閉じる（アルバムに残ります）</button></div>`;document.body.appendChild(B);requestAnimationFrame(()=>B.classList.add("on"));try{beep(880,.08,"sine",.05);setTimeout(()=>beep(1175,.1,"sine",.05),100)}catch(e){}
  let png=null;bragDraw(o,c=>{png=c;const u=c.toDataURL("image/png");const w=B.querySelector(".bg-img");if(w)w.innerHTML=`<img src="${u}" alt="">`});
- const close=()=>{B.classList.remove("on");setTimeout(()=>B.remove(),250)};$("bgx2").onclick=close;$("bg-later").onclick=()=>{au();close();toast("ゲームセンターの「自慢カード帳」から、いつでも送れます")};
- const sent=via=>{BRAG.sent++;let bonus=0;if(BRAG.n<3){BRAG.n++;bonus=15;coins+=15;try{setCoin();save()}catch(e){}}bragSave();close();setTimeout(()=>toast(bonus?`自慢ボーナス +15コイン（${via}）`:`${via}で送りました`),300)};
+ const close=()=>{B.classList.remove("on");setTimeout(()=>B.remove(),250)};$("bgx2").onclick=close;$("bg-later").onclick=()=>{au();close();if(0)toast("ゲームセンターの「自慢カード帳」から、いつでも送れます")};
+ const sent=via=>{BRAG.sent++;bragSave();close()};$("bg-ask").onclick=e=>{e.preventDefault();au();const t=$("bg-askt");t.hidden=!t.hidden};$("bg-askc").onclick=()=>{try{navigator.clipboard.writeText(BRAG_ASK)}catch(e){}toast("コピーしました")};
  const txt=bragText(o);const go=u=>{try{const w=window.open(u,"_blank");if(!w)location.href=u}catch(e){}};
  $("bg-line").onclick=()=>{au();go("https://line.me/R/share?text="+encodeURIComponent(txt));sent("LINE")};
  $("bg-x").onclick=()=>{au();go("https://twitter.com/intent/tweet?text="+encodeURIComponent(txt));sent("X")};
@@ -6457,7 +6462,7 @@ try{const _br=bgResult;bgResult=function(win,draw,sub,lv,label,again,winKey){_br
 const BRAG_MIN={fish:10,bug:15,quiz:12};
 try{const _qr=qkResult;qkResult=function(k,title,score,unit,again){const prev=QK.best[k]||0;_qr.apply(this,arguments);try{const ok=chAfter(k,score,unit);if(!ok&&score>prev&&score>=(BRAG_MIN[k]||10))bragMoment({key:"qk"+k+score,k,sc:score,unit,kind:"score",label:title,big:`${score}${unit}`,title:"自己ベスト更新"})}catch(e){}}}catch(e){}
 try{const _te=tplEnd;tplEnd=function(ok){const t=TPV&&TPL[TPV.i];const can=ok&&t&&t.raw&&coins>=tplCost(t).c;_te(ok);if(can)bragMoment({key:"home"+t.n,k:"home",sc:0,kind:"home",label:"マイホーム",big:t.n.length>7?"豪邸完成":t.n,title:t.n.length>7?t.n:"豪邸にしました"})}}catch(e){}
-try{TTLS.push(["brag1","自慢したがり","自慢カードを1回送った",()=>BRAG.sent,1,"#d94f7a"],["brag10","街のうわさ","自慢カードを10回送った",()=>BRAG.sent,10,"#b8862a"],["chal3","返り討ち名人","挑戦状に3回勝った",()=>BRAG.beat,3,"#2f8f5a"])}catch(e){}
+try{TTLS.push(["chal3","返り討ち名人","挑戦状に3回勝った",()=>BRAG.beat,3,"#2f8f5a"])}catch(e){}
 /* ---------- 挑戦状を受け取る ---------- */
 let CH=null;
 function chRead(){let q="";try{q=parent.location.search||""}catch(e){}if(!q)q=location.search||"";const h=location.hash||"";const m=(q+"&"+h.replace("#","&")).match(/[?&]ch=([^&]+)/);if(!m)return null;
@@ -6481,7 +6486,7 @@ setTimeout(()=>{try{if(typeof TRIAL!="undefined"&&TRIAL)return;const c=chRead();
 /* ---------- ゲームセンター：挑戦状と自慢カード帳を一番上に ---------- */
 try{const _ao=arcOpen;arcOpen=function(){_ao();try{const sc=document.querySelector("#arc .arc-sc");if(!sc)return;let h="";
  if(CH)h+=`<button class="arc-ch" id="arcch"><span>✉</span><div><small>挑戦状が届いています</small><b>${CH.nm}さん「${BGNM[CH.k]}」</b></div><em>受けて立つ</em></button>`;
- if(BRAG.list.length)h+=`<h4>自慢カード帳 <span class="arc-soonl">送ると+15コイン</span></h4><div class="arc-row">${BRAG.list.slice(0,8).map((b,i)=>`<button class="arc-bc" data-i="${i}"><b>${b.big}</b><small>${b.label||""}</small><em>送る ›</em></button>`).join("")}</div>`;
+ if(BRAG.list.length)h+=`<h4>思い出アルバム</h4><div class="arc-row">${BRAG.list.slice(0,8).map((b,i)=>`<button class="arc-bc" data-i="${i}"><b>${b.big}</b><small>${b.label||""}</small><em>見る ›</em></button>`).join("")}</div>`;
  if(!h)return;sc.insertAdjacentHTML("afterbegin",h);const a=$("arcch");if(a)a.onclick=()=>{au();const c=CH;$("arc").remove();chStart(c)};
  sc.querySelectorAll(".arc-bc").forEach(b=>b.onclick=()=>{au();bragShow(BRAG.list[+b.dataset.i],1)})}catch(e){}};quickSheet=arcOpen;window.quickSheet=arcOpen}catch(e){}
 (function(){const s=document.createElement("style");s.textContent=`
@@ -6503,7 +6508,9 @@ try{const _ao=arcOpen;arcOpen=function(){_ao();try{const sc=document.querySelect
 .arc-bc{flex:0 0 120px;border:0;border-radius:16px;padding:12px 8px;text-align:center;color:#4a121d;background:linear-gradient(160deg,#fffaf0,#f0d898);box-shadow:0 0 0 2px #c9a86a inset,0 4px 0 #8a6a30;display:flex;flex-direction:column;gap:2px}
 .arc-bc b{font-size:18px;font-weight:900;color:#6b1f2c}.arc-bc small{font-size:10.5px;color:#8a6a50}.arc-bc em{font-style:normal;font-size:11px;font-weight:900;color:#d0203a}`;document.head.appendChild(s)})();
 window.__brag={bragMoment,bragShow,chShow,chAfter,chRead,BRAG};
-
+(function(){const s=document.createElement("style");s.textContent=`#bpeek{position:fixed;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 150px);z-index:3200;display:flex;align-items:center;gap:8px;border:0;border-radius:16px;padding:8px 14px 8px 10px;font-family:"M PLUS Rounded 1c",sans-serif;color:#4a121d;background:linear-gradient(#fffaf0,#f3e3c3);box-shadow:0 0 0 2px #c9a86a,0 8px 18px rgba(0,0,0,.3);transform:translateX(130%);transition:transform .35s cubic-bezier(.2,1.3,.4,1)}
+#bpeek.on{transform:none}#bpeek i{font-style:normal;font-size:24px}#bpeek b{display:block;font-size:14px;font-weight:900;text-align:left}#bpeek small{display:block;font-size:11px;color:#8a6a50;text-align:left}
+.bg-bn a{color:#8a6a50;font-weight:800}.bg-ask{background:#fff;border-radius:12px;padding:8px 10px;margin:4px 0 6px;text-align:left}.bg-ask p{font-size:12px;line-height:1.6;margin:0 0 6px}.bg-ask button{border:0;border-radius:10px;padding:6px 12px;font:900 12px inherit;font-family:inherit;color:#fff;background:#6b1f2c}`;document.head.appendChild(s)})();
 /* ================= 会員以外の「体験」：挑戦状リンクから1ゲームだけ遊べる → 結果のあとに入会の案内 =================
    ・公開ページ /challenge が、このゲームを #trial&ch=... 付きで開く
    ・会員はログインして会員ページで受けて立てる（会員の人はこちら） */
@@ -6514,7 +6521,6 @@ function trialMemberUrl(){let q="";try{q=(location.hash.match(/ch=([^&]+)/)||[])
 try{const _bl=bragLink;bragLink=function(o){return _bl(o).replace(/\/finbook-standard-member\?/,"/challenge?")}}catch(e){}
 /* 送ったあと：「これ何？」と聞かれたときの説明文 */
 const TRIAL_EXPLAIN="おかねの図書館っていう、副業とお金の勉強ができる会員サービスの中のゲームだよ。勝つとコインがたまって、自分の家を豪華にできる。リンクから登録なしで1回だけ挑戦できるから、やってみて！";
-try{const _bs=bragShow;bragShow=function(o,again){_bs(o,again);try{["bg-line","bg-x","bg-img"].forEach(id=>{const b=$(id);if(!b)return;const f=b.onclick;b.onclick=async function(){await f.apply(this,arguments);setTimeout(trialExplain,900)}})}catch(e){}}}catch(e){}
 function trialExplain(){if($("txp"))return;const d=document.createElement("div");d.id="txp";d.innerHTML=`<div class="txp-c"><b>友だちに「これ何？」と聞かれたら</b><p>${TRIAL_EXPLAIN}</p><div><button id="txp-c">この文をコピー</button><button class="sub" id="txp-x">閉じる</button></div><small>相手が入会すると、紹介の特典があなたにも届きます</small></div>`;document.body.appendChild(d);
  $("txp-c").onclick=()=>{try{navigator.clipboard.writeText(TRIAL_EXPLAIN)}catch(e){}toast("コピーしました。聞かれたら貼ってね");d.remove()};$("txp-x").onclick=()=>d.remove()}
 if(TRIAL){
@@ -6529,15 +6535,17 @@ if(TRIAL){
  setTimeout(boot,900);
  /* 結果のあと：仕返しは会員だけ。入会の案内を出す */
  try{const _ca=chAfter;chAfter=function(k,score,unit){const c=CH;const r=_ca(k,score,unit);setTimeout(()=>{const B=$("chres");if(!B)return;const card=B.querySelector(".ch-card");const won=card&&card.classList.contains("w");
-  const bk=$("ch-back");if(bk){bk.textContent="入会して、仕返しの挑戦状を送る";bk.onclick=()=>{try{top.location.href=TRIAL_JOIN}catch(e){location.href=TRIAL_JOIN}}}
-  card.insertAdjacentHTML("beforeend",`<div class="tr-cta"><b>${won?"この腕前、街で自慢しよう":"会員になると、何回でも練習できる"}</b><ul><li>トランプ・ボードゲーム・1分チャレンジなど20種類以上</li><li>勝つとコイン。コインで自分の家を豪華にできる</li><li>副業とお金の勉強も、同じ会員サービスの中で</li></ul><a href="${TRIAL_JOIN}" target="_top">おかねの図書館をのぞいてみる</a><small>${c?c.nm+"さんの紹介で入ると、2人とも特典があります":""}</small></div>`);
+  const bk=$("ch-back")||$("ch-re");const isQ=unit!=null;const tx=(won?(isQ?`${score}${unit}で勝った！ 次はそっちの番`:`勝った！ 館長のフクロウ倒したよ`):(isQ?`${score}${unit}…あと少しだった。もう1回やる`:`負けた…もう1回やる`))+"\n"+bragLink(isQ?{k,sc:score}:{k,sc:2}).replace(/\.[^.]*$/,"."+encodeURIComponent("ともだち"));
+  const sb=document.createElement("button");sb.textContent=won?`${c?c.nm+"さんに":""}勝ったって送る`:"「くやしい」って送る";sb.onclick=()=>{au();try{window.open("https://line.me/R/share?text="+encodeURIComponent(tx),"_blank")}catch(e){}};
+  if(bk&&bk.id=="ch-back")bk.replaceWith(sb);else if(bk)bk.insertAdjacentElement("afterend",sb);
+  card.insertAdjacentHTML("beforeend",`<div class="tr-cta"><b>このゲーム、どこの？</b><p>「おかねの図書館」っていう、お金や副業のことを学べるサービスの中にある街です。トランプやボードゲームなど20種類以上あって、勝つとコインで自分の家をかざれます。</p><a href="${TRIAL_JOIN}" target="_top">どんな所か見てみる</a></div>`);
   const cl=$("ch-cl");if(cl){cl.textContent="挑戦状の画面にもどる";cl.onclick=()=>{B.remove();try{bgClose()}catch(e){}trialShow(c)}}},1800);return r}}catch(e){}
  (function(){const s=document.createElement("style");s.textContent=`#trial{position:fixed;inset:0;z-index:3400;display:grid;place-items:center;font-family:"M PLUS Rounded 1c",sans-serif}.tr-bg{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 0,#8a2a3c,#2a0c16 60%,#0c0408)}
  .tr-c{position:relative;width:min(90vw,380px);text-align:center;color:#fff6dc;padding:20px}.tr-lb{display:block;color:#c9a86a;font-weight:800;letter-spacing:.1em;font-size:12px}.tr-env{font-size:70px;margin:10px 0;animation:chEnv 1s ease-in-out infinite}
  .tr-c>b{display:block;font-size:26px;font-weight:900;line-height:1.35}.tr-g{display:inline-block;margin:10px 0;font-weight:900;color:#4a121d;background:linear-gradient(#fff6d0,#f0c050);padding:4px 16px;border-radius:99px}
  .tr-t{font-weight:800}.tr-t em{font-style:normal;font-size:30px;color:#ffd76a}#tr-go{display:block;width:100%;margin-top:14px;border:0;border-radius:16px;padding:16px;font:900 17px inherit;font-family:inherit;color:#4a121d;background:linear-gradient(#fff6d0,#f0c050);box-shadow:0 5px 0 #8a6a30;animation:arcP 1.2s ease-in-out infinite}
  .tr-m{display:block;margin-top:14px;color:#e9cf9a;font-size:12px}
- .tr-cta{margin-top:12px;padding:12px;border-radius:16px;background:#4a121d;color:#fff6dc;text-align:left}.tr-cta b{display:block;text-align:center;color:#ffd76a}.tr-cta ul{margin:8px 0;padding-left:18px;font-size:12px;line-height:1.7}.tr-cta a{display:block;text-align:center;padding:12px;border-radius:12px;font-weight:900;color:#4a121d;background:linear-gradient(#fff6d0,#f0c050);text-decoration:none}.tr-cta small{display:block;text-align:center;font-size:11px;margin-top:6px;color:#e9cf9a}
+ .tr-cta{margin-top:12px;padding:12px;border-radius:16px;background:#4a121d;color:#fff6dc;text-align:left}.tr-cta b{display:block;text-align:center;color:#ffd76a}.tr-cta p{font-size:12px;line-height:1.7;margin:6px 0 10px}.tr-cta ul{margin:8px 0;padding-left:18px;font-size:12px;line-height:1.7}.tr-cta a{display:block;text-align:center;padding:9px;border-radius:12px;font-weight:800;font-size:13px;color:#ffe7a8;background:transparent;box-shadow:inset 0 0 0 1.5px rgba(240,192,74,.6);text-decoration:none}.tr-cta small{display:block;text-align:center;font-size:11px;margin-top:6px;color:#e9cf9a}
  body.trial #qk-btn,body.trial #mcBtn{display:none!important}`;document.head.appendChild(s);document.body.classList.add("trial")})();
 }
 (function(){const s=document.createElement("style");s.textContent=`#txp{position:fixed;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);z-index:3350;max-width:420px;margin:0 auto;font-family:"M PLUS Rounded 1c",sans-serif;animation:bgPop .35s}
