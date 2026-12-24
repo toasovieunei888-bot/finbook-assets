@@ -6085,6 +6085,19 @@ MI.forEach(([n,p,cat,c],i)=>reg("mi_"+i,n,p,cat,1.2,f=>{
  else if(/サーフ|スケート/.test(n)){const s=B(f,.5,1.8,.06,c,0,0,0);s.rotation.x=-.15}
  else if(/金魚鉢/.test(n)){sp(f,.25,c,0,.25,0,{transparent:true,opacity:.5});sp(f,.06,0xff6a2a,0,.22,0)}
  else{cy(f,.3,.35,.5,c,0,0,0);sp(f,.3,c,0,.75,0)}},icC(hx(c),11),/金魚鉢|トロフィー/.test(n)?{top:1}:{}));
+/* --- お正月コレクション（第6弾） --- */
+reg("ny_daruma","だるま",18,"お正月",.6,f=>{sp(f,.3,0xc8202f,0,.3,0);sp(f,.17,0xf4e6c8,0,.38,.16);sp(f,.03,0x111111,-.06,.4,.31);sp(f,.03,0x111111,.06,.4,.31)},icC("#c8202f",11),{top:0});
+reg("ny_maneki","招き猫",24,"お正月",.6,f=>{cy(f,.2,.24,.4,0xffffff,0,.2,0);sp(f,.2,0xffffff,0,.55,0);sp(f,.06,0xf0b429,0,.32,.2);B(f,.08,.18,.08,0xffffff,.2,.6,0);sp(f,.03,0xe23a4a,0,.55,.19)},icC("#ffffff",11));
+reg("ny_hago","羽子板（かべ）",16,"お正月",.6,f=>{B(f,.32,.7,.03,0x8a4a22,0,.45,0);B(f,.26,.4,.035,0xe8b4c8,0,.55,0);B(f,.06,.25,.035,0x5b3a1e,0,0,0)},icR("#e8b4c8",18),{wall:1});
+reg("ny_shime","しめ飾り（かべ）",20,"お正月",.6,f=>{cy(f,.3,.3,.06,0xd8b46a,0,.6,0);B(f,.08,.3,.02,0xffffff,-.1,.35,.03);B(f,.08,.3,.02,0xffffff,.1,.35,.03);sp(f,.08,0xe8702a,0,.62,.05)},icC("#d8b46a",11),{wall:1});
+reg("ny_mikan","みかんかご",8,"お正月",.5,f=>{cy(f,.25,.18,.12,0xb07a3f,0,0,0);[[-.08,0],[.08,0],[0,.08],[0,-.08],[0,0]].forEach(([x,z],j)=>sp(f,.08,0xf08a24,x,.14+(j==4?.08:0),z))},icC("#f08a24",10),{top:1});
+reg("ny_shishi","獅子舞のかざり",30,"お正月",.8,f=>{B(f,.5,.4,.45,0xc8202f,0,.1,0);B(f,.52,.12,.47,0x111111,0,.5,0);sp(f,.06,0xf0b429,-.12,.4,.23);sp(f,.06,0xf0b429,.12,.4,.23);B(f,.6,.06,.6,0x2f8a4a,0,0,0)},icR("#c8202f",20));
+reg("ny_fuku","福袋",12,"お正月",.6,f=>{cy(f,.22,.3,.45,0xc8202f,0,0,0);cy(f,.1,.22,.12,0xc8202f,0,.45,0);cy(f,.23,.23,.04,0xf0b429,0,.42,0)},icC("#c8202f",11));
+reg("ny_koma","こま",6,"お正月",.4,f=>{cy(f,.2,.03,.16,0xe8384f,0,.05,0);cy(f,.2,.2,.03,0xf0b429,0,.13,0);cy(f,.02,.02,.14,0x5b3a1e,0,.2,0)},icC("#e8384f",9),{top:1});
+reg("ny_kite","たこ（かべ）",14,"お正月",.8,f=>{B(f,.6,.7,.02,0xf4f2ee,0,.5,0);sp(f,.12,0xc8202f,0,.55,.02);B(f,.03,.4,.02,0x3f7ac0,0,.05,.01)},icR("#f4f2ee",22),{wall:1});
+reg("ny_tray","おせちの重箱",26,"お正月",.6,f=>{[0,.14,.28].forEach((y,j)=>B(f,.5,.13,.5,j%2?0x111111:0x8a1a22,0,y,0));B(f,.52,.02,.52,0xf0b429,0,.41,0)},icR("#8a1a22",20),{top:1});
+reg("ny_lantern","ちょうちん",16,"お正月",.5,f=>{sp(f,.22,0xf4e6c8,0,.5,0,{emissive:0xffb060,emissiveIntensity:.5});cy(f,.1,.1,.05,0x111111,0,.74,0);cy(f,.1,.1,.05,0x111111,0,.27,0)},icC("#f4e6c8",11));
+reg("ny_bell","除夜の鐘（ミニ）",40,"お正月",1,f=>{B(f,.08,1,.08,0x5b3a1e,-.4,0,0);B(f,.08,1,.08,0x5b3a1e,.4,0,0);B(f,.95,.08,.1,0x5b3a1e,0,1,0);cy(f,.2,.28,.45,0x6a5a3a,0,.55,0)},icC("#6a5a3a",12));
 const _fb5=fBuild;fBuild=function(k){if(BL[k]){const f=new THREE.Group();try{BL[k](f)}catch(e){}return f}return _fb5(k)};
 })();
 /* ================= 魚・虫・海・宝物を大幅に追加 ================= */
@@ -6723,6 +6736,11 @@ document.addEventListener("click",e=>{if(!TRIAL)return;const t=e.target.closest&
  else if(t.matches(".dgs-l,.dgs-x,#dg-send")||/LINE|送る|Xに/.test(t.textContent||""))ev("t_send");
  else if(t.tagName==="A"&&(t.href||"").indexOf(TRIAL_JOIN)===0)ev("t_peek")},true);
 try{if(TRIAL){const rs=document.getElementById("s-result");if(rs)new MutationObserver(()=>{if(rs.classList.contains("on"))ev("t_done")}).observe(rs,{attributes:true,attributeFilter:["class"]})}}catch(e){}
+/* 初日は赤い通知を出さない（入口を迷わせない） */
+(function(){try{const jd=new Date(Date.now()+9*3600e3).toISOString().slice(0,10);let d0=null;try{d0=localStorage.getItem("machi_d0");if(!d0){d0=jd;localStorage.setItem("machi_d0",jd)}}catch(e){}
+ window.__MACHI_D0=(d0===jd);
+ const _sb=setBadge;setBadge=function(id,n,num){if(window.__MACHI_D0)return _sb.call(this,id,0,num);return _sb.apply(this,arguments)};
+ if(window.__MACHI_D0)document.querySelectorAll(".bdg").forEach(x=>x.remove())}catch(e){}})();
 
 function say(a,t){a.pop=.35;const b=a.d.querySelector(".bub");if(a.holder&&me&&me.holder&&(a===me||a.holder.position.distanceTo(me.holder.position)<12))voice(a,t);const X=a.sx??a.x;const k=X<24?["10%","-12%","22%"]:X>76?["90%","-88%","78%"]:["50%","-50%","50%"];b.style.setProperty("--bl",k[0]);b.style.setProperty("--bx",k[1]);b.style.setProperty("--ba",k[2]);b.textContent=t;b.classList.add("on");a.d.classList.remove("pop");void a.d.offsetWidth;a.d.classList.add("pop");clearTimeout(a.st);a.st=setTimeout(()=>b.classList.remove("on"),3400)}
 function heart(a){const h=a.d.querySelector(".heart");h.classList.remove("on");void h.offsetWidth;h.classList.add("on")}
