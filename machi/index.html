@@ -6111,6 +6111,19 @@ try{const _gi=getItem;getItem=function(k,why){try{
  else if((k=="fossil"||k=="bag")&&Math.random()<.5)k=pickW(NT.map(x=>[x[0],rare(x[1])]))}catch(e){}return _gi(k,why)}}catch(e){}
 window.__zkCount=()=>({fish:Object.keys(ITEMS).filter(k=>/^f\d/.test(k)).length,bug:Object.keys(ITEMS).filter(k=>/^b\d/.test(k)).length,sea:Object.keys(ITEMS).filter(k=>/^s\d/.test(k)).length,tr:NT.length+2,furn:Object.keys(FURN).length});
 })();
+/* ---------- 部屋づくり：500種類から探しやすく（検索・新着・もっている・安い順） ---------- */
+(function(){const NEWK=Object.keys(FURN).filter(k=>/^(sf_|bd_|tb_|ch_|lt_|lx_|hb_|wl_|rg_|cv_|s2_|s1_|sb_|zb_|st_|fl_|tl_|ct_|wc_|vs_|dl_|rr_|ws_|nn_|lt2_|bk_|cs_|wd_|dk_|dn_|tv2_|ch2_|hr_|bs_|gb_|cu_|pl_|po_|pa_|an_|mi_)/.test(k));
+ FCAT.unshift(["もっている",[]],["新着",NEWK.slice().reverse()]);FCAT.push(["けんさく",[]]);
+ const own=FCAT[0],srch=FCAT[FCAT.length-1];
+ const upd=()=>{own[1]=Object.keys(home.own||{}).filter(k=>home.own[k]>0&&FURN[k]);if(BD.q){const q=BD.q.trim();srch[1]=Object.keys(FURN).filter(k=>FURN[k][0].indexOf(q)>=0)}};
+ const _bp=bdPanel;bdPanel=function(){upd();_bp();try{const P=$("bd-pan"),cat=P&&P.querySelector(".bd-cat");if(!cat||P.querySelector(".rf3q"))return;
+   cat.insertAdjacentHTML("beforebegin",`<div class="rf3q"><input id="rf3q" type="search" placeholder="家具をさがす（例：ソファ・赤・金）" value="${esc(BD.q||"")}"><span>${Object.keys(FURN).length}種類</span></div>`);
+   cat.querySelectorAll("button").forEach(b=>{if(b.dataset.c=="けんさく")b.style.display=BD.q?"":"none";if(b.dataset.c=="新着")b.classList.add("rf3new")});
+   if(BD.cat=="けんさく"&&!srch[1].length){const p=P.querySelector(".bd-tray");if(p)p.innerHTML=`<p class="note" style="grid-column:1/-1;padding:10px">「${esc(BD.q)}」の家具は見つかりませんでした</p>`}
+   const inp=$("rf3q");let t=null;inp.oninput=()=>{clearTimeout(t);t=setTimeout(()=>{BD.q=inp.value;BD.cat=BD.q?"けんさく":"新着";const pos=inp.selectionStart;bdPanel();const n=$("rf3q");if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(e){}}},350)}}catch(e){}};
+ try{if(!BD.q)BD.cat="新着"}catch(e){}
+ if(typeof RF3!="undefined"&&!RF3.cat)RF3.cat="新着";
+ const s=document.createElement("style");s.textContent=`.rf3q{display:flex;align-items:center;gap:8px;margin:6px 0}.rf3q input{flex:1;border:2px solid #e3c487;border-radius:12px;padding:9px 12px;font-size:14px;font-weight:700;background:#fff}.rf3q span{font-size:11px;font-weight:900;color:#a0662b;white-space:nowrap}.rf3cat .rf3new{background:#e8384f!important;color:#fff!important}`;document.head.appendChild(s)})();
 
 function say(a,t){a.pop=.35;const b=a.d.querySelector(".bub");if(a.holder&&me&&me.holder&&(a===me||a.holder.position.distanceTo(me.holder.position)<12))voice(a,t);const X=a.sx??a.x;const k=X<24?["10%","-12%","22%"]:X>76?["90%","-88%","78%"]:["50%","-50%","50%"];b.style.setProperty("--bl",k[0]);b.style.setProperty("--bx",k[1]);b.style.setProperty("--ba",k[2]);b.textContent=t;b.classList.add("on");a.d.classList.remove("pop");void a.d.offsetWidth;a.d.classList.add("pop");clearTimeout(a.st);a.st=setTimeout(()=>b.classList.remove("on"),3400)}
 function heart(a){const h=a.d.querySelector(".heart");h.classList.remove("on");void h.offsetWidth;h.classList.add("on")}
