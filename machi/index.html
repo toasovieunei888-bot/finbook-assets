@@ -6011,6 +6011,107 @@ Object.assign(FLR,{marble:["大理石の床",90],herring:["ヘリンボーン",6
  const _ds=decSheet;decSheet=function(){_ds();document.querySelectorAll("#sheetin [data-w],#sheetin [data-f]").forEach(b=>{const k=b.dataset.w||b.dataset.f;if(b.querySelector(".dsw"))return;b.insertAdjacentHTML("afterbegin",`<i class="dsw" style="background:${sw(k)};background-size:cover"></i>`)})};
  const s=document.createElement("style");s.textContent=`#sheetin [data-w],#sheetin [data-f]{display:flex;flex-direction:column;align-items:flex-start;gap:2px}.dsw{display:block;width:100%;height:42px;border-radius:8px;margin-bottom:4px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}`;document.head.appendChild(s)})();
 
+/* ================= 家具 第5弾：500種類へ ／ 魚・虫・海・宝物も大幅に追加 ================= */
+(function(){
+const CL=[["白",0xf4f2ee],["黒",0x2a2a30],["赤",0xb8323f],["青",0x3f7ac0],["緑",0x4f8a5a],["黄",0xe8b123],["むらさき",0x7a4ab0],["ミント",0x8fd4c0],["オレンジ",0xe8804c],["ピンク",0xf2a7bd]];
+const WD=[["ナチュラル",0xc9925a],["ウォルナット",0x5b3a1e],["白木",0xe8d8bc],["チーク",0x9a5a2a],["黒",0x2a2a30],["グレー",0x8a8f99],["オーク",0xb0773f],["赤茶",0x7a3a22],["ホワイト",0xf4f2ee],["ミント",0x8fd4c0]];
+const hx=c=>"#"+c.toString(16).padStart(6,"0");const BL={};
+const reg=(k,n,p,cat,sz,b,ic,o)=>{if(FURN[k])return;FURN[k]=[n,p,o&&o.flat?0:1];FSZ[k]=sz;let fc=FCAT.find(c=>c[0]==cat);if(!fc){fc=[cat,[]];FCAT.push(fc)}fc[1].push(k);FIC[k]=ic;BL[k]=b;if(o){if(o.flat)FFLAT[k]=1;if(o.wall)FWALL[k]=1;if(o.top)FTOP[k]=1;if(o.surf)FSURF[k]=o.surf}};
+const cy=(f,rt,rb,h,c,x,y,z,o)=>add(f,new THREE.CylinderGeometry(rt,rb,h,16),M(c,o||{}),x,y,z),sp=(f,r,c,x,y,z,o)=>add(f,new THREE.SphereGeometry(r,12,10),M(c,o||{}),x,y,z);
+const B=(f,w,h,d,c,x,y,z,o)=>box(f,w,h,d,c,x,y,z,o);
+const sofa=(f,c,w)=>{[[-w/2+.12,-.32],[w/2-.12,-.32],[-w/2+.12,.32],[w/2-.12,.32]].forEach(([x,z])=>B(f,.07,.14,.07,0x3b2a1a,x,0,z));B(f,w,.36,.9,c,0,.14,0);B(f,w,.58,.22,c,0,.48,-.34);B(f,.22,.4,.9,c,-w/2+.11,.48,0);B(f,.22,.4,.9,c,w/2-.11,.48,0);B(f,w-.5,.15,.68,c,0,.5,.06)};
+const icR=(c,s)=>`<rect x="${20-s/2}" y="${20-s/2}" width="${s}" height="${s}" rx="4" fill="${c}"/>`,icC=(c,r)=>`<circle cx="20" cy="20" r="${r||12}" fill="${c}"/>`;
+/* --- 色・素材ちがいのシリーズ（10色ずつ） --- */
+CL.forEach(([cn,c],i)=>{
+ reg("s2_"+i,`2人がけソファ（${cn}）`,40,"ソファ",2,f=>sofa(f,c,1.8),icR(hx(c),26));
+ reg("s1_"+i,`ひとりがけソファ（${cn}）`,28,"ソファ",1.2,f=>sofa(f,c,1.1),icR(hx(c),18));
+ reg("sb_"+i,`ソファベンチ（${cn}）`,30,"ソファ",2,f=>{B(f,1.9,.42,.6,c,0,.1,0);[-0.85,.85].forEach(x=>B(f,.08,.1,.5,0x3b2a1a,x,0,0))},icR(hx(c),22));
+ reg("zb_"+i,`ざぶとん（${cn}）`,6,"ソファ",.8,f=>{B(f,.7,.1,.7,c,0,0,0);sp(f,.04,0xf0b429,0,.11,0)},icR(hx(c),16),{flat:1});
+ reg("st_"+i,`スツール（${cn}）`,10,"いす",.7,f=>{cy(f,.25,.25,.08,c,0,.45,0);[[-.15,-.15],[.15,-.15],[-.15,.15],[.15,.15]].forEach(([x,z])=>B(f,.04,.45,.04,0x3b2a1a,x,0,z))},icC(hx(c),9));
+ reg("fl_"+i,`フロアスタンド（${cn}）`,22,"照明",.9,f=>{cy(f,.2,.22,.05,0x2b2b33,0,0,0);cy(f,.025,.025,1.5,0x2b2b33,0,.75,0);cy(f,.22,.32,.4,c,0,1.55,0,{emissive:c,emissiveIntensity:.35})},icC(hx(c),10));
+ reg("tl_"+i,`テーブルランプ（${cn}）`,14,"照明",.5,f=>{cy(f,.1,.12,.25,c,0,0,0);cy(f,.12,.18,.2,0xfff6e0,0,.3,0,{emissive:0xffd8a0,emissiveIntensity:.6})},icC(hx(c),7),{top:1});
+ reg("ct_"+i,`カーテン（${cn}）`,20,"かべ",2.4,f=>{[-.9,.9].forEach(x=>{for(let k=0;k<4;k++)B(f,.16,2,.08,c,x+(k-1.5)*.16,0,(k%2)*.05)});B(f,2.6,.06,.06,0x9aa3ad,0,2.02,0)},`<rect x="5" y="6" width="10" height="28" fill="${hx(c)}"/><rect x="25" y="6" width="10" height="28" fill="${hx(c)}"/>`,{wall:1});
+ reg("wc_"+i,`かけ時計（${cn}）`,12,"かべ",.8,f=>{const d=cy(f,.38,.38,.07,c,0,.4,0);d.rotation.x=Math.PI/2;const w=cy(f,.32,.32,.075,0xffffff,0,.4,.005);w.rotation.x=Math.PI/2;B(f,.03,.24,.02,0x2b2b33,0,.4,.05);B(f,.03,.16,.02,0x2b2b33,.06,.38,.05).rotation.z=-1.1},icC(hx(c),11),{wall:1});
+ reg("vs_"+i,`花びん（${cn}）`,8,"かざり",.4,f=>{cy(f,.08,.12,.32,c,0,0,0);[[0,.42,0],[.06,.38,.04],[-.06,.4,-.03]].forEach(([x,y,z],j)=>sp(f,.06,[0xff7a9a,0xffffff,0xffd34d][j],x,y,z))},icC(hx(c),8),{top:1});
+ reg("dl_"+i,`クマのぬいぐるみ（${cn}）`,16,"かざり",.5,f=>{sp(f,.2,c,0,.2,0);sp(f,.14,c,0,.46,0);[-.1,.1].forEach(x=>sp(f,.05,c,x,.58,0));sp(f,.025,0x2a1a10,-.05,.48,.13);sp(f,.025,0x2a1a10,.05,.48,.13)},icC(hx(c),10),{top:1});
+ reg("rr_"+i,`長方形ラグ（${cn}）`,18,"ラグ",2.8,f=>{const m=add(f,new THREE.PlaneGeometry(2.8,1.8),M(c),0,.02,0);m.rotation.x=-Math.PI/2;const s=add(f,new THREE.PlaneGeometry(2.4,.12),M(0xffffff),0,.025,-.6);s.rotation.x=-Math.PI/2;const s2=add(f,new THREE.PlaneGeometry(2.4,.12),M(0xffffff),0,.025,.6);s2.rotation.x=-Math.PI/2},`<rect x="4" y="9" width="32" height="22" rx="2" fill="${hx(c)}"/><rect x="7" y="12" width="26" height="2" fill="#fff"/><rect x="7" y="26" width="26" height="2" fill="#fff"/>`,{flat:1});
+ reg("ws_"+i,`かべの飾り棚（${cn}）`,14,"かべ",1.4,f=>{B(f,1.4,.08,.3,c,0,0,.15);B(f,.18,.3,.2,0xffffff,-.4,.08,.15);sp(f,.1,0x6cbf52,.4,.18,.15)},icR(hx(c),20),{wall:1});
+ reg("nn_"+i,`ネオン「★」（${cn}）`,30,"かべ",1,f=>{const s=new THREE.Shape();for(let j=0;j<10;j++){const r=j%2?.18:.42,a=j/10*Math.PI*2-Math.PI/2;j?s.lineTo(Math.cos(a)*r,Math.sin(a)*r):s.moveTo(Math.cos(a)*r,Math.sin(a)*r)}const m=add(f,new THREE.ShapeGeometry(s),M(c,{emissive:c,emissiveIntensity:1.6}),0,.5,.03)},`<path d="M20 6l4 9 10 1-8 7 3 10-9-6-9 6 3-10-8-7 10-1z" fill="${hx(c)}"/>`,{wall:1});
+});
+WD.forEach(([wn,c],i)=>{
+ reg("lt2_"+i,`ローテーブル（${wn}）`,20,"テーブル",1.8,f=>{B(f,1.6,.06,.8,c,0,.38,0);[[-.7,-.32],[.7,-.32],[-.7,.32],[.7,.32]].forEach(([x,z])=>B(f,.06,.38,.06,c,x,0,z))},icR(hx(c),24),{surf:.45});
+ reg("bk_"+i,`本棚（${wn}）`,25,"家具",1.6,f=>{B(f,1.4,2,.4,c,0,0,0);for(let r=0;r<4;r++)for(let j=0;j<7;j++)B(f,.13,.32,.28,[0xe8384f,0x2a5fb0,0xf0b429,0x3f9a3a,0xffffff][(r+j)%5],-.55+j*.18,.12+r*.48,.06)},icR(hx(c),24));
+ reg("cs_"+i,`チェスト（${wn}）`,24,"家具",1.2,f=>{B(f,1.1,1,.5,c,0,0,0);for(let r=0;r<3;r++){B(f,1,.28,.02,c,0,.06+r*.32,.26);sp(f,.03,0xc9a86a,0,.2+r*.32,.28)}},icR(hx(c),20),{surf:1.02});
+ reg("wd_"+i,`クローゼット（${wn}）`,45,"家具",1.6,f=>{B(f,1.5,2.2,.6,c,0,0,0);B(f,.02,2,.02,0x2a1a10,0,.1,.31);[-.08,.08].forEach(x=>B(f,.03,.25,.03,0xc9a86a,x,1,.32))},icR(hx(c),26));
+ reg("dk_"+i,`つくえ（${wn}）`,28,"家具",1.6,f=>{B(f,1.5,.07,.75,c,0,.75,0);[[-.68,-.3],[.68,-.3],[-.68,.3],[.68,.3]].forEach(([x,z])=>B(f,.06,.75,.06,c,x,0,z))},icR(hx(c),22),{surf:.82});
+ reg("dn_"+i,`ダイニングテーブル（${wn}）`,40,"テーブル",2,f=>{B(f,1.8,.07,1,c,0,.75,0);[[-.8,-.4],[.8,-.4],[-.8,.4],[.8,.4]].forEach(([x,z])=>B(f,.07,.75,.07,c,x,0,z))},icR(hx(c),26),{surf:.82});
+ reg("tv2_"+i,`テレビボード（${wn}）`,22,"家具",2,f=>{B(f,2,.5,.5,c,0,0,0);[-.5,.5].forEach(x=>B(f,.8,.3,.02,0x000000,x,.1,.26,{transparent:true,opacity:.15}))},icR(hx(c),24),{surf:.55});
+ reg("ch2_"+i,`ダイニングチェア（${wn}）`,14,"いす",1,f=>{[[-.22,-.22],[.22,-.22],[-.22,.22],[.22,.22]].forEach(([x,z])=>B(f,.05,.45,.05,c,x,0,z));B(f,.55,.08,.55,c,0,.45,0);for(let j=0;j<4;j++)B(f,.06,.6,.05,c,-.2+j*.13,.53,-.24)},icC(hx(c),9));
+});
+CL.forEach(([cn,c],i)=>{
+ reg("hr_"+i,`ハンガーラック（${cn}）`,20,"家具",1.2,f=>{[-.5,.5].forEach(x=>B(f,.05,1.6,.05,0x2b2b33,x,0,0));B(f,1.05,.05,.05,0x2b2b33,0,1.6,0);for(let j=0;j<4;j++)B(f,.2,.7,.05,[c,0xffffff,c,0x2a2a30][j],-.33+j*.22,.85,0)},icR(hx(c),20));
+ reg("bs_"+i,`かご（${cn}）`,8,"かざり",.6,f=>{cy(f,.28,.22,.35,c,0,0,0);cy(f,.26,.26,.02,0xffffff,0,.34,0)},icC(hx(c),9));
+ reg("gb_"+i,`ゴミ箱（${cn}）`,6,"かざり",.5,f=>{cy(f,.18,.15,.45,c,0,0,0)},icC(hx(c),7));
+ reg("cu_"+i,`クッション（${cn}）`,8,"ソファ",.6,f=>{const q=B(f,.45,.45,.15,c,0,.05,0);q.rotation.x=-.3},icR(hx(c),14),{top:1});
+});
+/* --- 観葉植物いろいろ --- */
+const PL=[["モンステラ",0x2f7a3a,"wide"],["サンスベリア",0x4f8a3a,"tall"],["オリーブの木",0x8a9a5a,"tree"],["パキラ",0x4f9a3a,"tree"],["ユッカ",0x5a8a3a,"spike"],["多肉植物の寄せ植え",0x7ab07a,"small"],["ヤシの木",0x3f8a3a,"palm"],["竹",0x6aa04a,"bamboo"],["ラベンダー",0x9a7ac0,"flower"],["ひまわり",0xf0c020,"sun"],["バラの鉢",0xd83a4a,"flower"],["さくらの盆栽",0xffb6cf,"tree"],["もみじの盆栽",0xd8502a,"tree"],["ハーブの鉢",0x6cbf52,"small"],["ポトス（つり鉢）",0x4f9a3a,"wide"]];
+PL.forEach(([n,c,t],i)=>reg("pl_"+i,n,10+i*2,"かざり",t=="small"?.5:1,f=>{cy(f,.28,.22,.42,0xd9a36b,0,0,0);
+ if(t=="wide")for(let j=0;j<6;j++){const l=sp(f,.25,c,Math.cos(j)*.25,.6+j*.06,Math.sin(j)*.25);l.scale.set(1.3,.3,1)}
+ if(t=="tall")for(let j=0;j<5;j++){const l=B(f,.08,1.1,.03,c,-.16+j*.08,.4,0);l.rotation.z=(j-2)*.08}
+ if(t=="tree"){cy(f,.04,.06,1.1,0x6b4426,0,.42,0);sp(f,.45,c,0,1.6,0);sp(f,.3,c,.25,1.4,.1)}
+ if(t=="spike")for(let j=0;j<10;j++){const l=add(f,new THREE.ConeGeometry(.04,.6,4),M(c),Math.cos(j)*.1,.85,Math.sin(j)*.1);l.rotation.z=Math.cos(j*1.7)*.5;l.rotation.x=Math.sin(j*1.3)*.5}
+ if(t=="small")for(let j=0;j<5;j++)sp(f,.08,[c,0x9ad08a,0xd88aa0][j%3],Math.cos(j*1.3)*.12,.46,Math.sin(j*1.3)*.12)
+ if(t=="palm"){cy(f,.05,.08,1.6,0x8a6a3a,0,.42,0);for(let j=0;j<6;j++){const l=B(f,.8,.03,.18,c,Math.cos(j)*.35,2,Math.sin(j)*.35);l.rotation.y=-j;l.rotation.z=-.4}}
+ if(t=="bamboo")for(let j=0;j<4;j++)cy(f,.04,.04,1.8,c,-.12+j*.08,1.3,(j%2)*.08)
+ if(t=="flower"){for(let j=0;j<8;j++){cy(f,.01,.01,.5,0x3f8a3a,Math.cos(j)*.12,.66,Math.sin(j)*.12);sp(f,.06,c,Math.cos(j)*.12,.92,Math.sin(j)*.12)}}
+ if(t=="sun"){cy(f,.02,.02,.9,0x3f8a3a,0,.85,0);sp(f,.2,c,0,1.35,.05);sp(f,.09,0x6b4426,0,1.35,.14)}},icC(hx(c),12)));
+/* --- ポスター・絵画いろいろ（かべ） --- */
+const PO=[["映画のポスター",0x1e2a4a,0xf0b429],["ライブのポスター",0x2a1040,0xff4dd8],["山のポスター",0x9fd7f5,0x4f9a3a],["海のポスター",0x4fb3e6,0xffffff],["宇宙のポスター",0x0c1030,0xb8c6ff],["猫のポスター",0xfff3c4,0xe8804c],["コーヒーのポスター",0xf1e6cf,0x6b3a1a],["サッカーのポスター",0x1e7a4a,0xffffff],["アニメ風ポスター",0xffe0ea,0x7a4ab0],["お金の名言ポスター",0x6B1F2C,0xC9A86A]];
+PO.forEach(([n,a,b],i)=>reg("po_"+i,n,10,"かべ",1.2,f=>{B(f,1,1.4,.03,a,0,0,0);add(f,new THREE.CircleGeometry(.25,16),M(b),0,.85,.02);B(f,.7,.12,.02,b,0,.3,.02);B(f,.5,.06,.02,b,0,.18,.02)},`<rect x="11" y="6" width="18" height="26" fill="${hx(a)}"/><circle cx="20" cy="15" r="4" fill="${hx(b)}"/>`,{wall:1}));
+const PA=[["夕焼けの絵",0xff9a5a,0x6a2a4a],["森の絵",0x4f9a5a,0x9fd7f5],["海辺の絵",0x4fb3e6,0xf2daad],["花畑の絵",0xf2a7bd,0x6cbf52],["夜の街の絵",0x1a2450,0xffe08a],["雪山の絵",0xffffff,0x6a8ab0],["果物の絵",0xe8384f,0xf0b429],["抽象画（赤）",0xe8384f,0x111111],["抽象画（青）",0x2a5fb0,0xffffff],["家族の写真",0xf1e6cf,0x8a5a32]];
+PA.forEach(([n,a,b],i)=>reg("pa_"+i,n,20+i*3,"かべ",1.6,f=>{B(f,1.6,1.1,.06,0xb07a10,0,0,0);B(f,1.45,.95,.07,a,0,.08,0);add(f,new THREE.CircleGeometry(.22,14),M(b),.35,.7,.04);B(f,1.45,.25,.075,b,0,.08,0,{transparent:true,opacity:.6})},`<rect x="5" y="9" width="30" height="22" fill="#b07a10"/><rect x="8" y="12" width="24" height="16" fill="${hx(a)}"/>`,{wall:1}));
+/* --- 動物のぬいぐるみ・フィギュア --- */
+const AN=[["ペンギン",0x2a2a30,0xffffff],["ウサギ",0xf4f2ee,0xf2a7bd],["パンダ",0xffffff,0x2a2a30],["ネコ",0xe8b06a,0xffffff],["イヌ",0xc98b5a,0xffffff],["フクロウ館長",0x8a5a32,0xf1e6cf],["カエル",0x6cbf52,0xffffff],["ヒヨコ",0xffd34d,0xff8a3a],["ブタ",0xf7b8c8,0xe88aa8],["ライオン",0xe8b123,0xa86a2a]];
+AN.forEach(([n,a,b],i)=>reg("an_"+i,`${n}のぬいぐるみ`,18,"かざり",.6,f=>{sp(f,.24,a,0,.24,0);sp(f,.18,a,0,.56,0);sp(f,.1,b,0,.52,.13);sp(f,.025,0x111111,-.06,.6,.16);sp(f,.025,0x111111,.06,.6,.16)},icC(hx(a),11),{top:1}));
+/* --- そのほか（キッチン・バス・季節・コレクション） --- */
+const MI=[["レトロ冷蔵庫（ミント）",60,"家電",0x8fd4c0],["レトロ冷蔵庫（赤）",60,"家電",0xb8323f],["レトロ冷蔵庫（クリーム）",60,"家電",0xf1e6cf],["オーブン",45,"家電",0x2b2b33],["食器棚",50,"家具",0xc9925a],["猫足バスタブ",220,"ぜいたく",0xffffff],["洗面台",60,"家具",0xf4f2ee],["門松",40,"かざり",0x3f8a3a],["鏡もち",25,"かざり",0xffffff],["こいのぼり",35,"かざり",0x2a5fb0],["ひなだん",120,"かざり",0xb8323f],["ハロウィンかぼちゃ",20,"かざり",0xe8804c],["雪だるま",20,"かざり",0xffffff],["銀のトロフィー",35,"かざり",0xc9ced6],["銅のトロフィー",25,"かざり",0xb87333],["地球儀（大）",60,"趣味",0x4fb3e6],["チェスセット",45,"趣味",0x2a2a30],["ボウリングのピン",30,"趣味",0xffffff],["サーフボード",70,"趣味",0x4fb3e6],["スケートボード",30,"趣味",0xe8384f],["キャンプテント",120,"趣味",0xe8804c],["たき火（ランタン）",40,"照明",0xff8a2a],["熱気球のモビール",50,"かざり",0xf0b429],["プラネタリウム投影機",90,"照明",0x1e2a4a],["金魚鉢",30,"かざり",0x9fd7f5]];
+MI.forEach(([n,p,cat,c],i)=>reg("mi_"+i,n,p,cat,1.2,f=>{
+ if(/冷蔵庫|食器棚|洗面台/.test(n)){B(f,1,1.8,.7,c,0,0,0);B(f,.05,.3,.05,0xc9ced6,.4,1.1,.36);if(/洗面台/.test(n))B(f,.8,.6,.05,0xdfeffc,0,1.8,-.3,{metalness:.6,roughness:.08})}
+ else if(/オーブン/.test(n)){B(f,.9,.9,.7,c,0,0,0);B(f,.7,.45,.02,0x4a4a55,0,.25,.36)}
+ else if(/バスタブ/.test(n)){const t=cy(f,.6,.5,.6,c,0,.3,0);t.scale.x=1.7;cy(f,.52,.52,.05,0x9fd7f5,0,.55,0).scale.x=1.6}
+ else if(/トロフィー/.test(n)){cy(f,.15,.2,.12,0x2a1a10,0,0,0);cy(f,.04,.04,.25,c,0,.12,0,{metalness:.8});cy(f,.22,.08,.3,c,0,.37,0,{metalness:.8,roughness:.25})}
+ else if(/テント/.test(n)){const t=add(f,new THREE.ConeGeometry(1,1.3,4),M(c),0,.65,0);t.rotation.y=Math.PI/4}
+ else if(/サーフ|スケート/.test(n)){const s=B(f,.5,1.8,.06,c,0,0,0);s.rotation.x=-.15}
+ else if(/金魚鉢/.test(n)){sp(f,.25,c,0,.25,0,{transparent:true,opacity:.5});sp(f,.06,0xff6a2a,0,.22,0)}
+ else{cy(f,.3,.35,.5,c,0,0,0);sp(f,.3,c,0,.75,0)}},icC(hx(c),11),/金魚鉢|トロフィー/.test(n)?{top:1}:{}));
+const _fb5=fBuild;fBuild=function(k){if(BL[k]){const f=new THREE.Group();try{BL[k](f)}catch(e){}return f}return _fb5(k)};
+})();
+/* ================= 魚・虫・海・宝物を大幅に追加 ================= */
+(function(){
+const FI=[["アユ",9,"#9ab89a","day"],["ヤマメ",12,"#b0c0a0","morning"],["イワナ",14,"#8a9a7a","morning"],["サケ",20,"#e88a6a","any"],["カジカ",6,"#8a7a5a","night"],["テナガエビ",5,"#c8b090","night"],["タナゴ",6,"#a0b8d8","day"],["ワカサギ",4,"#c0d0e0","morning"],["ブラウントラウト",18,"#a08050","morning"],["チョウザメ",60,"#6a7a8a","night"],["ピラルク",90,"#c86a4a","day"],["アロワナ",70,"#d8c060","day"],["グッピー",3,"#ff8ac0","day"],["ネオンテトラ",4,"#4dd0ff","night"],["エンゼルフィッシュ",10,"#f0e0a0","day"],["ディスカス",16,"#ff8a3a","day"],["カクレクマノミ",8,"#ff7a2a","day"],["ナンヨウハギ",10,"#3a7aff","day"],["チョウチョウウオ",9,"#ffd34d","day"],["ハリセンボン",12,"#c8b870","any"],["フグ",14,"#d8c8a0","any"],["タイ",16,"#ff8f8f","morning"],["ヒラメ",20,"#8a7a5a","night"],["カレイ",14,"#a08a6a","night"],["アジ",4,"#9ab0c8","any"],["サバ",6,"#5a8aa8","any"],["イワシ",3,"#a8c0d8","morning"],["サンマ",7,"#8ab0d0","night"],["カツオ",18,"#3a5a8a","day"],["マグロ",80,"#2a3a6a","day"],["カジキ",100,"#2a4a8a","day"],["シイラ",30,"#6ac0a0","day"],["ブリ",28,"#8ab0c0","morning"],["スズキ",18,"#a0b0b8","night"],["タチウオ",22,"#d0d8e0","night"],["アナゴ",12,"#7a6a5a","night"],["ウツボ",24,"#8a7a3a","night"],["タコ",16,"#c85a4a","night"],["イカ",14,"#f0e0e0","night"],["ホタルイカ",10,"#6ad0ff","night"],["クラゲ",5,"#d8e8ff","any"],["マンボウ",120,"#a0a8b8","day"],["エイ",40,"#6a6a7a","any"],["ジンベエザメ",300,"#3a5a7a","day"],["シュモクザメ",150,"#6a7a8a","day"],["リュウグウノツカイ",260,"#e0e0f0","night"],["シーラカンス",400,"#3a4a6a","night"],["チョウチンアンコウ",180,"#3a2a2a","night"],["オニカサゴ",30,"#d84a3a","night"],["ニシキゴイ",60,"#ff6a4a","morning"],["金のナマズ",200,"#ffc93c","rain"],["虹のマス",150,"#ff9fff","rain"],["ザリガニ（青）",40,"#4a7aff","rain"],["カブトガニ",50,"#6a5a3a","night"],["メガマウス",350,"#4a4a5a","night"],["ピラニア",20,"#c84a4a","day"],["デンキウナギ",45,"#6a6a3a","night"],["ベタ",12,"#d82a6a","day"],["ハコフグ",14,"#f0d040","day"],["タツノオトシゴ",30,"#f0b050","day"]];
+const BU=[["カブトムシ",20,"#5a3a1a","night"],["ミヤマクワガタ",30,"#6a4a2a","night"],["オオクワガタ",60,"#2a1a10","night"],["ノコギリクワガタ",25,"#7a3a1a","night"],["ヘラクレスオオカブト",150,"#c8b060","night"],["コーカサスオオカブト",120,"#2a2a2a","night"],["ギラファノコギリクワガタ",130,"#3a2a1a","night"],["ニジイロクワガタ",140,"#7affc0","night"],["アゲハチョウ",10,"#ffd34d","day"],["クロアゲハ",14,"#2a2a3a","day"],["オオムラサキ",40,"#6a4ac0","day"],["モルフォチョウ",90,"#3aa0ff","day"],["アサギマダラ",30,"#a0d0ff","day"],["ミヤマカラスアゲハ",50,"#3a8a6a","day"],["シジミチョウ",6,"#a0c0ff","day"],["ベニシジミ",8,"#ff8a4a","day"],["トンボ",6,"#6aa0d0","day"],["オニヤンマ",30,"#3a3a1a","day"],["アキアカネ",8,"#e84a2a","day"],["ギンヤンマ",20,"#5ab0a0","day"],["セミ（アブラゼミ）",8,"#6a4a2a","day"],["ミンミンゼミ",10,"#4a7a5a","day"],["ヒグラシ",14,"#8a6a3a","morning"],["ツクツクボウシ",12,"#5a6a4a","day"],["スズムシ",10,"#3a2a1a","night"],["コオロギ",6,"#2a2a1a","night"],["キリギリス",10,"#6aa04a","day"],["バッタ",4,"#7ab04a","day"],["ショウリョウバッタ",8,"#8ac05a","day"],["カマキリ",14,"#6ab04a","day"],["テントウムシ",4,"#e83a2a","day"],["ナナホシテントウ",6,"#ff3a2a","day"],["ホタル",20,"#d8ff6a","night"],["ゲンジボタル",30,"#e8ff8a","night"],["タマムシ",60,"#3ac08a","day"],["カミキリムシ",16,"#2a2a3a","day"],["ハンミョウ",30,"#ff6aa0","day"],["コガネムシ",8,"#4ab06a","day"],["ミツバチ",6,"#e8b030","day"],["マルハナバチ",10,"#2a2a2a","day"],["ダンゴムシ",2,"#5a5a5a","any"],["カタツムリ",4,"#c8a870","rain"],["アメンボ",4,"#4a4a3a","rain"],["ゲンゴロウ",30,"#2a3a2a","night"],["タガメ",40,"#6a5a3a","night"],["ヤゴ",6,"#6a6a3a","day"],["ナナフシ",20,"#8a9a5a","night"],["オオミズアオ",50,"#c0ffd0","night"],["ヨナグニサン",100,"#c86a3a","night"],["金色のチョウ",200,"#ffc93c","morning"],["ルリボシカミキリ",80,"#6ac0ff","day"],["オオゴマダラ",45,"#f4f2ee","day"],["サソリ",60,"#5a3a2a","night"],["タランチュラ",90,"#3a2a2a","night"],["ナミアゲハの幼虫",3,"#6ab04a","day"]];
+const SE=[["タカラガイ",10,"#e8c0a0"],["サザエ",14,"#8a7a5a"],["アサリ",4,"#c8b8a0"],["ハマグリ",8,"#d8c8b0"],["ホタテ",12,"#f0d8b8"],["ウニ",20,"#4a2a4a"],["ナマコ",10,"#6a4a3a"],["サンゴのかけら",16,"#ff8a9a"],["シーグラス（青）",6,"#8ad0f0"],["シーグラス（緑）",6,"#8ad08a"],["ヤドカリ",8,"#e88a5a"],["カニ",10,"#d84a3a"],["イセエビ",60,"#c84a2a"],["タツノオトシゴの貝",30,"#f0b050"],["オウムガイ",80,"#e8d0b0"],["黒しんじゅ",120,"#3a3a4a"],["ピンクしんじゅ",100,"#ffd0e0"],["流木",4,"#a08a6a"],["ボトルメール",40,"#9fd7f5"],["人魚のうろこ",300,"#7affe0"]];
+const TR=[["アンモナイトの化石",40,"#b9a48a"],["三葉虫の化石",50,"#8a7a6a"],["恐竜の歯",90,"#e8e0c8"],["恐竜のたまご",150,"#d8d0b0"],["ルビー",120,"#e8384f"],["サファイア",120,"#2a5fb0"],["エメラルド",120,"#3f9a5a"],["ダイヤモンド",250,"#eaf6ff"],["アメジスト",60,"#9a6ad8"],["水晶",30,"#f0f4ff"],["古いコイン",20,"#c9a86a"],["金の小判",100,"#ffc93c"],["銀のスプーン",15,"#c9ced6"],["ガラス玉",8,"#9fd7f5"],["琥珀",80,"#e8a030"],["隕石のかけら",200,"#5a5a6a"],["古地図",60,"#e8d8b0"],["王冠",400,"#f0b429"]];
+const nowOk=w=>{const h=new Date().getHours();return w=="any"||(w=="day"&&h>=6&&h<18)||(w=="morning"&&h>=5&&h<10)||(w=="night"&&(h>=19||h<5))||(w=="rain"&&typeof weather!="undefined"&&weather=="雨")};
+const NF=[],NB=[],NS=[],NT=[];
+FI.forEach(f=>{const i=FISH.length;FISH.push([f[0],f[1],f[2],0]);ITEMS["f"+i]=[f[0],f[1],f[2]];NF.push([i,f[1],f[3]])});
+let bn=0;while(ITEMS["b"+bn])bn++;BU.forEach(b=>{ITEMS["b"+bn]=[b[0],b[1],b[2]];NB.push(["b"+bn,b[1],b[3]]);bn++});
+let sn=0;while(ITEMS["s"+sn])sn++;SE.forEach(s=>{ITEMS["s"+sn]=[s[0],s[1],s[2]];NS.push(["s"+sn,s[1]]);sn++});
+TR.forEach((t,i)=>{ITEMS["t"+i]=[t[0],t[1],t[2]];NT.push(["t"+i,t[1]])});
+try{MUW[0][1].push(...NB.map(x=>x[0]));MUW[1][1].push(...NF.map(x=>"f"+x[0]));MUW[2][1].push(...NS.map(x=>x[0]));MUW[3][1].push(...NT.map(x=>x[0]))}catch(e){}
+const pickW=L=>{const t=L.reduce((s,x)=>s+x[1],0);let r=Math.random()*t;for(const x of L){r-=x[1];if(r<=0)return x[0]}return L[0][0]};
+const rare=v=>Math.max(.15,30/(v+10));
+/* 魚：半分くらいは新しい魚から（時間帯で変わる・高い魚ほどまれ） */
+try{const _fp=fishPick;fishPick=function(){if(Math.random()<.55){const L=NF.filter(x=>nowOk(x[2])).map(x=>[x[0],rare(x[1])]);if(L.length)return pickW(L)}return _fp()}}catch(e){}
+/* 虫・貝・宝物：つかまえた／拾った／ほった物を、ときどき新しい種類にかえる */
+try{const _gi=getItem;getItem=function(k,why){try{
+ if(/^b[0-3]$/.test(k)&&Math.random()<.6){const L=NB.filter(x=>nowOk(x[2])).map(x=>[x[0],rare(x[1])]);if(L.length)k=pickW(L)}
+ else if(/^s[0-3]$/.test(k)&&Math.random()<.6)k=pickW(NS.map(x=>[x[0],rare(x[1])]));
+ else if((k=="fossil"||k=="bag")&&Math.random()<.5)k=pickW(NT.map(x=>[x[0],rare(x[1])]))}catch(e){}return _gi(k,why)}}catch(e){}
+window.__zkCount=()=>({fish:Object.keys(ITEMS).filter(k=>/^f\d/.test(k)).length,bug:Object.keys(ITEMS).filter(k=>/^b\d/.test(k)).length,sea:Object.keys(ITEMS).filter(k=>/^s\d/.test(k)).length,tr:NT.length+2,furn:Object.keys(FURN).length});
+})();
+
 function say(a,t){a.pop=.35;const b=a.d.querySelector(".bub");if(a.holder&&me&&me.holder&&(a===me||a.holder.position.distanceTo(me.holder.position)<12))voice(a,t);const X=a.sx??a.x;const k=X<24?["10%","-12%","22%"]:X>76?["90%","-88%","78%"]:["50%","-50%","50%"];b.style.setProperty("--bl",k[0]);b.style.setProperty("--bx",k[1]);b.style.setProperty("--ba",k[2]);b.textContent=t;b.classList.add("on");a.d.classList.remove("pop");void a.d.offsetWidth;a.d.classList.add("pop");clearTimeout(a.st);a.st=setTimeout(()=>b.classList.remove("on"),3400)}
 function heart(a){const h=a.d.querySelector(".heart");h.classList.remove("on");void h.offsetWidth;h.classList.add("on")}
 let myIntro="";
