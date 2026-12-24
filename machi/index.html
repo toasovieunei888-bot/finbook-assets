@@ -5059,6 +5059,52 @@ setTimeout(()=>{try{rateCheck(true)}catch(e){}},1500);
 .pdb{display:block;width:100%;border:0;border-radius:14px;padding:13px;font-weight:900;font-size:14px;color:#4e1520;background:linear-gradient(180deg,#fff0c8,#e9c97e);box-shadow:0 3px 0 #9c7a3c;margin-top:8px}.pdb:disabled{opacity:.5}
 .pd .pdf{text-align:center;background:#f4effa;border-radius:16px;padding:14px}.pd .pdf small{font-size:12px;color:#7a5ab0}.pd .pdf b{display:block;font-size:36px;color:#5a3a90;margin:4px 0}.pd .pdf p{margin:4px 0;font-size:13px}`;document.head.appendChild(s)})();
 
+/* ================= 使いづらい所の直し（つり・家具の置き方・下のメニュー） ================= */
+/* ---------- つり：右下のボタンが「いま何をするか」を言う ----------
+   ・投げた直後：「まって…」（灰色）＋ ボタンの上に「ウキが沈んだら押す」
+   ・かかった時：「いま！ひく」（赤く点滅・大きく）＋ 画面上に「！」とふるえ
+   ・池や海に近づいた時：「つる」＋ 釣りざおの絵 */
+let FSH={st:0,tip:0};
+(function fshLoop(){requestAnimationFrame(fshLoop);try{const a=$("act");if(!a)return;let st=0;if(typeof fish!="undefined"&&fish)st=fish.hit?2:1;
+ if(st!==FSH.st){a.classList.toggle("fsh-w",st==1);a.classList.toggle("fsh-h",st==2);let tg=$("fsh-tip");
+  if(st&&!tg){tg=document.createElement("div");tg.id="fsh-tip";document.body.appendChild(tg)}
+  if(tg){tg.className=st==2?"hit":st==1?"wait":"";tg.innerHTML=st==2?"<b>！</b> かかった！いますぐ押す":st==1?"赤白のウキが<b>しずんだら</b>押す":"";tg.style.display=st?"block":"none"}
+  if(st==2){try{navigator.vibrate&&navigator.vibrate([60,40,60])}catch(e){}}
+  if(st==1&&!FSH.tip&&!LS("machi_fshtip",0)){FSH.tip=1;SS("machi_fshtip",1);showGet("つりのやり方","①投げたら待つ　②ウキがしずんで「！」が出たら　③右下の赤いボタンをすぐ押す")}
+  FSH.st=st}
+ if(st==1)a.textContent="まって…";else if(st==2)a.textContent="いま！ひく"}catch(e){}})();
+/* ---------- 家具：えらんだら部屋が全部見えるようにパネルを小さく、矢印で少しずつ動かせる、床をタップしたらそこへ動く ---------- */
+try{const _bpU=bdPanel;bdPanel=function(){_bpU();const ov=$("bd"),P=$("bd-pan");if(!ov||!P)return;const on=BD.sel!=null&&home.lay[BD.sel];ov.classList.toggle("bd-selm",!!on);
+ if(on&&!bdW(home.lay[BD.sel].k)&&!P.querySelector(".bd-pad")){const s=P.querySelector(".bd-sel");if(s)s.insertAdjacentHTML("afterend",`<div class="bd-pad"><span>少しずつ動かす</span><div>${[["←",-1,0],["↑",0,-1],["↓",0,1],["→",1,0]].map(d=>`<button data-dx="${d[1]}" data-dz="${d[2]}">${d[0]}</button>`).join("")}</div><small>家具を指でつかんで動かすか、床をタップするとそこへ移動します</small></div>`);
+  P.querySelectorAll(".bd-pad button").forEach(b=>b.onclick=()=>{au();const l=home.lay[BD.sel];if(!l)return;l.x+=(+b.dataset.dx)*.5;l.z+=(+b.dataset.dz)*.5;try{bdClamp(l)}catch(e){}bdSave("")})}};
+ const H=()=>$("bd-hit");const wire=()=>{const h=H();if(!h||h.__u2)return;h.__u2=1;h.addEventListener("pointerdown",e=>{try{if(BD.sel==null)return;const l=home.lay[BD.sel];if(!l||bdW(l.k))return;if(bdHit(e.clientX,e.clientY)!=null)return;const p=bdPt(e.clientX,e.clientY,false);if(!p)return;e.stopImmediatePropagation();e.preventDefault();l.x=p.x;l.z=p.z;try{bdClamp(l)}catch(_){}bdSave("");beep(700,.05,"sine",.03)}catch(_){}},true)};
+ const _boU=bdOpen;bdOpen=function(o){_boU(o);wire()}}catch(e){}
+/* ---------- 下のメニュー：色つきで何があるか分かる・はじめは吹き出しで「まずここ」 ---------- */
+const NAVH=[["n-play","まずはここ！ゲーム・つり・カブ…遊びがぜんぶある"],["n-map","まち：広場・住宅街・あそびの街へワープ"],["n-owl","みんな：会員の投稿と、いま遊んでいる人"],["n-me","もちもの：集めた虫・魚・家具・コイン"],["n-dress","きがえ：帽子やアクセサリーをつける"]];
+let NAVS=LS("machi_navs",{});
+function navTip(){try{if(document.body.classList.contains("bding")||(sheet&&sheet.classList.contains("on")))return;const n=NAVH.find(x=>!NAVS[x[0]]);let t=$("nav-tip");if(!n){if(t)t.remove();return}
+ const b=$(n[0]);if(!b||!b.offsetParent)return;if(!t){t=document.createElement("div");t.id="nav-tip";document.body.appendChild(t)}
+ const r=b.getBoundingClientRect();t.textContent=n[1];t.style.left=Math.max(8,Math.min(innerWidth-238,r.left+r.width/2-115))+"px";t.style.bottom=(innerHeight-r.top+10)+"px";t.style.setProperty("--ax",(r.left+r.width/2-parseFloat(t.style.left))+"px");t.classList.add("on");
+ document.querySelectorAll(".tabbar button").forEach(x=>x.classList.toggle("nav-hl",x.id==n[0]));clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("on"),11000)}catch(e){}}
+NAVH.forEach(([id])=>{const b=$(id);if(b)b.addEventListener("click",()=>{NAVS[id]=1;SS("machi_navs",NAVS);const t=$("nav-tip");if(t)t.classList.remove("on");b.classList.remove("nav-hl");setTimeout(navTip,9000)},true)});
+let NAVT=0;setInterval(()=>{if(Date.now()-NAVT>16000){const t0=$("nav-tip");navTip();const t=$("nav-tip");if(t&&t.classList.contains("on"))NAVT=Date.now()}},2000);
+(function(){const s=document.createElement("style");s.textContent=`
+#act.fsh-w{background:linear-gradient(180deg,#9aa8b8,#6f7d8e)!important;color:#fff!important;font-size:15px!important;box-shadow:0 5px 0 #4a5666!important}
+#act.fsh-h{background:radial-gradient(circle at 50% 35%,#ff6b5a,#d6283a)!important;color:#fff!important;font-size:17px!important;transform:scale(1.18);box-shadow:0 0 0 6px rgba(255,107,90,.35),0 5px 0 #8a1020!important;animation:fshB .35s ease-in-out infinite alternate}
+@keyframes fshB{from{transform:scale(1.1)}to{transform:scale(1.24)}}
+#fsh-tip{position:fixed;right:14px;transform-origin:right bottom;bottom:calc(env(safe-area-inset-bottom,0px) + 200px);z-index:60;display:none;background:#fff;color:#3a1a12;font-weight:800;font-size:13px;border-radius:14px;padding:8px 12px;box-shadow:0 4px 14px rgba(0,0,0,.2);max-width:190px;pointer-events:none}
+#fsh-tip:after{content:"";position:absolute;right:40px;bottom:-7px;border:7px solid transparent;border-top-color:#fff;border-bottom:0}
+#fsh-tip b{color:#d6283a}#fsh-tip.hit{background:#d6283a;color:#fff;font-size:16px;animation:fshB .35s ease-in-out infinite alternate}#fsh-tip.hit b{color:#ffe08a;font-size:20px}#fsh-tip.hit:after{border-top-color:#d6283a}
+#bd.bd-selm #bd-pan .bd-cat,#bd.bd-selm #bd-pan .bd-tray,#bd.bd-selm #bd-pan .bd-sets,#bd.bd-selm #bd-pan .bd-more,#bd.bd-selm #bd-pan .bd-steps,#bd.bd-selm .bd-tplb,#bd.bd-selm #bd-tpl{display:none!important}
+#bd.bd-selm #bd-pan{max-height:none!important}
+.bd-pad{display:flex;flex-direction:column;align-items:center;gap:4px;margin:8px 0 2px}.bd-pad>span{font-size:11px;font-weight:800;color:#8a7060}.bd-pad>div{display:flex;gap:8px}
+.bd-pad button{width:52px;height:44px;border:0;border-radius:12px;background:#f2e6d0;color:#4e1520;font-size:20px;font-weight:900;box-shadow:0 3px 0 #d6c3a0}.bd-pad button:active{transform:translateY(2px);box-shadow:0 1px 0 #d6c3a0}.bd-pad small{font-size:11px;color:#8a7060;text-align:center}
+.tabbar button svg{border-radius:10px;padding:3px;box-sizing:content-box}
+#n-map svg{background:#e3f2ff;color:#2f6fb0}#n-owl svg{background:#ffe9ee;color:#c0405a}#n-me svg{background:#fff3d6;color:#a06a10}#n-dress svg{background:#efe6ff;color:#6a4ab0}
+.tabbar button.nav-hl{animation:navB 1s ease-in-out infinite}@keyframes navB{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+#nav-tip{position:fixed;z-index:90;width:230px;background:#6B1F2C;color:#fff;font-weight:800;font-size:13px;line-height:1.4;border-radius:14px;padding:9px 12px;box-shadow:0 6px 18px rgba(78,21,32,.35);opacity:0;transform:translateY(6px);transition:.3s;pointer-events:none}
+#nav-tip.on{opacity:1;transform:none}#nav-tip:after{content:"";position:absolute;left:calc(var(--ax) - 7px);bottom:-7px;border:7px solid transparent;border-top-color:#6B1F2C;border-bottom:0}`;document.head.appendChild(s)})();
+
 function say(a,t){a.pop=.35;const b=a.d.querySelector(".bub");if(a.holder&&me&&me.holder&&(a===me||a.holder.position.distanceTo(me.holder.position)<12))voice(a,t);const X=a.sx??a.x;const k=X<24?["10%","-12%","22%"]:X>76?["90%","-88%","78%"]:["50%","-50%","50%"];b.style.setProperty("--bl",k[0]);b.style.setProperty("--bx",k[1]);b.style.setProperty("--ba",k[2]);b.textContent=t;b.classList.add("on");a.d.classList.remove("pop");void a.d.offsetWidth;a.d.classList.add("pop");clearTimeout(a.st);a.st=setTimeout(()=>b.classList.remove("on"),3400)}
 function heart(a){const h=a.d.querySelector(".heart");h.classList.remove("on");void h.offsetWidth;h.classList.add("on")}
 let myIntro="";
