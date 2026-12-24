@@ -51,7 +51,7 @@ document.body.appendChild(btn);
 /* ゲームの記録から「きょうやれること」を出して、押したくなる一言にする */
 function LS(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}}
 function today(){var d=new Date();return d.getFullYear()*1e4+(d.getMonth()+1)*100+d.getDate()}
-function hints(){var h=[],n=LS('machi_news')||{},first=!LS('machi_dg'),d=today(),R=function(a){return a[(d+h.length)%a.length]};
+function hints(){var h=[],n=LS('machi_news')||{},first=!LS('machi_dg'),d=today(),R=function(a){return a[(d+h.length)%a.length]};if(CHQ){h.push(['挑戦状',CHQ.nm+'さんから挑戦状が届いています']);return h}
  if(first)return[['1分診断','あなたは16種類のどの動物？'],['1分診断','答えるだけで、あなたの分身ができる'],['1分診断','あなたの稼ぎ方タイプ、当ててみせます'],['あなたの家','街にあなたの家が建つ土地、空いてます']];
  if(PK.n>0)h.push(['メッセージ',(PK.last||'会員')+'さんから届いています']);
  var gs=LS('machi_gs')||{},nm={df:'大富豪',pk:'ポーカー',bj:'ブラックジャック',bb:'ばば抜き',ot:'オセロ',c4:'4つならべ',gm:'五目ならべ',sp:'スピード',nn:'七並べ',sj:'神経衰弱',pl:'パレット',jr:'人狼'},bk=null,bs=0;
@@ -107,4 +107,6 @@ function closeGame(){if(!ov)return;PK.n=0;setTimeout(pkPeek,1500);ov.classList.r
 addEventListener('message',function(e){if(e.data==='machi-close')closeGame()});
 btn.addEventListener('click',function(){try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}openGame()});
 window.fbMachi={open:openGame,close:closeGame};
+/* 挑戦状リンク（?ch=）で開いたら、そのままゲームを開く */
+if(CHQ)setTimeout(function(){try{openGame()}catch(e){}},1200);
 })();
