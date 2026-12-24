@@ -5528,7 +5528,7 @@ const _evSTG=ev;ev=function(k,a){_evSTG(k,a);if(k=="win"&&sheet.classList.contai
 .stg-w.th-night .stg-amb:before{content:"";position:absolute;right:12%;top:7%;width:54px;height:54px;border-radius:50%;background:radial-gradient(circle at 40% 40%,#fffbe8,#f2e3a8 60%,#c9b670);box-shadow:0 0 40px 10px rgba(255,240,180,.35);animation:tgP 3s ease-in-out infinite alternate}
 .stg-w.th-night:after{content:"";position:absolute;left:0;right:0;bottom:0;height:16%;pointer-events:none;background:linear-gradient(180deg,transparent,#05070f),repeating-linear-gradient(90deg,#0a0d1c 0 22px,#0d1124 22px 30px);clip-path:polygon(0 60%,6% 40%,10% 58%,18% 30%,24% 55%,34% 42%,40% 62%,52% 35%,60% 58%,70% 38%,78% 60%,88% 32%,94% 55%,100% 45%,100% 100%,0 100%);opacity:.9}
 .stg-b{position:relative;z-index:2;flex:1;overflow:auto;padding:4px 14px calc(14px + env(safe-area-inset-bottom,0px));width:100%;max-width:500px;margin:0 auto;display:flex;flex-direction:column;justify-content:center}
-.stg-b>*{background:transparent!important;box-shadow:none!important;border:0!important}
+.stg-b>*:not(button):not(.btn){background:transparent!important;box-shadow:none!important;border:0!important}.stg-w[data-g=bj] .stg-b>h3{display:none}
 .stg-b h3{color:#f2daad;text-align:center;font-size:22px;text-shadow:0 2px 0 #000}
 .stg-b .pkhd,.stg-b .gxh,.stg-b .jrh{justify-content:center;text-align:center}.stg-b .pkhd b,.stg-b .gxt{display:none}.stg-b .pkhd small,.stg-b .gxs{color:#f2daad;font-weight:800;font-size:12.5px;background:rgba(0,0,0,.35);border-radius:99px;padding:3px 12px}
 .stg-b .pkhd em{font-style:normal;color:#f0c04a;font-size:16px;padding-left:20px;position:relative}.stg-b .pkhd em:before{content:"";position:absolute;left:0;top:50%;width:15px;height:15px;margin-top:-8px;border-radius:50%;background:radial-gradient(circle,#fff 0 25%,#e8384f 26% 60%,#fff 61% 70%,#e8384f 71%);box-shadow:0 -3px 0 -1px #c0392b,0 -6px 0 -1px #1e7a4a,0 -9px 0 -1px #2a5fb0}
@@ -5600,6 +5600,25 @@ try{const _pkD=pkDraw;pkDraw=function(show){const prev=PKFX;_pkD(show);try{const
  now.show=!!show;PKFX=now}catch(e){}}}catch(e){}
 /* 伏せたカードが表になるときは、1枚ずつ順番にめくる（ショーダウンの緊張感） */
 (function(){const s=document.createElement("style");s.textContent=`.sheet.stg .pkc.flipw>*{visibility:hidden}.chipfx{position:fixed;z-index:450;width:18px;height:18px;border-radius:50%;pointer-events:none;box-shadow:0 2px 0 rgba(0,0,0,.35),inset 0 0 0 3px rgba(255,255,255,.85),inset 0 0 0 5px currentColor;background:currentColor}.chipfx.c0{color:#e8384f}.chipfx.c1{color:#2a5fb0}.chipfx.c2{color:#1e7a4a}.chipfx.c3{color:#1d1d2b}`;document.head.appendChild(s)})();
+/* ---------- ブラックジャック：卓の奥にディーラー（ネコのミケ）が立って配る／賭けたチップが台に積まれる ---------- */
+function bjDealerLine(end){try{if(!end){const v=bjV(BJ.me);return v==21?"おっと、21ですね…":BJ.me.length==2?"カードをどうぞ。もう1枚いきますか？":v>=17?"そこで止めます？ それとも…":"さあ、どうします？"}
+ return /勝ち|ブラックジャック/.test(end)?"お見事！ 今回はあなたの勝ちです":/引き分け|おなじ/.test(end)?"引き分けですね。もう一勝負？":"残念、今回はいただきです"}catch(e){return""}}
+try{const _bjD=bjDraw;bjDraw=function(end){_bjD(end);try{const b=document.querySelector(".stg-b");if(!b||!b.querySelector(".bjrow"))return;
+ const dl=document.createElement("div");dl.className="bjdl";dl.innerHTML=`<div class="bjdl-av">${face(A[16])}<i class="bjdl-tie"></i></div><div class="bjdl-n">ディーラー ミケ</div><div class="bjdl-say">${bjDealerLine(end)}</div>`;
+ const rows=b.querySelectorAll(".bjrow");rows[0].parentNode.insertBefore(dl,rows[0]);
+ const n=Math.max(1,Math.min(8,Math.round(BJ.bet/10)));const st=document.createElement("div");st.className="bjbet";st.innerHTML=`<div class="bjbet-s">${[...Array(n)].map((_,i)=>`<i class="c${i%4}" style="bottom:${i*4}px"></i>`).join("")}</div><b>${BJ.bet}</b><small>賭け</small>`;
+ rows[1].parentNode.insertBefore(st,rows[1])}catch(e){}}}catch(e){}
+(function(){const s=document.createElement("style");s.textContent=`
+.bjdl{display:flex;flex-direction:column;align-items:center;margin-bottom:2px;position:relative}
+.bjdl-av{position:relative;width:70px;height:70px;border-radius:50%;background:radial-gradient(circle at 40% 30%,#fff3dc,#e9c97e);border:3px solid #C9A86A;box-shadow:0 0 0 4px rgba(0,0,0,.25),0 8px 18px rgba(0,0,0,.5)}.bjdl-av .av-img{width:100%;height:100%;object-fit:contain;border-radius:50%}
+.bjdl-tie{position:absolute;left:50%;bottom:-8px;width:28px;height:12px;margin-left:-14px;background:radial-gradient(circle,#3a0e16 0 3px,transparent 4px),linear-gradient(90deg,#e8384f 0 45%,transparent 45% 55%,#e8384f 55%);clip-path:polygon(0 0,45% 40%,55% 40%,100% 0,100% 100%,55% 60%,45% 60%,0 100%)}
+.bjdl-n{font-size:11px;font-weight:900;color:#f0c04a;letter-spacing:.1em;margin-top:8px}
+.bjdl-say{margin-top:6px;background:#fff;color:#3a0e16;font-size:12.5px;font-weight:900;border-radius:14px;padding:6px 12px;position:relative;box-shadow:0 4px 10px rgba(0,0,0,.4);animation:bubIn .3s cubic-bezier(.2,1.6,.4,1)}
+.bjdl-say:before{content:"";position:absolute;left:50%;top:-6px;margin-left:-6px;border:6px solid transparent;border-bottom-color:#fff;border-top:0}
+.bjbet{display:flex;align-items:center;justify-content:center;gap:8px;margin:2px 0}.bjbet-s{position:relative;width:30px;height:${8*4+18}px}
+.bjbet-s i{position:absolute;left:0;width:30px;height:12px;border-radius:50%;background:currentColor;box-shadow:0 2px 0 rgba(0,0,0,.45),inset 0 0 0 2px rgba(255,255,255,.8);animation:bjC .35s cubic-bezier(.2,1.5,.4,1) both}
+.bjbet-s i.c0{color:#e8384f}.bjbet-s i.c1{color:#2a5fb0}.bjbet-s i.c2{color:#1e7a4a}.bjbet-s i.c3{color:#1d1d2b}@keyframes bjC{from{transform:translateY(-30px);opacity:0}}
+.bjbet b{font-size:22px;color:#f0c04a;text-shadow:0 2px 0 #000}.bjbet small{font-size:11px;color:#f2daad;font-weight:800}`;document.head.appendChild(s)})();
 
 /* ================= 最初の画面をこだわる =================
    ・開いた瞬間：看板が上から落ちてきて弾む→光が走る→文字・住人の人数・流れる話・ボタン・遊びのカードが順番にポンポン出る
