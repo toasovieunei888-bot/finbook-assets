@@ -4818,6 +4818,8 @@ setInterval(pkPoll,8000);setTimeout(pkPoll,2500);setTimeout(pkBadge,800);setInte
 window.__t2={st2List,st2Pages,goStreet,talkSheet,inboxSheet,pkBanner,mpKey,INBOX};
 /* 入口の判定がない部屋（いえ通り・あそびの街など）で止まらないように */
 try{const _dcT2=doorCheck;doorCheck=function(){if(!DOORZ[room])DOORZ[room]=[];return _dcT2()}}catch(e){}
+/* 家のドア（オレンジのマット）から出たら、広場ではなく住宅街の自分の家の前に出る（他の会員の家もそのまま見える） */
+try{DOORZ.home=[[124,384,176,400,()=>goStreet("me")]];DOORZ.visit=[[124,384,176,400,()=>goStreet(VIS)]]}catch(e){}
 
 /* ================= まちのお店：コインの使い道を増やす（頭の飾り・歩くと出るエフェクト・名札の色・花火） =================
    ・毎週「今週のおすすめ」が2割引き（週ごとに入れかわる）
