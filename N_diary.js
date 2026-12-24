@@ -3,7 +3,7 @@
    ・今日のひとこと：毎日ちがう問い（プライベートのこと）に、気分スタンプ＋一言で記録
    ・記録した日は、カレンダーのスタンプが自分の気分の顔に変わる。過去の日を押すと見返せる
    ・1か月前／1年前の今日の記録が出てくる
-   ・保存はこの端末（会員ごと）。サーバー保存は別に追加 */
+   ・保存はこの端末＋サーバー（本人だけが読める。機種変更しても残る） */
 (function(){if(window.__ndy)return;window.__ndy=1;
 var MOODS=[['😆','最高'],['🙂','いい日'],['😐','ふつう'],['😪','つかれた'],['😢','しんどい']];
 var QS=['今日いちばん笑ったことは？','今日食べて、おいしかったものは？','今日あった、小さないいことは？','今日だれと話した？','今日がんばったことは？','明日の自分に、ひとこと','今日の空はどんなだった？','最近ハマっていることは？','今日「ありがとう」と思ったことは？','今日いちばん心が動いたことは？','今日の自分に点数をつけるなら？','今週の楽しみは？','今日、行った場所は？','今日見た、きれいなものは？','いま欲しいものは？','今日ちょっとムッとしたことは？（書いてスッキリ）','今日の「えらい！」は？','最近会いたい人は？','今日の服、どうだった？','今日いちばん長くいた場所は？','寝る前にやりたいことは？','今日聞いた音楽は？','今日の天気と気分は？','子どもの頃の夢、思い出せる？','今年中にやりたいことは？','今日買ったものは？','最近うれしかった言葉は？','今日の「なんかいい感じ」は？','いま一番の悩みは？（ここだけの話）','今日、自分をほめるなら？'];
@@ -21,6 +21,14 @@ function esc(s){return String(s||'').replace(/[&<>"]/g,function(c){return{'&':'&
 function fmt(k){var d=fromKey(k);return d.getUTCFullYear()+'年'+(d.getUTCMonth()+1)+'月'+d.getUTCDate()+'日'}
 function qOf(k){var d=fromKey(k),n=Math.floor(d.getTime()/864e5);return QS[n%QS.length]}
 var VIEW=null,SEL=null;
+/* サーバー保存（会員本人だけが読める）：開いたときに取ってきて合わせる・書いたら送る */
+var API='https://minna-no-machi-api.toasovie-unei888.workers.dev';
+function tok(){try{var m=window.$memberstackDom;return m&&m.getMemberCookie?m.getMemberCookie():''}catch(e){return''}}
+function api(path,body){var t=tok();if(!t)return Promise.reject(0);return fetch(API+path,{method:body?'POST':'GET',headers:{'content-type':'application/json',authorization:'Bearer '+t},body:body?JSON.stringify(body):undefined}).then(function(r){if(!r.ok)throw r.status;return r.json()})}
+function pushDay(k,e){return api('/diary/save',{day:k,mood:e.m,txt:e.t||'',q:e.q||''}).then(function(){var d=DB();if(d.days[k]){d.days[k].sv=1;save(d)}}).catch(function(){})}
+var SYNCED=0;
+function sync(){if(SYNCED)return Promise.resolve();return api('/diary').then(function(j){SYNCED=1;var d=DB(),srv={};(j.rows||[]).forEach(function(r){var k=String(r.day).slice(0,10),at=Date.parse(r.updated_at)||0;srv[k]=at;var l=d.days[k];if(!l||(l.at||0)<at){d.days[k]={m:r.mood,t:r.txt||'',q:r.q||'',at:at,sv:1};d.log[k]=1}});save(d);
+ var n=0;Object.keys(d.days).forEach(function(k){var e=d.days[k];if(n<40&&(e.t||e.m!=null)&&(!srv[k]||(e.at||0)>srv[k])){n++;pushDay(k,e)}});var h=document.getElementById('ndy');if(h)render(h)}).catch(function(){})}
 function css(){if(document.getElementById('ndyCss'))return;var s=document.createElement('style');s.id='ndyCss';s.textContent=''+
 '#ndy{margin:4px 0 14px;font-family:"M PLUS Rounded 1c",sans-serif;color:#4a121d}'+
 '#ndy .nd-top{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;padding:12px 14px;border-radius:18px;background:linear-gradient(135deg,#6b1f2c,#8a2a3c);color:#fff6dc;box-shadow:0 3px 0 #3e0f18}'+
@@ -67,13 +75,13 @@ function render(host){var d=DB(),t=dk(),now=jst(),e=d.days[t];var start=START||d
 function drawQ(q,e,edit){var t=dk(),qq=(e&&e.q)||qOf(t);
  if(e&&(e.t||e.m!=null)&&!edit){q.innerHTML='<small>今日のひとこと</small><b>'+esc(qq)+'</b><div class="nd-done"><span class="m pop">'+(e.m!=null?MOODS[e.m][0]:'📝')+'</span><div><p>'+esc(e.t||'')+'</p><button class="nd-ed">書きなおす</button></div></div>';q.querySelector('.nd-ed').onclick=function(){drawQ(q,e,1)};return}
  var mood=e&&e.m!=null?e.m:null;
- q.innerHTML='<small>今日のひとこと</small><b>'+esc(qq)+'</b><div class="nd-md">'+MOODS.map(function(x,i){return'<button data-i="'+i+'" class="'+(mood===i?'on':'')+'">'+x[0]+'<i>'+x[1]+'</i></button>'}).join('')+'</div><textarea maxlength="200" placeholder="ひとことでOK。あとから見返せます（自分だけが見られます）">'+esc(e&&e.t||'')+'</textarea><button class="nd-sv"'+(mood==null?' disabled':'')+'>記録する</button>';
+ q.innerHTML='<small>今日のひとこと</small><b>'+esc(qq)+'</b><div class="nd-md">'+MOODS.map(function(x,i){return'<button data-i="'+i+'" class="'+(mood===i?'on':'')+'">'+x[0]+'<i>'+x[1]+'</i></button>'}).join('')+'</div><textarea maxlength="200" placeholder="ひとことでOK。あとから見返せます（自分だけが見られます・機種変更しても残ります）">'+esc(e&&e.t||'')+'</textarea><button class="nd-sv"'+(mood==null?' disabled':'')+'>記録する</button>';
  var sv=q.querySelector('.nd-sv'),ta=q.querySelector('textarea');
  q.querySelectorAll('.nd-md button').forEach(function(b){b.onclick=function(){mood=+b.dataset.i;q.querySelectorAll('.nd-md button').forEach(function(x){x.classList.toggle('on',x===b)});sv.disabled=false;try{navigator.vibrate&&navigator.vibrate(8)}catch(_){}}});
- sv.onclick=function(){var d=DB();d.days[t]={m:mood,t:(ta.value||'').trim().slice(0,200),q:qq,at:Date.now()};d.log[t]=1;save(d);SEL=null;var host=document.getElementById('ndy');if(host)render(host);try{window.dispatchEvent(new CustomEvent('fb-diary',{detail:{day:t}}))}catch(_){}}}
+ sv.onclick=function(){var d=DB();d.days[t]={m:mood,t:(ta.value||'').trim().slice(0,200),q:qq,at:Date.now()};d.log[t]=1;save(d);pushDay(t,d.days[t]);SEL=null;var host=document.getElementById('ndy');if(host)render(host);try{window.dispatchEvent(new CustomEvent('fb-diary',{detail:{day:t}}))}catch(_){}}}
 function mount(){var sh=document.getElementById('smSheet');if(!sh)return;var card=sh.querySelector('.sh-card');if(!card)return;var host=document.getElementById('ndy');
  if(!host){host=document.createElement('div');host.id='ndy';var hd=card.querySelector('.sh-head');if(hd&&hd.nextSibling)card.insertBefore(host,hd.nextSibling);else card.insertBefore(host,card.firstChild)}
- markLogin();VIEW=null;SEL=null;render(host)}
+ markLogin();VIEW=null;SEL=null;render(host);sync()}
 function who(){try{var ms=window.$memberstackDom;if(ms&&ms.getCurrentMember)return ms.getCurrentMember().then(function(r){var m=r&&r.data;if(m){MID=m.id||MID;var c=m.createdAt||m.created_at||(m.metaData&&m.metaData.createdAt);if(c){var x=new Date(c);if(!isNaN(x))START=dk(new Date(x.getTime()+9*36e5))}}})}catch(e){}return Promise.resolve()}
 css();who().then(function(){markLogin();var sh=document.getElementById('smSheet');
  var hook=function(){var s=document.getElementById('smSheet');if(!s||s.__nd)return;s.__nd=1;new MutationObserver(function(){if(s.classList.contains('on')&&!s.__open){s.__open=1;mount()}if(!s.classList.contains('on'))s.__open=0}).observe(s,{attributes:true,attributeFilter:['class']});if(s.classList.contains('on')){s.__open=1;mount()}};
