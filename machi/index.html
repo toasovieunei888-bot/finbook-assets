@@ -6406,6 +6406,104 @@ window.__pg={pgMoves,pgApply,pgJudge,pgCpu,PG};
  ["qkFish","qkBug","qkQuiz"].forEach(n=>{try{const f=window[n]||eval(n);const w=function(){kill();return f.apply(this,arguments)};eval(n+"=w")}catch(e){}})})();
 (function(){const s=document.createElement("style");s.textContent=`.arc-shine,.arc-art:before,.arc-hbg,.arc-hp,.arc-bg{pointer-events:none}`;document.head.appendChild(s)})();
 
+/* ================= 人に言いたくなる仕組み：自慢カード → 挑戦状 → 受けて立つ → 仕返し =================
+   ① 自慢できる瞬間（連勝・館長に勝つ・自己ベスト・豪邸）を自動で見つけて、その場で「自慢カード」を作る
+   ② LINE／X／画像で送ると自慢ボーナス（1日3回）。送らなくても「自慢カード帳」に残って、あとで送れる
+   ③ 送る文に「挑戦状リンク」。開いた会員には「○○さんから挑戦状」が出て、同じゲームですぐ勝負
+   ④ 勝ったら「仕返しの挑戦状」を送り返せる。負けたら「あと○○で勝てた」ともう1回 */
+let BRAG=LS("machi_brag",{d:0,n:0,seen:{},list:[],sent:0,beat:0});
+const bragSave=()=>SS("machi_brag",BRAG);
+function bragDay(){const d=today();if(BRAG.d!=d){BRAG.d=d;BRAG.n=0;BRAG.seen={};bragSave()}}
+function bragName(){try{return(me&&me.name)||"わたし"}catch(e){return"わたし"}}
+const BGNM={fish:"1分つり",bug:"1分虫とり",quiz:"1分お金クイズ",pg:"ペンギンかさね",ot:"オセロ",c4:"4つならべ",gm:"五目ならべ",bq:"バリケード",df:"大富豪",pk:"ポーカー",bj:"ブラックジャック",bb:"ばば抜き",sj:"神経衰弱",nn:"七並べ",sp:"スピード",jr:"人狼",pl:"パレット"};
+function bragLink(o){let base="https://finbook888moneyplan.webflow.io/finbook-standard-member";try{const L=parent.location;if(/finbook/.test(L.hostname))base=L.origin+L.pathname}catch(e){}
+ return base+"?ch="+encodeURIComponent([o.k,o.sc,bragName().slice(0,10)].join("."))}
+function bragText(o){const t=o.kind=="score"?`「${BGNM[o.k]||o.k}」で${o.sc}${o.unit}！`:o.kind=="lv"?`「${BGNM[o.k]}」で${o.big}`:o.title;
+ return`${bragName()}、${t}\n${o.kind=="home"?"部屋、見に来て。":"これ抜ける？ 挑戦状おいとくね"}\n（おかねの図書館「みんなのまち」で遊べる）\n${bragLink(o)}`}
+/* ---------- 自慢カードの画像（720×960） ---------- */
+function bragDraw(o,cb){const W=720,H=960,c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");
+ const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,"#7a2434");g.addColorStop(.55,"#4a121d");g.addColorStop(1,"#22070d");x.fillStyle=g;x.fillRect(0,0,W,H);
+ for(let i=0;i<40;i++){x.fillStyle=`rgba(255,215,120,${Math.random()*.5})`;x.beginPath();x.arc(Math.random()*W,Math.random()*H*.6,1+Math.random()*3,0,7);x.fill()}
+ const rg=x.createRadialGradient(W/2,380,20,W/2,380,330);rg.addColorStop(0,"rgba(255,210,110,.55)");rg.addColorStop(1,"rgba(255,210,110,0)");x.fillStyle=rg;x.fillRect(0,0,W,H);
+ x.strokeStyle="#c9a86a";x.lineWidth=6;x.strokeRect(22,22,W-44,H-44);x.lineWidth=2;x.strokeRect(36,36,W-72,H-72);
+ x.textAlign="center";x.fillStyle="#e9cf9a";x.font="800 26px 'M PLUS Rounded 1c',sans-serif";x.fillText("おかねの図書館　みんなのまち",W/2,92);
+ x.fillStyle="#fff";x.font="900 30px 'M PLUS Rounded 1c',sans-serif";x.fillText(o.label||"",W/2,150);
+ const fin=()=>{x.font="900 "+(o.big.length>7?84:110)+"px 'M PLUS Rounded 1c',sans-serif";const gg=x.createLinearGradient(0,430,0,560);gg.addColorStop(0,"#fff6d0");gg.addColorStop(.6,"#f0c050");gg.addColorStop(1,"#b8862a");
+  x.lineWidth=12;x.strokeStyle="#3a0a14";x.strokeText(o.big,W/2,560);x.fillStyle=gg;x.fillText(o.big,W/2,560);
+  x.fillStyle="#fff";x.font="900 44px 'M PLUS Rounded 1c',sans-serif";x.fillText(o.title,W/2,640);
+  x.fillStyle="#e9cf9a";x.font="700 28px 'M PLUS Rounded 1c',sans-serif";x.fillText(`${bragName()}　${new Date().toLocaleDateString("ja-JP")}`,W/2,700);
+  x.fillStyle="rgba(240,192,74,.15)";x.fillRect(80,760,W-160,120);x.strokeStyle="#f0c04a";x.lineWidth=3;x.strokeRect(80,760,W-160,120);
+  x.fillStyle="#ffe7a8";x.font="900 38px 'M PLUS Rounded 1c',sans-serif";x.fillText(o.kind=="home"?"見に来てね":"この記録、抜ける？",W/2,815);x.fillStyle="#fff";x.font="700 24px 'M PLUS Rounded 1c',sans-serif";x.fillText(o.kind=="home"?"みんなのまちの住宅街にあります":"会員ならリンクから すぐ挑戦できる",W/2,855);
+  cb(c)};
+ try{const a=A[st.ch]||A[0],im=new Image();im.onload=()=>{x.save();x.beginPath();x.arc(W/2,300,120,0,7);x.fillStyle="#fff6dc";x.fill();x.clip();x.drawImage(im,W/2-110,190,220,220);x.restore();x.strokeStyle="#f0c04a";x.lineWidth=8;x.beginPath();x.arc(W/2,300,120,0,7);x.stroke();fin()};im.onerror=fin;im.src=IMG[a[0]=="館長"?16:a[1]]}catch(e){fin()}}
+/* ---------- 自慢の瞬間 ---------- */
+function bragMoment(o){try{bragDay();if(BRAG.seen[o.key])return;BRAG.seen[o.key]=1;BRAG.list=[Object.assign({t:Date.now()},o)].concat(BRAG.list.filter(b=>b.key!=o.key)).slice(0,12);bragSave();
+ if($("brag"))return;setTimeout(()=>bragShow(o),1500)}catch(e){}}
+function bragShow(o,again){let B=$("brag");if(B)B.remove();B=document.createElement("div");B.id="brag";
+ B.innerHTML=`<div class="bg-card"><i class="bg-x" id="bgx2">✕</i><small class="bg-lb">${again?"自慢カード":"これ、自慢していいやつです"}</small><div class="bg-img"><span class="bg-ld">カードを作っています…</span></div>
+ <div class="bg-bt"><button id="bg-line"><b>LINE</b>で自慢する</button><button id="bg-x"><b>X</b>に投稿</button><button id="bg-img">画像で送る</button></div>
+ <p class="bg-bn">${BRAG.n<3?`送ると <b>自慢ボーナス +15コイン</b>（今日あと${3-BRAG.n}回）`:"今日の自慢ボーナスは受け取りずみ"}<br><small>送った文には「挑戦状リンク」が入ります。相手が勝ったら、あなたに仕返しのチャンス</small></p>
+ <button class="bg-later" id="bg-later">あとで（自慢カード帳に残します）</button></div>`;document.body.appendChild(B);requestAnimationFrame(()=>B.classList.add("on"));try{beep(880,.08,"sine",.05);setTimeout(()=>beep(1175,.1,"sine",.05),100)}catch(e){}
+ let png=null;bragDraw(o,c=>{png=c;const u=c.toDataURL("image/png");const w=B.querySelector(".bg-img");if(w)w.innerHTML=`<img src="${u}" alt="">`});
+ const close=()=>{B.classList.remove("on");setTimeout(()=>B.remove(),250)};$("bgx2").onclick=close;$("bg-later").onclick=()=>{au();close();toast("ゲームセンターの「自慢カード帳」から、いつでも送れます")};
+ const sent=via=>{BRAG.sent++;let bonus=0;if(BRAG.n<3){BRAG.n++;bonus=15;coins+=15;try{setCoin();save()}catch(e){}}bragSave();close();setTimeout(()=>toast(bonus?`自慢ボーナス +15コイン（${via}）`:`${via}で送りました`),300)};
+ const txt=bragText(o);const go=u=>{try{const w=window.open(u,"_blank");if(!w)location.href=u}catch(e){}};
+ $("bg-line").onclick=()=>{au();go("https://line.me/R/share?text="+encodeURIComponent(txt));sent("LINE")};
+ $("bg-x").onclick=()=>{au();go("https://twitter.com/intent/tweet?text="+encodeURIComponent(txt));sent("X")};
+ $("bg-img").onclick=async()=>{au();if(!png){toast("もう少しで画像ができます");return}try{const bl=await new Promise(r=>png.toBlob(r,"image/png")),f=new File([bl],"jiman.png",{type:"image/png"});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:txt});sent("画像")}else{const a=document.createElement("a");a.href=png.toDataURL("image/png");a.download="jiman.png";a.click();try{navigator.clipboard.writeText(txt)}catch(e){}sent("画像");setTimeout(()=>toast("画像を保存して、文をコピーしました"),1600)}}catch(e){}}}
+/* ---------- 自慢の瞬間をひろう ---------- */
+try{const _ev=ev;ev=function(k,a){const g=typeof CUR_G!="undefined"?CUR_G:null;_ev(k,a);try{if(k=="win"&&g&&typeof GS!="undefined"&&GS[g]){const s=GS[g].st;if([3,5,10,20].includes(s))bragMoment({key:"st"+g+s,k:g,sc:0,kind:"streak",label:BGNM[g]||"",big:`${s}連勝`,title:`${BGNM[g]||"ゲーム"}で${s}連勝中`})}}catch(e){}}}catch(e){}
+try{const _br=bgResult;bgResult=function(win,draw,sub,lv,label,again,winKey){_br.apply(this,arguments);try{if(win&&lv==2)bragMoment({key:"lv"+winKey,k:winKey,sc:2,kind:"lv",label,big:"館長に勝利",title:"「つよい」館長のフクロウに勝った"});chAfter(winKey,win?lv:-1,null)}catch(e){}}}catch(e){}
+const BRAG_MIN={fish:10,bug:15,quiz:12};
+try{const _qr=qkResult;qkResult=function(k,title,score,unit,again){const prev=QK.best[k]||0;_qr.apply(this,arguments);try{const ok=chAfter(k,score,unit);if(!ok&&score>prev&&score>=(BRAG_MIN[k]||10))bragMoment({key:"qk"+k+score,k,sc:score,unit,kind:"score",label:title,big:`${score}${unit}`,title:"自己ベスト更新"})}catch(e){}}}catch(e){}
+try{const _te=tplEnd;tplEnd=function(ok){const t=TPV&&TPL[TPV.i];const can=ok&&t&&t.raw&&coins>=tplCost(t).c;_te(ok);if(can)bragMoment({key:"home"+t.n,k:"home",sc:0,kind:"home",label:"マイホーム",big:t.n.length>7?"豪邸完成":t.n,title:t.n.length>7?t.n:"豪邸にしました"})}}catch(e){}
+try{TTLS.push(["brag1","自慢したがり","自慢カードを1回送った",()=>BRAG.sent,1,"#d94f7a"],["brag10","街のうわさ","自慢カードを10回送った",()=>BRAG.sent,10,"#b8862a"],["chal3","返り討ち名人","挑戦状に3回勝った",()=>BRAG.beat,3,"#2f8f5a"])}catch(e){}
+/* ---------- 挑戦状を受け取る ---------- */
+let CH=null;
+function chRead(){let q="";try{q=parent.location.search||""}catch(e){}if(!q)q=location.search||"";const h=location.hash||"";const m=(q+"&"+h.replace("#","&")).match(/[?&]ch=([^&]+)/);if(!m)return null;
+ const[k,sc,...nm]=decodeURIComponent(m[1]).split(".");if(!BGNM[k])return null;return{k,sc:+sc||0,nm:(nm.join(".")||"だれか").slice(0,10),id:m[1]}}
+function chStart(c){CH=c;const isQ=["fish","bug","quiz"].includes(c.k);if(isQ){({fish:qkFish,bug:qkBug,quiz:qkQuiz})[c.k]();return}const p=PLAY.find(q=>q.k==c.k);if(p)playGo(p)}
+function chShow(c){let B=$("chal");if(B)B.remove();B=document.createElement("div");B.id="chal";const isQ=["fish","bug","quiz"].includes(c.k),u={fish:"匹",bug:"匹",quiz:"点"}[c.k]||"";
+ B.innerHTML=`<div class="ch-card"><div class="ch-env">✉</div><small>挑戦状が届いています</small><b>${c.nm}さんから</b><div class="ch-g">${BGNM[c.k]}</div>
+ <div class="ch-t">${isQ?`<em>${c.sc}${u}</em>を超えたら あなたの勝ち`:c.sc>=2?`「つよい」の館長に勝てたら あなたの勝ち`:`CPUに勝てたら あなたの勝ち`}</div>
+ <button id="ch-go">受けて立つ</button><button class="sub" id="ch-no">あとで</button></div>`;document.body.appendChild(B);requestAnimationFrame(()=>B.classList.add("on"));try{beep(660,.1,"triangle",.05);setTimeout(()=>beep(990,.12,"triangle",.05),140)}catch(e){}
+ $("ch-go").onclick=()=>{au();B.remove();chStart(c)};$("ch-no").onclick=()=>{au();B.remove();CH=c;toast("ゲームセンターの一番上から、いつでも受けられます")}}
+function chAfter(k,score,unit){if(!CH||CH.k!=k)return false;const c=CH,isQ=unit!=null;const won=isQ?score>c.sc:score>=Math.max(0,c.sc);
+ setTimeout(()=>{let B=$("chres");if(B)B.remove();B=document.createElement("div");B.id="chres";
+  B.innerHTML=`<div class="ch-card ${won?"w":"l"}"><small>${c.nm}さんの挑戦状</small><b>${won?"返り討ち！":"くやしい…"}</b><div class="ch-vs"><span><i>${c.nm}</i>${isQ?c.sc+unit:"館長に勝利"}</span><em>VS</em><span><i>あなた</i>${isQ?score+unit:won?"勝ち":"負け"}</span></div>
+  <p>${won?"仕返しの挑戦状を送って、相手をくやしがらせよう":isQ?`あと${c.sc-score+1}${unit}で勝てた！`:"もう1回で勝てるかも"}</p>
+  ${won?`<button id="ch-back">仕返しの挑戦状を送る</button>`:`<button id="ch-re">もう1回</button>`}<button class="sub" id="ch-cl">閉じる</button></div>`;document.body.appendChild(B);requestAnimationFrame(()=>B.classList.add("on"));
+  if(won){BRAG.beat++;bragSave();CH=null;try{jingle()}catch(e){}}
+  const cl=()=>B.remove();$("ch-cl").onclick=cl;
+  if(won)$("ch-back").onclick=()=>{au();cl();bragShow(isQ?{key:"rv"+k+score,k,sc:score,unit,kind:"score",label:BGNM[k],big:`${score}${unit}`,title:`${c.nm}さんに勝った`}:{key:"rv"+k,k,sc:2,kind:"lv",label:BGNM[k],big:"返り討ち",title:`${c.nm}さんの挑戦に勝った`},1)};
+  else $("ch-re").onclick=()=>{au();cl();try{sheet.classList.remove("on")}catch(e){}try{bgClose()}catch(e){}chStart(c)}},1700);return true}
+setTimeout(()=>{try{const c=chRead();if(!c)return;const seen=LS("machi_chseen",{});if(seen[c.id])return;seen[c.id]=1;SS("machi_chseen",seen);CH=c;setTimeout(()=>chShow(c),2500)}catch(e){}},1500);
+/* ---------- ゲームセンター：挑戦状と自慢カード帳を一番上に ---------- */
+try{const _ao=arcOpen;arcOpen=function(){_ao();try{const sc=document.querySelector("#arc .arc-sc");if(!sc)return;let h="";
+ if(CH)h+=`<button class="arc-ch" id="arcch"><span>✉</span><div><small>挑戦状が届いています</small><b>${CH.nm}さん「${BGNM[CH.k]}」</b></div><em>受けて立つ</em></button>`;
+ if(BRAG.list.length)h+=`<h4>自慢カード帳 <span class="arc-soonl">送ると+15コイン</span></h4><div class="arc-row">${BRAG.list.slice(0,8).map((b,i)=>`<button class="arc-bc" data-i="${i}"><b>${b.big}</b><small>${b.label||""}</small><em>送る ›</em></button>`).join("")}</div>`;
+ if(!h)return;sc.insertAdjacentHTML("afterbegin",h);const a=$("arcch");if(a)a.onclick=()=>{au();const c=CH;$("arc").remove();chStart(c)};
+ sc.querySelectorAll(".arc-bc").forEach(b=>b.onclick=()=>{au();bragShow(BRAG.list[+b.dataset.i],1)})}catch(e){}};quickSheet=arcOpen;window.quickSheet=arcOpen}catch(e){}
+(function(){const s=document.createElement("style");s.textContent=`
+#brag,#chal,#chres{position:fixed;inset:0;z-index:3300;display:grid;place-items:center;background:rgba(20,5,10,.6);opacity:0;transition:.25s;font-family:"M PLUS Rounded 1c",sans-serif}#brag.on,#chal.on,#chres.on{opacity:1}
+.bg-card,.ch-card{position:relative;width:min(92vw,380px);max-height:92vh;overflow:auto;border-radius:24px;padding:16px;background:linear-gradient(170deg,#fffaf0,#f3e3c3);box-shadow:0 0 0 3px #c9a86a,0 20px 40px rgba(0,0,0,.5);text-align:center;color:#4a121d;animation:bgPop .4s cubic-bezier(.2,1.4,.4,1)}
+@keyframes bgPop{from{transform:scale(.6) rotate(-4deg);opacity:0}}.bg-x{position:absolute;right:12px;top:10px;font-style:normal;font-weight:900;font-size:18px;color:#9a7a50;cursor:pointer}
+.bg-lb{display:inline-block;font-weight:900;font-size:13px;color:#fff;background:linear-gradient(90deg,#d0203a,#ff5a6a);padding:3px 12px;border-radius:99px;margin-bottom:8px}
+.bg-img{aspect-ratio:3/4;width:72%;margin:0 auto;border-radius:12px;overflow:hidden;background:#4a121d;display:grid;place-items:center;box-shadow:0 8px 18px rgba(0,0,0,.35);transform:rotate(-2deg)}.bg-img img{width:100%;display:block}.bg-ld{color:#e9cf9a;font-size:12px}
+.bg-bt{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:14px}.bg-bt button{border:0;border-radius:14px;padding:11px 4px;font:900 12px inherit;font-family:inherit;color:#fff;background:#6b1f2c;box-shadow:0 3px 0 #3e0f18}
+#bg-line{background:#06c755;box-shadow:0 3px 0 #04883a}#bg-x{background:#111;box-shadow:0 3px 0 #000}.bg-bt b{display:block;font-size:15px}
+.bg-bn{font-size:12px;margin:10px 0 6px;line-height:1.5}.bg-bn b{color:#d0203a}.bg-bn small{color:#8a6a50}.bg-later{border:0;background:none;color:#8a6a50;font:800 12px inherit;font-family:inherit;text-decoration:underline}
+.ch-env{font-size:54px;line-height:1;animation:chEnv 1s ease-in-out infinite}@keyframes chEnv{50%{transform:rotate(-8deg) scale(1.1)}}.ch-card small{display:block;font-weight:800;color:#9a7a50}.ch-card>b{display:block;font-size:24px;font-weight:900;margin:2px 0}
+.ch-g{display:inline-block;font-weight:900;color:#fff;background:#6b1f2c;padding:3px 12px;border-radius:99px;font-size:13px}.ch-t{margin:12px 0;font-weight:800}.ch-t em{font-style:normal;font-size:26px;color:#d0203a}
+.ch-card button{display:block;width:100%;border:0;border-radius:14px;padding:13px;margin-top:8px;font:900 15px inherit;font-family:inherit;color:#fff;background:linear-gradient(#8a2a3c,#6b1f2c);box-shadow:0 4px 0 #3e0f18}.ch-card button.sub{background:#fff;color:#6b1f2c;box-shadow:0 0 0 2px #c9a86a}
+.ch-card.w>b{color:#d0203a;font-size:32px}.ch-vs{display:flex;align-items:center;justify-content:center;gap:10px;margin:10px 0}.ch-vs span{flex:1;background:#fff;border-radius:14px;padding:8px 4px;font-weight:900;font-size:20px}.ch-vs i{display:block;font-style:normal;font-size:11px;color:#9a7a50}.ch-vs em{font-style:normal;font-weight:900;color:#c9a86a}
+.ch-card p{font-size:13px;font-weight:700;margin:6px 0}
+.arc-ch{display:flex;align-items:center;gap:10px;width:calc(100% - 28px);margin:6px 14px;border:0;border-radius:18px;padding:12px;text-align:left;color:#4a121d;background:linear-gradient(135deg,#fff6d0,#f0c050);box-shadow:0 4px 0 #8a6a30;animation:arcP 1.4s ease-in-out infinite}
+.arc-ch span{font-size:30px}.arc-ch div{flex:1}.arc-ch small{display:block;font-size:11px;font-weight:800}.arc-ch b{font-size:15px;font-weight:900}.arc-ch em{font-style:normal;font-weight:900;font-size:12px;background:#6b1f2c;color:#fff;padding:6px 10px;border-radius:99px}
+.arc-bc{flex:0 0 120px;border:0;border-radius:16px;padding:12px 8px;text-align:center;color:#4a121d;background:linear-gradient(160deg,#fffaf0,#f0d898);box-shadow:0 0 0 2px #c9a86a inset,0 4px 0 #8a6a30;display:flex;flex-direction:column;gap:2px}
+.arc-bc b{font-size:18px;font-weight:900;color:#6b1f2c}.arc-bc small{font-size:10.5px;color:#8a6a50}.arc-bc em{font-style:normal;font-size:11px;font-weight:900;color:#d0203a}`;document.head.appendChild(s)})();
+window.__brag={bragMoment,bragShow,chShow,chAfter,chRead,BRAG};
+
 function say(a,t){a.pop=.35;const b=a.d.querySelector(".bub");if(a.holder&&me&&me.holder&&(a===me||a.holder.position.distanceTo(me.holder.position)<12))voice(a,t);const X=a.sx??a.x;const k=X<24?["10%","-12%","22%"]:X>76?["90%","-88%","78%"]:["50%","-50%","50%"];b.style.setProperty("--bl",k[0]);b.style.setProperty("--bx",k[1]);b.style.setProperty("--ba",k[2]);b.textContent=t;b.classList.add("on");a.d.classList.remove("pop");void a.d.offsetWidth;a.d.classList.add("pop");clearTimeout(a.st);a.st=setTimeout(()=>b.classList.remove("on"),3400)}
 function heart(a){const h=a.d.querySelector(".heart");h.classList.remove("on");void h.offsetWidth;h.classList.add("on")}
 let myIntro="";
