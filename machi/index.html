@@ -6573,7 +6573,7 @@ function dgShow(d,trial){let B=$("dgres");if(B)B.remove();const me=st.type,c=dgC
  $("dg-send").onclick=()=>{au();dgLine(tx)};$("dg-cl").onclick=()=>{B.remove();if(trial)try{dgTrialIntro(d,1)}catch(e){}}}
 /* 自分の診断結果の画面に、相性の入口 */
 try{const _dr=drawR;drawR=function(){_dr.apply(this,arguments);try{const r=$("s-result");if(!r||!st.type||!T[st.type])return;const o=r.querySelector(".dgs");if(o)o.remove();
- if(typeof TRIAL!="undefined"&&TRIAL&&DGQ){r.querySelectorAll('[data-go]').forEach(b=>b.style.display="none");setTimeout(()=>dgShow(DGQ,1),700);return}
+ if(typeof TRIAL!="undefined"&&TRIAL&&DGQ){r.querySelectorAll('[data-go]').forEach(b=>b.style.display="none");window.__dgAfter=()=>dgShow(DGQ,1);setTimeout(()=>{if(!document.getElementById("dgx")){const f=window.__dgAfter;window.__dgAfter=null;if(f)f()}},700);return}
  const x=dgBox();const d=$("rdesc");d.insertAdjacentHTML("afterend",x.html);x.bind(r)}catch(e){}}}catch(e){}
 /* ゲームセンターの一番上：わたしのタイプ → 相性を見る */
 try{const _ao2=arcOpen;arcOpen=function(){_ao2();try{if(!st.type||!T[st.type])return;const sc=document.querySelector("#arc .arc-sc");if(!sc)return;const x=dgBox();
@@ -6596,6 +6596,94 @@ function dgTrialIntro(d,again){let B=$("trial");if(B)B.remove();B=document.creat
 .dg-c button{display:block;width:100%;border:0;border-radius:14px;padding:13px;margin-top:8px;font:900 15px inherit;font-family:inherit;color:#fff;background:#06c755;box-shadow:0 4px 0 #04883a}.dg-c button.sub{background:#fff;color:#6b1f2c;box-shadow:0 0 0 2px #c9a86a}
 .dg-q{margin-top:10px;font-size:11px;color:#8a6a50;line-height:1.6}.dg-q a{color:#6b1f2c;font-weight:800}
 .dg-ti img{width:110px;height:110px;border-radius:50%;background:#fff6dc;object-fit:cover;box-shadow:0 0 0 4px #f0c04a;margin:12px 0}`;document.head.appendChild(s)})();
+
+/* ================= 1分診断を「人に見せたくなる」結果に：二つ名・タイプコード・あるある・強み/弱点・お金のクセ・口ぐせ・相性 =================
+   結果発表は「ルーレット → 光って登場」。あるあるは「わかる」を押して的中数が出る。結果は画像（縦長）で保存して送れる */
+const DGX=[
+ {nk:"静かなる売上製造機",cp:"派手さはない。でも気づいたら一番稼いでる",aru:["「毎日やる」と決めたら、本当に毎日やる","やることリストを消す瞬間が一番気持ちいい","新しいアプリより、使い慣れたアプリが好き","レシートはその日のうちに整理する","「とりあえず今日の分は終わらせよ」が口ぐせ"],st:["続ける力が人の3倍","数字の小さな変化にすぐ気づく","頼まれごとを最後までやり切る"],wk:["新しいやり方への乗り換えが遅い","休みの日も、つい作業している"],mn:"使う前に「これ、何回使う？」と計算する。安物買いはしない",wd:"「今日の分は終わらせよ」",gd:[10,15],bd:3},
+ {nk:"気づけば友だち100人",cp:"売り込まなくても、なぜか買ってもらえる人",aru:["初対面でも5分で打ち解ける","人のLINEの返信は早いのに、自分の作業は後回し","「それいいね！」とすぐ人にすすめてしまう","飲み会の幹事をよく頼まれる","人の誕生日は覚えているのに、自分の予定を忘れる"],st:["人に好かれる才能","ものを自然にすすめられる","人と人をつなげられる"],wk:["断れなくて予定がパンパン","ひとりの作業が続くとしおれる"],mn:"人へのプレゼントには迷わずお金を使う。自分のものは後回し",wd:"「それ、絶対いいよ！」",gd:[4,12],bd:6},
+ {nk:"出品ボタン連打の人",cp:"考えるより先に、もう出してる",aru:["思いついたら30秒後には動いている","「とりあえずやってみよ」で始めたことが多い","説明書はほぼ読まない","部屋の不用品は見つけた瞬間に売りたくなる","3日坊主でも、また次を始めるから結局続く"],st:["行動の速さはトップクラス","失敗してもすぐ立ち直る","数を打って当たりを引ける"],wk:["細かい確認を飛ばしがち","同時に手を出しすぎて散らかる"],mn:"「今ほしい」が強い。でも売るのも速いので、結局プラス",wd:"「とりあえず出しとこ」",gd:[5,7],bd:13},
+ {nk:"一発逆転の勝負師",cp:"ここぞの決断力で、流れを全部持っていく",aru:["ピンチになると逆にやる気が出る","ゲームでは「全部賭け」をしがち","人に指示を出すのが自然にできる","迷うより、決めてから考える","目標は大きいほうが燃える"],st:["決断が速くてブレない","人を巻き込んで動かせる","大きいチャンスを逃さない"],wk:["慎重な人とぶつかりやすい","勢いで高い買い物をしがち"],mn:"お金は「増やすための道具」。ためるより回したい",wd:"「やるなら全力でいこう」",gd:[7,9],bd:0},
+ {nk:"下調べの鬼",cp:"調べて、確かめて、確実に勝つ",aru:["買う前に口コミを30件は読む","比較表を作るのがちょっと楽しい","「念のため」が多い","説明書を最後まで読むタイプ","手順が決まると、急にめちゃくちゃ速い"],st:["ミスがとても少ない","手順を作るのがうまい","地道な作業を苦にしない"],wk:["始めるまでに時間がかかる","予定外のことが起きるとあせる"],mn:"1円単位で比べて、一番お得なものを選ぶ。ポイントも逃さない",wd:"「ちょっと調べてから」",gd:[1,2],bd:10},
+ {nk:"土台から固める建築家",cp:"まず守る。そこから増やす。だから崩れない",aru:["サブスクを定期的に見直している","「固定費」という言葉が好き","将来の計画を考えるのが楽しい","いきなり大きい賭けはしない","積み立ての数字を見るとうれしい"],st:["お金の流れを整えるのが得意","長い目で考えられる","ムダに気づく目がある"],wk:["チャンスに乗るのがちょっと遅い","楽しむための出費に罪悪感が出る"],mn:"出ていくお金を先に止める派。浮いたお金はちゃんと育てる",wd:"「まず固定費からね」",gd:[2,13],bd:14},
+ {nk:"相場を見抜く名探偵",cp:"みんなが見落とした「お宝」を見つける目",aru:["フリマアプリの相場をつい見てしまう","「これ、本当はもっと高いよ」と気づく","普段は静かだけど、ここぞで動く","値段の差を見つけると興奮する","推理ものの映画やドラマが好き"],st:["相場の差を見抜く目","冷静に判断できる","ここぞのタイミングを外さない"],wk:["考えすぎて機会を逃すことがある","人に説明するのが少し苦手"],mn:"安く買って高く売るのが好き。お金を使う＝投資と考える",wd:"「これ、掘り出し物かも」",gd:[2,3],bd:1},
+ {nk:"損しない作戦参謀",cp:"リスクを先に読んで、確実に浮かせる",aru:["「最悪の場合」をまず考える","無料体験は解約日をメモしてから申し込む","ポイント還元率をよく知っている","うまい話はまず疑う","貯金の残高を見ると安心する"],st:["損をしない判断ができる","リスクに早く気づく","コツコツ浮かせるのが得意"],wk:["心配しすぎて動けない日がある","大胆な挑戦はちょっと苦手"],mn:"使わないお金は1円もムダにしない。でも大事なものにはちゃんと使う",wd:"「それ、損しない？」",gd:[3,11],bd:2},
+ {nk:"みんなの相談室",cp:"話を聞くだけで、人もお金も集まってくる",aru:["友だちの相談に乗っていたら夜中になっていた","人の変化にすぐ気づく","「ちょっと聞いてほしい」とよく言われる","すき間時間にポチポチ作業できる","空気を読むのが得意すぎて疲れる"],st:["聞き上手で信頼される","こまめに動ける","すき間時間の使い方がうまい"],wk:["自分の意見を後回しにしがち","頼まれると断れない"],mn:"小さいお得を積み重ねる派。ポイ活が向いている",wd:"「うんうん、それで？」",gd:[3,12],bd:14},
+ {nk:"教える天才先生",cp:"自分がやったことを、人の役に立つ形にできる",aru:["友だちにスマホの使い方をよく教えている","説明がうまいとよく言われる","人ができるようになるのがうれしい","メモやノートがきれい","「わかりやすい」が最高のほめ言葉"],st:["説明がとにかくうまい","人を支えるのが得意","続けると人が集まってくる"],wk:["自分のことは後回しになりがち","人に任せるのが苦手"],mn:"学ぶことと、人のためにはお金を使う。自分のぜいたくは控えめ",wd:"「こうやるとカンタンだよ」",gd:[7,10],bd:3},
+ {nk:"とりあえず飛び込む冒険家",cp:"お金をかけずに、何でも試してみる",aru:["新しいお店はとりあえず入ってみる","無料と聞くとつい試してしまう","飽きっぽいけど、引き出しはめちゃくちゃ多い","旅行の計画は前日に立てる","「やってみたら意外とできた」が多い"],st:["挑戦へのハードルが低い","いろんなことを知っている","すぐ結果が見えることに強い"],wk:["ひとつのことが長続きしにくい","計画を立てるのが苦手"],mn:"お金より経験。でも無料・お試しを使いこなすので出費は少ない",wd:"「とりあえずやってみる！」",gd:[0,9],bd:4},
+ {nk:"みんなを動かす旗ふり役",cp:"仲間を集めて、ひとりじゃできないことを形にする",aru:["グループLINEを作るのはだいたい自分","みんなでやると力が倍になる","文化祭や行事で燃えるタイプ","アイデアを話すとワクワクが止まらない","人をほめるのが自然にできる"],st:["人を集めてまとめる力","場を明るくできる","アイデアを形にする行動力"],wk:["細かい作業は人に任せがち","ひとりの時間が続くと元気がなくなる"],mn:"みんなで楽しむことにお金を使う。人が集まる所にお金も集まる",wd:"「みんなでやろうよ！」",gd:[7,4],bd:12},
+ {nk:"数字で語るひとり軍師",cp:"静かに調べて、仕組みで勝つ",aru:["ひとりカフェで作業するのが好き","グラフや表を見ると落ち着く","人の意見より、データを信じる","本やネットで調べ始めると止まらない","大人数の飲み会はちょっと苦手"],st:["仕組みを理解するのが速い","冷静に数字で判断できる","ひとりで深く集中できる"],wk:["人に頼るのが苦手","考えを言葉にしないので誤解される"],mn:"増やす仕組みにお金を回す。衝動買いはほとんどしない",wd:"「数字で見るとね」",gd:[1,8],bd:11},
+ {nk:"腕で稼ぐ職人",cp:"手を動かして、ものの価値を上げられる",aru:["こわれたものを、つい直したくなる","道具にはこだわりがある","説明より、やって見せるほうが早い","ていねいだねとよく言われる","できるまで何回でもやり直せる"],st:["技術を身につけるのが得意","仕事がとにかくていねい","人の役に立つものを作れる"],wk:["自分の仕事を安く見積もりがち","宣伝するのが苦手"],mn:"いい道具には迷わず投資。安いものを直して長く使う",wd:"「ちょっと貸して、直してみる」",gd:[5,2],bd:2},
+ {nk:"ひらめきの発明家",cp:"だれも思いつかない方法で、自分だけの稼ぎ方を作る",aru:["シャワー中にアイデアが浮かぶ","「普通はこうする」と言われると逆をやりたくなる","趣味がやたら多い","思いついたことをメモ帳に書きためている","話がよく飛ぶと言われる"],st:["発想力がずば抜けている","好きなことを仕事にできる","新しいものに強い"],wk:["最後まで仕上げるのが苦手","興味がないことは本当にできない"],mn:"面白いと思ったものには迷わず使う。そこから次のアイデアが生まれる",wd:"「ねえ、いいこと思いついた」",gd:[0,4],bd:5},
+ {nk:"見せ方の魔術師",cp:"同じものでも、この人が見せると高く売れる",aru:["写真を撮るときは角度にこだわる","部屋のインテリアにこだわりがある","色の組み合わせが気になる","おしゃれなお店を見つけるのが得意","SNSに上げる前に何回も撮り直す"],st:["センスがいい","見せ方で価値を上げられる","流行に敏感"],wk:["見た目にお金をかけすぎることがある","地味な作業が続くと飽きる"],mn:"いいもの・きれいなものにお金を使う。でもそれを売るのも上手",wd:"「これ、こう撮ったら映える」",gd:[6,0],bd:7}];
+function dgxI(ty){return T[ty]?T[ty].idx:0}
+function dgxCode(i){const g=Math.floor(i/4),r=i%4;return[(g==0||g==2)?"A":"T",(g<2)?"S":"H",r<2?"K":"B",r%2==0?"I":"W"].join("")}
+const DGXL={A:"すぐ動く",T:"じっくり考える",S:"売る・数字",H:"人・アイデア",K:"コツコツ",B:"一気に集中",I:"ひとりで",W:"みんなで"};
+function dgImg(ty){try{const a=A[T[ty].c];return IMG[a[0]=="館長"?16:a[1]==16?17:a[1]]||""}catch(e){return""}}
+function dgxTy(i){return"a"+TT[i][0]}
+/* ---------- 縦長のシェア画像（1080×1920） ---------- */
+function dgxDraw(ty,hits,cb){const i=dgxI(ty),X=DGX[i],W=1080,H=1920,c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");
+ const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,"#8a2a3c");g.addColorStop(.5,"#4a121d");g.addColorStop(1,"#1a0508");x.fillStyle=g;x.fillRect(0,0,W,H);
+ x.save();x.translate(W/2,600);for(let k=0;k<24;k++){x.rotate(Math.PI/12);x.fillStyle=k%2?"rgba(255,215,120,.07)":"rgba(255,215,120,.02)";x.beginPath();x.moveTo(0,0);x.lineTo(-90,-1200);x.lineTo(90,-1200);x.fill()}x.restore();
+ x.strokeStyle="#c9a86a";x.lineWidth=8;x.strokeRect(36,36,W-72,H-72);x.lineWidth=3;x.strokeRect(56,56,W-112,H-112);
+ const F=(w,s)=>`${w} ${s}px 'M PLUS Rounded 1c',sans-serif`;x.textAlign="center";
+ x.fillStyle="#e9cf9a";x.font=F(800,34);x.fillText("おかねの図書館　1分診断",W/2,150);x.fillStyle="#fff";x.font=F(800,44);x.fillText("わたしは…",W/2,240);
+ const fin=()=>{x.fillStyle="#f0c04a";x.font=F(900,40);x.fillText("TYPE "+dgxCode(i),W/2,910);
+  const gg=x.createLinearGradient(0,940,0,1060);gg.addColorStop(0,"#fff6d0");gg.addColorStop(.6,"#f0c050");gg.addColorStop(1,"#b8862a");x.font=F(900,X.nk.length>9?84:100);x.lineWidth=14;x.strokeStyle="#2a0610";x.strokeText(X.nk,W/2,1040);x.fillStyle=gg;x.fillText(X.nk,W/2,1040);
+  x.fillStyle="#fff";x.font=F(900,56);x.fillText(T[ty].n,W/2,1130);x.fillStyle="#e9cf9a";x.font=F(700,36);x.fillText(X.cp,W/2,1200);
+  x.fillStyle="rgba(255,240,200,.1)";x.fillRect(110,1260,W-220,430);x.strokeStyle="rgba(240,192,74,.6)";x.lineWidth=3;x.strokeRect(110,1260,W-220,430);
+  x.fillStyle="#ffe7a8";x.font=F(900,40);x.fillText(hits!=null?`あるある的中 ${hits}/5`:"あるある",W/2,1330);x.textAlign="left";x.font=F(700,36);x.fillStyle="#fff";
+  X.aru.slice(0,4).forEach((a,k)=>{x.fillStyle="#f0c04a";x.fillText("✓",150,1410+k*72);x.fillStyle="#fff";x.fillText(a.length>22?a.slice(0,21)+"…":a,200,1410+k*72)});
+  x.textAlign="center";x.fillStyle="#ffe7a8";x.font=F(900,46);x.fillText("あなたは何タイプ？",W/2,1790);x.fillStyle="#e9cf9a";x.font=F(700,30);x.fillText("1分・登録なし",W/2,1840);cb(c)};
+ try{const im=new Image();im.onload=()=>{x.save();x.beginPath();x.arc(W/2,560,250,0,7);x.fillStyle="#fff6dc";x.fill();x.clip();x.drawImage(im,W/2-230,330,460,460);x.restore();x.strokeStyle="#f0c04a";x.lineWidth=14;x.beginPath();x.arc(W/2,560,250,0,7);x.stroke();fin()};im.onerror=fin;im.src=dgImg(ty)}catch(e){fin()}}
+/* ---------- 結果発表 ---------- */
+function dgxShow(ty){const i=dgxI(ty),X=DGX[i];let O=$("dgx");if(O)O.remove();O=document.createElement("div");O.id="dgx";
+ O.innerHTML=`<div class="dgx-bg"></div><div class="dgx-roll" id="dgxr"><small>あなたのタイプを集計中…</small><div class="dgx-ring">${TT.map((t,k)=>`<i data-k="${k}" style="--a:${k*22.5}deg"><img src="${dgImg(dgxTy(k))}" alt=""></i>`).join("")}</div></div>
+ <div class="dgx-sc" id="dgxs"><div class="dgx-hero"><span class="dgx-code">TYPE ${dgxCode(i)}</span><div class="dgx-av"><img src="${dgImg(ty)}" alt=""></div><small>あなたは</small><b class="dgx-nk">${X.nk}</b><h2>${T[ty].n}</h2><p class="dgx-cp">${X.cp}</p>
+ <div class="dgx-ax">${dgxCode(i).split("").map(l=>`<span><em>${l}</em>${DGXL[l]}</span>`).join("")}</div></div>
+ <section><h3>あるある <span id="dgxh">わかるを押してね</span></h3>${X.aru.map((a,k)=>`<button class="dgx-aru" data-k="${k}"><span>${a}</span><em>わかる</em></button>`).join("")}</section>
+ <section class="dgx-two"><div><h3>強み</h3>${X.st.map(s=>`<p>◎ ${s}</p>`).join("")}</div><div><h3>ちょっと弱いところ</h3>${X.wk.map(s=>`<p>△ ${s}</p>`).join("")}</div></section>
+ <section><h3>お金の使い方のクセ</h3><p class="dgx-mn">${X.mn}</p><h3>口ぐせ</h3><p class="dgx-wd">${X.wd}</p></section>
+ <section><h3>相性</h3><div class="dgx-mt">${X.gd.map(k=>`<div><img src="${dgImg(dgxTy(k))}" alt=""><small>最高の相棒</small><b>${T[dgxTy(k)].n}</b></div>`).join("")}<div class="bd"><img src="${dgImg(dgxTy(X.bd))}" alt=""><small>ぶつかりやすい</small><b>${T[dgxTy(X.bd)].n}</b></div></div></section>
+ <div style="height:110px"></div></div>
+ <div class="dgx-bar" id="dgxb"><button id="dgx-img">画像で保存</button><button id="dgx-line" class="ln">LINEで送る</button><button id="dgx-go" class="gd">${(typeof TRIAL!="undefined"&&TRIAL)?"相性を見る":"つぎへ"}</button></div>`;
+ document.body.appendChild(O);requestAnimationFrame(()=>O.classList.add("on"));
+ /* ルーレット：だんだん遅くなって、自分のタイプで止まる */
+ const ring=O.querySelectorAll(".dgx-ring i");let k=Math.floor(Math.random()*16),n=0,steps=17+((i-k+32)%16);const tick=()=>{ring.forEach(e=>e.classList.remove("on"));const e=ring[k%16];e.classList.add("on");try{beep(500+(n%4)*90,.04,"triangle",.03)}catch(_){}n++;k++;
+  if(n<steps)setTimeout(tick,35+Math.pow(n/steps,3)*280);else setTimeout(()=>{e.classList.add("hit");try{jingle()}catch(_){}setTimeout(()=>{O.classList.add("rev");for(let j=0;j<40;j++){const s=document.createElement("u");s.style.left=Math.random()*100+"%";s.style.animationDelay=Math.random()*.5+"s";s.style.background=["#f0d080","#fff4c8","#c9a86a","#e8384f"][j%4];O.appendChild(s)}},500)},300)};setTimeout(tick,500);
+ let hits=0;O.querySelectorAll(".dgx-aru").forEach(b=>b.onclick=()=>{au();b.classList.toggle("on");hits=O.querySelectorAll(".dgx-aru.on").length;$("dgxh").textContent=`的中 ${hits}/5`+(hits>=4?"　ほぼ本人":hits>=3?"　けっこう当たってる":"");try{beep(b.classList.contains("on")?880:440,.05,"sine",.04)}catch(_){}});
+ const close=()=>{O.classList.remove("on");setTimeout(()=>{O.remove();const f=window.__dgAfter;window.__dgAfter=null;if(f)f()},250)};$("dgx-go").onclick=()=>{au();close()};
+ $("dgx-line").onclick=()=>{au();const L=(typeof dgLink=="function")?dgLink():"";const top=X.aru[0];const tx=`わたし「${X.nk}」の${T[ty].n}やった笑\n「${top}」←これ完全にわたし\nやってみて、相性出るらしい\n${L}`;try{window.open("https://line.me/R/share?text="+encodeURIComponent(tx),"_blank")}catch(e){}};
+ $("dgx-img").onclick=()=>{au();dgxDraw(ty,hits||null,async c=>{try{const bl=await new Promise(r=>c.toBlob(r,"image/png")),f=new File([bl],"shindan.png",{type:"image/png"});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]})}else{const a=document.createElement("a");a.href=c.toDataURL("image/png");a.download="shindan.png";a.click();toast("画像を保存しました")}}catch(e){}})}}
+/* 診断を終えた直後だけ出す（読み込み直しでは出さない） */
+let DGX_LAST=null;
+try{const _drx=drawR;drawR=function(){_drx.apply(this,arguments);try{if(!st.type||!T[st.type])return;const fresh=st.ans&&st.ans.length>=8;const key=st.type+"|"+(st.axes||[]).join(",");if(!fresh||DGX_LAST==key)return;DGX_LAST=key;dgxShow(st.type)}catch(e){}}}catch(e){}
+(function(){const s=document.createElement("style");s.textContent=`
+#dgx{position:fixed;inset:0;z-index:3350;font-family:"M PLUS Rounded 1c",sans-serif;color:#fff6dc;opacity:0;transition:.3s}#dgx.on{opacity:1}
+.dgx-bg{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 20%,#8a2a3c,#3a0c16 55%,#120306)}
+.dgx-bg:before{content:"";position:absolute;left:50%;top:22%;width:1400px;height:1400px;margin:-700px 0 0 -700px;background:repeating-conic-gradient(rgba(255,215,120,.08) 0 7.5deg,transparent 7.5deg 15deg);animation:dgxSp 30s linear infinite;opacity:0;transition:1s}#dgx.rev .dgx-bg:before{opacity:1}@keyframes dgxSp{to{transform:rotate(360deg)}}
+.dgx-roll{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;transition:.5s}#dgx.rev .dgx-roll{opacity:0;transform:scale(1.4);pointer-events:none}
+.dgx-roll small{font-weight:800;color:#e9cf9a;letter-spacing:.1em}.dgx-ring{position:relative;width:280px;height:280px}
+.dgx-ring i{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px;border-radius:50%;background:#fff6dc;overflow:hidden;transform:rotate(var(--a)) translateY(-120px) rotate(calc(-1*var(--a)));opacity:.35;transition:.08s;box-shadow:0 0 0 2px rgba(240,192,74,.4)}
+.dgx-ring i img{width:100%;height:100%;object-fit:cover}.dgx-ring i.on{opacity:1;box-shadow:0 0 0 4px #f0c04a,0 0 24px #ffd76a;transform:rotate(var(--a)) translateY(-120px) rotate(calc(-1*var(--a))) scale(1.25)}
+.dgx-ring i.hit{animation:dgxHit .5s ease-in-out infinite alternate}@keyframes dgxHit{to{box-shadow:0 0 0 6px #fff,0 0 40px #ffd76a}}
+.dgx-sc{position:absolute;inset:0;overflow-y:auto;padding:calc(env(safe-area-inset-top,0px) + 20px) 16px 0;opacity:0;transform:translateY(30px);transition:.6s .2s;pointer-events:none}#dgx.rev .dgx-sc{opacity:1;transform:none;pointer-events:auto}
+.dgx-hero{text-align:center}.dgx-code{display:inline-block;font-weight:900;letter-spacing:.2em;font-size:13px;color:#4a121d;background:linear-gradient(90deg,#c9a86a,#ffe7a8,#c9a86a);padding:4px 16px;border-radius:99px}
+.dgx-av{width:180px;height:180px;margin:14px auto 6px;border-radius:50%;overflow:hidden;background:#fff6dc;box-shadow:0 0 0 6px #f0c04a,0 0 50px rgba(255,200,90,.7);animation:dgxPop .7s cubic-bezier(.2,1.6,.4,1) .3s both}.dgx-av img{width:100%;height:100%;object-fit:cover}
+@keyframes dgxPop{from{transform:scale(0) rotate(-20deg)}}.dgx-hero small{display:block;font-weight:800;color:#e9cf9a}
+.dgx-nk{display:block;font-size:32px;font-weight:900;line-height:1.2;margin:4px 0;background:linear-gradient(#fff6d0,#f0c050 60%,#b8862a);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 #2a0610)}
+.dgx-hero h2{margin:2px 0;font-size:20px;font-weight:900;color:#fff}.dgx-cp{margin:6px 0 12px;font-size:14px;font-weight:700;color:#e9cf9a}
+.dgx-ax{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.dgx-ax span{background:rgba(255,240,200,.08);border-radius:12px;padding:6px 2px;font-size:10.5px;font-weight:800;box-shadow:inset 0 0 0 1px rgba(240,192,74,.35)}.dgx-ax em{display:block;font-style:normal;font-size:20px;font-weight:900;color:#ffd76a}
+#dgx section{margin-top:16px;padding:14px;border-radius:18px;background:rgba(255,240,200,.07);box-shadow:inset 0 0 0 1px rgba(240,192,74,.3)}#dgx h3{margin:0 0 8px;font-size:15px;font-weight:900;color:#ffe7a8;display:flex;align-items:center;gap:8px}#dgx h3 span{font-size:11px;color:#e9cf9a;font-weight:800}
+.dgx-aru{display:flex;align-items:center;gap:8px;width:100%;border:0;border-radius:12px;padding:10px 10px;margin-top:6px;text-align:left;font:700 13.5px inherit;font-family:inherit;color:#fff6dc;background:rgba(0,0,0,.25);transition:.15s}.dgx-aru span{flex:1}
+.dgx-aru em{font-style:normal;font-size:11px;font-weight:900;padding:4px 10px;border-radius:99px;background:rgba(255,255,255,.12);color:#e9cf9a}.dgx-aru.on{background:rgba(240,192,74,.22);box-shadow:inset 0 0 0 2px #f0c04a}.dgx-aru.on em{background:#f0c04a;color:#4a121d}.dgx-aru.on em:before{content:"✓ "}
+.dgx-two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.dgx-two p{margin:4px 0;font-size:12.5px;line-height:1.5}
+.dgx-mn,.dgx-wd{margin:0 0 12px;font-size:13.5px;line-height:1.6}.dgx-wd{font-size:18px;font-weight:900;color:#ffd76a}
+.dgx-mt{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}.dgx-mt img{width:58px;height:58px;border-radius:50%;background:#fff6dc;object-fit:cover;box-shadow:0 0 0 3px #f0c04a}.dgx-mt .bd img{box-shadow:0 0 0 3px #8a8aa0}.dgx-mt small{display:block;font-size:10px;font-weight:800;color:#e9cf9a;margin-top:4px}.dgx-mt b{display:block;font-size:11px;line-height:1.3}
+.dgx-bar{position:absolute;left:0;right:0;bottom:0;display:flex;gap:8px;padding:12px 14px calc(env(safe-area-inset-bottom,0px) + 12px);background:linear-gradient(transparent,rgba(18,3,6,.95) 30%);opacity:0;transition:.5s .6s;pointer-events:none}#dgx.rev .dgx-bar{opacity:1;pointer-events:auto}
+.dgx-bar button{flex:1;border:0;border-radius:14px;padding:13px 4px;font:900 13.5px inherit;font-family:inherit;color:#fff6dc;background:rgba(255,255,255,.14)}.dgx-bar .ln{background:#06c755;color:#fff}.dgx-bar .gd{background:linear-gradient(#fff6d0,#f0c050);color:#4a121d}
+#dgx u{position:absolute;top:30%;width:8px;height:14px;border-radius:2px;animation:twC 1.8s ease-out forwards;opacity:0;z-index:2;pointer-events:none}`;document.head.appendChild(s)})();
+window.__dgx={dgxShow,dgxDraw,dgxCode,DGX};
 
 function say(a,t){a.pop=.35;const b=a.d.querySelector(".bub");if(a.holder&&me&&me.holder&&(a===me||a.holder.position.distanceTo(me.holder.position)<12))voice(a,t);const X=a.sx??a.x;const k=X<24?["10%","-12%","22%"]:X>76?["90%","-88%","78%"]:["50%","-50%","50%"];b.style.setProperty("--bl",k[0]);b.style.setProperty("--bx",k[1]);b.style.setProperty("--ba",k[2]);b.textContent=t;b.classList.add("on");a.d.classList.remove("pop");void a.d.offsetWidth;a.d.classList.add("pop");clearTimeout(a.st);a.st=setTimeout(()=>b.classList.remove("on"),3400)}
 function heart(a){const h=a.d.querySelector(".heart");h.classList.remove("on");void h.offsetWidth;h.classList.add("on")}
