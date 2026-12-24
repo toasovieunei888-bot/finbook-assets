@@ -5588,6 +5588,84 @@ const _evBG=ev;ev=function(k,a){_evBG(k,a);try{if(BGV&&BGV.classList.contains("o
 .qk-ov.qz #qk-f,.qk-ov.qz #qk-cb{color:#f0c04a;font-weight:900;text-align:center;font-size:16px}`;document.head.appendChild(s)})();
 (function(){const s=document.createElement("style");s.textContent=`.sheet.stg #sheetin:has(.bjrow){background:transparent!important;box-shadow:none!important;padding:0!important;border-radius:0!important}`;document.head.appendChild(s)})();
 
+/* ================= 最初の画面をこだわる =================
+   ・開いた瞬間：看板が上から落ちてきて弾む→光が走る→文字・住人の人数・流れる話・ボタン・遊びのカードが順番にポンポン出る
+   ・2回目以降の人：「おかえりなさい」カード（自分のキャラ・名前・Lv・コイン・きょうのおすすめ）と、大きな「つづきから」
+   ・はじめての人：「1分診断で、街に住む」を光らせて押したくなるように
+   ・タイトル画面のうちにミッションがクリア扱いになる不具合を止める */
+try{const _ntTop=nextTut;nextTut=function(){const t=$("s-top");if(t&&t.classList.contains("on"))return;_ntTop()}}catch(e){}
+function topWelcome(){const tp=$("s-top"),c=$("cont");if(!tp||!c||c.hidden||tp.querySelector(".tpw"))return;
+ const tips=[];
+ try{const{L}=gsRank("df"),i=L.findIndex(x=>x.me);tips.push(["🏆",`大富豪ランキング 今週 <b>${i+1}位</b>`,i>0?`あと${L[i-1].v-L[i].v+1}勝で${i}位`:"1位を守ろう"])}catch(e){}
+ try{if(typeof PEDS!="undefined"&&pedToday!=null){const p=PEDS[pedToday]||pedToday;if(p&&p.n)tips.push(["🛒",`行商人の <b>${p.n}</b> が来ています`,"きょうだけの品あり"])}}catch(e){}
+ try{if(typeof rateStars=="function")tips.push(["⭐",`まちの評価 <b>★${rateStars()}</b>`,"草むしりで上がる"])}catch(e){}
+ try{const w=JSON.parse(localStorage.getItem("machi_weeds")||"[]");if(w.length)tips.push(["🌿",`雑草が <b>${w.length}本</b> 生えています`,"むしるとコイン"])}catch(e){}
+ const s=gsOf("df"),best=Object.values(GS).reduce((a,x)=>Math.max(a,x.st||0),0);
+ const h=document.createElement("div");h.className="tpw";
+ h.innerHTML=`<div class="tpw-c"><div class="tpw-av">${face(A[st.ch])}<span class="tpw-lv">Lv.${typeof lv=="number"?lv:1}</span></div>
+ <div class="tpw-t"><small>おかえりなさい</small><b>${esc(MYN)}<span>さん</span></b><div class="tpw-chips"><span class="ch-c"><i></i>${(typeof coins=="number"?coins:0).toLocaleString()}</span>${best>=2?`<span class="ch-s">🔥 ${best}連勝中</span>`:""}${s.top?`<span class="ch-d">👑 大富豪${s.top}回</span>`:""}</div></div></div>
+ <button class="tpw-go" id="tpw-go"><span class="tpw-shine"></span><b>つづきから</b><small>まちへ行く</small><em>▶</em></button>
+ ${tips.length?`<div class="tpw-tips"><div class="tpw-th">きょうの まち</div>${tips.slice(0,3).map(t=>`<div class="tpw-tip"><i>${t[0]}</i><span>${t[1]}<small>${t[2]}</small></span></div>`).join("")}</div>`:""}
+ <button class="tpw-redo" id="tpw-redo">診断をやり直す</button>`;
+ const tpb=tp.querySelector(".tpb");tpb.insertBefore(h,tpb.firstChild);tp.classList.add("ret");
+ $("tpw-go").onclick=()=>{try{au()}catch(e){}c.click()};$("tpw-redo").onclick=()=>{const q=tp.querySelector('[data-go="quiz"]');q&&q.click()}}
+function topIntro(){const tp=$("s-top");if(!tp||!tp.classList.contains("on"))return;tp.classList.remove("intro");void tp.offsetWidth;tp.classList.add("intro");
+ const items=[...tp.querySelectorAll(".tpw-c,.tpw-go,.tpw-tip,.tpw-redo,.tpb>.btn.big,.tpb>.row2,.tgh,.tpc>*,.tpty")];items.forEach((e,i)=>{e.style.setProperty("--d",(0.75+i*0.07).toFixed(2)+"s");e.classList.add("tpi")})}
+/* 起動直後は3Dの準備で画面が止まりがちなので、絵が動き出してから順番に出す（それまでは隠しておく） */
+setTimeout(()=>{try{topWelcome()}catch(e){}const tp=$("s-top");if(tp)tp.classList.add("pre");let done=false;const go=()=>{if(done)return;done=true;tp&&tp.classList.remove("pre");try{topIntro()}catch(e){}};
+ const ready=()=>requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(go,250)));if(document.readyState=="complete")ready();else addEventListener("load",ready);setTimeout(go,1800)},30);
+setTimeout(()=>{try{topWelcome()}catch(e){}},600);
+(function(){const s=document.createElement("style");s.textContent=`
+#s-top.intro .tplogo{animation:tpDrop .9s cubic-bezier(.3,1.5,.5,1) both}
+@keyframes tpDrop{0%{transform:translateY(-140%) rotate(-6deg)}55%{transform:translateY(6%) rotate(2deg)}75%{transform:translateY(-3%) rotate(-1deg)}100%{transform:none}}
+#s-top .tpt{position:relative;overflow:visible}
+#s-top.intro .tpt:after{content:"";position:absolute;left:12%;right:12%;top:4%;bottom:4%;border-radius:14px;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.55) 48%,transparent 60%);background-size:300% 100%;background-position:150% 0;animation:tpShine 1.1s ease .75s both;pointer-events:none;mix-blend-mode:screen}
+@keyframes tpShine{to{background-position:-50% 0}}
+#s-top.pre .tplogo,#s-top.pre .tpsub,#s-top.pre .tplive,#s-top.pre .tpb>*,#s-top.pre .tpc>*{opacity:0}
+#s-top.intro .tpsub{animation:tpPop .5s cubic-bezier(.2,1.6,.4,1) .6s both}
+#s-top.intro .tplive{animation:tpPop .45s cubic-bezier(.2,1.6,.4,1) .45s both}
+@keyframes tpPop{0%{transform:scale(.2);opacity:0}100%{transform:none;opacity:1}}
+#s-top .tpi{animation:tpUp .55s cubic-bezier(.2,1.4,.4,1) var(--d,.8s) both}
+@keyframes tpUp{0%{transform:translateY(34px) scale(.92);opacity:0}100%{transform:none;opacity:1}}
+#s-top .tpc>.tpi{animation-name:tpIn}@keyframes tpIn{0%{transform:translateX(60px) rotate(4deg);opacity:0}100%{transform:none;opacity:1}}
+#s-top .fi{animation:tpBub .5s cubic-bezier(.2,1.6,.4,1)!important;transform-origin:0 50%}@keyframes tpBub{0%{transform:scale(.3) translateY(10px);opacity:0}100%{transform:none;opacity:1}}
+#s-top:not(.ret) .tpb>.btn.big{position:relative;overflow:hidden;box-shadow:0 6px 0 #9c7a3c,0 0 0 0 rgba(240,180,41,.6);animation:tpUp .55s cubic-bezier(.2,1.4,.4,1) var(--d,.8s) both,tpGlow 1.6s ease-in-out 1.6s infinite}
+@keyframes tpGlow{50%{box-shadow:0 6px 0 #9c7a3c,0 0 0 10px rgba(240,180,41,0)}0%{box-shadow:0 6px 0 #9c7a3c,0 0 0 0 rgba(240,180,41,.55)}}
+#s-top:not(.ret) .tpb>.btn.big:after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-60%;background:linear-gradient(105deg,transparent,rgba(255,255,255,.7),transparent);animation:tpSw 2.6s ease-in-out 1.8s infinite}
+@keyframes tpSw{0%{left:-60%}40%,100%{left:130%}}
+#s-top.ret .tpb>.btn.big,#s-top.ret #skipdg,#s-top.ret #cont{display:none!important}#s-top.ret .tpb>.row2{display:none!important}
+.tpw{margin:0 0 6px}
+.tpw-c{display:flex;align-items:center;gap:12px;background:linear-gradient(160deg,#fffaf0,#f6e3bf);border:2px solid #e3c487;border-radius:22px;padding:12px 14px;box-shadow:0 5px 0 #d4ad62,0 12px 22px rgba(80,40,20,.15)}
+.tpw-av{position:relative;flex:none;width:64px;height:64px;border-radius:50%;background:radial-gradient(circle at 40% 30%,#fff,#f2daad);border:3px solid #C9A86A;box-shadow:0 0 0 4px #fff,0 4px 10px rgba(0,0,0,.2)}.tpw-av .av-img{width:100%;height:100%;object-fit:contain;border-radius:50%}
+.tpw-lv{position:absolute;right:-10px;bottom:-4px;font-size:11px;font-weight:900;color:#fff;background:#6B1F2C;border:2px solid #f2daad;border-radius:10px;padding:1px 6px}
+.tpw-t{min-width:0}.tpw-t small{display:block;font-size:11.5px;font-weight:800;color:#a0662b;letter-spacing:.1em}.tpw-t b{display:block;font-size:22px;color:#4a141e;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tpw-t b span{font-size:13px;margin-left:2px}
+.tpw-chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}.tpw-chips span{font-size:11.5px;font-weight:900;border-radius:99px;padding:2px 9px;background:#fff;border:1.5px solid #e3c487;color:#6B1F2C;display:inline-flex;align-items:center;gap:4px}
+.tpw-chips .ch-c i{width:12px;height:12px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3b0,#f0b429 60%,#b07a10)}.tpw-chips .ch-s{background:#ffe9e4;border-color:#f3a493;color:#c0392b}
+.tpw-go{position:relative;overflow:hidden;width:100%;margin-top:12px;border:0;border-radius:22px;padding:16px 56px 14px 20px;text-align:left;color:#fff;background:linear-gradient(180deg,#8a2a3a,#6B1F2C 55%,#561722);box-shadow:0 6px 0 #3a0e16,0 14px 26px rgba(107,31,44,.35),inset 0 1px 0 rgba(255,255,255,.25);animation:tpUp .55s cubic-bezier(.2,1.4,.4,1) var(--d,.8s) both,tpGlow2 1.8s ease-in-out 1.6s infinite}
+@keyframes tpGlow2{0%,100%{box-shadow:0 6px 0 #3a0e16,0 14px 26px rgba(107,31,44,.35),0 0 0 0 rgba(201,168,106,.6)}50%{box-shadow:0 6px 0 #3a0e16,0 14px 26px rgba(107,31,44,.35),0 0 0 9px rgba(201,168,106,0)}}
+.tpw-go:active{transform:translateY(4px);box-shadow:0 2px 0 #3a0e16}
+.tpw-go b{display:block;font-size:24px;letter-spacing:.08em;color:#fff3d6}.tpw-go small{display:block;font-size:12px;font-weight:800;color:#e9c97e;margin-top:2px}
+.tpw-go em{position:absolute;right:16px;top:50%;width:38px;height:38px;margin-top:-19px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:15px;color:#6B1F2C;background:linear-gradient(180deg,#fff3c4,#e9c97e);animation:tpArr 1s ease-in-out infinite}@keyframes tpArr{50%{transform:translateX(4px)}}
+.tpw-shine{position:absolute;top:0;bottom:0;width:35%;left:-50%;background:linear-gradient(105deg,transparent,rgba(255,255,255,.35),transparent);animation:tpSw 2.8s ease-in-out 2s infinite}
+.tpw-tips{margin-top:12px;background:#fff;border:2px solid #ecd9b4;border-radius:18px;padding:8px 12px}.tpw-th{font-size:12px;font-weight:900;color:#a0662b;margin-bottom:2px}
+.tpw-tip{display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px dashed #ecd9b4}.tpw-th+.tpw-tip{border-top:0}.tpw-tip i{font-style:normal;font-size:20px;width:30px;text-align:center}.tpw-tip span{font-size:13.5px;font-weight:800;color:#4a141e}.tpw-tip b{color:#c0392b}.tpw-tip small{display:block;font-size:11px;color:#8a6a50;font-weight:700}
+.tpw-redo{display:block;margin:10px auto 0;border:0;background:none;color:#8a6a50;font-size:12px;font-weight:800;text-decoration:underline}`;document.head.appendChild(s)})();
+/* ---------- 友だち対戦：やり方が一目で分かるように ---------- */
+try{const _frS=friendSheet;friendSheet=function(g){_frS(g);const b=document.querySelector("#sheetin .frs");if(!b)return;const n=b.querySelector(".note");if(n)n.outerHTML=`<div class="frg">
+ <div><i>1</i><b>あなた</b><span>「部屋を作る」を押す<br>→ 合言葉4けたが出る</span></div>
+ <div><i>2</i><b>あなた</b><span>「LINEで送る」で<br>友だちに合言葉を送る</span></div>
+ <div><i>3</i><b>友だち</b><span>この画面の下に合言葉を入れて<br>「合言葉で入る」→ すぐ対戦</span></div></div>
+ <p class="frg-n">2人とも会員ホームから「みんなの広場」を開いておくだけ。部屋を作った人が先手です。まちで会員の名前をタップして「対戦をもうしこむ」でも始められます。</p>`;
+ const j=b.querySelector(".frj");if(j)j.insertAdjacentHTML("beforebegin",`<div class="frg-or"><span>合言葉をもらった人はこちら</span></div>`)}}catch(e){}
+try{const _onW=onWait;onWait=function(m){_onW(m);const r=document.querySelector("#sheetin .frw .row2");if(!r)return;const G=ONG[m.game],txt=`みんなのまちで${G[0]}しよう！\n会員ホームの「みんなの広場」→「すぐ遊ぶ」→「友だちと対戦」→「${G[0]}」で、合言葉 ${m.code} を入れてね`;
+ r.insertAdjacentHTML("beforebegin",`<a class="btn frline" href="https://line.me/R/share?text=${encodeURIComponent(txt)}" target="_blank" rel="noopener">LINEで合言葉を送る</a>`)}}catch(e){}
+(function(){const s=document.createElement("style");s.textContent=`
+.frg{display:grid;gap:8px;margin:6px 0 10px}.frg>div{display:grid;grid-template-columns:30px 54px 1fr;align-items:center;gap:8px;background:#fff;border:2px solid #ecd9b4;border-radius:14px;padding:8px 10px}
+.frg i{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:900;color:#fff;background:#6B1F2C}.frg b{font-size:12px;color:#a0662b}.frg span{font-size:12.5px;font-weight:800;color:#4a141e;line-height:1.45}
+.frg-n{font-size:11.5px;color:#7a6650;margin:0 0 10px;line-height:1.6}
+.frg-or{display:flex;align-items:center;gap:8px;margin:14px 0 6px;font-size:12px;font-weight:800;color:#a0662b}.frg-or:before,.frg-or:after{content:"";flex:1;height:1px;background:#e3c487}
+.frline{display:block;text-align:center;text-decoration:none;background:#06c755!important;color:#fff!important;box-shadow:0 5px 0 #04913e!important;margin:10px 0}`;document.head.appendChild(s)})();
+
 function say(a,t){a.pop=.35;const b=a.d.querySelector(".bub");if(a.holder&&me&&me.holder&&(a===me||a.holder.position.distanceTo(me.holder.position)<12))voice(a,t);const X=a.sx??a.x;const k=X<24?["10%","-12%","22%"]:X>76?["90%","-88%","78%"]:["50%","-50%","50%"];b.style.setProperty("--bl",k[0]);b.style.setProperty("--bx",k[1]);b.style.setProperty("--ba",k[2]);b.textContent=t;b.classList.add("on");a.d.classList.remove("pop");void a.d.offsetWidth;a.d.classList.add("pop");clearTimeout(a.st);a.st=setTimeout(()=>b.classList.remove("on"),3400)}
 function heart(a){const h=a.d.querySelector(".heart");h.classList.remove("on");void h.offsetWidth;h.classList.add("on")}
 let myIntro="";
