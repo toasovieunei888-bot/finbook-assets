@@ -6991,6 +6991,17 @@ setInterval(async()=>{try{const o=liveGet();const inGame=ON.id&&!ON.over;if(!o||
  if(document.getElementById("rs-go")&&sheet.classList.contains("on")){b.classList.remove("on");return}
  b.textContent=`▶ ${info.opp}との${info.g}にもどる`;b.classList.add("on")}catch(e){}},2500);
 }catch(e){}})();
+/* 「やめる」「最初から」「降参」は、まちがって1回さわっただけでは終わらない（もう一度押すと実行） */
+(function(){try{
+const _bf=bgFrame;bgFrame=function(){const v=_bf.apply(this,arguments);try{(v||BGV).__t0=Date.now()}catch(e){}return v};
+window.addEventListener("click",e=>{try{const b=e.target&&e.target.closest&&e.target.closest("#bgx,#bgre");if(!b||!BGV||!BGV.contains(b))return;
+ if(BGV.querySelector("#bgres.on"))return;if(Date.now()-(BGV.__t0||0)<5000)return;
+ if(b.__armed&&Date.now()-b.__armed<3500){b.__armed=0;if(b.__old)b.textContent=b.__old;return}
+ e.stopImmediatePropagation();e.preventDefault();b.__armed=Date.now();b.__old=b.textContent;
+ b.textContent=b.id=="bgx"?"もう一度でやめる":(b.__old=="降参"?"もう一度で降参":"もう一度で最初から");b.classList.add("bg-arm");try{beep(300,.06,"square",.03)}catch(_){}
+ setTimeout(()=>{if(b.isConnected&&b.__armed){b.__armed=0;b.textContent=b.__old;b.classList.remove("bg-arm")}},3500)}catch(_){}} ,true);
+const s=document.createElement("style");s.textContent=`.bg-arm{background:#c0392b!important;color:#fff!important;border-color:#c0392b!important}`;document.head.appendChild(s);
+}catch(e){}})();
 
 function say(a,t){a.pop=.35;const b=a.d.querySelector(".bub");if(a.holder&&me&&me.holder&&(a===me||a.holder.position.distanceTo(me.holder.position)<12))voice(a,t);const X=a.sx??a.x;const k=X<24?["10%","-12%","22%"]:X>76?["90%","-88%","78%"]:["50%","-50%","50%"];b.style.setProperty("--bl",k[0]);b.style.setProperty("--bx",k[1]);b.style.setProperty("--ba",k[2]);b.textContent=t;b.classList.add("on");a.d.classList.remove("pop");void a.d.offsetWidth;a.d.classList.add("pop");clearTimeout(a.st);a.st=setTimeout(()=>b.classList.remove("on"),3400)}
 function heart(a){const h=a.d.querySelector(".heart");h.classList.remove("on");void h.offsetWidth;h.classList.add("on")}
