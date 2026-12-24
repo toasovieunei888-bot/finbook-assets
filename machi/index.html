@@ -7371,6 +7371,64 @@ try{const _fgd=follow;follow=function(dt,snap){if(GD.on&&!sheet.classList.contai
  if(GD.on&&room=="street"&&!attract){const L=ST_LOTS[1];const tgt=new THREE.Vector3(L[0],17,-5.4+10.5),look=new THREE.Vector3(L[0],0,-5.3);try{if(me&&me.holder)me.holder.visible=false}catch(_){}const k=snap?1:1-Math.exp(-(dt||.016)*4);camPos.lerp(tgt,k);camLook.lerp(look,k);camera3.position.copy(camPos);camera3.lookAt(camLook);stFov(50);
   try{const v=new THREE.Vector2();renderer.getSize(v);const sh=(document.querySelector("#sheet .in")||{}).offsetHeight||v.y*.5;const off=Math.max(0,Math.min(v.y*.42,sh/2));if(!camera3.view||!camera3.view.enabled||Math.abs(camera3.view.offsetY-off)>2)camera3.setViewOffset(v.x,v.y,0,off,v.x,v.y)}catch(e){}return}
  return _fgd(dt,snap)}}catch(e){}
+/* ===== マイデザイン：16×16のドット絵をかいて、ポスター・ラグ・旗にして部屋に置ける（12/25）===== */
+const MYPAL=["#ffffff","#f2daad","#c9a86a","#6b1f2c","#e8403a","#ff8fab","#f0b429","#ffe066","#6cbf52","#2f7a3a","#4fb3e6","#2f5fb0","#9a4fd0","#8a5a32","#7a7a84","#1e1e24"];
+let MYD=LS("machi_myd",[null,null,null]);while(MYD.length<3)MYD.push(null);
+const MYNAME=["デザイン1","デザイン2","デザイン3"];
+const myBlank=()=>Array(256).fill(0);
+const MYTEX=[null,null,null];
+function myCanvas(i){const d=MYD[i]||myBlank(),c=document.createElement("canvas");c.width=c.height=16;const x=c.getContext("2d");d.forEach((v,k)=>{x.fillStyle=MYPAL[v]||"#fff";x.fillRect(k%16,(k/16)|0,1,1)});return c}
+function myTex(i){if(!MYTEX[i]){const t=new THREE.CanvasTexture(myCanvas(i));t.magFilter=THREE.NearestFilter;t.minFilter=THREE.NearestFilter;t.encoding=THREE.sRGBEncoding;MYTEX[i]=t}return MYTEX[i]}
+function myRefresh(i){if(MYTEX[i]){MYTEX[i].image=myCanvas(i);MYTEX[i].needsUpdate=true}myIcons()}
+function myIcon(i){const d=MYD[i]||myBlank();let r="";d.forEach((v,k)=>{if(v)r+=`<rect x="${4+(k%16)*2}" y="${4+((k/16)|0)*2}" width="2.05" height="2.05" fill="${MYPAL[v]}"/>`});return`<rect x="3" y="3" width="34" height="34" rx="2" fill="#fff" stroke="#c9a86a"/>${r}`}
+function myIcons(){for(let i=0;i<3;i++){FIC["myp"+i]=myIcon(i);FIC["myr"+i]=myIcon(i);FIC["myf"+i]=myIcon(i)}}
+/* 家具として登録 */
+try{for(let i=0;i<3;i++){FURN["myp"+i]=[`マイデザインのポスター${i+1}`,5,0];FURN["myr"+i]=[`マイデザインのラグ${i+1}`,8,0];FURN["myf"+i]=[`マイデザインの旗${i+1}`,8,1];
+  FWALL["myp"+i]=1;FFLAT["myr"+i]=1;FSZ["myp"+i]=1.4;FSZ["myr"+i]=2.6;FSZ["myf"+i]=1.2}
+ const cw=FCAT.find(c=>c[0]=="かべ"),cr=FCAT.find(c=>c[0]=="ラグ");if(cw)cw[1].unshift("myp0","myp1","myp2");if(cr)cr[1].unshift("myr0","myr1","myr2");
+ FCAT.push(["マイデザイン",["myp0","myp1","myp2","myr0","myr1","myr2","myf0","myf1","myf2"]]);myIcons()}catch(e){console.warn(e)}
+try{const _fbm=fBuild;fBuild=function(k){const m=/^my([prf])(\d)$/.exec(k);if(!m)return _fbm(k);const i=+m[2],f=new THREE.Group(),mat=new THREE.MeshStandardMaterial({map:myTex(i),roughness:.9});
+ if(m[1]=="p"){box(f,1.5,1.5,.06,0x8a5a32,0,0,0);const p=add(f,new THREE.PlaneGeometry(1.36,1.36),mat,0,.75,.04);p.receiveShadow=true}
+ else if(m[1]=="r"){const p=add(f,new THREE.PlaneGeometry(2.6,2.6),mat,0,.025,0);p.rotation.x=-Math.PI/2;p.receiveShadow=true}
+ else{add(f,new THREE.CylinderGeometry(.04,.05,2.2,8),M(0x8a5a32),-.55,1.1,0);add(f,new THREE.CylinderGeometry(.25,.3,.08,12),M(0x6b4a2a),-.55,.04,0);const p=add(f,new THREE.PlaneGeometry(1,1),mat,0,1.6,0);const q=add(f,new THREE.PlaneGeometry(1,1),mat,0,1.6,-.005);q.rotation.y=Math.PI;p.castShadow=true}
+ return f}}catch(e){}
+/* かく画面 */
+let MYE={slot:0,col:3,tool:"pen",buf:null,undo:[]};
+function myOpen(slot){if(slot!=null)MYE.slot=slot;MYE.buf=(MYD[MYE.slot]||myBlank()).slice();MYE.undo=[];myDraw()}
+function myDraw(){try{if(typeof bdClose=="function"&&typeof BD!="undefined"&&BD.on)bdClose()}catch(e){}
+ const b=MYE.buf;open(`<div class="myd"><div class="mydh"><b>マイデザイン</b><div class="myslot">${[0,1,2].map(i=>`<button class="${MYE.slot==i?"on":""}" data-s="${i}"><svg viewBox="0 0 40 40">${myIcon(i)}</svg>${i+1}</button>`).join("")}</div></div>
+ <div class="mygrid" id="mygrid">${b.map((v,k)=>`<i data-k="${k}" style="background:${MYPAL[v]}"></i>`).join("")}</div>
+ <div class="mytools">${[["pen","ペン"],["fill","ぬりつぶし"],["pick","スポイト"],["erase","けしゴム"]].map(([t,n])=>`<button class="${MYE.tool==t?"on":""}" data-t="${t}">${n}</button>`).join("")}<button data-a="undo">もどす</button><button data-a="clear">ぜんぶ消す</button></div>
+ <div class="mypal">${MYPAL.map((c,i)=>`<button class="${MYE.col==i?"on":""}" data-c="${i}" style="background:${c}"></button>`).join("")}</div>
+ <p class="note" style="margin:6px 0">ほぞんすると、部屋づくりの「マイデザイン」から、ポスター・ラグ・旗として置けます。</p>
+ <div class="rebt"><button id="my-save" class="ok">ほぞんする</button><button id="my-room">部屋に置く</button></div></div>`);
+ const L=$("sheetin"),G=$("mygrid");
+ const paint=k=>{const b=MYE.buf;if(MYE.tool=="pick"){MYE.col=b[k];MYE.tool="pen";myKeep();return}
+  if(MYE.tool=="fill"){const from=b[k],to=MYE.col;if(from==to)return;MYE.undo.push(b.slice());const st=[k];while(st.length){const q=st.pop();if(b[q]!=from)continue;b[q]=to;const x=q%16,y=(q/16)|0;if(x>0)st.push(q-1);if(x<15)st.push(q+1);if(y>0)st.push(q-16);if(y<15)st.push(q+16)}myCells();return}
+  const v=MYE.tool=="erase"?0:MYE.col;if(b[k]==v)return;b[k]=v;const e=G.children[k];if(e)e.style.background=MYPAL[v]};
+ const at=e=>{const r=G.getBoundingClientRect(),x=Math.floor((e.clientX-r.left)/r.width*16),y=Math.floor((e.clientY-r.top)/r.height*16);return(x<0||y<0||x>15||y>15)?-1:y*16+x};
+ let down=false;G.addEventListener("pointerdown",e=>{e.preventDefault();down=true;try{G.setPointerCapture(e.pointerId)}catch(_){}if(MYE.tool=="pen"||MYE.tool=="erase")MYE.undo.push(MYE.buf.slice());const k=at(e);if(k>=0)paint(k)});
+ G.addEventListener("pointermove",e=>{if(!down||(MYE.tool!="pen"&&MYE.tool!="erase"))return;const k=at(e);if(k>=0)paint(k)});
+ G.addEventListener("pointerup",()=>{down=false});G.addEventListener("pointercancel",()=>{down=false});
+ L.querySelectorAll(".myslot button").forEach(x=>x.onclick=()=>{au();myOpen(+x.dataset.s)});
+ L.querySelectorAll(".mytools [data-t]").forEach(x=>x.onclick=()=>{au();MYE.tool=x.dataset.t;myKeep()});
+ L.querySelectorAll(".mytools [data-a]").forEach(x=>x.onclick=()=>{au();if(x.dataset.a=="undo"){const u=MYE.undo.pop();if(u){MYE.buf=u;myCells()}}else{MYE.undo.push(MYE.buf.slice());MYE.buf=myBlank();myCells()}});
+ L.querySelectorAll(".mypal button").forEach(x=>x.onclick=()=>{au();MYE.col=+x.dataset.c;if(MYE.tool=="erase"||MYE.tool=="pick")MYE.tool="pen";myKeep()});
+ $("my-save").onclick=()=>{au();myStore();toast(`${MYNAME[MYE.slot]}をほぞんしました`);myKeep()};
+ $("my-room").onclick=()=>{au();myStore();try{BD.cat="マイデザイン"}catch(e){}sheet.classList.remove("on");setTimeout(()=>roomEdit(),150)}}
+function myStore(){MYD[MYE.slot]=MYE.buf.slice();SS("machi_myd",MYD);try{save()}catch(e){}myRefresh(MYE.slot);try{if(typeof rr3Live=="function")rr3Live()}catch(e){}try{ev("deco")}catch(e){}}
+function myCells(){const G=$("mygrid");if(!G)return;MYE.buf.forEach((v,k)=>{G.children[k].style.background=MYPAL[v]})}
+function myKeep(){const b=MYE.buf,s=MYE.slot,u=MYE.undo;myDraw();MYE.buf=b;MYE.slot=s;MYE.undo=u;myCells()}
+window.myOpen=myOpen;
+/* 部屋づくりから開ける */
+try{const _bdpM=bdPanel;bdPanel=function(){_bdpM();try{const m=$("bd-pan")&&$("bd-pan").querySelector(".bd-more");if(m&&!m.querySelector("#bd-my")){const b=document.createElement("button");b.id="bd-my";b.textContent="マイデザインをかく";b.onclick=()=>{au();myOpen(0)};m.insertBefore(b,m.firstChild)}}catch(e){}}}catch(e){}
+(function(){const s=document.createElement("style");s.textContent=`
+.mydh{display:flex;align-items:center;gap:8px;margin-bottom:8px}.mydh b{flex:1;font-size:20px;color:var(--deep)}
+.myslot{display:flex;gap:6px}.myslot button{border:0;border-radius:10px;background:#f5efe4;padding:3px 6px;display:flex;align-items:center;gap:3px;font-weight:900;font-size:12px;color:#7a6050}.myslot button.on{background:#6b1f2c;color:#fff}.myslot svg{width:26px;height:26px}
+.mygrid{display:grid;grid-template-columns:repeat(16,1fr);width:min(88vw,340px);aspect-ratio:1;margin:0 auto;border:3px solid #c9a86a;border-radius:8px;overflow:hidden;touch-action:none;background:#fff}
+.mygrid i{display:block;box-shadow:inset 0 0 0 .5px rgba(0,0,0,.08)}
+.mytools{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:10px 0 6px}.mytools button{border:0;border-radius:99px;padding:7px 12px;font-weight:800;font-size:12px;background:#f5efe4;color:#7a6050}.mytools button.on{background:#6b1f2c;color:#fff}
+.mypal{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;width:min(88vw,340px);margin:0 auto}.mypal button{aspect-ratio:1;border:2px solid #fff;border-radius:50%;box-shadow:0 0 0 1.5px #d8c0a0}.mypal button.on{box-shadow:0 0 0 3px #6b1f2c;transform:scale(1.12)}`;document.head.appendChild(s)})();
 
 function say(a,t){a.pop=.35;const b=a.d.querySelector(".bub");if(a.holder&&me&&me.holder&&(a===me||a.holder.position.distanceTo(me.holder.position)<12))voice(a,t);const X=a.sx??a.x;const k=X<24?["10%","-12%","22%"]:X>76?["90%","-88%","78%"]:["50%","-50%","50%"];b.style.setProperty("--bl",k[0]);b.style.setProperty("--bx",k[1]);b.style.setProperty("--ba",k[2]);b.textContent=t;b.classList.add("on");a.d.classList.remove("pop");void a.d.offsetWidth;a.d.classList.add("pop");clearTimeout(a.st);a.st=setTimeout(()=>b.classList.remove("on"),3400)}
 function heart(a){const h=a.d.querySelector(".heart");h.classList.remove("on");void h.offsetWidth;h.classList.add("on")}
