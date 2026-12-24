@@ -4,7 +4,7 @@
     ・ゲームの「ホームへ」で閉じる。ゲームの記録はこのサイトの保存場所と、本番の窓口に残る */
 (function(){
 if(window.__mc)return;window.__mc=1;
-var CHQ=null;try{var m=location.search.match(/[?&]ch=([^&]+)/);if(m){var p=decodeURIComponent(m[1]).split('.');CHQ={k:p[0],nm:(p.slice(2).join('.')||'だれか').slice(0,10)}}}catch(e){}
+var CHQ=null;try{var m=location.search.match(/[?&]ch=([^&]+)/);if(m){var p=decodeURIComponent(m[1]).split('.');CHQ={k:p[0],nm:(p.slice(2).join('.')||'だれか').slice(0,10)}}}catch(e){}try{var m2=location.search.match(/[?&]dg=([^&]+)/);if(m2&&!CHQ){var p2=decodeURIComponent(m2[1]).split('.');CHQ={k:'dg',nm:(p2.slice(1).join('.')||'ともだち').slice(0,10)}}}catch(e){}
 /* ゲーム本体：GitHubの最新を読む（直すたびにWebflowを書き換えなくていい）。読めないときは固定の版 */
 var GAMES=['https://raw.githubusercontent.com/toasovieunei888-bot/finbook-assets/main/machi/index.html','https://cdn.jsdelivr.net/gh/toasovieunei888-bot/finbook-assets@main/machi/index.html'];
 var css=''+
@@ -52,7 +52,7 @@ document.body.appendChild(btn);
 /* ゲームの記録から「きょうやれること」を出して、押したくなる一言にする */
 function LS(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}}
 function today(){var d=new Date();return d.getFullYear()*1e4+(d.getMonth()+1)*100+d.getDate()}
-function hints(){var h=[],n=LS('machi_news')||{},first=!LS('machi_dg'),d=today(),R=function(a){return a[(d+h.length)%a.length]};if(CHQ){h.push(['挑戦状',CHQ.nm+'さんから挑戦状が届いています']);return h}
+function hints(){var h=[],n=LS('machi_news')||{},first=!LS('machi_dg'),d=today(),R=function(a){return a[(d+h.length)%a.length]};if(CHQ){h.push(CHQ.k=='dg'?['相性',CHQ.nm+'さんとの相性が出ました']:['挑戦状',CHQ.nm+'さんから挑戦状が届いています']);return h}
  if(first)return[['1分診断','あなたは16種類のどの動物？'],['1分診断','答えるだけで、あなたの分身ができる'],['1分診断','あなたの稼ぎ方タイプ、当ててみせます'],['あなたの家','街にあなたの家が建つ土地、空いてます']];
  if(PK.n>0)h.push(['メッセージ',(PK.last||'会員')+'さんから届いています']);
  var gs=LS('machi_gs')||{},nm={df:'大富豪',pk:'ポーカー',bj:'ブラックジャック',bb:'ばば抜き',ot:'オセロ',c4:'4つならべ',gm:'五目ならべ',sp:'スピード',nn:'七並べ',sj:'神経衰弱',pl:'パレット',jr:'人狼'},bk=null,bs=0;
