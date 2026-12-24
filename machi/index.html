@@ -7368,8 +7368,8 @@ window.gdSheet=gdSheet;
 .gdpal button.on{box-shadow:0 0 0 3px #6b1f2c inset}.gdpal span{width:26px;height:26px;border-radius:50%;box-shadow:inset 0 0 0 1.5px rgba(0,0,0,.15)}.gdpal span.t{border-radius:5px}.gdpal b{font-size:11px;color:#3a1a12}.gdpal em{font-size:10px;font-style:normal;color:#8a7060}`;document.head.appendChild(s)})();
 /* 庭づくり中は、庭を上からななめに見下ろすカメラ */
 try{const _fgd=follow;follow=function(dt,snap){if(GD.on&&!sheet.classList.contains("on")){GD.on=false;try{me.holder.visible=true}catch(_){}}
- if(GD.on&&room=="street"&&!attract){const L=ST_LOTS[1];const tgt=new THREE.Vector3(L[0],17,-5.4+10.5),look=new THREE.Vector3(L[0],0,-5.3);try{if(me&&me.holder)me.holder.visible=false}catch(_){}const k=snap?1:1-Math.exp(-(dt||.016)*4);camPos.lerp(tgt,k);camLook.lerp(look,k);camera3.position.copy(camPos);camera3.lookAt(camLook);stFov(50);
-  try{const v=new THREE.Vector2();renderer.getSize(v);const sh=(document.querySelector("#sheet .in")||{}).offsetHeight||v.y*.5;const off=Math.max(0,Math.min(v.y*.42,sh/2));if(!camera3.view||!camera3.view.enabled||Math.abs(camera3.view.offsetY-off)>2)camera3.setViewOffset(v.x,v.y,0,off,v.x,v.y)}catch(e){}return}
+ if(GD.on&&room=="street"&&!attract){const L=ST_LOTS[1];const tgt=new THREE.Vector3(L[0],15,-5.4+13),look=new THREE.Vector3(L[0],0,-6.2);try{if(me&&me.holder)me.holder.visible=false}catch(_){}const k=snap?1:1-Math.exp(-(dt||.016)*4);camPos.lerp(tgt,k);camLook.lerp(look,k);camera3.position.copy(camPos);camera3.lookAt(camLook);stFov(50);
+  try{const v=new THREE.Vector2();renderer.getSize(v);const sh=(document.querySelector("#sheet .in")||{}).offsetHeight||v.y*.5;const off=Math.max(0,Math.min(v.y*.36,sh*.4));if(!camera3.view||!camera3.view.enabled||Math.abs(camera3.view.offsetY-off)>2)camera3.setViewOffset(v.x,v.y,0,off,v.x,v.y)}catch(e){}return}
  return _fgd(dt,snap)}}catch(e){}
 /* ===== マイデザイン：16×16のドット絵をかいて、ポスター・ラグ・旗にして部屋に置ける（12/25）===== */
 const MYPAL=["#ffffff","#f2daad","#c9a86a","#6b1f2c","#e8403a","#ff8fab","#f0b429","#ffe066","#6cbf52","#2f7a3a","#4fb3e6","#2f5fb0","#9a4fd0","#8a5a32","#7a7a84","#1e1e24"];
@@ -7454,7 +7454,7 @@ function rdType(){const{S}=rdScore();let bi=0;S.forEach((v,i)=>{if(v>S[bi])bi=i}
 function rdCard(t){const T=RDX[t.main],sub=RDX[t.sub],c=document.createElement("canvas");c.width=1080;c.height=1350;const x=c.getContext("2d");
  const g=x.createLinearGradient(0,0,0,1350);g.addColorStop(0,"#fff8ec");g.addColorStop(1,"#f2daad");x.fillStyle=g;x.fillRect(0,0,1080,1350);
  x.fillStyle="#6b1f2c";x.fillRect(0,0,1080,150);x.fillStyle="#F2DAAD";x.font="bold 44px sans-serif";x.textAlign="center";x.fillText("みんなのまち　部屋診断",540,95);
- try{renderer.render(scene,camera3);const cv=renderer.domElement;const w=cv.width,h=cv.height,s=Math.min(w,h*.75);x.save();x.beginPath();x.roundRect?x.roundRect(90,200,900,560,40):x.rect(90,200,900,560);x.clip();x.drawImage(cv,(w-s)/2,(h-s*.62)/2,s,s*.62,90,200,900,560);x.restore()}catch(e){}
+ try{renderer.render(scene,camera3);const cv=renderer.domElement;const w=cv.width,h=cv.height,s=Math.min(w,h*.75);x.save();x.beginPath();x.roundRect?x.roundRect(90,200,900,560,40):x.rect(90,200,900,560);x.clip();x.drawImage(cv,(w-s)/2,Math.max(0,h*.36),s,s*.62,90,200,900,560);x.restore()}catch(e){}
  x.strokeStyle="#C9A86A";x.lineWidth=8;x.strokeRect(90,200,900,560);
  x.fillStyle="#8a6a4a";x.font="bold 40px sans-serif";x.fillText("わたしの部屋は…",540,850);
  x.fillStyle=T[3]=="#e9e4da"?"#6b1f2c":T[3];x.font="900 104px sans-serif";x.fillText(T[0]+"タイプ",540,980);
@@ -7463,18 +7463,18 @@ function rdCard(t){const T=RDX[t.main],sub=RDX[t.sub],c=document.createElement("
  x.fillStyle="#8a6a4a";x.font="bold 30px sans-serif";x.fillText(`ちょっと${sub[0]}も入ってる`,540,1300);return c}
 function rdOpen(){try{if(typeof BD!="undefined"&&BD.on)bdClose()}catch(e){}const sc=rdScore();
  if(sc.n<3){open(`<div class="rdx"><h3>部屋診断</h3><p class="note">家具をあと${3-sc.n}つ置くと、部屋からあなたのタイプが分かります。</p><div class="rebt"><button id="rd-go" class="ok">部屋づくりへ</button></div></div>`);$("rd-go").onclick=()=>{au();sheet.classList.remove("on");setTimeout(()=>roomEdit(),150)};return}
- const t=rdType(),T=RDX[t.main];try{RR3_VIEW=true}catch(e){}
+ const t=rdType(),T=RDX[t.main];try{RR3_SNAP=true;follow(0,true)}catch(e){}
  setTimeout(()=>{const cv=rdCard(t),url=cv.toDataURL("image/jpeg",.86);
   open(`<div class="rdx"><div class="rdx-h"><small>あなたの部屋から分かること</small><b style="color:${T[3]=="#e9e4da"?"#6b1f2c":T[3]}">${T[0]}タイプ</b></div><img class="rdx-img" src="${url}" alt="">
   <p class="rdx-t">${T[1]}</p><p class="rdx-m">${T[2]}</p>
   <div class="rdx-bars">${RDX.map((r,i)=>[r,t.S[i]]).sort((a,b)=>b[1]-a[1]).slice(0,4).map(([r,v])=>`<div><span>${r[0]}</span><i><em style="width:${Math.min(100,v/Math.max(1,t.S[t.main])*100)}%;background:${r[3]}"></em></i></div>`).join("")}</div>
   <p class="note" style="margin:8px 0">家具・色・あかり・庭・マイデザインを変えると、タイプも変わります。</p>
   <div class="rebt"><button id="rd-send" class="ok">画像を送る</button><button id="rd-edit">部屋を変える</button></div></div>`);
-  try{RR3_VIEW=false}catch(e){}
+  try{RR3_SNAP=false}catch(e){}
   $("rd-edit").onclick=()=>{au();sheet.classList.remove("on");setTimeout(()=>roomEdit(),150)};
   $("rd-send").onclick=async()=>{au();const txt=`わたしの部屋、「${T[0]}タイプ」だった。あなたの部屋は何タイプ？`;try{const bl=await new Promise(r=>cv.toBlob(r,"image/jpeg",.9));const f=new File([bl],"room.jpg",{type:"image/jpeg"});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:txt});try{ev("rd_send")}catch(e){}return}}catch(e){if(e&&e.name=="AbortError")return}
    try{const a=document.createElement("a");a.href=url;a.download="room.jpg";a.click()}catch(e){}window.open("https://line.me/R/share?text="+encodeURIComponent(txt),"_blank");try{ev("rd_send")}catch(e){}};
-  try{ev("rd_open")}catch(e){}},500)}
+  try{ev("rd_open")}catch(e){}},120)}
 window.rdOpen=rdOpen;
 try{const _bdpR=bdPanel;bdPanel=function(){_bdpR();try{const m=$("bd-pan")&&$("bd-pan").querySelector(".bd-more");if(m&&!m.querySelector("#bd-rd")){const b=document.createElement("button");b.id="bd-rd";b.textContent="部屋診断";b.onclick=()=>{au();rdOpen()};m.appendChild(b)}}catch(e){}}}catch(e){}
 /* 家の中に「部屋診断」ボタン（ながめるの下） */
