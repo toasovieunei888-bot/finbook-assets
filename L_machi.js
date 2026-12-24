@@ -110,4 +110,8 @@ btn.addEventListener('click',function(){try{navigator.vibrate&&navigator.vibrate
 window.fbMachi={open:openGame,close:closeGame};
 /* 挑戦状リンク（?ch=）で開いたら、そのままゲームを開く */
 if(CHQ)setTimeout(function(){try{openGame()}catch(e){}},1200);
+/* ログインスタンプ＋きょうのひとこと（N_diary.js）を読み込む。GitHubの最新を読み、だめなら固定の配信 */
+(function(){var U=['https://raw.githubusercontent.com/toasovieunei888-bot/finbook-assets/main/N_diary.js?t='+Date.now(),'https://cdn.jsdelivr.net/gh/toasovieunei888-bot/finbook-assets@main/N_diary.js'];
+ function ld(i){if(i>=U.length)return;fetch(U[i],{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){if(t.indexOf('fb_diary_')<0)throw 0;(0,eval)(t)}).catch(function(){ld(i+1)})}
+ setTimeout(function(){ld(0)},300)})();
 })();

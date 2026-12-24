@@ -1,0 +1,82 @@
+/* おかねの図書館：ログインスタンプ ＋ きょうのひとこと（日記）
+   ・スタンプのシートを開くと、いちばん上に「今日の日付」「はじまりの日から○日目」
+   ・今日のひとこと：毎日ちがう問い（プライベートのこと）に、気分スタンプ＋一言で記録
+   ・記録した日は、カレンダーのスタンプが自分の気分の顔に変わる。過去の日を押すと見返せる
+   ・1か月前／1年前の今日の記録が出てくる
+   ・保存はこの端末（会員ごと）。サーバー保存は別に追加 */
+(function(){if(window.__ndy)return;window.__ndy=1;
+var MOODS=[['😆','最高'],['🙂','いい日'],['😐','ふつう'],['😪','つかれた'],['😢','しんどい']];
+var QS=['今日いちばん笑ったことは？','今日食べて、おいしかったものは？','今日あった、小さないいことは？','今日だれと話した？','今日がんばったことは？','明日の自分に、ひとこと','今日の空はどんなだった？','最近ハマっていることは？','今日「ありがとう」と思ったことは？','今日いちばん心が動いたことは？','今日の自分に点数をつけるなら？','今週の楽しみは？','今日、行った場所は？','今日見た、きれいなものは？','いま欲しいものは？','今日ちょっとムッとしたことは？（書いてスッキリ）','今日の「えらい！」は？','最近会いたい人は？','今日の服、どうだった？','今日いちばん長くいた場所は？','寝る前にやりたいことは？','今日聞いた音楽は？','今日の天気と気分は？','子どもの頃の夢、思い出せる？','今年中にやりたいことは？','今日買ったものは？','最近うれしかった言葉は？','今日の「なんかいい感じ」は？','いま一番の悩みは？（ここだけの話）','今日、自分をほめるなら？'];
+function jst(){return new Date(Date.now()+9*36e5)}
+function dk(d){d=d||jst();return d.getUTCFullYear()+'-'+('0'+(d.getUTCMonth()+1)).slice(-2)+'-'+('0'+d.getUTCDate()).slice(-2)}
+function fromKey(k){var p=k.split('-');return new Date(Date.UTC(+p[0],+p[1]-1,+p[2]))}
+var WD=['日','月','火','水','木','金','土'];
+var MID='guest',START=null;
+function K(){return 'fb_diary_'+MID}
+function load(){try{return JSON.parse(localStorage.getItem(K())||'{}')}catch(e){return{}}}
+function save(d){try{localStorage.setItem(K(),JSON.stringify(d))}catch(e){}}
+function DB(){var d=load();d.days=d.days||{};d.log=d.log||{};return d}
+function markLogin(){var d=DB();d.log[dk()]=1;if(!d.first)d.first=dk();save(d)}
+function esc(s){return String(s||'').replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function fmt(k){var d=fromKey(k);return d.getUTCFullYear()+'年'+(d.getUTCMonth()+1)+'月'+d.getUTCDate()+'日'}
+function qOf(k){var d=fromKey(k),n=Math.floor(d.getTime()/864e5);return QS[n%QS.length]}
+var VIEW=null,SEL=null;
+function css(){if(document.getElementById('ndyCss'))return;var s=document.createElement('style');s.id='ndyCss';s.textContent=''+
+'#ndy{margin:4px 0 14px;font-family:"M PLUS Rounded 1c",sans-serif;color:#4a121d}'+
+'#ndy .nd-top{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;padding:12px 14px;border-radius:18px;background:linear-gradient(135deg,#6b1f2c,#8a2a3c);color:#fff6dc;box-shadow:0 3px 0 #3e0f18}'+
+'#ndy .nd-dt b{display:block;font-size:30px;font-weight:900;line-height:1}#ndy .nd-dt span{font-size:12px;font-weight:800;color:#e9cf9a}'+
+'#ndy .nd-st{text-align:right;font-size:11px;font-weight:800;color:#e9cf9a;line-height:1.5}#ndy .nd-st em{font-style:normal;font-size:24px;font-weight:900;color:#ffd76a}'+
+'#ndy .nd-back{margin-top:8px;padding:10px 12px;border-radius:14px;background:#fff6dc;box-shadow:inset 0 0 0 1.5px #e9cf9a;font-size:12.5px;line-height:1.5}#ndy .nd-back small{display:block;font-weight:900;color:#9a7a50}'+
+'#ndy .nd-q{margin-top:10px;padding:12px;border-radius:18px;background:#fff;box-shadow:0 0 0 2px #f0c04a,0 4px 12px rgba(240,180,60,.2)}'+
+'#ndy .nd-q small{display:block;font-size:11px;font-weight:900;color:#c9a86a;letter-spacing:.1em}#ndy .nd-q b{display:block;font-size:16px;font-weight:900;margin:2px 0 8px}'+
+'#ndy .nd-md{display:flex;gap:6px;margin-bottom:8px}#ndy .nd-md button{flex:1;border:0;border-radius:12px;padding:6px 0 4px;background:#f6efe2;font-size:22px;line-height:1;transition:.15s;font-family:inherit}'+
+'#ndy .nd-md button i{display:block;font-style:normal;font-size:9.5px;font-weight:800;color:#8a6a50;margin-top:3px}#ndy .nd-md button.on{background:#fff6d0;box-shadow:0 0 0 2.5px #f0b429;transform:translateY(-3px)}'+
+'#ndy textarea{width:100%;box-sizing:border-box;min-height:62px;border:0;border-radius:12px;padding:10px;background:#f6efe2;font:700 14px "M PLUS Rounded 1c",sans-serif;color:#4a121d;resize:none;outline:none}'+
+'#ndy .nd-sv{display:block;width:100%;margin-top:8px;border:0;border-radius:14px;padding:12px;font:900 15px "M PLUS Rounded 1c",sans-serif;color:#fff;background:linear-gradient(#8a2a3c,#6b1f2c);box-shadow:0 4px 0 #3e0f18}#ndy .nd-sv:disabled{opacity:.45}'+
+'#ndy .nd-done{display:flex;gap:10px;align-items:flex-start}#ndy .nd-done .m{font-size:34px;line-height:1}#ndy .nd-done p{margin:0;font-size:14px;line-height:1.6;white-space:pre-wrap}#ndy .nd-ed{border:0;background:none;color:#9a7a50;font:800 12px inherit;font-family:inherit;text-decoration:underline;margin-top:4px}'+
+'#ndy .nd-cal{margin-top:12px;padding:12px;border-radius:18px;background:#fffaf0;box-shadow:inset 0 0 0 1.5px #ecdcc0}'+
+'#ndy .nd-ch{display:flex;align-items:center;justify-content:space-between;font-weight:900;margin-bottom:6px}#ndy .nd-ch button{width:32px;height:32px;border:0;border-radius:50%;background:#fff;box-shadow:0 0 0 1.5px #e9cf9a;font-size:16px;font-weight:900;color:#6b1f2c}'+
+'#ndy .nd-g{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}#ndy .nd-g .w{font-size:10px;font-weight:900;color:#b09a80}'+
+'#ndy .nd-g .d{position:relative;aspect-ratio:1;border:0;border-radius:10px;background:#f3ead8;font:800 11px inherit;font-family:inherit;color:#b09a80;padding:0;display:grid;place-items:center}'+
+'#ndy .nd-g .d.lg{background:#fff;box-shadow:inset 0 0 0 1.5px #f0c04a;color:#6b1f2c}#ndy .nd-g .d.lg:after{content:"";position:absolute;width:7px;height:7px;border-radius:50%;background:#f0b429;bottom:4px}'+
+'#ndy .nd-g .d.mo{background:#fff6d0;box-shadow:inset 0 0 0 1.5px #f0b429;font-size:19px}#ndy .nd-g .d.mo:after{display:none}#ndy .nd-g .d.mo span{position:absolute;top:1px;left:3px;font-size:8px;color:#9a7a50}'+
+'#ndy .nd-g .d.td{box-shadow:0 0 0 2.5px #6b1f2c!important}#ndy .nd-g .d.sel{transform:scale(1.1);box-shadow:0 0 0 2.5px #d0203a!important}#ndy .nd-g .d.fu{opacity:.35}'+
+'#ndy .nd-sum{display:flex;gap:6px;margin-top:8px}#ndy .nd-sum div{flex:1;text-align:center;background:#fff;border-radius:12px;padding:6px 2px;font-size:10.5px;font-weight:800;color:#8a6a50}#ndy .nd-sum b{display:block;font-size:20px;font-weight:900;color:#6b1f2c}'+
+'#ndy .nd-pk{margin-top:8px;padding:10px 12px;border-radius:14px;background:#fff;font-size:13px;line-height:1.6}#ndy .nd-pk small{display:block;font-weight:900;color:#9a7a50}#ndy .nd-pk .q{color:#9a7a50;font-size:11.5px}'+
+'#ndy .pop{animation:ndPop .5s cubic-bezier(.2,1.6,.4,1)}@keyframes ndPop{from{transform:scale(.3)}}';
+document.head.appendChild(s)}
+function render(host){var d=DB(),t=dk(),now=jst(),e=d.days[t];var start=START||d.first||t;var nd=Math.floor((fromKey(t)-fromKey(start))/864e5)+1;
+ var ago=[[30,'1か月前の今日'],[365,'1年前の今日'],[7,'1週間前の今日']].map(function(a){var x=new Date(fromKey(t).getTime()-a[0]*864e5),k=dk(new Date(x.getTime()));var ee=d.days[k];return ee&&ee.t?{l:a[1],e:ee,k:k}:null}).filter(Boolean)[0];
+ if(!VIEW)VIEW=[now.getUTCFullYear(),now.getUTCMonth()];
+ var y=VIEW[0],m=VIEW[1],first=new Date(Date.UTC(y,m,1)).getUTCDay(),dim=new Date(Date.UTC(y,m+1,0)).getUTCDate(),cells='';
+ for(var i=0;i<7;i++)cells+='<div class="w">'+WD[i]+'</div>';for(i=0;i<first;i++)cells+='<div></div>';
+ for(var dd=1;dd<=dim;dd++){var k=y+'-'+('0'+(m+1)).slice(-2)+'-'+('0'+dd).slice(-2),ee=d.days[k],cls='d'+(ee&&ee.m!=null?' mo':d.log[k]?' lg':'')+(k===t?' td':'')+(k===SEL?' sel':'')+(k>t?' fu':'');
+  cells+='<button class="'+cls+'" data-k="'+k+'">'+(ee&&ee.m!=null?'<span>'+dd+'</span>'+MOODS[ee.m][0]:dd)+'</button>'}
+ var mk=y+'-'+('0'+(m+1)).slice(-2),inMonth=Object.keys(d.log).filter(function(k){return k.indexOf(mk)===0}).length;
+ var totalLog=Object.keys(d.log).length,totalRec=Object.keys(d.days).filter(function(k){return d.days[k].t||d.days[k].m!=null}).length;
+ var pk=SEL&&SEL!==t&&d.days[SEL]?d.days[SEL]:null;
+ host.innerHTML='<div class="nd-top"><div class="nd-dt"><b>'+(now.getUTCMonth()+1)+'月'+now.getUTCDate()+'日</b><span>'+now.getUTCFullYear()+'年・'+WD[now.getUTCDay()]+'曜日</span></div><div class="nd-st">はじまりの日 '+fmt(start)+'<br>今日で <em>'+nd+'</em> 日目</div></div>'+
+ (ago?'<div class="nd-back"><small>'+ago.l+'（'+fmt(ago.k)+'）'+(ago.e.m!=null?' '+MOODS[ago.e.m][0]:'')+'</small>'+esc(ago.e.t)+'</div>':'')+
+ '<div class="nd-q" id="ndQ"></div>'+
+ '<div class="nd-cal"><div class="nd-ch"><button id="ndP">‹</button><span>'+y+'年'+(m+1)+'月　スタンプ '+inMonth+'日</span><button id="ndN">›</button></div><div class="nd-g">'+cells+'</div>'+
+ (pk?'<div class="nd-pk"><small>'+fmt(SEL)+' '+(pk.m!=null?MOODS[pk.m][0]+' '+MOODS[pk.m][1]:'')+'</small><div class="q">'+esc(pk.q||'')+'</div>'+esc(pk.t||'（ひとことなし）')+'</div>':(SEL&&SEL!==t?'<div class="nd-pk"><small>'+fmt(SEL)+'</small>'+(d.log[SEL]?'この日はログインだけ':'この日の記録はありません')+'</div>':''))+
+ '<div class="nd-sum"><div><b>'+totalLog+'</b>ログインした日</div><div><b>'+totalRec+'</b>記録した日</div><div><b>'+nd+'</b>はじまりから</div></div></div>';
+ drawQ(host.querySelector('#ndQ'),e);
+ host.querySelector('#ndP').onclick=function(){VIEW=m?[y,m-1]:[y-1,11];render(host)};host.querySelector('#ndN').onclick=function(){VIEW=m==11?[y+1,0]:[y,m+1];render(host)};
+ host.querySelectorAll('.nd-g .d').forEach(function(b){b.onclick=function(){var k=b.dataset.k;if(k>t)return;SEL=SEL===k?null:k;render(host)}})}
+function drawQ(q,e,edit){var t=dk(),qq=(e&&e.q)||qOf(t);
+ if(e&&(e.t||e.m!=null)&&!edit){q.innerHTML='<small>今日のひとこと</small><b>'+esc(qq)+'</b><div class="nd-done"><span class="m pop">'+(e.m!=null?MOODS[e.m][0]:'📝')+'</span><div><p>'+esc(e.t||'')+'</p><button class="nd-ed">書きなおす</button></div></div>';q.querySelector('.nd-ed').onclick=function(){drawQ(q,e,1)};return}
+ var mood=e&&e.m!=null?e.m:null;
+ q.innerHTML='<small>今日のひとこと</small><b>'+esc(qq)+'</b><div class="nd-md">'+MOODS.map(function(x,i){return'<button data-i="'+i+'" class="'+(mood===i?'on':'')+'">'+x[0]+'<i>'+x[1]+'</i></button>'}).join('')+'</div><textarea maxlength="200" placeholder="ひとことでOK。あとから見返せます（自分だけが見られます）">'+esc(e&&e.t||'')+'</textarea><button class="nd-sv"'+(mood==null?' disabled':'')+'>記録する</button>';
+ var sv=q.querySelector('.nd-sv'),ta=q.querySelector('textarea');
+ q.querySelectorAll('.nd-md button').forEach(function(b){b.onclick=function(){mood=+b.dataset.i;q.querySelectorAll('.nd-md button').forEach(function(x){x.classList.toggle('on',x===b)});sv.disabled=false;try{navigator.vibrate&&navigator.vibrate(8)}catch(_){}}});
+ sv.onclick=function(){var d=DB();d.days[t]={m:mood,t:(ta.value||'').trim().slice(0,200),q:qq,at:Date.now()};d.log[t]=1;save(d);SEL=null;var host=document.getElementById('ndy');if(host)render(host);try{window.dispatchEvent(new CustomEvent('fb-diary',{detail:{day:t}}))}catch(_){}}}
+function mount(){var sh=document.getElementById('smSheet');if(!sh)return;var card=sh.querySelector('.sh-card');if(!card)return;var host=document.getElementById('ndy');
+ if(!host){host=document.createElement('div');host.id='ndy';var hd=card.querySelector('.sh-head');if(hd&&hd.nextSibling)card.insertBefore(host,hd.nextSibling);else card.insertBefore(host,card.firstChild)}
+ markLogin();VIEW=null;SEL=null;render(host)}
+function who(){try{var ms=window.$memberstackDom;if(ms&&ms.getCurrentMember)return ms.getCurrentMember().then(function(r){var m=r&&r.data;if(m){MID=m.id||MID;var c=m.createdAt||m.created_at||(m.metaData&&m.metaData.createdAt);if(c){var x=new Date(c);if(!isNaN(x))START=dk(new Date(x.getTime()+9*36e5))}}})}catch(e){}return Promise.resolve()}
+css();who().then(function(){markLogin();var sh=document.getElementById('smSheet');
+ var hook=function(){var s=document.getElementById('smSheet');if(!s||s.__nd)return;s.__nd=1;new MutationObserver(function(){if(s.classList.contains('on')&&!s.__open){s.__open=1;mount()}if(!s.classList.contains('on'))s.__open=0}).observe(s,{attributes:true,attributeFilter:['class']});if(s.classList.contains('on')){s.__open=1;mount()}};
+ hook();var n=0,iv=setInterval(function(){hook();if(++n>40)clearInterval(iv)},500)});
+window.fbDiary={open:function(){var s=document.getElementById('smSheet');if(s){s.classList.add('on')}},data:DB};
+})();
