@@ -4569,7 +4569,7 @@ function onSend(m){if(!ON.id)return;const n=ON.applied;ON.applied++;netCall("/ma
 function onStop(){clearInterval(ON.poll);ON.poll=null;ON.id=null;ON.over=true}
 function onLook(){try{return mpLook()}catch(e){return{}}}
 /* 対戦を始める */
-function onStart(m){ON.id=m.id;ON.side=m.me;ON.game=m.game;ON.applied=0;ON.over=false;ON.opp=(m.me=="a"?m.b_name:m.a_name)||"友だち";const ol=(m.me=="a"?m.b_look:m.a_look)||{};
+function onStart(m){ON.id=m.id;ON.side=m.me;ON.game=m.game;ON.applied=0;ON.over=false;ON.opp=nmClean(m.me=="a"?m.b_name:m.a_name);const ol=(m.me=="a"?m.b_look:m.a_look)||{};
  try{sheet.classList.remove("on")}catch(e){}const first=m.me=="a",g=m.game;
  if(g=="ot"){otStart(1);OT.online=true;if(!first){OT.b=OT.b.map(x=>-x);OT.busy=false;OT.turn=-1}const b=BGV.querySelector(".ot-b");if(b&&!first)b.classList.add("sw");otDraw(true)}
  if(g=="c4"){c4Start(1);C4.online=true;if(!first){C4.busy=true;BGV.querySelector(".c4-b").classList.add("sw")}}
@@ -4580,12 +4580,12 @@ function onStart(m){ON.id=m.id;ON.side=m.me;ON.game=m.game;ON.applied=0;ON.over=
  try{v.querySelector("#bgp1 .nm small").textContent="友だち対戦";v.querySelector("#bgp1 .nm b").textContent=ON.opp;v.querySelector("#bgp1 .fc").innerHTML=face(A[ol.ch!=null?ol.ch:0]);
   const re=v.querySelector("#bgre");re.textContent="降参";re.onclick=()=>{if(!confirm0())return;netCall("/match/end",{id:ON.id}).catch(()=>{});const gk=ON.game,G=ONG[gk];onStop();bgResult(false,false,"降参しました",1,G[0],()=>bgClose(),gk)};
   ["#otu","#c4u","#gmu","#oth"].forEach(k=>{const e=v.querySelector(k);if(e&&k!="#oth")e.style.display="none"})}catch(e){}
- bgTurn(first?0:1,first?"あなたが先手です":"相手の番です（相手が先手）",!first);toast(`${ON.opp}さんと対戦スタート！`);jingle();
+ bgTurn(first?0:1,first?"あなたが先手です":"相手の番です（相手が先手）",!first);toast(`${ON.opp}と対戦スタート！`);jingle();
  clearInterval(ON.poll);ON.poll=setInterval(onPoll,1200)}
 function confirm0(){return true}
 async function onPoll(){if(!ON.id||ON.busy)return;ON.busy=true;try{const j=await netCall("/match/get",{id:ON.id});const m=j.match;if(!m)return;
   const st0=ONG[ON.game][1]();if(!st0||!st0.alive){onStop();return}
-  if(m.status=="done"&&m.resign&&m.resign!=ON.side&&!ON.over){onStop();bgResult(true,false,`${ON.opp}さんが降参しました`,1,ONG[m.game][0],()=>bgClose(),m.game);return}
+  if(m.status=="done"&&m.resign&&m.resign!=ON.side&&!ON.over){onStop();bgResult(true,false,`${ON.opp}が降参しました`,1,ONG[m.game][0],()=>bgClose(),m.game);return}
   const mv=m.moves||[];while(ON.applied<mv.length){const x=mv[ON.applied];ON.applied++;if(x.s==ON.side)continue;await onApply(x.m)}}catch(e){}finally{ON.busy=false}}
 function onApply(x){const g=ON.game;return new Promise(res=>{
  if(g=="ot"){const f=otFlips(OT.b,x,-1);if(!f.length)return res();OT.busy=true;otPlay(x,f,-1).then(()=>{OT.busy=false;otNext(1);res()})}
@@ -4612,10 +4612,10 @@ try{const _bp=bgPick;bgPick=function(title,lead,start){_bp(title,lead,start);con
  const b=document.createElement("button");b.className="bg-lv bg-fr";b.innerHTML=`<span class="fc frf">👥</span><span><b>友だちと対戦</b><small>LINEで呼んで、友だちと1対1</small></span><em>オンライン</em>`;b.onclick=()=>{au();friendSheet(g)};box.appendChild(b)}}catch(e){}
 try{const _mt=mpTap;mpTap=function(a){_mt(a);const o=a.real||{},row=$("sheetin").querySelector(".row2");if(!row||!o.ms_id)return;
  const d=document.createElement("div");d.className="frg";d.innerHTML=`<b>対戦を申し込む</b>`+Object.entries(ONG).map(([k,v])=>`<button data-g="${k}">${v[0]}</button>`).join("");row.after(d);
- d.querySelectorAll("button").forEach(btn=>btn.onclick=async()=>{try{const j=await netCall("/match/new",{game:btn.dataset.g,to:o.ms_id,name:MYN,look:onLook()});onWait(j.match);toast(`${o.name}さんに申し込みました`)}catch(e){toast("いまは申し込めません")}})}}catch(e){}
+ d.querySelectorAll("button").forEach(btn=>btn.onclick=async()=>{try{const j=await netCall("/match/new",{game:btn.dataset.g,to:o.ms_id,name:MYN,look:onLook()});onWait(j.match);toast(`${nmClean(o.name)}に申し込みました`)}catch(e){toast("いまは申し込めません")}})}}catch(e){}
 /* 申し込みが来たら知らせる */
 setInterval(async()=>{try{if(!onOK()||ON.id||(BGV&&BGV.classList.contains("on"))||sheet.classList.contains("on"))return;const j=await netCall("/match/invites");const m=(j.invites||[]).find(x=>!ON.inv[x.id]);if(!m)return;ON.inv[m.id]=1;
- beep(880,.12,"sine",.06);open(`<div class="frw"><small>対戦の申し込み</small><h3 style="margin:6px 0">${esc(m.a_name||"会員")}さんから<br>${ONG[m.game][0]}の申し込み！</h3><div class="row2"><button class="btn" id="iv-ok">受ける</button><button class="btn sub" id="iv-no">あとで</button></div></div>`);
+ beep(880,.12,"sine",.06);open(`<div class="frw"><small>対戦の申し込み</small><h3 style="margin:6px 0">${esc(nmClean(m.a_name))}から<br>${ONG[m.game][0]}の申し込み！</h3><div class="row2"><button class="btn" id="iv-ok">受ける</button><button class="btn sub" id="iv-no">あとで</button></div></div>`);
  $("iv-ok").onclick=()=>onJoin({id:m.id});$("iv-no").onclick=()=>sheet.classList.remove("on")}catch(e){}},6000);
 try{const _bc=bgClose;bgClose=function(){try{BGV&&BGV.classList.remove("sw")}catch(e){}if(ON.id&&!ON.over){netCall("/match/end",{id:ON.id}).catch(()=>{})}onStop();try{OT.online=C4.online=GM.online=BQ.online=false}catch(e){}_bc()}}catch(e){}
 try{const _br=bgResult;bgResult=function(win,draw,sub,lv,label,again,key){if(ON.id){const id=ON.id;onStop();const gk=ONG[key]?key:"ot";again=()=>{bgClose();friendSheet(gk)}}return _br(win,draw,sub,lv,label,again,key)}}catch(e){}
@@ -6782,7 +6782,7 @@ function qkStart(g){frTop();const G=ONG[g];
   if(Date.now()-t0>120000){stop();open(`<div class="frw"><small>いまは相手が見つかりませんでした</small><p>友だちを呼ぶと、すぐ遊べます</p><div class="row2"><button class="btn" id="qk-fr2">友だちを呼ぶ</button><button class="btn sub" id="qk-re">もう一度さがす</button></div></div>`);frTop();$("qk-fr2").onclick=()=>friendSheet(g);$("qk-re").onclick=()=>qkStart(g);return}
   setTimeout(loop,2500)};loop()}
 /* もう一回：オンライン対戦の結果画面の「もう一回」は、同じ相手ともう一度 */
-const _onS3=onStart;onStart=function(m){ON.last=m.id;ON.lastOpp=(m.me=="a"?m.b_name:m.a_name)||"友だち";ON.lastGame=m.game;try{BGV.querySelector("#bgres").classList.remove("on")}catch(e){}return _onS3.apply(this,arguments)};
+const _onS3=onStart;onStart=function(m){ON.last=m.id;ON.lastOpp=nmClean(m.me=="a"?m.b_name:m.a_name);ON.lastGame=m.game;try{BGV.querySelector("#bgres").classList.remove("on")}catch(e){}return _onS3.apply(this,arguments)};
 /* 下のメニューの吹き出しは初日だけ・「まずここ」1つだけ（ボタンにかぶるため） */
 navTip=function(){try{const t=$("nav-tip");if(!window.__MACHI_D0){if(t)t.remove();document.querySelectorAll(".nav-hl").forEach(x=>x.classList.remove("nav-hl"));return}}catch(e){}};
 (function(){const s=document.createElement("style");s.textContent=`.fr2-quick{display:block;width:100%;text-align:center;padding:14px 12px!important;margin-bottom:10px}.fr2-quick b{display:block;font-size:18px}.fr2-quick small{display:block;font-size:11.5px;font-weight:800;opacity:.9;margin-top:2px}
@@ -6801,9 +6801,9 @@ const _onS4=onStart;onStart=function(m){let mm=m;const realMe=m.me;if(m.a_name&&
 /* 3) 結果が出たら「もう一回」用に見張る（相手が先に押したら知らせる） */
 let RMW=null;function rmWatchStop(){clearInterval(RMW);RMW=null}
 const _bgr4=bgResult;bgResult=function(){_bgr4.apply(this,arguments);try{const v=BGV,s=v.querySelector("#bgp1 .nm small");if(!(ON.last&&s&&s.textContent=="友だち対戦"))return;liveSave(null);
- const b=v.querySelector("#bgr1");b.textContent=`${ON.lastOpp}さんともう一回`;b.onclick=()=>{au();reMatch()};
+ const b=v.querySelector("#bgr1");b.textContent=`${ON.lastOpp}ともう一回`;b.onclick=()=>{au();reMatch()};
  const rep=document.createElement("button");rep.className="sub";rep.id="bgrep";rep.textContent="結果をみんなに報告";if(!v.querySelector("#bgrep")){b.parentNode.insertBefore(rep,b);rep.onclick=()=>{au();resultPost(arguments)}}
- rmWatchStop();RMW=setInterval(async()=>{if(!v.querySelector("#bgres.on")){rmWatchStop();return}try{const j=await netCall("/match/get",{id:ON.last});const mv=(j.match&&j.match.moves)||[];const o=mv.find(x=>x.m&&x.m.rm&&x.s!==j.match.me);if(o){b.textContent=`${ON.lastOpp}さんが待っています！もう一回`;b.classList.add("rm-pulse");if(!b.__t){b.__t=1;toast(`${ON.lastOpp}さんが「もう一回」を押しました`);try{jingle()}catch(_){}}}}catch(e){}},1000)}catch(e){}};
+ rmWatchStop();RMW=setInterval(async()=>{if(!v.querySelector("#bgres.on")){rmWatchStop();return}try{const j=await netCall("/match/get",{id:ON.last});const mv=(j.match&&j.match.moves)||[];const o=mv.find(x=>x.m&&x.m.rm&&x.s!==j.match.me);if(o){b.textContent=`${ON.lastOpp}が待っています！もう一回`;b.classList.add("rm-pulse");if(!b.__t){b.__t=1;toast(`${ON.lastOpp}が「もう一回」を押しました`);try{jingle()}catch(_){}}}}catch(e){}},1000)}catch(e){}};
 async function reMatch(){const old=ON.last,g=ON.lastGame,opp=ON.lastOpp;rmWatchStop();
  try{const j=await netCall("/match/get",{id:old});const om=j.match,mv=(om&&om.moves)||[],mine=om&&om.me;const o=mv.find(x=>x.m&&x.m.rm&&x.s!==mine);
   if(o){await onJoin({code:o.m.rm});return}
@@ -6812,10 +6812,10 @@ async function reMatch(){const old=ON.last,g=ON.lastGame,opp=ON.lastOpp;rmWatchS
    await netCall("/match/move",{id:old,n:mv2.length,m:{rm:nm.code}});posted=true}catch(e){await new Promise(r=>setTimeout(r,500))}}
   reWait2(nm,opp)}catch(e){toast("いまはもう一回できません。少しして試してください")}}
 function reWait2(m,opp){frTop();const G=ONG[m.game],url=frLink(m),txt=`もう一回${G[0]}しよう！\n${url}`;
- open(`<div class="frw"><small>もう一回</small><div class="frd"><i></i><i></i><i></i></div><p>${opp}さんが「もう一回」を押すと、すぐはじまります</p><div class="row2"><button class="btn sub" id="re-x">やめる</button></div></div>`);
+ open(`<div class="frw"><small>もう一回</small><div class="frd"><i></i><i></i><i></i></div><p>${opp}が「もう一回」を押すと、すぐはじまります</p><div class="row2"><button class="btn sub" id="re-x">やめる</button></div></div>`);
  let alive=true;$("re-x").onclick=()=>{alive=false;netCall("/match/end",{id:m.id}).catch(()=>{});sheet.classList.remove("on")};
  const t=setInterval(async()=>{if(!alive||!sheet.classList.contains("on")){clearInterval(t);if(alive)netCall("/match/end",{id:m.id}).catch(()=>{});return}try{const j=await netCall("/match/get",{id:m.id});if(j.match&&j.match.status=="play"){clearInterval(t);alive=false;onStart(j.match)}}catch(e){}},1500)}
-function resultPost(a){try{const[win,draw]=a;const G=ONG[ON.lastGame]||["対戦"];const body=draw?`${ON.lastOpp}さんと${G[0]}で引き分け！いい勝負でした`:win?`${ON.lastOpp}さんに${G[0]}で勝ちました🏆`:`${ON.lastOpp}さんと${G[0]}で対戦、負けた…次は勝つ`;
+function resultPost(a){try{const[win,draw]=a;const G=ONG[ON.lastGame]||["対戦"];const body=draw?`${ON.lastOpp}と${G[0]}で引き分け！いい勝負でした`:win?`${ON.lastOpp}に${G[0]}で勝ちました🏆`:`${ON.lastOpp}と${G[0]}で対戦、負けた…次は勝つ`;
  netCall("/posts",{town:"plaza",body}).then(()=>{toast("みんなに報告しました");const r=$("bgrep");if(r){r.disabled=true;r.textContent="報告しました"}}).catch(()=>toast("いまは報告できません"))}catch(e){}}
 /* 4) やめる：対戦は終わらせず、あとで戻れるようにする（降参は今までどおり終わり） */
 const _bc4=bgClose;bgClose=function(){try{if(ON.id&&!ON.over){liveSave({id:ON.id,game:ON.game,t:Date.now()});ON.over=true;toast("対戦はそのまま残っています。あとで戻れます")}}catch(e){}return _bc4.apply(this,arguments)};
@@ -6831,7 +6831,7 @@ async function liveResume(){const o=liveGet();if(!o)return;try{const j=await net
 try{const _bp4=bgPick;bgPick=function(title,lead,start){_bp4(title,lead,start);const o=liveGet();if(!o||o.game=="bq")return;const g=Object.keys(ONG).find(k=>ONG[k][0]==title);if(g!=o.game)return;const box=BGV.querySelector(".bg-pick");if(!box||box.querySelector(".bg-back2"))return;
  const b=document.createElement("button");b.className="bg-lv bg-back2";b.innerHTML=`<span class="fc frf">↩</span><span><b>対戦にもどる</b><small>途中で抜けた友だち対戦の続き</small></span><em>続き</em>`;b.onclick=()=>{au();liveResume()};box.insertBefore(b,box.querySelector(".bg-lv"))}}catch(e){}
 /* 6) 相手が止まっているとき：30秒たったら知らせる */
-setInterval(()=>{try{if(!ON.id||ON.over)return;const st=ONG[ON.game][1]();if(!st||!st.busy)return;if(Date.now()-(ON.lastSeen||Date.now())>30000&&!ON.warned){ON.warned=1;toast(`${ON.opp}さんの通信が止まっているかも。少し待つか、あとで「対戦にもどる」から続きができます`)}}catch(e){}},5000);
+setInterval(()=>{try{if(!ON.id||ON.over)return;const st=ONG[ON.game][1]();if(!st||!st.busy)return;if(Date.now()-(ON.lastSeen||Date.now())>30000&&!ON.warned){ON.warned=1;toast(`${ON.opp}の通信が止まっているかも。少し待つか、あとで「対戦にもどる」から続きができます`)}}catch(e){}},5000);
 const _onP4=onPoll;onPoll=async function(){const n0=ON.applied;await _onP4.apply(this,arguments);if(ON.applied!==n0){ON.lastSeen=Date.now();ON.warned=0}};
 /* 7) 先手・後手をえらぶ（部屋を作る人／CPU対戦） */
 let SIDE_PICK=0;/*0:先手 1:後手*/
@@ -6917,11 +6917,50 @@ document.addEventListener("pointerdown",e=>{try{const t=e.target.closest&&e.targ
 /* 開いたとき：続きの対戦があれば大きく出す */
 async function resumeAsk(){try{if(typeof TRIAL!=="undefined"&&TRIAL)return;const o=liveGet();if(!o||o.game=="bq"||ON.id)return;if(!onOK())return;const j=await netCall("/match/get",{id:o.id});const m=j.match;if(!m||m.status!="play"){liveSave(null);return}
  const opp=(m.me=="a"?m.b_name:m.a_name)||"友だち",G=ONG[m.game];frTop();
- open(`<div class="frw"><small>対戦の続きがあります</small><p style="font-size:17px;font-weight:900;color:#4a141e;margin:10px 0">${opp.replace(SIDE_MK,"")}さんとの${G[0]}</p><button class="btn" id="rs-go" style="width:100%">続きから遊ぶ</button><div class="row2" style="margin-top:8px"><button class="btn sub" id="rs-no">あとで</button><button class="btn sub" id="rs-end">この対戦を終わる</button></div></div>`);
+ open(`<div class="frw"><small>対戦の続きがあります</small><p style="font-size:17px;font-weight:900;color:#4a141e;margin:10px 0">${nmClean(opp)}との${G[0]}</p><button class="btn" id="rs-go" style="width:100%">続きから遊ぶ</button><div class="row2" style="margin-top:8px"><button class="btn sub" id="rs-no">あとで</button><button class="btn sub" id="rs-end">この対戦を終わる</button></div></div>`);
  $("rs-go").onclick=()=>{au();sheet.classList.remove("on");liveResume()};
  $("rs-no").onclick=()=>sheet.classList.remove("on");$("rs-end").onclick=()=>{netCall("/match/end",{id:m.id}).catch(()=>{});liveSave(null);sheet.classList.remove("on");toast("対戦を終わりました")}}catch(e){}}
 let RS_T=0;const rsTry=()=>{if(++RS_T>20)return;try{if(onOK()&&typeof me!="undefined"&&me){resumeAsk();return}}catch(e){}setTimeout(rsTry,1500)};setTimeout(rsTry,2500);
 (function(){const s=document.createElement("style");s.textContent=`.twk,.twh2{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.35}`;document.head.appendChild(s)})();
+/* 友だち対戦の仕上げ：
+   ・待っている部屋は、画面を閉じても消えない（上に小さく「待っています」が残る。10分で自動で閉じる）
+   ・申し込みは、ほかの画面を開いていても上に出る
+   ・通信が止まっても固まらない（10秒で区切る）
+   ・相手の名前から「#数字」をとる */
+function nmClean(s){return String(s||"").replace(/\u2063b/g,"").replace(/#\d+$/,"").trim()||"友だち"}
+(function(){try{
+const s=document.createElement("style");s.textContent=`#frpill,#frinv{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 8px);z-index:3700;background:#fff8ec;border:2px solid #C9A86A;border-radius:16px;box-shadow:0 6px 18px rgba(0,0,0,.25);font:700 13px/1.35 sans-serif;color:#4a141e;display:none;align-items:center;gap:8px;padding:8px 10px;max-width:94vw}
+#frpill.on,#frinv.on{display:flex}#frpill button,#frinv button{border:0;border-radius:10px;padding:7px 10px;font:800 12px sans-serif;background:#6B1F2C;color:#F2DAAD;white-space:nowrap}#frpill button.s,#frinv button.s{background:#eadcc4;color:#4a141e}
+#frinv{flex-direction:column;align-items:stretch;text-align:center;padding:12px}#frinv .r{display:flex;gap:8px}#frinv .r button{flex:1;padding:10px}`;document.head.appendChild(s);
+const pl=document.createElement("div");pl.id="frpill";document.body.appendChild(pl);
+const iv=document.createElement("div");iv.id="frinv";document.body.appendChild(iv);
+const W={m:null,t:null,alive:false,t0:0};window.__frW=W;
+function stopWait(end){if(W.alive&&end&&W.m)netCall("/match/end",{id:W.m.id}).catch(()=>{});W.alive=false;clearInterval(W.t);W.m=null;pl.classList.remove("on")}
+function showPill(){if(!W.m)return;const G=ONG[W.m.game];pl.innerHTML=`<span>${G[0]}　数字 ${W.m.code} で待っています</span><button id="frp-o">ひらく</button><button class="s" id="frp-x">やめる</button>`;pl.classList.add("on");
+ pl.querySelector("#frp-o").onclick=()=>{au();render(W.m)};pl.querySelector("#frp-x").onclick=()=>{stopWait(true);toast("部屋を閉じました")}}
+function render(m){pl.classList.remove("on");frTop();const G=ONG[m.game],url=frLink(m),txt=`${G[0]}しよう！\nここを押すと、すぐ対戦がはじまるよ👇\n${url}\n（開かないときは「みんなの広場」で数字 ${m.code} を入れてね）`;
+ open(`<div class="frw"><small>${G[0]}の部屋ができました</small><div class="frc">${m.code}</div>
+ <a class="btn frline" id="fr-line" href="https://line.me/R/share?text=${encodeURIComponent(txt)}" target="_blank" rel="noopener">LINEで友だちを呼ぶ</a>
+ <p>友だちが開くと、自動ではじまります</p><div class="frd"><i></i><i></i><i></i></div>
+ <div class="row2"><button class="btn sub" id="fr-copy">リンクをコピー</button><button class="btn sub" id="fr-x">やめる</button></div></div>`);
+ $("fr-copy").onclick=()=>{try{navigator.clipboard.writeText(txt);toast("コピーしました")}catch(e){toast("数字："+m.code)}};
+
+ $("fr-x").onclick=()=>{stopWait(true);sheet.classList.remove("on")}}
+onWait=function(m){stopWait(true);W.m=m;W.alive=true;W.t0=Date.now();render(m);
+ W.t=setInterval(async()=>{if(!W.alive)return;if(Date.now()-W.t0>600000){stopWait(true);toast("待ち時間が長いので部屋を閉じました");return}
+  if(!sheet.classList.contains("on")&&!pl.classList.contains("on"))showPill();
+  try{const j=await netCall("/match/get",{id:m.id});const mm=j.match;if(!mm||!W.alive||!W.m||W.m.id!==m.id)return;
+   if(mm.status=="play"){W.alive=false;clearInterval(W.t);W.m=null;pl.classList.remove("on");iv.classList.remove("on");onStart(mm)}else if(mm.status=="done"){stopWait(false)}}catch(e){}},1500)};
+/* 申し込みが来たら、どの画面でも上に出す（対戦中だけは出さない） */
+setInterval(async()=>{try{if(!onOK())return;if(ON.id&&!ON.over)return;if(iv.classList.contains("on"))return;
+ const j=await netCall("/match/invites");const m=(j.invites||[]).find(x=>!ON.inv[x.id]&&!(W.m&&W.m.id==x.id));if(!m)return;ON.inv[m.id]=1;beep(880,.12,"sine",.06);
+ iv.innerHTML=`<div style="font-size:15px;font-weight:900;margin-bottom:8px">${esc(nmClean(m.a_name))}から ${ONG[m.game][0]} の申し込み！</div><div class="r"><button id="iv2-ok">受ける</button><button class="s" id="iv2-no">あとで</button></div>`;iv.classList.add("on");
+ iv.querySelector("#iv2-ok").onclick=()=>{au();iv.classList.remove("on");stopWait(true);try{if(BGV&&BGV.classList.contains("on")&&!ON.id)bgClose()}catch(e){}try{sheet.classList.remove("on")}catch(e){}onJoin({id:m.id})};
+ iv.querySelector("#iv2-no").onclick=()=>iv.classList.remove("on");setTimeout(()=>iv.classList.remove("on"),60000)}catch(e){}},4000);
+/* 通信が止まっても固まらない */
+const _nc=netCall;netCall=function(path,body){return Promise.race([_nc(path,body),new Promise((_,rej)=>setTimeout(()=>rej(Object.assign(new Error("timeout"),{status:0})),10000))])};
+setInterval(()=>{try{if(ON.busy){if(!ON.bt)ON.bt=Date.now();else if(Date.now()-ON.bt>9000){ON.busy=false;ON.bt=0}}else ON.bt=0}catch(e){}},1000);
+}catch(e){}})();
 
 function say(a,t){a.pop=.35;const b=a.d.querySelector(".bub");if(a.holder&&me&&me.holder&&(a===me||a.holder.position.distanceTo(me.holder.position)<12))voice(a,t);const X=a.sx??a.x;const k=X<24?["10%","-12%","22%"]:X>76?["90%","-88%","78%"]:["50%","-50%","50%"];b.style.setProperty("--bl",k[0]);b.style.setProperty("--bx",k[1]);b.style.setProperty("--ba",k[2]);b.textContent=t;b.classList.add("on");a.d.classList.remove("pop");void a.d.offsetWidth;a.d.classList.add("pop");clearTimeout(a.st);a.st=setTimeout(()=>b.classList.remove("on"),3400)}
 function heart(a){const h=a.d.querySelector(".heart");h.classList.remove("on");void h.offsetWidth;h.classList.add("on")}
