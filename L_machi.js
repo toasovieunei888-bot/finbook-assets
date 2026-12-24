@@ -52,7 +52,7 @@ document.body.appendChild(btn);
 function LS(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}}
 function today(){var d=new Date();return d.getFullYear()*1e4+(d.getMonth()+1)*100+d.getDate()}
 function hints(){var h=[],n=LS('machi_news')||{},first=!LS('machi_dg'),d=today(),R=function(a){return a[(d+h.length)%a.length]};
- if(first)return[['NEW','家も部屋も、自分で作れる街'],['カジノ','ポーカー・ブラックジャック卓あり'],['大富豪','革命・8切り・縛りの本格ルール'],['人狼','月夜の村で、今夜だれかが消える…']];
+ if(first)return[['1分診断','あなたは16種類のどの動物？'],['1分診断','答えるだけで、あなたの分身ができる'],['1分診断','あなたの稼ぎ方タイプ、当ててみせます'],['あなたの家','街にあなたの家が建つ土地、空いてます']];
  if(PK.n>0)h.push(['メッセージ',(PK.last||'会員')+'さんから届いています']);
  var gs=LS('machi_gs')||{},nm={df:'大富豪',pk:'ポーカー',bj:'ブラックジャック',bb:'ばば抜き',ot:'オセロ',c4:'4つならべ',gm:'五目ならべ',sp:'スピード',nn:'七並べ',sj:'神経衰弱',pl:'パレット',jr:'人狼'},bk=null,bs=0;
  for(var k in gs){if(nm[k]&&(gs[k].st||0)>bs){bs=gs[k].st;bk=k}}
