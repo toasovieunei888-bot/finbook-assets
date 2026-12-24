@@ -7267,6 +7267,19 @@ setTimeout(()=>{try{scene.traverse(o=>{if(o.isDirectionalLight){o.castShadow=!(t
 body.real3d #dof,body.real3d #vig{display:block}`;document.head.appendChild(s);
  const d=document.createElement("div");d.id="dof";const v=document.createElement("div");v.id="vig";document.body.appendChild(d);document.body.appendChild(v);
  setInterval(()=>{try{const on=document.querySelector(".scr.on");document.body.classList.toggle("real3d",!!(on&&on.id=="s-plaza")&&!document.body.classList.contains("bding")&&!(typeof SCV!="undefined"&&SCV))}catch(e){}},400)}catch(e){}})();
+/* 地面の質感：芝の草・小石・やわらかい濃淡を手描き風に重ねる */
+const RTEX={};
+function rTex(k){if(RTEX[k])return RTEX[k];const N=256,c=document.createElement("canvas");c.width=c.height=N;const x=c.getContext("2d");let s=k=="grass"?7:13;const rn=()=>{s=(s*16807)%2147483647;return s/2147483647};
+ if(k=="grass"){x.fillStyle="#f2f2f2";x.fillRect(0,0,N,N);
+  for(let i=0;i<40;i++){const g=x.createRadialGradient(rn()*N,rn()*N,0,rn()*N,rn()*N,30+rn()*40);g.addColorStop(0,`rgba(255,255,230,${.25*rn()})`);g.addColorStop(1,"rgba(255,255,255,0)");x.fillStyle=g;x.fillRect(0,0,N,N)}
+  for(let i=0;i<1400;i++){const px=rn()*N,py=rn()*N,l=4+rn()*7,a=(rn()-.5)*.6;x.strokeStyle=rn()<.5?`rgba(40,90,20,${.18+rn()*.2})`:`rgba(255,255,220,${.25+rn()*.25})`;x.lineWidth=1.2+rn();x.beginPath();x.moveTo(px,py);x.quadraticCurveTo(px+a*l,py-l*.6,px+a*l*1.6,py-l);x.stroke()}
+  for(let i=0;i<60;i++){x.fillStyle=["rgba(255,255,255,.8)","rgba(255,230,120,.8)","rgba(255,180,200,.7)"][i%3];x.beginPath();x.arc(rn()*N,rn()*N,1.2+rn(),0,7);x.fill()}}
+ else{x.fillStyle="#f4f4f4";x.fillRect(0,0,N,N);for(let i=0;i<900;i++){x.fillStyle=rn()<.5?`rgba(0,0,0,${.04+rn()*.06})`:`rgba(255,255,255,${.12+rn()*.15})`;x.beginPath();x.arc(rn()*N,rn()*N,.8+rn()*2.4,0,7);x.fill()}
+  for(let i=0;i<30;i++){x.strokeStyle=`rgba(0,0,0,${.04+rn()*.05})`;x.lineWidth=1;x.beginPath();const px=rn()*N,py=rn()*N;x.moveTo(px,py);x.lineTo(px+(rn()-.5)*30,py+(rn()-.5)*30);x.stroke()}}
+ const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.encoding=THREE.sRGBEncoding;t.anisotropy=4;RTEX[k]=t;return t}
+try{const _ter=terrain;terrain=function(g,o){const m=_ter(g,o);try{const t=rTex("grass").clone();t.needsUpdate=true;t.repeat.set(34,38);m.material.map=t;m.material.flatShading=false;m.material.needsUpdate=true;m.geometry.computeVertexNormals()}catch(e){}return m}}catch(e){}
+const RPM=new Map();
+try{const _pt=patch;patch=function(g,w,d,c,x,z,y){const m=_pt(g,w,d,c,x,z,y);try{const key=c+"|"+Math.round(w)+"|"+Math.round(d);let mt=RPM.get(key);if(!mt){mt=m.material.clone();const t=rTex("soft").clone();t.needsUpdate=true;t.repeat.set(Math.max(1,w/4),Math.max(1,d/4));mt.map=t;mt.flatShading=false;mt.needsUpdate=true;RPM.set(key,mt)}m.material=mt;m.receiveShadow=true}catch(e){}return m}}catch(e){}
 /* ===== 庭づくり：自分の家の前を、道・さく・花・木・小物で自由に作る（12/25）===== */
 let GDN=LS("machi_gdn",{t:{},o:{}});
 const GDW=17,GDH=8,GDX=i=>-4+i*.5,GDZ=j=>-7+j*.5;/* 家（x=0,z=-10）から見たマス（j=0が家の前、j=7が通り側） */
