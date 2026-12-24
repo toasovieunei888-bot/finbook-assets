@@ -1538,7 +1538,7 @@ function growSheet(){const p=growPts(),l=growLv(p),nx=GLV[l+1];const TOP=[["ま�
 
 /* ---------- 自分の実績で 家が育つ ---------- */
 const HT=[[0,MYN+"の小屋",4,0xfff3e0,"はじめの小さな部屋（4×4マス）"],[200,MYN+"の家",5,0xeaf6ff,"部屋が広くなる（5×5マス）・まどが大きくなる"],[600,MYN+"の大きな家",6,0xfdeee8,"6×6マス・壁紙がかわる"],[1500,MYN+"のお屋敷",6,0xfff6d6,"金のシャンデリアと赤いじゅうたん"]];
-const homeTier=()=>{let t=0;HT.forEach((h,i)=>{if(GR.mine>=h[0])t=i});return t};
+const homeTier=()=>{let t=0;HT.forEach((h,i)=>{if(GR.mine>=h[0])t=i});try{const L=JSON.parse(localStorage.getItem("machi_loan")||"null");if(L&&L.tier>t)t=Math.min(HT.length-1,L.tier)}catch(e){}return t};
 const gridN=()=>HT[homeTier()][2];
 function homeTierHTML(){const t=homeTier(),nx=HT[t+1];return`<div class="htier"><div class="hts">${HT.map((h,i)=>`<i class="${i<=t?"on":""}">${["小屋","家","大きな家","お屋敷"][i]}</i>`).join("")}</div><b>${HT[t][1]}</b><small>${nx?`自分の実績 ${GR.mine} / ${nx[0]}　あと ${nx[0]-GR.mine} で「${nx[1]}」（${nx[4]}）`:"最大まで育ちました"}</small></div>`}
 let WOOD=null;function woodTex(){if(WOOD)return WOOD;const c=document.createElement("canvas");c.width=c.height=512;const x=c.getContext("2d");for(let i=0;i<8;i++){const v=200+((i*37)%30);x.fillStyle=`rgb(${v},${v*.72|0},${v*.48|0})`;x.fillRect(0,i*64,512,64);x.fillStyle="rgba(90,55,25,.35)";x.fillRect(0,i*64,512,3);x.fillRect(((i*173)%400)+40,i*64,3,64);x.strokeStyle="rgba(120,80,40,.12)";for(let k=0;k<6;k++){x.beginPath();x.moveTo(0,i*64+10+k*9);x.bezierCurveTo(150,i*64+4+k*9,350,i*64+16+k*9,512,i*64+8+k*9);x.stroke()}}WOOD=new THREE.CanvasTexture(c);WOOD.encoding=THREE.sRGBEncoding;WOOD.wrapS=WOOD.wrapT=THREE.RepeatWrapping;WOOD.repeat.set(4,4);return WOOD}
@@ -4923,6 +4923,37 @@ window.__coinShop=coinShop;
 .cxi.own{box-shadow:0 0 0 2px #C9A86A inset}.cxi.own small{color:#2f7a54}.cxi.on{box-shadow:0 0 0 3px #6B1F2C inset;background:#fff6f2}.cxi.on small{color:#6B1F2C}
 .cxi.lock{opacity:.6}.cxi.lock b{color:#9a8a70}
 .cxsale,.cxnew{position:absolute;top:-6px;left:-4px;z-index:1;font-style:normal;font-size:10px;font-weight:900;color:#fff;background:#e8384f;border-radius:8px;padding:2px 6px;transform:rotate(-6deg)}.cxnew{left:auto;right:-4px;background:#2f7a54;transform:rotate(6deg)}`;document.head.appendChild(s)})();
+
+/* ================= 家のローンで増築（どうぶつの森の「家のローン」を、お金の勉強に） =================
+   ・実績が足りなくても、コインのローンを組めば先に家を大きくできる（借りたコインはあとで返す）
+   ・返し終わるまで次のローンは組めない
+   ・画面で「本物の住宅ローンは利息がつく」ことを数字で見せる */
+const LOANP=[0,300,900,2500];
+let LOAN=LS("machi_loan",{tier:0,debt:0,paid:0,at:0});const loanSave=()=>{SS("machi_loan",LOAN);try{save()}catch(e){}};
+function loanSheet(){const t=homeTier(),nx=HT[t+1],cost=LOANP[t+1];
+ open(`<div class="ln"><h3>家のローン</h3>
+ <div class="lnc"><div><small>いまの家</small><b>${HT[t][1]}</b><small>${HT[t][2]}×${HT[t][2]}マス</small></div>${nx?`<i>→</i><div><small>次の家</small><b>${nx[1]}</b><small>${nx[4]}</small></div>`:""}</div>
+ ${LOAN.debt>0?`<div class="lnd"><small>ローン残高</small><b><i>¥</i>${LOAN.debt.toLocaleString()}</b><div class="lnbar"><i style="width:${Math.round(LOAN.paid/(LOAN.paid+LOAN.debt)*100)}%"></i></div><small>返した分 ${LOAN.paid.toLocaleString()} コイン</small>
+  <div class="lnr">${[50,100,"all"].map(v=>`<button data-p="${v}">${v=="all"?"ぜんぶ返す":v+"返す"}</button>`).join("")}</div></div>`
+ :nx?`<div class="lnd"><small>増築に必要なコイン</small><b><i>¥</i>${cost.toLocaleString()}</b><small>実績を集めて大きくするなら：自分の実績 ${GR.mine} / ${nx[0]}</small>
+  <button class="lng" id="ln-go">ローンを組んで、いますぐ増築する</button><small class="note">コインは今は払わなくてOK。あとで少しずつ返します（利息はなし）</small></div>`
+ :`<div class="lnd"><b>最大のお屋敷です</b></div>`}
+ <div class="lne"><b>本物の住宅ローンは「利息」がつきます</b><p>3,000万円を 金利1% で35年かけて返すと…</p><div class="lng2"><span>毎月</span><em>約8.5万円</em></div><div class="lng2"><span>返す合計</span><em>約3,557万円</em></div><div class="lng2"><span>そのうち利息</span><em class="r">約557万円</em></div><p class="note" style="margin:6px 0 0">金利が上がると、利息はもっとふえます。借りる前に「合計いくら返すか」を見るのが大事。</p></div></div>`);
+ const g=$("ln-go");if(g)g.onclick=()=>{au();LOAN.tier=t+1;LOAN.debt=cost;LOAN.paid=0;LOAN.at=Date.now();loanSave();jingle();try{celebrate(`${HT[t+1][1]}に増築！`,"ローン残高はマイホームの画面から返せます")}catch(e){}if(room=="home")travel("home");else loanSheet();ev("loan")};
+ $("sheetin").querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{let v=b.dataset.p=="all"?LOAN.debt:+b.dataset.p;v=Math.min(v,LOAN.debt);if(coins<v){toast(`コインがあと ${v-coins} 足りません`);return}au();coins-=v;setCoin();LOAN.debt-=v;LOAN.paid+=v;loanSave();if(LOAN.debt<=0){LOAN.debt=0;jingle();try{celebrate("ローン完済！","次の増築ができるようになりました")}catch(e){}}else beep(900,.08,"sine",.04);loanSheet()})}
+const _htLN=homeTierHTML;homeTierHTML=function(){const h=_htLN(),t=homeTier();const btn=LOAN.debt>0?`<button class="lnb" onclick="loanSheet()">ローン残高 ${LOAN.debt.toLocaleString()}コイン　返す</button>`:HT[t+1]?`<button class="lnb" onclick="loanSheet()">ローンで いますぐ増築（${LOANP[t+1].toLocaleString()}コイン）</button>`:"";return h.replace(/<\/div>$/,btn+"</div>")};
+window.loanSheet=loanSheet;
+(function(){const s=document.createElement("style");s.textContent=`
+.lnb{display:block;width:100%;margin-top:8px;border:0;border-radius:12px;padding:10px;font-weight:900;font-size:13px;color:#fff;background:linear-gradient(180deg,#8a2a3a,#6B1F2C);box-shadow:0 3px 0 #3e0f18}
+.ln .lnc{display:flex;align-items:center;gap:8px;background:#fbf4e6;border-radius:14px;padding:10px;margin-bottom:10px}.ln .lnc>div{flex:1}.ln .lnc>i{font-style:normal;font-weight:900;color:#C9A86A;font-size:20px}
+.ln .lnc small{display:block;font-size:11px;color:#8a7060}.ln .lnc b{display:block;font-size:15px;color:#4e1520}
+.ln .lnd{border:2px solid #C9A86A;border-radius:16px;padding:12px;text-align:center;margin-bottom:10px}.ln .lnd>small{display:block;font-size:12px;color:#8a7060;margin:2px 0}
+.ln .lnd>b{display:inline-flex;align-items:center;gap:6px;font-size:26px;color:#4e1520}.ln .lnd>b i{width:24px;height:24px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3c4,#f0b429 55%,#b07a10);display:inline-grid;place-items:center;font-style:normal;font-size:13px;color:#6a4300}
+.ln .lnbar{height:10px;border-radius:99px;background:#efe4d0;overflow:hidden;margin:8px 0 2px}.ln .lnbar i{display:block;height:100%;background:linear-gradient(90deg,#C9A86A,#2f7a54)}
+.ln .lnr{display:flex;gap:6px;margin-top:8px}.ln .lnr button{flex:1;border:0;border-radius:12px;padding:10px 4px;font-weight:900;background:#6B1F2C;color:#fff}
+.ln .lng{display:block;width:100%;margin:10px 0 4px;border:0;border-radius:14px;padding:13px;font-weight:900;font-size:15px;color:#4e1520;background:linear-gradient(180deg,#fff0c8,#e9c97e);box-shadow:0 3px 0 #9c7a3c}
+.ln .lne{background:#f6f8fb;border-radius:14px;padding:12px}.ln .lne>b{font-size:14px;color:#2a3a4a}.ln .lne p{margin:4px 0 6px;font-size:12px;color:#556}
+.ln .lng2{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px dashed #d8dee8;font-size:13px}.ln .lng2 em{font-style:normal;font-weight:900;color:#2a3a4a}.ln .lng2 em.r{color:#c0392b}`;document.head.appendChild(s)})();
 
 function say(a,t){a.pop=.35;const b=a.d.querySelector(".bub");if(a.holder&&me&&me.holder&&(a===me||a.holder.position.distanceTo(me.holder.position)<12))voice(a,t);const X=a.sx??a.x;const k=X<24?["10%","-12%","22%"]:X>76?["90%","-88%","78%"]:["50%","-50%","50%"];b.style.setProperty("--bl",k[0]);b.style.setProperty("--bx",k[1]);b.style.setProperty("--ba",k[2]);b.textContent=t;b.classList.add("on");a.d.classList.remove("pop");void a.d.offsetWidth;a.d.classList.add("pop");clearTimeout(a.st);a.st=setTimeout(()=>b.classList.remove("on"),3400)}
 function heart(a){const h=a.d.querySelector(".heart");h.classList.remove("on");void h.offsetWidth;h.classList.add("on")}
