@@ -664,7 +664,9 @@ function setPin(x,y){if(!pinM){pinM=new THREE.Mesh(new THREE.RingGeometry(.45,.6
 let lastT=0,camK=0,frameN=0;const OCC={plaza:[[-10.4,-5,7.4],[10.4,-5,7.4],[10.4,13,8],[0,5.1,6]],hobby:[[0,-14.5,13],[8,6.5,9]]};
 /* 画面がゲームなどで全部おおわれている間は、後ろの街を描かない（スマホが重くなって落ちるのを防ぐ） */
 let SCV=false,SCT=0;function scrCovered(t){if(t-SCT<400)return SCV;SCT=t;try{const cv=renderer.domElement,W=innerWidth,H=innerHeight;let hit=0;
- for(const[x,y]of[[.5,.5],[.25,.3],[.75,.3],[.25,.72],[.75,.72]]){const e=document.elementFromPoint(W*x,H*y);if(e===cv||(e&&e.tagName=="CANVAS"&&e.parentNode===cv.parentNode)){hit=1;break}}
+ if(document.body.classList.contains("bding")){SCV=false;return SCV}
+ const opq=e=>{let n=0;while(e&&e!==document.body&&n++<12){const cs=getComputedStyle(e);if(cs.opacity!=="0"&&((cs.backgroundColor&&cs.backgroundColor!=="rgba(0, 0, 0, 0)"&&cs.backgroundColor!=="transparent")||cs.backgroundImage!=="none"))return true;e=e.parentElement}return false};
+ for(const[x,y]of[[.5,.5],[.25,.3],[.75,.3],[.25,.72],[.75,.72]]){const e=document.elementFromPoint(W*x,H*y);if(!e||e===cv||(e.tagName=="CANVAS"&&e.parentNode===cv.parentNode)||!opq(e)){hit=1;break}}
  SCV=!hit}catch(_){SCV=false}return SCV}
 function tick(t){const dt=Math.min(.05,(t-(lastT||t))/1000);lastT=t;if(scrCovered(t)){requestAnimationFrame(tick);return}
  if(joy.on&&me){const m=Math.hypot(joy.x,joy.y);if(m>.12){me.tx=me.x+joy.x*6;me.ty=me.y+joy.y*4.5;me.arr=null;me.spd=m>.95?1.5:1}else{me.tx=me.x;me.ty=me.y}}
