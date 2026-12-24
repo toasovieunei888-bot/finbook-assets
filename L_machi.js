@@ -54,8 +54,13 @@ function today(){var d=new Date();return d.getFullYear()*1e4+(d.getMonth()+1)*10
 function hints(){var h=[],n=LS('machi_news')||{},first=!LS('machi_dg');
  if(first)return['家と部屋を自分で作れる','どうぶつになって街を歩こう','大富豪・人狼・ポーカーも'];
  if(n.day!==today()||!n.fuku)h.push('きょうのふくびき 引ける！');
- h.push('みんなの家を見に行こう','部屋をもようがえしよう','大富豪で勝負しよう');return h}
-function dot(){var n=LS('machi_news')||{},first=!LS('machi_dg');if(first)return 'new';return (n.day!==today()||!n.fuku)?'!':''}
+ if(PK.n>0)h.unshift((PK.last||'会員')+'さんからメッセージ');h.push('みんなの家を見に行こう','部屋をもようがえしよう','大富豪で勝負しよう');return h}
+/* まちで話しかけられたら、ホームのボタンに赤い数字と「〇〇さんからメッセージ」を出す */
+var PK={n:0,last:''};
+function pkPeek(){try{if(document.hidden||(ov&&ov.classList.contains('on'))||!window.$memberstackDom)return;var t=$memberstackDom.getMemberCookie&&$memberstackDom.getMemberCookie();if(!t)return;
+ fetch('https://minna-no-machi-api.toasovie-unei888.workers.dev/pokes',{method:'POST',headers:{authorization:'Bearer '+t,'content-type':'application/json'},body:'{"peek":1}'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j)return;var was=PK.n;PK.n=j.n||0;PK.last=j.last||'';if(PK.n>was&&btn.style.display!=='none'){bub.textContent=(PK.last||'会員')+'さんからメッセージ';bub.classList.add('on');setTimeout(function(){bub.classList.remove('on')},3500)}place()}).catch(function(){})}catch(e){}}
+setTimeout(pkPeek,2500);setInterval(pkPeek,45000);document.addEventListener('visibilitychange',function(){if(!document.hidden)pkPeek()});
+function dot(){if(PK.n>0)return PK.n>9?'9+':String(PK.n);var n=LS('machi_news')||{},first=!LS('machi_dg');if(first)return 'new';return (n.day!==today()||!n.fuku)?'!':''}
 var bub=btn.querySelector('.mcb'),hi=0;
 setInterval(function(){if(btn.style.display==='none')return;var H=hints();bub.textContent=H[hi++%H.length];bub.classList.add('on');setTimeout(function(){bub.classList.remove('on')},2600)},4200);
 
@@ -66,7 +71,7 @@ function place(){var big=document.getElementById('fhBig'),home=document.getEleme
  if(!show){btn.style.display='none';return}
  var side=document.querySelector('#fhSide .r');if(side&&side.offsetParent!==null){var sr=side.getBoundingClientRect();btn.style.left='auto';btn.style.right=Math.max(6,innerWidth-sr.right)+'px';btn.style.bottom=(innerHeight-sr.top+12)+'px'}else{var r=big.getBoundingClientRect();btn.style.left='auto';btn.style.right='10px';btn.style.bottom=(innerHeight-r.top+12)+'px'}
  btn.style.display='flex';
- var d=dot(),el=btn.querySelector('.mcd');if(!d){el.style.display='none';return}el.style.display='grid';if(el.dataset.k!==d){el.dataset.k=d;el.textContent=d==='new'?'NEW':'!';el.classList.toggle('new',d==='new')}}
+ var d=dot(),el=btn.querySelector('.mcd');if(!d){el.style.display='none';return}el.style.display='grid';if(el.dataset.k!==d){el.dataset.k=d;el.textContent=d==='new'?'NEW':d;el.classList.toggle('new',d==='new')}}
 setInterval(place,500);addEventListener('resize',place);setTimeout(place,300);
 
 /* ゲームをひらく：本体を取ってきて、このページと同じ場所で動かす（ログインと保存がそのまま使える） */
@@ -83,7 +88,7 @@ function openGame(){
  (url&&Date.now()-urlAt<120000?Promise.resolve(url):getGame(0).then(function(h){if(url)try{URL.revokeObjectURL(url)}catch(e){}url=URL.createObjectURL(new Blob([h],{type:'text/html'}));urlAt=Date.now();return url}))
  .then(function(u){var f=document.createElement('iframe');f.src=u;f.allow='autoplay';f.onload=function(){clearTimeout(t);setTimeout(function(){ld.style.display='none'},400)};ov.appendChild(f)})
  .catch(function(){ld.innerHTML='通信がうまくいきませんでした<small>もう一度ためしてください</small>';ov.querySelector('#mcX').style.display='block'})}
-function closeGame(){if(!ov)return;ov.classList.remove('on');document.documentElement.classList.remove('mc-lock');setTimeout(place,50);
+function closeGame(){if(!ov)return;PK.n=0;setTimeout(pkPeek,1500);ov.classList.remove('on');document.documentElement.classList.remove('mc-lock');setTimeout(place,50);
  /* 閉じたら少し待って（保存が終わってから）ゲームを止める。電池を使わないように */
  setTimeout(function(){if(ov.classList.contains('on'))return;var f=ov.querySelector('iframe');if(f)f.parentNode.removeChild(f)},2500)}
 addEventListener('message',function(e){if(e.data==='machi-close')closeGame()});
