@@ -60,6 +60,7 @@ function css(){if(document.getElementById('ndyCss'))return;var s=document.create
 '#ndy .nd-yr{margin-top:8px;padding:10px;border-radius:14px;background:#fff}#ndy .nd-yr .yh{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}#ndy .nd-yr .yh button{border:0;background:none;color:#9a7a50;font:800 11px inherit;font-family:inherit}'+
 '#ndy .yr{display:flex;align-items:center;gap:1.5px;margin:1.5px 0}#ndy .yr i{font-style:normal;width:16px;font-size:9px;font-weight:900;color:#b09a80}#ndy .yr u{flex:1;aspect-ratio:1;border-radius:2px;text-decoration:none}#ndy .yr u.x{visibility:hidden}'+
 '#ndy .yl{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px;font-size:10px;font-weight:800;color:#8a6a50}#ndy .yl u{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:3px;vertical-align:-1px}'+
+'#ndy .nd-step{margin:10px 0;padding:12px 14px 14px;border-radius:18px;background:linear-gradient(140deg,#6B1F2C,#8a3340);color:#F2DAAD;box-shadow:0 6px 18px rgba(107,31,44,.25)}#ndy .sp-h{display:flex;justify-content:space-between;align-items:center}#ndy .sp-h b{font-size:12px;letter-spacing:.14em;color:#C9A86A}#ndy .sp-h span{font-size:11px;font-weight:800;color:#e9c98a}#ndy .sp-bar{height:5px;border-radius:9px;background:rgba(255,255,255,.15);margin:7px 0 9px;overflow:hidden}#ndy .sp-bar i{display:block;height:100%;background:linear-gradient(90deg,#C9A86A,#f6dfa8);border-radius:9px}#ndy .sp-t{font-size:18px;font-weight:900;color:#fff}#ndy .sp-d{margin:4px 0 2px;font-size:13.5px;line-height:1.55;color:#fff3dc}#ndy .sp-l{margin:0 0 10px;font-size:11.5px;color:#e0c08a}#ndy .sp-b{display:flex;gap:8px}#ndy .sp-b button{flex:1;border:0;border-radius:12px;padding:11px 8px;font:900 13.5px inherit;font-family:inherit;cursor:pointer}#ndy .sp-go{background:rgba(255,255,255,.14);color:#fff}#ndy .sp-dn{background:linear-gradient(180deg,#f3d08a,#C9A86A);color:#4a1620}#ndy .sp-ok{display:flex;gap:10px;align-items:center}#ndy .sp-ok em{font-style:normal;width:36px;height:36px;border-radius:50%;background:#C9A86A;color:#4a1620;display:grid;place-items:center;font-weight:900;font-size:18px;flex:0 0 36px}#ndy .sp-ok b{display:block;color:#fff;font-size:14px}#ndy .sp-ok small{color:#e9c98a;font-size:11.5px}'+
 '#ndy .pop{animation:ndPop .5s cubic-bezier(.2,1.6,.4,1)}@keyframes ndPop{from{transform:scale(.3)}}';
 document.head.appendChild(s)}
 function render(host){var d=DB(),t=dk(),now=jst(),e=d.days[t];var start=START||d.first||t;var nd=Math.floor((fromKey(t)-fromKey(start))/864e5)+1;
@@ -73,12 +74,13 @@ function render(host){var d=DB(),t=dk(),now=jst(),e=d.days[t];var start=START||d
  var totalLog=Object.keys(d.log).length,totalRec=Object.keys(d.days).filter(function(k){return d.days[k].t||d.days[k].m!=null}).length;
  var pk=SEL&&SEL!==t&&d.days[SEL]?d.days[SEL]:null;
  host.innerHTML='<div class="nd-top"><div class="nd-dt"><b>'+(now.getUTCMonth()+1)+'月'+now.getUTCDate()+'日</b><span>'+now.getUTCFullYear()+'年・'+WD[now.getUTCDay()]+'曜日</span></div><div class="nd-st">はじまりの日 '+fmt(start)+'<br>今日で <em>'+nd+'</em> 日目</div></div>'+
+ '<div class="nd-step" id="ndStep"></div>'+
  (ago?'<div class="nd-back"><small>'+ago.l+'（'+fmt(ago.k)+'）'+(ago.e.m!=null?' '+MOODS[ago.e.m][0]:'')+'</small>'+esc(ago.e.t)+'</div>':'')+
  '<div class="nd-q" id="ndQ"></div>'+
  '<div class="nd-cal"><div class="nd-ch"><button id="ndP">‹</button><span>'+y+'年'+(m+1)+'月　スタンプ '+inMonth+'日</span><button id="ndN">›</button></div><div class="nd-g">'+cells+'</div>'+
  (pk?'<div class="nd-pk"><small>'+fmt(SEL)+' '+(pk.m!=null?MOODS[pk.m][0]+' '+MOODS[pk.m][1]:'')+'</small><div class="q">'+esc(pk.q||'')+'</div>'+esc(pk.t||'（ひとことなし）')+'</div>':(SEL&&SEL!==t?'<div class="nd-pk"><small>'+fmt(SEL)+'</small>'+(d.log[SEL]?'この日はログインだけ':'この日の記録はありません')+'</div>':''))+
  '<div class="nd-sum"><div><b>'+totalLog+'</b>ログインした日</div><div><b>'+totalRec+'</b>記録した日</div><div><b>'+nd+'</b>はじまりから</div></div>'+covHtml(totalRec)+yearHtml(d,y)+'</div>';
- drawQ(host.querySelector('#ndQ'),e);var yb=host.querySelector('#ndYb');if(yb)yb.onclick=function(){YEAR=!YEAR;render(host)};var cal=host.querySelector('.nd-cal');var cv=cov(totalRec).c;if(cal){cal.style.background=cv[2];cal.style.boxShadow='inset 0 0 0 2px '+cv[3]}
+ drawStep(host.querySelector('#ndStep'));drawQ(host.querySelector('#ndQ'),e);var yb=host.querySelector('#ndYb');if(yb)yb.onclick=function(){YEAR=!YEAR;render(host)};var cal=host.querySelector('.nd-cal');var cv=cov(totalRec).c;if(cal){cal.style.background=cv[2];cal.style.boxShadow='inset 0 0 0 2px '+cv[3]}
  host.querySelector('#ndP').onclick=function(){VIEW=m?[y,m-1]:[y-1,11];render(host)};host.querySelector('#ndN').onclick=function(){VIEW=m==11?[y+1,0]:[y,m+1];render(host)};
  host.querySelectorAll('.nd-g .d').forEach(function(b){b.onclick=function(){var k=b.dataset.k;if(k>t)return;SEL=SEL===k?null:k;render(host)}})}
 function covHtml(n){var o=cov(n);return'<div class="nd-cov" style="--c:'+o.c[3]+'"><b>📔 '+o.c[1]+'</b><span>'+(o.nx?'あと'+(o.nx[0]-n)+'日記録すると「'+o.nx[1]+'」':'いちばん上の表紙です')+'</span></div>'}
@@ -91,6 +93,48 @@ function drawQ(q,e,edit){var t=dk(),qq=(e&&e.q)||qOf(t);
  var sv=q.querySelector('.nd-sv'),ta=q.querySelector('textarea');
  q.querySelectorAll('.nd-md button').forEach(function(b){b.onclick=function(){mood=+b.dataset.i;q.querySelectorAll('.nd-md button').forEach(function(x){x.classList.toggle('on',x===b)});sv.disabled=false;try{navigator.vibrate&&navigator.vibrate(8)}catch(_){}}});
  sv.onclick=function(){var d=DB();d.days[t]={m:mood,t:(ta.value||'').trim().slice(0,200),q:qq,at:Date.now()};d.log[t]=1;save(d);pushDay(t,d.days[t]);SEL=null;var host=document.getElementById('ndy');if(host)render(host);try{window.dispatchEvent(new CustomEvent('fb-diary',{detail:{day:t}}))}catch(_){}}}
+/* 今日の1歩（72日）：かんたん物販＋お小遣い作り（モニター）＋動画。1日1つ、5分以内。
+   [タイトル, やること, できたら分かること] */
+const STEP72=(()=>{const S=[
+["1分で分かる物販","かんたん物販の1分動画を見る","仕入れ・撮影・発送なしで始められる仕組み"],
+["物販のLINEを追加","青たぬき（物販の公式LINE）を友だち追加して、商品リストを受け取る","出品できる商品の一覧が手に入る"],
+["気になる商品3つ","商品リストを開いて、売れそうな商品に3つ印をつける","自分が選ぶ目線ができる"],
+["売れた値段を見る","印をつけた商品をメルカリで検索して、「売り切れ」の値段を見る","いくらで売れているか分かる"],
+["はじめての出品","1つ目を出品する（リストの文章をコピーして貼るだけ）","出品は5分で終わる"],
+["動画 第1章","まなぶ→かんたん物販の第1章を見る","物販の全体の流れ"],
+["2つ目の出品","2つ目を出品する","2回目はもっと早い"],
+["お小遣い作り","お小遣い作りの美容モニターを開いて、内容を読む","商品を受け取って送り返すだけでもらえる仕組み"]];
+const LIST=[["今日の出品","リストから1つ出品する","出品数がふえるほど売れるチャンスがふえる"],
+["ちがうジャンル","今まで出していないジャンルから1つ出品する","どのジャンルが売れやすいか分かってくる"],
+["いいね多めを狙う","いいねが付いている出品と同じジャンルから1つ出品する","反応がある所に出すと売れやすい"],
+["タイトルを整える","出品中の1つのタイトルを、売れている人のタイトルに近づける","検索で見つけてもらいやすくなる"],
+["1枚目の写真","出品中の1つの1枚目の写真を、一番見やすい写真に入れ替える","最初の1枚で見るかどうかが決まる"]];
+const CHK=[["売れたら報告","売れていたら、DADAの商品ページとメルカリの売れた画面の写真をLINEで送る（売れていなければ、出品中の数を数える）","売れたあとの流れが分かる"],
+["値段の見直し","1週間以上売れていない出品を1つ選び、メルカリの売れた値段と比べる","値段が合っているか分かる"]];
+const FUN=[["お金の豆知識","まなぶ→知識の動画を1本見る","お金の話が少しずつ分かる"],
+["まとめて相談","お小遣い作りの「Zoomでまとめて申し込み」の内容を読む","1回の相談でまとめて進められる"]];
+const out=S.slice();let ch=2,li=0,ck=0,fn=0,d=out.length;
+while(out.length<72){d++;
+ if(d%7===0){out.push(["1週間のふり返り","今週の出品数と、売れた数を数えて書く","ふえている数が自分の進み"]);continue}
+ if(d%4===0&&ch<=18){out.push(["動画 第"+ch+"章","まなぶ→かんたん物販の第"+ch+"章を見る","物販のコツが1つふえる"]);ch++;continue}
+ if(d%9===0){out.push(FUN[fn++%FUN.length]);continue}
+ if(d%5===0){out.push(CHK[ck++%CHK.length]);continue}
+ out.push(LIST[li++%LIST.length])}
+return out})();
+
+function SK(){return'fb_step_'+(MID||'x')}
+function SD(){try{var o=JSON.parse(localStorage.getItem(SK())||'null');if(o&&o.days)return o}catch(e){}return{n:0,days:{},st:0,last:''}}
+function SS(o){try{localStorage.setItem(SK(),JSON.stringify(o))}catch(e){}}
+function stIdx(n){return n<72?n:8+((n-8)%64)}
+function stAct(i){var x=STEP72[i],t=x[0]+x[1];if(/ふり返り/.test(x[0]))return null;if(/第\d+章/.test(t))return["bp","learn","動画をひらく"];if(/1分動画/.test(t))return["bp","top","1分動画をひらく"];if(/報告/.test(x[0]))return['bp','rep','「売れたら」をひらく'];if(/値段/.test(x[0]))return['bp','calc','利益計算をひらく'];if(/モニター|お小遣い|まとめて/.test(t))return['scr','poi','お小遣い作りをひらく'];if(/豆知識/.test(x[0]))return['scr','learn','まなぶをひらく'];return['bp','top','物販をひらく']}
+function stGo(a){var sh=document.getElementById('smSheet');if(sh)sh.classList.remove('on');setTimeout(function(){try{if(a[0]==='bp'&&window.fbBuppan)window.fbBuppan.open(a[1]);else if(window.showScr)window.showScr(a[1])}catch(e){}},120)}
+function drawStep(el){if(!el)return;var o=SD(),t=dk(),di=o.days[t],done=di!=null,i=done?di:stIdx(o.n),x=STEP72[i],day=(done?o.n:o.n+1),a=stAct(i);
+ var nx=STEP72[stIdx(o.n)],pct=Math.min(100,Math.round(Math.min(o.n,72)/72*100));
+ var head='<div class="sp-h"><b>今日の1歩</b><span>'+(day>72?'2周目 ':'')+Math.min(day,72)+'日目 / 72</span></div><div class="sp-bar"><i style="width:'+pct+'%"></i></div>';
+ if(done){el.innerHTML=head+'<div class="sp-ok"><em class="pop">✓</em><div><b>「'+esc(x[0])+'」できた</b><small>'+(o.st>1?o.st+'日つづけています・':'')+'明日は「'+esc(nx[0])+'」</small></div></div>';return}
+ el.innerHTML=head+'<div class="sp-t">'+esc(x[0])+'</div><p class="sp-d">'+esc(x[1])+'</p><p class="sp-l">わかること：'+esc(x[2])+'</p><div class="sp-b">'+(a?'<button class="sp-go">'+a[2]+' ›</button>':'')+'<button class="sp-dn">やった</button></div>';
+ var g=el.querySelector('.sp-go');if(g)g.onclick=function(){stGo(a)};
+ el.querySelector('.sp-dn').onclick=function(){var o=SD(),t=dk();if(o.days[t]!=null)return;var y=dk(new Date(fromKey(t).getTime()-864e5));o.st=o.last===y?(o.st||0)+1:1;o.last=t;o.days[t]=stIdx(o.n);o.n++;SS(o);try{fetch('https://minna-no-machi-api.toasovie-unei888.workers.dev/ev?k=m_step',{mode:'no-cors',keepalive:true}).catch(function(){})}catch(e){}try{navigator.vibrate&&navigator.vibrate(15)}catch(e){}drawStep(el)}}
 function mount(){var sh=document.getElementById('smSheet');if(!sh)return;var card=sh.querySelector('.sh-card');if(!card)return;var host=document.getElementById('ndy');
  if(!host){host=document.createElement('div');host.id='ndy';var hd=card.querySelector('.sh-head');if(hd&&hd.nextSibling)card.insertBefore(host,hd.nextSibling);else card.insertBefore(host,card.firstChild)}
  markLogin();VIEW=null;SEL=null;render(host);sync()}
