@@ -4,6 +4,7 @@
     ・ゲームの「ホームへ」で閉じる。ゲームの記録はこのサイトの保存場所と、本番の窓口に残る */
 (function(){
 if(window.__mc)return;window.__mc=1;
+var CHQ=null;try{var m=location.search.match(/[?&]ch=([^&]+)/);if(m){var p=decodeURIComponent(m[1]).split('.');CHQ={k:p[0],nm:(p.slice(2).join('.')||'だれか').slice(0,10)}}}catch(e){}
 /* ゲーム本体：GitHubの最新を読む（直すたびにWebflowを書き換えなくていい）。読めないときは固定の版 */
 var GAMES=['https://raw.githubusercontent.com/toasovieunei888-bot/finbook-assets/main/machi/index.html','https://cdn.jsdelivr.net/gh/toasovieunei888-bot/finbook-assets@main/machi/index.html'];
 var css=''+
