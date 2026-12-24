@@ -6684,6 +6684,31 @@ try{const _drx=drawR;drawR=function(){_drx.apply(this,arguments);try{if(!st.type
 .dgx-bar button{flex:1;border:0;border-radius:14px;padding:13px 4px;font:900 13.5px inherit;font-family:inherit;color:#fff6dc;background:rgba(255,255,255,.14)}.dgx-bar .ln{background:#06c755;color:#fff}.dgx-bar .gd{background:linear-gradient(#fff6d0,#f0c050);color:#4a121d}
 #dgx u{position:absolute;top:30%;width:8px;height:14px;border-radius:2px;animation:twC 1.8s ease-out forwards;opacity:0;z-index:2;pointer-events:none}`;document.head.appendChild(s)})();
 window.__dgx={dgxShow,dgxDraw,dgxCode,DGX};
+/* ふたりのあるある＋ふたりで組むと向いている副業（相性カードに追加） */
+const DUO_A={A:{d:"片方が「もう申し込んだ」と言う頃、もう片方はまだ比べている",s:["A","思いつきで始めて、ふたりとも途中で説明を読みはじめる"],t:["T","旅行の計画を立てるだけで1か月たつ"]},
+S:{d:"お店で、片方は値段を見て、片方は店員さんの感じを見ている",s:["S","ご飯屋さんでも、ついメニューの値段の話になる"],t:["H","知らない人とすぐ仲良くなって、帰りが遅くなる"]},
+K:{d:"片方は毎日ちょっとずつ、片方は締切の前の夜に一気に終わらせる",s:["K","気づくと同じ時間に同じことをしていて、生活リズムがそろう"],t:["B","急にハマる時期と、急に飽きる時期がかぶる"]},
+I:{d:"片方は集まりを企画して、片方は端っこで静かに楽しんでいる",s:["I","連絡は少ないのに、会うと普通に話が続く"],t:["W","ふたりで行ったはずが、気づくと5人になっている"]}};
+function duoCode(ty){try{return dgxCode(dgxI(ty))}catch(e){return"ASKI"}}
+function duoAru(a,b){const ca=duoCode(a),cb=duoCode(b),k=["A","S","K","I"],out=[];
+ k.forEach((x,n)=>{const p=ca[n],q=cb[n],D=DUO_A[x];if(p!=q)out.push([0,D.d]);else out.push([1,p==D.s[0]?D.s[1]:D.t[1]])});
+ out.sort((u,v)=>u[0]-v[0]);return out.slice(0,3).map(v=>v[1])}
+function duoJob(a,b){const ca=duoCode(a),cb=duoCode(b);const s=(ca[1]=="S")+(cb[1]=="S");
+ const j=s==2?["フリマ物販","ひとりが仕入れ、ひとりが出品と発送。数字に強い2人なので、利益の計算でもめない"]:s==0?["SNS発信","ひとりが企画、ひとりが出演。人の気持ちが分かる2人なので、伸びる投稿が作りやすい"]:["物販×SNS","売る人と見せる人に分かれる形。商品を選ぶ側と、魅力を伝える側がそろっている"];
+ const m=ca[0]!=cb[0]?"すぐ動く方が試して、じっくり型が続く仕組みにする":ca[0]=="A"?"2人とも動きが早い。始める前に、やめる条件だけ決めておく":"2人とも慎重。最初の1回だけ、期限を決めて動く";
+ return{n:j[0],t:j[1],m}}
+try{const _dgs=dgShow;dgShow=function(d,trial){_dgs.apply(this,arguments);try{const B=$("dgres");if(!B||!st.type)return;const me=st.type,aru=duoAru(d.ty,me),jb=duoJob(d.ty,me);
+ const box=document.createElement("div");box.className="duo";box.innerHTML=`<div class="duo-h">ふたりのあるある</div><ul>${aru.map((t,i)=>`<li style="animation-delay:${1.5+i*.35}s"><input type="checkbox" id="duo${i}"><label for="duo${i}">${t}</label></li>`).join("")}</ul><div class="duo-h">ふたりで組むなら</div><div class="duo-j" style="animation-delay:2.6s"><b>${jb.n}</b><p>${jb.t}</p><small>${jb.m}</small></div>`;
+ const k=B.querySelector(".dg-k+p");if(k)k.after(box);
+ const btn=$("dg-send");if(btn){const tx0=null;btn.onclick=()=>{au();const hit=[...box.querySelectorAll("input")].filter(x=>x.checked).length;const c=dgCompat(d.ty,me);
+  const tx=`わたし「${T[me].n}」やった！\n${d.nm}さんとの相性${c.pct}%で「${c.t[0]}」\nふたりのあるある「${aru[0]}」${hit?`→${hit}/3当たってた`:""}笑\n組むなら「${jb.n}」らしい\n${dgLink().replace(/\.[^.]*$/,"."+encodeURIComponent(trial?"ともだち":bragName().slice(0,10)))}`;dgLine(tx)}}}catch(e){}}}catch(e){}
+(function(){const s=document.createElement("style");s.textContent=`.duo{margin:12px 0 4px;text-align:left}.duo-h{font-size:11px;letter-spacing:.12em;color:#9a6a3a;margin:10px 0 6px;font-weight:700}
+.duo ul{list-style:none;margin:0;padding:0}.duo li{opacity:0;transform:translateY(6px);animation:duoin .45s ease forwards;margin:5px 0;background:#fff8ea;border:1px solid #e6cf9f;border-radius:10px;padding:8px 10px}
+.duo li label{display:flex;gap:8px;font-size:13px;line-height:1.45;color:#4a2a1f;cursor:pointer}.duo li input{display:none}.duo li label:before{content:"";flex:0 0 16px;height:16px;border-radius:50%;border:1.5px solid #C9A86A;margin-top:1px}
+.duo li input:checked+label:before{background:#C9A86A;box-shadow:inset 0 0 0 3px #fff8ea}.duo li input:checked+label{color:#6B1F2C;font-weight:700}
+.duo-j{opacity:0;animation:duoin .5s ease forwards;background:linear-gradient(135deg,#6B1F2C,#8a3340);border:1px solid #C9A86A;border-radius:12px;padding:10px 12px}
+.duo-j b{display:block;font-size:16px;color:#fff}.duo-j p{margin:4px 0;font-size:12.5px;color:#F2DAAD;line-height:1.5}.duo-j small{font-size:11.5px;color:#e9c98a}#dgres .dg-c{max-height:92vh;overflow-y:auto}
+@keyframes duoin{to{opacity:1;transform:none}}`;document.head.appendChild(s)})();
 
 function say(a,t){a.pop=.35;const b=a.d.querySelector(".bub");if(a.holder&&me&&me.holder&&(a===me||a.holder.position.distanceTo(me.holder.position)<12))voice(a,t);const X=a.sx??a.x;const k=X<24?["10%","-12%","22%"]:X>76?["90%","-88%","78%"]:["50%","-50%","50%"];b.style.setProperty("--bl",k[0]);b.style.setProperty("--bx",k[1]);b.style.setProperty("--ba",k[2]);b.textContent=t;b.classList.add("on");a.d.classList.remove("pop");void a.d.offsetWidth;a.d.classList.add("pop");clearTimeout(a.st);a.st=setTimeout(()=>b.classList.remove("on"),3400)}
 function heart(a){const h=a.d.querySelector(".heart");h.classList.remove("on");void h.offsetWidth;h.classList.add("on")}
