@@ -21,6 +21,9 @@ function esc(s){return String(s||'').replace(/[&<>"]/g,function(c){return{'&':'&
 function fmt(k){var d=fromKey(k);return d.getUTCFullYear()+'年'+(d.getUTCMonth()+1)+'月'+d.getUTCDate()+'日'}
 function qOf(k){var d=fromKey(k),n=Math.floor(d.getTime()/864e5);return QS[n%QS.length]}
 var VIEW=null,SEL=null;
+var COV=[[0,'はじまりの表紙','#f3ead8','#b09a80'],[7,'銅の表紙','#f1d2b4','#a0622f'],[30,'銀の表紙','#e8edf3','#6a7a8c'],[100,'金の表紙','#fff0c0','#b8862a'],[365,'虹の表紙','#ffe0f0','#8a3a9a']];
+var MCOL=['#ffb74d','#aed581','#e0d6c4','#90a4ae','#7986cb'];var YEAR=0;
+function cov(n){var c=COV[0];COV.forEach(function(x){if(n>=x[0])c=x});var nx=COV.filter(function(x){return x[0]>n})[0];return{c:c,nx:nx}}
 /* サーバー保存（会員本人だけが読める）：開いたときに取ってきて合わせる・書いたら送る */
 var API='https://minna-no-machi-api.toasovie-unei888.workers.dev';
 function tok(){try{var m=window.$memberstackDom;return m&&m.getMemberCookie?m.getMemberCookie():''}catch(e){return''}}
@@ -51,6 +54,11 @@ function css(){if(document.getElementById('ndyCss'))return;var s=document.create
 '#ndy .nd-g .d.td{box-shadow:0 0 0 2.5px #6b1f2c!important}#ndy .nd-g .d.sel{transform:scale(1.1);box-shadow:0 0 0 2.5px #d0203a!important}#ndy .nd-g .d.fu{opacity:.35}'+
 '#ndy .nd-sum{display:flex;gap:6px;margin-top:8px}#ndy .nd-sum div{flex:1;text-align:center;background:#fff;border-radius:12px;padding:6px 2px;font-size:10.5px;font-weight:800;color:#8a6a50}#ndy .nd-sum b{display:block;font-size:20px;font-weight:900;color:#6b1f2c}'+
 '#ndy .nd-pk{margin-top:8px;padding:10px 12px;border-radius:14px;background:#fff;font-size:13px;line-height:1.6}#ndy .nd-pk small{display:block;font-weight:900;color:#9a7a50}#ndy .nd-pk .q{color:#9a7a50;font-size:11.5px}'+
+'#ndy .nd-cov{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;padding:8px 10px;border-radius:12px;background:#fff;box-shadow:inset 0 0 0 1.5px var(--c);font-size:11px;font-weight:800;color:#8a6a50}#ndy .nd-cov b{color:var(--c);font-size:13px}'+
+'#ndy .nd-yb{display:block;width:100%;margin-top:8px;border:0;border-radius:12px;padding:9px;background:#fff;box-shadow:inset 0 0 0 1.5px #e9cf9a;font:900 12.5px "M PLUS Rounded 1c",sans-serif;color:#6b1f2c}'+
+'#ndy .nd-yr{margin-top:8px;padding:10px;border-radius:14px;background:#fff}#ndy .nd-yr .yh{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}#ndy .nd-yr .yh button{border:0;background:none;color:#9a7a50;font:800 11px inherit;font-family:inherit}'+
+'#ndy .yr{display:flex;align-items:center;gap:1.5px;margin:1.5px 0}#ndy .yr i{font-style:normal;width:16px;font-size:9px;font-weight:900;color:#b09a80}#ndy .yr u{flex:1;aspect-ratio:1;border-radius:2px;text-decoration:none}#ndy .yr u.x{visibility:hidden}'+
+'#ndy .yl{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px;font-size:10px;font-weight:800;color:#8a6a50}#ndy .yl u{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:3px;vertical-align:-1px}'+
 '#ndy .pop{animation:ndPop .5s cubic-bezier(.2,1.6,.4,1)}@keyframes ndPop{from{transform:scale(.3)}}';
 document.head.appendChild(s)}
 function render(host){var d=DB(),t=dk(),now=jst(),e=d.days[t];var start=START||d.first||t;var nd=Math.floor((fromKey(t)-fromKey(start))/864e5)+1;
@@ -68,10 +76,13 @@ function render(host){var d=DB(),t=dk(),now=jst(),e=d.days[t];var start=START||d
  '<div class="nd-q" id="ndQ"></div>'+
  '<div class="nd-cal"><div class="nd-ch"><button id="ndP">‹</button><span>'+y+'年'+(m+1)+'月　スタンプ '+inMonth+'日</span><button id="ndN">›</button></div><div class="nd-g">'+cells+'</div>'+
  (pk?'<div class="nd-pk"><small>'+fmt(SEL)+' '+(pk.m!=null?MOODS[pk.m][0]+' '+MOODS[pk.m][1]:'')+'</small><div class="q">'+esc(pk.q||'')+'</div>'+esc(pk.t||'（ひとことなし）')+'</div>':(SEL&&SEL!==t?'<div class="nd-pk"><small>'+fmt(SEL)+'</small>'+(d.log[SEL]?'この日はログインだけ':'この日の記録はありません')+'</div>':''))+
- '<div class="nd-sum"><div><b>'+totalLog+'</b>ログインした日</div><div><b>'+totalRec+'</b>記録した日</div><div><b>'+nd+'</b>はじまりから</div></div></div>';
- drawQ(host.querySelector('#ndQ'),e);
+ '<div class="nd-sum"><div><b>'+totalLog+'</b>ログインした日</div><div><b>'+totalRec+'</b>記録した日</div><div><b>'+nd+'</b>はじまりから</div></div>'+covHtml(totalRec)+yearHtml(d,y)+'</div>';
+ drawQ(host.querySelector('#ndQ'),e);var yb=host.querySelector('#ndYb');if(yb)yb.onclick=function(){YEAR=!YEAR;render(host)};var cal=host.querySelector('.nd-cal');var cv=cov(totalRec).c;if(cal){cal.style.background=cv[2];cal.style.boxShadow='inset 0 0 0 2px '+cv[3]}
  host.querySelector('#ndP').onclick=function(){VIEW=m?[y,m-1]:[y-1,11];render(host)};host.querySelector('#ndN').onclick=function(){VIEW=m==11?[y+1,0]:[y,m+1];render(host)};
  host.querySelectorAll('.nd-g .d').forEach(function(b){b.onclick=function(){var k=b.dataset.k;if(k>t)return;SEL=SEL===k?null:k;render(host)}})}
+function covHtml(n){var o=cov(n);return'<div class="nd-cov" style="--c:'+o.c[3]+'"><b>📔 '+o.c[1]+'</b><span>'+(o.nx?'あと'+(o.nx[0]-n)+'日記録すると「'+o.nx[1]+'」':'いちばん上の表紙です')+'</span></div>'}
+function yearHtml(d,y){if(!YEAR)return'<button class="nd-yb" id="ndYb">'+y+'年の気分を色で見る</button>';var r='';for(var m=0;m<12;m++){r+='<div class="yr"><i>'+(m+1)+'</i>';var dim=new Date(Date.UTC(y,m+1,0)).getUTCDate();for(var dd=1;dd<=31;dd++){if(dd>dim){r+='<u class="x"></u>';continue}var k=y+'-'+('0'+(m+1)).slice(-2)+'-'+('0'+dd).slice(-2),e=d.days[k];r+='<u style="background:'+(e&&e.m!=null?MCOL[e.m]:d.log[k]?'#fff':'#efe6d4')+'"></u>'}r+='</div>'}
+ return'<div class="nd-yr"><div class="yh"><b>'+y+'年の気分</b><button id="ndYb">とじる</button></div>'+r+'<div class="yl">'+MOODS.map(function(x,i){return'<span><u style="background:'+MCOL[i]+'"></u>'+x[1]+'</span>'}).join('')+'</div></div>'}
 function drawQ(q,e,edit){var t=dk(),qq=(e&&e.q)||qOf(t);
  if(e&&(e.t||e.m!=null)&&!edit){q.innerHTML='<small>今日のひとこと</small><b>'+esc(qq)+'</b><div class="nd-done"><span class="m pop">'+(e.m!=null?MOODS[e.m][0]:'📝')+'</span><div><p>'+esc(e.t||'')+'</p><button class="nd-ed">書きなおす</button></div></div>';q.querySelector('.nd-ed').onclick=function(){drawQ(q,e,1)};return}
  var mood=e&&e.m!=null?e.m:null;
