@@ -160,3 +160,7 @@ window.fbDiary={open:function(){var s=document.getElementById('smSheet');if(s){s
 })();
 /* 友だち対戦のリンク（?mj=1234）から来たら、みんなのまちを自動で開く（中のゲームが部屋に入る） */
 (function(){try{if(!/[?&]mj=\d{4}/.test(location.search))return;var n=0;(function w(){if(window.fbMachi&&window.fbMachi.open){try{window.fbMachi.open()}catch(e){}return}if(++n<60)setTimeout(w,500)})()}catch(e){}})();
+/* まちが途中で落ちてホームに戻ったとき：自動でまちを開き直す */
+(function(){try{var hb=+(localStorage.getItem('machi_hb')||0);window.addEventListener('pagehide',function(){try{localStorage.removeItem('machi_hb')}catch(e){}});
+ document.addEventListener('click',function(e){try{if(e.target&&e.target.closest&&e.target.closest('#mcX'))localStorage.removeItem('machi_hb')}catch(_){}},true);
+ if(!hb||Date.now()-hb>90000||/[?&](mj|ch|dg)=/.test(location.search))return;localStorage.removeItem('machi_hb');var n=0;(function w(){if(window.fbMachi&&window.fbMachi.open){try{window.fbMachi.open()}catch(e){}return}if(++n<60)setTimeout(w,500)})()}catch(e){}})();
