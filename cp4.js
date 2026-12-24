@@ -625,12 +625,15 @@ function boot(){
   try{
     var pv = $("#cp4dpv"), pick = [], seen = {}, all = shopCards.concat(goodsCards, onlCards);
     var photo = function(c){ return [].slice.call(c.querySelectorAll(".c4gal img")).map(function(i){ return (i.getAttribute("src")||"").trim(); }).filter(isUrl)[0] || ""; };
+    /* 右下（4枠目）はネットで買える商品（はちみつなど）を優先して入れる */
+    var gd = goodsCards.filter(function(c){ return !!photo(c); })[0] || null, lim = gd ? 3 : 4;
     [0,1].forEach(function(pass){ all.forEach(function(c){
-      if(pick.length >= 4 || pick.indexOf(c) >= 0) return;
+      if(c === gd || pick.length >= lim || pick.indexOf(c) >= 0) return;
       var im = photo(c); if(!im) return;
       var g = att(c,"data-g"), sh = "@" + txt(c,".c4nm").replace(/[（(].*$/,"").trim();
       if(seen[sh] || (!pass && seen[g])) return; seen[g] = 1; seen[sh] = 1; pick.push(c);
     }); });
+    if(gd) pick.push(gd);
     pick.forEach(function(c){
       var t = document.createElement("span"); t.className = "cpt";
       var im = document.createElement("img"); im.src = photo(c); im.alt = ""; im.loading = "lazy"; t.appendChild(im);
