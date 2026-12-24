@@ -665,7 +665,7 @@ let lastT=0,camK=0,frameN=0;const OCC={plaza:[[-10.4,-5,7.4],[10.4,-5,7.4],[10.4
 /* 画面がゲームなどで全部おおわれている間は、後ろの街を描かない（スマホが重くなって落ちるのを防ぐ） */
 let SCV=false,SCT=0;function scrCovered(t){if(t-SCT<400)return SCV;SCT=t;try{const cv=renderer.domElement,W=innerWidth,H=innerHeight;let hit=0;
  if(document.body.classList.contains("bding")){SCV=false;return SCV}
- const opq=e=>{let n=0;while(e&&e!==document.body&&n++<12){const cs=getComputedStyle(e);if(cs.opacity!=="0"&&((cs.backgroundColor&&cs.backgroundColor!=="rgba(0, 0, 0, 0)"&&cs.backgroundColor!=="transparent")||cs.backgroundImage!=="none"))return true;e=e.parentElement}return false};
+ const opq=e=>{let n=0;while(e&&e!==document.body&&n++<12){const cs=getComputedStyle(e);if(cs.opacity!=="0"){const m=/rgba?\(([^)]+)\)/.exec(cs.backgroundColor||"");const al=m?(m[1].split(",")[3]!=null?parseFloat(m[1].split(",")[3]):1):0;const bi=cs.backgroundImage||"none";if(al>.85||(bi!=="none"&&(bi.includes("url(")||(!bi.includes("rgba")&&!bi.includes("transparent")))))return true}e=e.parentElement}return false};
  for(const[x,y]of[[.5,.5],[.25,.3],[.75,.3],[.25,.72],[.75,.72]]){const e=document.elementFromPoint(W*x,H*y);if(!e||e===cv||(e.tagName=="CANVAS"&&e.parentNode===cv.parentNode)||!opq(e)){hit=1;break}}
  SCV=!hit}catch(_){SCV=false}return SCV}
 function tick(t){const dt=Math.min(.05,(t-(lastT||t))/1000);lastT=t;if(scrCovered(t)){requestAnimationFrame(tick);return}
@@ -7267,6 +7267,97 @@ setTimeout(()=>{try{scene.traverse(o=>{if(o.isDirectionalLight){o.castShadow=!(t
 body.real3d #dof,body.real3d #vig{display:block}`;document.head.appendChild(s);
  const d=document.createElement("div");d.id="dof";const v=document.createElement("div");v.id="vig";document.body.appendChild(d);document.body.appendChild(v);
  setInterval(()=>{try{const on=document.querySelector(".scr.on");document.body.classList.toggle("real3d",!!(on&&on.id=="s-plaza")&&!document.body.classList.contains("bding")&&!(typeof SCV!="undefined"&&SCV))}catch(e){}},400)}catch(e){}})();
+/* ===== 庭づくり：自分の家の前を、道・さく・花・木・小物で自由に作る（12/25）===== */
+let GDN=LS("machi_gdn",{t:{},o:{}});
+const GDW=17,GDH=8,GDX=i=>-4+i*.5,GDZ=j=>-7+j*.5;/* 家（x=0,z=-10）から見たマス（j=0が家の前、j=7が通り側） */
+const GDT={stone:["石だたみ",2,"#b9b2a6"],brick:["レンガ",2,"#b5604a"],grass:["こい芝",1,"#5f9a4a"],wood:["ウッドデッキ",3,"#b88a5a"],gravel:["じゃり",1,"#d8cfbf"],tile:["白タイル",3,"#efe9df"]};
+const GDO={
+ fw:["木のさく",8,"#9a6a3a",1],fi:["アイアンのさく",14,"#3a3a44",1],fs:["白いさく",10,"#ffffff",1],hedge:["生け垣",12,"#3f7a3a",1],
+ fr:["赤い花",4,"#e8403a"],fy:["黄色い花",4,"#f0c030"],fp:["ピンクの花",4,"#f080a8"],fb:["青い花",4,"#4a70d8"],fwh:["白い花",4,"#ffffff"],
+ tree:["木",25,"#4f8a3a"],sakura:["さくらの木",40,"#f6b6c8"],bush:["植えこみ",10,"#4a8a40"],pot:["植木鉢",8,"#c0603a"],
+ lamp:["街灯",30,"#2b2b33"],bench:["ベンチ",30,"#8a5a32",1],post:["ポスト",20,"#c0392b",1],sign:["看板",15,"#c98b5a",1],cycle:["自転車",35,"#4a90c8",1],table:["ガーデンテーブル",40,"#ffffff"],fount:["小さな噴水",80,"#d8e8f0"]};
+const GDCAT=[["道",Object.keys(GDT)],["さく",["fw","fi","fs","hedge"]],["花・木",["fr","fy","fp","fb","fwh","tree","sakura","bush","pot"]],["小物",["lamp","bench","post","sign","cycle","table","fount"]]];
+let GD={cat:"道",pick:"stone",on:false};
+/* 手描き風の地面の模様 */
+const GDTEX={};
+function gdTex(k){if(GDTEX[k])return GDTEX[k];const c=document.createElement("canvas");c.width=c.height=64;const x=c.getContext("2d");const base=GDT[k][2];x.fillStyle=base;x.fillRect(0,0,64,64);
+ const sh=(a)=>`rgba(0,0,0,${a})`,hi=(a)=>`rgba(255,255,255,${a})`;
+ if(k=="stone"){for(let i=0;i<7;i++){const px=(i*23)%56+4,py=(i*37)%56+4,r=9+(i%3)*3;x.fillStyle=i%2?"#c8c1b4":"#aaa294";x.beginPath();x.ellipse(px,py,r,r*.8,i,0,7);x.fill();x.strokeStyle=sh(.18);x.lineWidth=2;x.stroke()}}
+ else if(k=="brick"){x.fillStyle="#9a4a36";for(let r=0;r<4;r++)x.fillRect(0,r*16-1,64,2);for(let r=0;r<4;r++)for(let q=0;q<3;q++)x.fillRect((q*24+(r%2)*12)%64,r*16,2,16);for(let i=0;i<20;i++){x.fillStyle=hi(.06);x.fillRect(Math.random()*64,Math.random()*64,6,3)}}
+ else if(k=="grass"){for(let i=0;i<90;i++){x.strokeStyle=i%3?"#4a8a3a":"#78b85a";x.lineWidth=1.5;const px=Math.random()*64,py=Math.random()*64;x.beginPath();x.moveTo(px,py);x.lineTo(px+(Math.random()-.5)*3,py-4-Math.random()*3);x.stroke()}}
+ else if(k=="wood"){for(let r=0;r<4;r++){x.fillStyle=r%2?"#c0925f":"#ad7f4f";x.fillRect(0,r*16,64,15);x.fillStyle=sh(.25);x.fillRect(0,r*16+15,64,1);for(let i=0;i<3;i++){x.fillStyle=sh(.08);x.fillRect(Math.random()*64,r*16+3+i*4,18,1)}}}
+ else if(k=="gravel"){for(let i=0;i<120;i++){x.fillStyle=["#c4baa8","#e6dfd2","#b0a898"][i%3];x.beginPath();x.arc(Math.random()*64,Math.random()*64,1+Math.random()*1.6,0,7);x.fill()}}
+ else if(k=="tile"){x.strokeStyle="#d4cbbd";x.lineWidth=2;x.strokeRect(1,1,31,31);x.strokeRect(33,1,30,31);x.strokeRect(1,33,31,30);x.strokeRect(33,33,30,30)}
+ const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;GDTEX[k]=t;return t}
+/* 3Dのかたち */
+function gdObj(k,rot){const f=new THREE.Group(),B=(w,h,d,c,x,y,z)=>box(f,w,h,d,c,x,y,z),C=(rt,rb,h,c,x,y,z)=>{const m=add(f,new THREE.CylinderGeometry(rt,rb,h,12),M(c),x,y+h/2,z);m.castShadow=true;return m},S=(r,c,x,y,z,sy)=>{const m=add(f,new THREE.SphereGeometry(r,12,10),M(c),x,y,z);if(sy)m.scale.y=sy;m.castShadow=true;return m};
+ const fence=(c,post,thin)=>{[-.22,.22].forEach(x=>B(.08,.62,.08,post,x,0,0));B(.5,.06,.05,c,0,.42,0);B(.5,.06,.05,c,0,.2,0);if(!thin)for(let i=-1;i<=1;i++)B(.06,.55,.04,c,i*.13,0,.02)};
+ const flower=(c)=>{for(let i=0;i<4;i++){const a=i*1.6,x=Math.cos(a)*.12,z=Math.sin(a)*.12;C(.012,.012,.22,0x4f8a3a,x,0,z);for(let p=0;p<5;p++){const b=p/5*6.28;S(.04,c,x+Math.cos(b)*.04,.24,z+Math.sin(b)*.04)}S(.025,0xffd34d,x,.25,z)}S(.15,0x4f8a3a,0,.04,0,.4)};
+ ({fw:()=>fence(0x9a6a3a,0x7a4a2a),fi:()=>{[-.22,.22].forEach(x=>B(.06,.7,.06,0x2b2b33,x,0,0));B(.5,.04,.04,0x3a3a44,0,.6,0);B(.5,.04,.04,0x3a3a44,0,.12,0);for(let i=-2;i<=2;i++){B(.025,.55,.025,0x3a3a44,i*.09,.08,0);S(.03,0xc9a86a,i*.09,.66,0)}},
+  fs:()=>fence(0xffffff,0xf2f2f2),hedge:()=>{B(.5,.55,.36,0x3f7a3a,0,0,0);for(let i=0;i<5;i++)S(.12,0x4a8a40,-.18+i*.09,.52,(i%2-.5)*.1)},
+  fr:()=>flower(0xe8403a),fy:()=>flower(0xf0c030),fp:()=>flower(0xf080a8),fb:()=>flower(0x4a70d8),fwh:()=>flower(0xffffff),
+  tree:()=>{C(.1,.14,1.1,0x7a4a2a,0,0,0);[[0,1.5,0,.6],[.25,1.3,.1,.42],[-.22,1.35,-.1,.45],[0,1.9,0,.42]].forEach(([x,y,z,r])=>{const m=add(f,TREEG,M(0x4f8a3a),x,y,z);m.scale.setScalar(r);m.castShadow=true})},
+  sakura:()=>{C(.1,.14,1.1,0x6a3a2a,0,0,0);[[0,1.5,0,.62],[.28,1.32,.1,.45],[-.25,1.36,-.1,.46],[0,1.92,0,.44]].forEach(([x,y,z,r],i)=>{const m=add(f,TREEG,M(i%2?0xf6b6c8:0xf9cad6),x,y,z);m.scale.setScalar(r);m.castShadow=true})},
+  bush:()=>{S(.26,0x4a8a40,0,.2,0,.8);S(.18,0x5a9a48,.15,.28,.06);S(.16,0x3f7a3a,-.14,.26,-.04)},
+  pot:()=>{C(.16,.12,.26,0xc0603a,0,0,0);S(.16,0x4f8a3a,0,.38,0);S(.05,0xe8403a,.06,.48,.05)},
+  lamp:()=>{C(.05,.07,1.9,0x2b2b33,0,0,0);B(.22,.28,.22,0x2b2b33,0,1.9,0);const l=B(.16,.2,.16,0xfff0b0,0,1.94,0);l.material=M(0xfff0b0,{emissive:0xffd070,emissiveIntensity:1.2});C(.16,.02,.12,0x2b2b33,0,2.18,0)},
+  bench:()=>{B(.9,.06,.32,0x8a5a32,0,.4,0);B(.9,.3,.05,0x8a5a32,0,.48,-.16);[-.38,.38].forEach(x=>{B(.05,.4,.3,0x2b2b33,x,0,0)})},
+  post:()=>{C(.035,.035,.8,0x5b3a1e,0,0,0);B(.34,.26,.22,0xc0392b,0,.8,0);B(.36,.04,.24,0xa02a20,0,1.06,0)},
+  sign:()=>{[-.2,.2].forEach(x=>C(.03,.03,.9,0x7a4a2a,x,0,0));B(.6,.34,.05,0xc98b5a,0,.55,0);B(.48,.05,.06,0x6b1f2c,0,.72,.01)},
+  cycle:()=>{[-.28,.28].forEach(x=>{const w=add(f,new THREE.TorusGeometry(.2,.025,6,16),M(0x2b2b33),x,.22,0);w.rotation.y=Math.PI/2});B(.56,.04,.04,0x4a90c8,0,.38,0);B(.04,.3,.04,0x4a90c8,.18,.22,0);B(.14,.04,.1,0x2b2b33,-.12,.52,0);B(.04,.1,.3,0x2b2b33,.28,.5,0)},
+  table:()=>{C(.32,.32,.04,0xffffff,0,.6,0);C(.03,.05,.6,0xd8d8d8,0,0,0);[-.45,.45].forEach(x=>{B(.22,.04,.22,0xffffff,x,.36,0);B(.22,.26,.03,0xffffff,x,.4,-.1);B(.03,.36,.03,0xd8d8d8,x,0,0)})},
+  fount:()=>{C(.6,.66,.3,0xd8d0c4,0,0,0);const w=C(.52,.52,.04,0x8fd0f0,0,.28,0);w.material=M(0x8fd0f0,{emissive:0x4fa0d0,emissiveIntensity:.25});C(.08,.1,.6,0xd8d0c4,0,.3,0);C(.2,.12,.1,0xd8d0c4,0,.9,0);S(.07,0xbfe8ff,0,1.05,0)}})[k]();
+ f.rotation.y=(rot||0)*Math.PI/2;return f}
+function gdBuild(g){try{g.children.slice().forEach(o=>{if(o.userData&&o.userData.gdn)g.remove(o)});const L=ST_LOTS[1],G=new THREE.Group();G.userData.gdn=1;G.position.set(L[0],0,0);
+ Object.entries(GDN.t).forEach(([key,k])=>{if(!GDT[k])return;const[i,j]=key.split(",").map(Number);const m=new THREE.Mesh(new THREE.PlaneGeometry(.5,.5),new THREE.MeshStandardMaterial({map:gdTex(k),roughness:.95}));m.rotation.x=-Math.PI/2;m.position.set(GDX(i),.045,GDZ(j));m.receiveShadow=true;G.add(m)});
+ Object.entries(GDN.o).forEach(([key,v])=>{const[k,r]=Array.isArray(v)?v:[v,0];if(!GDO[k])return;const[i,j]=key.split(",").map(Number);const o=gdObj(k,r);o.position.set(GDX(i),.05,GDZ(j));G.add(o)});
+ g.add(G)}catch(e){console.warn(e)}}
+try{const _bs=buildStreet;buildStreet=function(g){_bs(g);gdBuild(g)}}catch(e){}
+function gdLive(){if(room=="street"&&typeof grp!="undefined")gdBuild(grp)}
+function gdSave(){SS("machi_gdn",GDN);try{save()}catch(e){}gdLive()}
+/* 庭づくりの画面 */
+function gdSheet(){if(room!="street"){goStreet("me");setTimeout(gdSheet,900);return}
+ const cat=GDCAT.find(c=>c[0]==GD.cat)||GDCAT[0],isT=k=>!!GDT[k];
+ const cell=(i,j)=>{const key=i+","+j,t=GDN.t[key],o=GDN.o[key],ok=o?(Array.isArray(o)?o:[o,0]):null;return`<button class="gdc" data-i="${i}" data-j="${j}" style="${t?`background:${GDT[t][2]}`:""}">${ok&&GDO[ok[0]]?`<i style="background:${GDO[ok[0]][2]};${GDO[ok[0]][3]?`transform:rotate(${ok[1]*90}deg)`:""}" class="${GDO[ok[0]][3]?"long":""}"></i>`:""}</button>`};
+ let grid="";for(let j=0;j<GDH;j++)for(let i=0;i<GDW;i++)grid+=cell(i,j);
+ open(`<div class="gds"><div class="gdh"><b>庭づくり</b><span>${coins}コイン</span></div>
+ <p class="gdtip">${GD.pick=="erase"?"消したいマスをタップ":GD.pick?`「${(GDT[GD.pick]||GDO[GD.pick])[0]}」を置くマスをタップ${GDO[GD.pick]&&GDO[GD.pick][3]?"（もう一度タップで向きを回す）":""}`:"下から選んでね"}</p>
+ <div class="gdg-w"><div class="gdhouse">あなたの家</div><div class="gdg">${grid}</div><div class="gdroad">とおり</div></div>
+ <div class="gdcat">${GDCAT.map(c=>`<button class="${c[0]==GD.cat?"on":""}" data-c="${c[0]}">${c[0]}</button>`).join("")}<button class="${GD.pick=="erase"?"on er":"er"}" data-c="消す">消す</button></div>
+ <div class="gdpal">${cat[1].map(k=>{const d=GDT[k]||GDO[k];return`<button class="${GD.pick==k?"on":""}" data-k="${k}"><span class="${isT(k)?"t":""}" style="background:${d[2]}"></span><b>${d[0]}</b><em>${d[1]}コイン</em></button>`}).join("")}</div>
+ <div class="rebt"><button id="gd-ext">家の外観</button><button id="gd-ok" class="ok">できた</button></div></div>`);
+ GD.on=true;EXT_ON=true;sheet.classList.add("exm");try{follow(0,false)}catch(e){}
+ const L=$("sheetin");
+ L.querySelectorAll(".gdcat button").forEach(b=>b.onclick=()=>{au();if(b.dataset.c=="消す"){GD.pick="erase"}else{GD.cat=b.dataset.c;const c=GDCAT.find(x=>x[0]==GD.cat);if(!c[1].includes(GD.pick))GD.pick=c[1][0]}gdKeep()});
+ L.querySelectorAll(".gdpal button").forEach(b=>b.onclick=()=>{au();GD.pick=b.dataset.k;gdKeep()});
+ L.querySelectorAll(".gdc").forEach(b=>b.onclick=()=>{const key=b.dataset.i+","+b.dataset.j,k=GD.pick;if(!k)return;
+  if(k=="erase"){if(GDN.o[key])delete GDN.o[key];else if(GDN.t[key])delete GDN.t[key];else return;try{beep(300,.05,"triangle",.03)}catch(_){}gdSave();gdKeep();return}
+  if(GDT[k]){if(GDN.t[key]==k)return;if(coins<GDT[k][1]){toast("コインが足りません");return}coins-=GDT[k][1];setCoin();GDN.t[key]=k}
+  else{const cur=GDN.o[key],ck=cur?(Array.isArray(cur)?cur:[cur,0]):null;if(ck&&ck[0]==k){if(GDO[k][3]){GDN.o[key]=[k,(ck[1]+1)%4]}else return}else{if(coins<GDO[k][1]){toast(`コインが足りません（${GDO[k][1]}コイン）`);return}coins-=GDO[k][1];setCoin();GDN.o[key]=[k,0]}}
+  try{beep(700,.05,"triangle",.04)}catch(_){}try{ev("deco")}catch(_){}gdSave();gdKeep()});
+ $("gd-ok").onclick=()=>{au();GD.on=false;try{me.holder.visible=true}catch(_){}EXT_ON=false;sheet.classList.remove("on");toast("庭を保存しました")};
+ $("gd-ext").onclick=()=>{au();GD.on=false;extSheet()}}
+function gdKeep(){const y=($("sheetin").parentNode||{}).scrollTop||0;gdSheet();try{$("sheetin").parentNode.scrollTop=y}catch(e){}}
+/* 外観の画面と、家の前の看板から入れる */
+try{const _ex=extSheet;extSheet=function(){_ex.apply(this,arguments);try{const r=document.querySelector("#sheetin .rebt");if(r&&!$("ex-gd")){const b=document.createElement("button");b.id="ex-gd";b.textContent="庭づくり";b.onclick=()=>{au();gdSheet()};r.insertBefore(b,r.firstChild)}}catch(e){}}}catch(e){}
+try{const _bs2=buildStreet;buildStreet=function(g){_bs2(g);try{const L=stLots().find(o=>o.mine);if(!L)return;const ep=stStand(L).clone().add(new THREE.Vector3(-3.4,0,-.4));spots.push({p:ep,r:1.4,verb:"庭",tag:"庭づくり（道・花・さく）",fn:()=>gdSheet()});
+ const sg=new THREE.Group();[-.5,.5].forEach(x=>add(sg,new THREE.CylinderGeometry(.06,.06,1,6),M(0x5b3a1e),x,.5,0));box(sg,1.5,.7,.1,0x6cbf52,0,.85,0);add(sg,new THREE.PlaneGeometry(1.3,.5),label("庭",256,100,"#6cbf52","#ffffff"),0,1.2,.06);sg.position.copy(ep).add(new THREE.Vector3(0,0,-.6));g.add(sg)}catch(e){}}}catch(e){}
+window.gdSheet=gdSheet;
+(function(){const s=document.createElement("style");s.textContent=`
+.gdh{display:flex;align-items:center;gap:8px;margin-bottom:4px}.gdh b{flex:1;font-size:20px;color:var(--deep)}.gdh span{font-size:12px;font-weight:800;color:#8a5a00;background:#fff3c4;border-radius:99px;padding:4px 10px}
+.gdtip{font-size:12px;color:#7a6650;margin:0 0 6px;font-weight:700}
+.gdg-w{border-radius:12px;overflow:hidden;box-shadow:0 0 0 2px #d8c0a0}.gdhouse,.gdroad{text-align:center;font-size:10px;font-weight:900;padding:3px;background:#e9dccb;color:#8a6a4a}.gdroad{background:#cfc4b2}
+.gdg{display:grid;grid-template-columns:repeat(17,1fr);background:#8fc06a;background-image:radial-gradient(#7fb05c 1px,transparent 1.5px);background-size:8px 8px}
+.gdc{aspect-ratio:1;border:0;border-right:1px solid rgba(255,255,255,.18);border-bottom:1px solid rgba(255,255,255,.18);padding:0;background:transparent;display:grid;place-items:center}
+.gdc i{width:62%;height:62%;border-radius:50%;box-shadow:0 1px 2px rgba(0,0,0,.35),inset 0 0 0 1.5px rgba(0,0,0,.15)}.gdc i.long{width:90%;height:28%;border-radius:2px}
+.gdcat{display:flex;gap:6px;margin:8px 0 6px;overflow-x:auto;scrollbar-width:none}.gdcat button{flex:none;border:0;border-radius:99px;padding:6px 14px;font-weight:800;font-size:13px;background:#f5efe4;color:#7a6050}.gdcat button.on{background:#6b1f2c;color:#fff}.gdcat button.er.on{background:#c0392b}
+.gdpal{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.gdpal button{border:0;border-radius:12px;background:#fff;box-shadow:0 0 0 1.5px #eadcc4 inset;padding:7px 3px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.gdpal button.on{box-shadow:0 0 0 3px #6b1f2c inset}.gdpal span{width:26px;height:26px;border-radius:50%;box-shadow:inset 0 0 0 1.5px rgba(0,0,0,.15)}.gdpal span.t{border-radius:5px}.gdpal b{font-size:11px;color:#3a1a12}.gdpal em{font-size:10px;font-style:normal;color:#8a7060}`;document.head.appendChild(s)})();
+/* 庭づくり中は、庭を上からななめに見下ろすカメラ */
+try{const _fgd=follow;follow=function(dt,snap){if(GD.on&&!sheet.classList.contains("on")){GD.on=false;try{me.holder.visible=true}catch(_){}}
+ if(GD.on&&room=="street"&&!attract){const L=ST_LOTS[1];const tgt=new THREE.Vector3(L[0],17,-5.4+10.5),look=new THREE.Vector3(L[0],0,-5.3);try{if(me&&me.holder)me.holder.visible=false}catch(_){}const k=snap?1:1-Math.exp(-(dt||.016)*4);camPos.lerp(tgt,k);camLook.lerp(look,k);camera3.position.copy(camPos);camera3.lookAt(camLook);stFov(50);
+  try{const v=new THREE.Vector2();renderer.getSize(v);const sh=(document.querySelector("#sheet .in")||{}).offsetHeight||v.y*.5;const off=Math.max(0,Math.min(v.y*.42,sh/2));if(!camera3.view||!camera3.view.enabled||Math.abs(camera3.view.offsetY-off)>2)camera3.setViewOffset(v.x,v.y,0,off,v.x,v.y)}catch(e){}return}
+ return _fgd(dt,snap)}}catch(e){}
 
 function say(a,t){a.pop=.35;const b=a.d.querySelector(".bub");if(a.holder&&me&&me.holder&&(a===me||a.holder.position.distanceTo(me.holder.position)<12))voice(a,t);const X=a.sx??a.x;const k=X<24?["10%","-12%","22%"]:X>76?["90%","-88%","78%"]:["50%","-50%","50%"];b.style.setProperty("--bl",k[0]);b.style.setProperty("--bx",k[1]);b.style.setProperty("--ba",k[2]);b.textContent=t;b.classList.add("on");a.d.classList.remove("pop");void a.d.offsetWidth;a.d.classList.add("pop");clearTimeout(a.st);a.st=setTimeout(()=>b.classList.remove("on"),3400)}
 function heart(a){const h=a.d.querySelector(".heart");h.classList.remove("on");void h.offsetWidth;h.classList.add("on")}
