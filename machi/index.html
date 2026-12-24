@@ -5363,7 +5363,7 @@ function tbAnim(f){
  nl.forEach(l=>{const K=[["革命","革命","REVOLUTION","rv"],["8切り","8切り","CUT!","ct"],["11バック","11バック","BACK","bk"],["12ボンバー","ボンバー","BOMBER","bm"],["縛り","縛り","LOCK","lk"],["5飛ばし","5とばし","SKIP","sk"],["7渡し","7わたし","PASS","sk"],["10捨て","10すて","DROP","sk"]];
   const hit=K.find(k=>l.indexOf(k[0])>=0);if(hit)tbCut(hit[1],hit[2],hit[3]);
   const m=l.match(/^(.+) があがり！（(\d)位）/);if(m)tbCut(m[1]=="あなた"?"あがり！":`${m[1]} あがり`,m[2]+"位","up"+(m[1]=="あなた"?" me":""))})}
-function tbCut(a,b,k){TB.q.push([a,b,k]);if(TB.q.length==1)tbCutRun()}
+function tbCut(a,b,k){if(!TB.q)TB.q=[];if(!TB.busy)TB.busy=0;TB.q.push([a,b,k]);if(TB.q.length==1)tbCutRun()}
 function tbCutRun(){const it=TB.q[0];if(!it)return;const[a,b,k]=it;TB.busy=Math.max(TB.busy,Date.now()+1000);
  const o=document.createElement("div");o.className="tb-cut "+k;o.innerHTML=`<div class="tb-cutbar"></div><b>${a}</b><small>${b}</small>`;document.body.appendChild(o);
  try{if(k=="rv"){[110,82,62].forEach((f,i)=>beep(f,.35,"sawtooth",.07,i*.12));const t=document.querySelector(".tb");t&&t.animate([{transform:"translate(0,0)"},{transform:"translate(-10px,6px)"},{transform:"translate(9px,-7px)"},{transform:"translate(-6px,4px)"},{transform:"translate(0,0)"}],{duration:500})}
@@ -5655,6 +5655,19 @@ try{const _bbD=bbDraw;bbDraw=function(){_bbD();try{const b=document.querySelecto
 .sheet.stg .bbpick button{transition:transform .18s cubic-bezier(.2,1.5,.4,1)}.sheet.stg .bbpick button.bbsel{transform:translateY(-16px)}.sheet.stg .bbpick button.bbsel .pkc{box-shadow:0 0 0 3px #f0c04a,0 0 18px #f0c04a,0 8px 14px rgba(0,0,0,.5)!important}
 .bbkuse{display:block;font-style:normal;font-size:10px;color:#f0c04a;margin-top:2px}
 .sheet.stg .pkt>.note b{color:#f0c04a}`;document.head.appendChild(s)})();
+/* ---------- オセロ：置いた石から順番にパタパタ返る連鎖／たくさん返したら「○枚返し！」／角を取ったらカットイン ---------- */
+let OTPV=null;
+try{const _otD=otDraw;otDraw=function(init){let ch=[];try{const v=BGV;if(v&&OT&&OTPV&&!init&&OT.last!=null&&OT.last>=0){const N=Math.round(Math.sqrt(OT.b.length)),lr=Math.floor(OT.last/N),lc=OT.last%N;const cells=v.querySelectorAll(".ot-c");
+  OT.b.forEach((p,i)=>{if(p&&OTPV[i]&&Math.sign(p)!=Math.sign(OTPV[i])){const d=Math.max(Math.abs(Math.floor(i/N)-lr),Math.abs(i%N-lc));ch.push([i,d]);const f=cells[i]&&cells[i].querySelector(".ot-f");if(f){f.style.transitionDelay=((d-1)*95)+"ms"}}})}}catch(e){}
+ _otD(init);
+ try{if(ch.length){const mx=Math.max(...ch.map(x=>x[1]));ch.forEach(([i,d])=>setTimeout(()=>{try{beep(500+d*90,.04,"triangle",.035)}catch(e){}},(d-1)*95+120));
+   setTimeout(()=>{BGV&&BGV.querySelectorAll(".ot-f").forEach(f=>f.style.transitionDelay="")},mx*95+600);
+   const N=Math.round(Math.sqrt(OT.b.length)),cor=[0,N-1,N*(N-1),N*N-1].includes(OT.last),mine=OT.b[OT.last]>0;
+   if(cor)setTimeout(()=>tbCut(mine?"角を取った！":"角を取られた…",mine?"CORNER":"OUCH","ct"),250);
+   else if(ch.length>=5)setTimeout(()=>tbCut(ch.length+"枚返し！",mine?"GREAT":"WOW","sk"),300);
+   else if(ch.length>=3&&mine)setTimeout(()=>{const s=document.createElement("div");s.className="otpop";s.textContent=ch.length+"枚！";const c=BGV.querySelectorAll(".ot-c")[OT.last];if(c){c.appendChild(s);setTimeout(()=>s.remove(),900)}},200)}}catch(e){}
+ try{OTPV=OT.b.slice()}catch(e){}}}catch(e){}
+(function(){const s=document.createElement("style");s.textContent=`.ot-c{position:relative}.otpop{position:absolute;left:50%;top:-6px;transform:translateX(-50%);z-index:9;font-weight:900;font-size:15px;color:#fff;-webkit-text-stroke:1px #3a0e16;text-shadow:0 2px 0 #3a0e16;white-space:nowrap;animation:otPop .9s ease-out forwards;pointer-events:none}@keyframes otPop{0%{transform:translate(-50%,6px) scale(.5);opacity:0}25%{transform:translate(-50%,-8px) scale(1.2);opacity:1}100%{transform:translate(-50%,-26px) scale(1);opacity:0}}`;document.head.appendChild(s)})();
 
 /* ================= 最初の画面をこだわる =================
    ・開いた瞬間：看板が上から落ちてきて弾む→光が走る→文字・住人の人数・流れる話・ボタン・遊びのカードが順番にポンポン出る
