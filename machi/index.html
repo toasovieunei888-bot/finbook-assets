@@ -7565,6 +7565,15 @@ try{const _enV=enter;enter=function(r){const x=_enV.apply(this,arguments);try{if
   if(VISIT.n<3&&Math.random()<.45){VISIT.n++;SS("machi_visit",VISIT);setTimeout(()=>{try{if(room!="home")return;const b=BOTS[Math.floor(Math.random()*BOTS.length)];const a=mkAv(b.c,b.n,58,72,"",b);a.tap=()=>{try{prof(a)}catch(e){}};avs.push(a);a.tx=a.x;a.ty=a.y;a.metMe=true;
    setTimeout(()=>{try{lookAt(a,me)}catch(e){}const ls=visitLines(b);say(a,ls[Math.floor(Math.random()*Math.min(ls.length,ls.length-2))]||ls[0]);try{toast(`${nmClean(b.n)}が遊びに来ました`)}catch(e){}try{frAdd(b.n,2,'came')}catch(e){}},2600);
    setTimeout(()=>{try{if(room=="home"&&avs.includes(a)){const ls=visitLines(b);say(a,ls[Math.floor(Math.random()*ls.length)])}}catch(e){}},9000)}catch(e){}},1400)}}}catch(e){}return x}}catch(e){}
+/* 島の音：海は波、外は風、夜は虫の声（音を消す設定に従う） */
+const AMB={n:null,g:null,f:null,lfo:null,ct:0};
+function ambInit(){try{if(AMB.n||!AC||AC.state!="running")return;const c=AC,len=c.sampleRate*2,b=c.createBuffer(1,len,c.sampleRate),d=b.getChannelData(0);let last=0;for(let i=0;i<len;i++){const w=Math.random()*2-1;last=(last+.02*w)/1.02;d[i]=last*3.5}
+ const n=c.createBufferSource();n.buffer=b;n.loop=true;const f=c.createBiquadFilter();f.type="lowpass";f.frequency.value=600;const g=c.createGain();g.gain.value=0;const lfo=c.createOscillator(),lg=c.createGain();lfo.frequency.value=.12;lg.gain.value=0;lfo.connect(lg);lg.connect(g.gain);
+ n.connect(f);f.connect(g);g.connect(c.destination);n.start();lfo.start();Object.assign(AMB,{n,g,f,lfo,lg})}catch(e){}}
+setInterval(()=>{try{if(typeof AC=="undefined"||!AC||AC.state!="running")return;ambInit();if(!AMB.g)return;const r=typeof room!="undefined"?room:"",out=!/home|visit|koubou|shop|poi|learn|game/.test(r),night=isNightNow(),snow=typeof snowOn=="function"&&snowOn();
+ const t=AC.currentTime;let base=0,mod=0,fr=600;if(!mute&&out){if(r=="umi"){base=.05;mod=.035;fr=900}else{base=snow?.008:.014;mod=snow?.002:.006;fr=snow?380:520}}
+ AMB.g.gain.setTargetAtTime(base,t,.8);AMB.lg.gain.setTargetAtTime(mod,t,.8);AMB.f.frequency.setTargetAtTime(fr,t,.8);
+ if(!mute&&out&&night&&!snow&&Math.random()<.55){for(let i=0;i<3;i++)beep(4100+Math.random()*300,.025,"sine",.006,i*.07)}}catch(e){}},1200);
 /* ===== 住人の家の中：住人ごとに性格が分かる部屋（家具・色・あかり・ひとこと）（12/25）===== */
 const VTH=[
  {t:"ミニマリスト",l:0,say:"物は少なくていいの。好きな物だけ置いてるよ",lay:[["bed",-6,-5,0,1],["plant",6,-6,0],["rug2",0,0,0,1],["chair",3,1,0,1],["clock",0,2.6]]},
