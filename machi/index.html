@@ -7967,7 +7967,7 @@ try{const _fsea=follow;follow=function(dt,snap){_fsea.apply(this,arguments);try{
 (function(){try{
  const st=document.createElement("style");st.textContent=`
  .me-b .lv{cursor:pointer;position:relative}
- .me-b .lv::after{content:"上げ方";position:absolute;left:30px;top:-13px;font-size:9px;font-weight:900;background:#C9A86A;color:#fff;border-radius:8px;padding:1px 5px;line-height:1.3;animation:lvh 2.4s ease-in-out infinite}
+ .me-b .lv::after{content:"上げ方";position:absolute;left:0;top:13px;font-size:9px;font-weight:900;background:#C9A86A;color:#fff;border-radius:8px;padding:1px 5px;line-height:1.3;animation:lvh 2.4s ease-in-out infinite}
  body.lvseen .me-b .lv::after{display:none}
  @keyframes lvh{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
  #lvh{position:fixed;inset:0;z-index:9000;background:rgba(40,20,10,.45);display:flex;align-items:flex-end;justify-content:center}
@@ -8023,6 +8023,17 @@ try{const _fsea=follow;follow=function(dt,snap){_fsea.apply(this,arguments);try{
   d.addEventListener("click",e=>{if(e.target===d||e.target.classList.contains("lvclose"))d.remove()});
   document.body.appendChild(d)}catch(e){}};
  document.addEventListener("click",e=>{const t=e.target&&e.target.closest&&e.target.closest(".me-b .lv");if(t){e.stopPropagation();lvHelp()}},true);
+}catch(e){}})();
+
+// 奥の地面がゆるく丸く沈む（あつ森の転がる丸太のような見え方）。近く（カメラから26以内）は変えない。影の計算には使わない。
+(function(){try{
+ const BEND="\n#ifndef DEPTH_PACKING\n{float cvD=max(0.0,-mvPosition.z-22.0);mvPosition.y-=cvD*cvD*0.006;}\n#endif\n";
+ const pv=THREE.ShaderChunk.project_vertex;
+ if(pv.indexOf("cvD")<0)THREE.ShaderChunk.project_vertex=pv.replace("mvPosition = modelViewMatrix * mvPosition;","mvPosition = modelViewMatrix * mvPosition;"+BEND);
+ const sv=THREE.ShaderLib.sprite.vertexShader;
+ if(sv.indexOf("cvD")<0){const i=sv.lastIndexOf("gl_Position = projectionMatrix * mvPosition;");if(i>0)THREE.ShaderLib.sprite.vertexShader=sv.slice(0,i)+BEND+sv.slice(i)}
+ // すでに作られた材質も作り直す
+ if(typeof scene!="undefined"&&scene)scene.traverse(o=>{const m=o.material;if(!m)return;(Array.isArray(m)?m:[m]).forEach(x=>{x.needsUpdate=true})});
 }catch(e){}})();
 
 function say(a,t){a.pop=.35;const b=a.d.querySelector(".bub");if(a.holder&&me&&me.holder&&(a===me||a.holder.position.distanceTo(me.holder.position)<12))voice(a,t);const X=a.sx??a.x;const k=X<24?["10%","-12%","22%"]:X>76?["90%","-88%","78%"]:["50%","-50%","50%"];b.style.setProperty("--bl",k[0]);b.style.setProperty("--bx",k[1]);b.style.setProperty("--ba",k[2]);b.textContent=t;b.classList.add("on");a.d.classList.remove("pop");void a.d.offsetWidth;a.d.classList.add("pop");clearTimeout(a.st);a.st=setTimeout(()=>b.classList.remove("on"),3400)}
