@@ -1,11 +1,13 @@
 /*! O_takara.js  おかねの図書館：会員ホームの「毎朝の宝箱」
-    ・テスト用サイト（○○.webflow.io）だけで動く。本番（app.finbook888.com）では何もしない
+    ・今はお試し中：「?takara=1」付きのリンクで開いた端末だけで動く（ほかの会員には出ない）
     ・その日はじめてホームを開いたら、ホームの上に全画面で宝箱が開く（1日1回）
     ・左下の「🎁」ボタンで、いつでも開き直せる
     ・「会員ホームへ」で閉じる。記録はこの端末（tkb_live1）に残る */
 (function(){
 if(window.__tk)return;window.__tk=1;
 if(!/\.webflow\.io$/.test(location.hostname))return;
+/* 見られるのは「?takara=1」付きのリンクで一度開いた端末だけ（?takara=0 で元に戻す）。ほかの会員には出ない */
+try{var q=location.search.match(/[?&]takara=([01])/);if(q)localStorage.setItem('tk_on',q[1]);if(localStorage.getItem('tk_on')!=='1')return}catch(e){return}
 var SRC=['https://raw.githubusercontent.com/toasovieunei888-bot/finbook-assets/main/takara/app.html','https://cdn.jsdelivr.net/gh/toasovieunei888-bot/finbook-assets@main/takara/app.html'];
 var BASE='https://cdn.jsdelivr.net/gh/toasovieunei888-bot/finbook-assets@main/takara/';
 function LD(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
