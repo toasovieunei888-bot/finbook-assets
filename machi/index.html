@@ -7588,6 +7588,14 @@ function wearWinter(a){try{if(!a||!a.body||a.body.getObjectByName("wint"))return
  const pom=new THREE.Mesh(new THREE.SphereGeometry(r*.24,12,10),mat(0xfaf3e6));pom.position.set(cw.x,cy+r*1.04,cw.z);w.add(pom);
  g.add(w)}catch(e){}}
 setInterval(()=>{try{if(!winterOn()||typeof npcs=="undefined")return;for(const a of npcs)wearWinter(a);if(typeof resid!="undefined"&&Array.isArray(resid))for(const a of resid)wearWinter(a)}catch(e){}},1500);
+/* 足あと：雪の季節、外を歩くと少し残って消える */
+const FP={pool:[],i:0,last:null,side:1,geo:null};
+setInterval(()=>{try{if(typeof scene=="undefined"||typeof me=="undefined"||!me||!me.body||!snowOn())return;const r=typeof room!="undefined"?room:"";const out=!/home|visit|koubou|shop|poi|learn|game/.test(r);
+ const now=performance.now();for(const f of FP.pool){if(!f.visible)continue;const a=(now-f.userData.t)/6000;if(a>=1||f.userData.r!=r)f.visible=false;else f.material.opacity=.62*(1-a)}
+ if(!out||document.body.classList.contains("bding"))return;const p=me.body.getWorldPosition(new THREE.Vector3());
+ if(!FP.last){FP.last=p.clone();return}const dx=p.x-FP.last.x,dz=p.z-FP.last.z,d=Math.hypot(dx,dz);if(d>4){FP.last.copy(p);return}if(d<.55)return;
+ if(!FP.geo)FP.geo=new THREE.CircleGeometry(.13,12);let f=FP.pool[FP.i];if(!f){f=new THREE.Mesh(FP.geo,new THREE.MeshBasicMaterial({color:0xd6cfc2,transparent:true,depthWrite:false}));f.rotation.x=-Math.PI/2;f.renderOrder=2;scene.add(f);FP.pool[FP.i]=f}FP.i=(FP.i+1)%40;
+ FP.side=-FP.side;const nx=-dz/d,nz=dx/d;f.position.set(p.x+nx*.16*FP.side,p.y+.04,p.z+nz*.16*FP.side);f.scale.set(1,1.45,1);f.rotation.z=-Math.atan2(dx,dz);f.material.opacity=.62;f.visible=true;f.userData={t:now,r};FP.last.copy(p)}catch(e){}},120);
 /* ===== 住人の家の中：住人ごとに性格が分かる部屋（家具・色・あかり・ひとこと）（12/25）===== */
 const VTH=[
  {t:"ミニマリスト",l:0,say:"物は少なくていいの。好きな物だけ置いてるよ",lay:[["bed",-6,-5,0,1],["plant",6,-6,0],["rug2",0,0,0,1],["chair",3,1,0,1],["clock",0,2.6]]},
