@@ -7861,6 +7861,59 @@ try{const _tree=tree;tree=function(g,x,z,s){const t=_tree.apply(this,arguments);
 /* 部屋ができたあと：残りのカクカクした木・しげみも、もこもこに */
 function leafify(root){try{root.traverse(o=>{if(!o.isMesh||o.isInstancedMesh||!o.geometry||!o.material||!o.material.color||Array.isArray(o.material))return;const g=o.geometry;const isTree=g===TREEG;const isIco=g.type=="IcosahedronGeometry"&&(g.parameters.detail||0)<=1&&g.parameters.radius*Math.max(o.scale.x,o.scale.y)>=.45;if(!isTree&&!isIco)return;const c=o.material.color;if(!(c.g>c.r*1.05&&c.g>c.b*1.05))return;const col=c.getHex();const rr=g.parameters.radius||1;o.geometry=leafGeo();if(rr!==1)o.scale.multiplyScalar(rr);o.material=leafMat(col)})}catch(e){}}
 try{const _enT=enter;enter=function(){const r=_enT.apply(this,arguments);try{leafify(grp)}catch(e){}return r}}catch(e){}
+/* ===== 噴水を作り直す：石組みの水盤・段の柱・流れ落ちる水・しぶき ===== */
+const FN={};const FL2=h=>new THREE.Color(h).convertSRGBToLinear();
+function fnStoneTex(){if(FN.st)return FN.st;const W=512,H=256,c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");let s=9;const R=()=>{s=(s*16807)%2147483647;return s/2147483647};
+ x.fillStyle="#9a9286";x.fillRect(0,0,W,H);const rows=4,rh=H/rows;
+ for(let j=0;j<rows;j++){let px=(j%2)*-40;while(px<W){const w=70+R()*60;const l=200+R()*40|0,t=R()*14-7;const col=`rgb(${l+t|0},${l-6+t|0},${l-18+t|0})`;
+  for(const dx of [0,W]){const X=px+3+dx-(dx?W:0),Y=j*rh+3;const g=x.createLinearGradient(X,Y,X,Y+rh-6);g.addColorStop(0,"#fbf6ec");g.addColorStop(.12,col);g.addColorStop(1,`rgb(${l-40|0},${l-46|0},${l-56|0})`);x.fillStyle=g;x.beginPath();x.roundRect?x.roundRect(X,Y,w-6,rh-6,10):x.rect(X,Y,w-6,rh-6);x.fill()}
+  for(let k=0;k<30;k++){x.fillStyle=`rgba(${R()<.5?"80,70,60":"255,255,250"},.08)`;x.beginPath();x.arc(px+R()*w,j*rh+R()*rh,1+R()*4,0,7);x.fill()}
+  if(R()<.35){x.fillStyle="rgba(90,130,60,.35)";x.beginPath();x.ellipse(px+R()*w,j*rh+rh-6,10+R()*18,4,0,0,7);x.fill()}
+  px+=w}}
+ const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.encoding=THREE.sRGBEncoding;FN.st=t;return t}
+function fnFallTex(){if(FN.ft)return FN.ft;const W=128,H=256,c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");x.clearRect(0,0,W,H);
+ for(let i=0;i<70;i++){const px=Math.random()*W,w=1+Math.random()*3,a=.25+Math.random()*.55;const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,`rgba(255,255,255,${a})`);g.addColorStop(.5,`rgba(210,240,255,${a*.6})`);g.addColorStop(1,`rgba(255,255,255,${a})`);x.fillStyle=g;x.fillRect(px,0,w,H)}
+ const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;FN.ft=t;return t}
+function fnWaterTex(){if(FN.wt)return FN.wt;const N=256,c=document.createElement("canvas");c.width=c.height=N;const x=c.getContext("2d");const g=x.createRadialGradient(N/2,N/2,10,N/2,N/2,N/2);g.addColorStop(0,"#7fd0e8");g.addColorStop(1,"#3f9fc8");x.fillStyle=g;x.fillRect(0,0,N,N);
+ x.strokeStyle="rgba(255,255,255,.45)";x.lineWidth=2;for(let i=0;i<40;i++){x.beginPath();const cx=Math.random()*N,cy=Math.random()*N,r=6+Math.random()*22;x.ellipse(cx,cy,r,r*.4,Math.random()*3,0,Math.PI*1.2);x.stroke()}
+ const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.encoding=THREE.sRGBEncoding;FN.wt=t;return t}
+function lathe(pts,seg){return new THREE.LatheGeometry(pts.map(p=>new THREE.Vector2(p[0],p[1])),seg||40)}
+function buildFountain2(){const f=new THREE.Group();f.name="fountain2";
+ const stone=new THREE.MeshStandardMaterial({color:FL2(0xe8e2d6),map:fnStoneTex(),roughness:.85});
+ const cap=new THREE.MeshStandardMaterial({color:FL2(0xf2ede2),roughness:.7});
+ const capDark=new THREE.MeshStandardMaterial({color:FL2(0xcfc6b4),roughness:.8});
+ // 水盤の壁（石組み）
+ const wallG=new THREE.CylinderGeometry(3.0,3.08,.72,48,1,true);const st=fnStoneTex().clone();st.needsUpdate=true;st.repeat.set(6,1);const wall=new THREE.Mesh(wallG,new THREE.MeshStandardMaterial({color:FL2(0xe8e2d6),map:st,roughness:.85,side:THREE.DoubleSide}));wall.position.y=.36;f.add(wall);
+ const inner=new THREE.Mesh(new THREE.CylinderGeometry(2.62,2.62,.7,48,1,true),new THREE.MeshStandardMaterial({color:FL2(0xb9b1a2),roughness:.9,side:THREE.BackSide}));inner.position.y=.36;f.add(inner);
+ // ふちの笠石：丸みのあるリング
+ const rim=new THREE.Mesh(new THREE.TorusGeometry(2.82,.26,14,64),cap);rim.rotation.x=Math.PI/2;rim.scale.set(1,1,.55);rim.position.y=.76;f.add(rim);
+ const rimTop=new THREE.Mesh(new THREE.RingGeometry(2.58,3.06,64),cap);rimTop.rotation.x=-Math.PI/2;rimTop.position.y=.86;f.add(rimTop);
+ // 足元の石段
+ const step=new THREE.Mesh(new THREE.CylinderGeometry(3.3,3.4,.14,48),capDark);step.position.y=.07;f.add(step);
+ // 水面
+ const wt=fnWaterTex().clone();wt.needsUpdate=true;wt.repeat.set(2,2);const water=new THREE.Mesh(new THREE.CircleGeometry(2.62,48),new THREE.MeshStandardMaterial({color:FL2(0xffffff),map:wt,roughness:.08,metalness:.1,transparent:true,opacity:.92}));water.rotation.x=-Math.PI/2;water.position.y=.6;f.add(water);
+ // 中央の柱と2段の受け皿（なめらかな回転体）
+ const col=new THREE.Mesh(lathe([[0,.55],[.62,.55],[.62,.7],[.42,.82],[.34,1.1],[.3,1.6],[.36,1.75],[.5,1.82],[0,1.82]]),cap);f.add(col);
+ const bowl1=new THREE.Mesh(lathe([[0,1.8],[.45,1.8],[1.05,1.95],[1.42,2.12],[1.48,2.22],[1.36,2.24],[1.0,2.1],[0,2.06]],48),cap);f.add(bowl1);
+ const w1=new THREE.Mesh(new THREE.CircleGeometry(1.32,40),water.material);w1.rotation.x=-Math.PI/2;w1.position.y=2.17;f.add(w1);
+ const col2=new THREE.Mesh(lathe([[0,2.1],[.26,2.1],[.2,2.4],[.17,2.75],[.24,2.85],[0,2.85]]),cap);f.add(col2);
+ const bowl2=new THREE.Mesh(lathe([[0,2.82],[.25,2.82],[.6,2.95],[.74,3.06],[.66,3.09],[.5,3.02],[0,3.0]],40),cap);f.add(bowl2);
+ const w2=new THREE.Mesh(new THREE.CircleGeometry(.62,32),water.material);w2.rotation.x=-Math.PI/2;w2.position.y=3.04;f.add(w2);
+ const fin=new THREE.Mesh(lathe([[0,3.0],[.1,3.0],[.13,3.2],[.06,3.38],[.1,3.45],[0,3.55]],24),cap);f.add(fin);
+ // 流れ落ちる水（カーテン）
+ const ft=fnFallTex();const mkFall=(r0,r1,yTop,yBot)=>{const t=ft.clone();t.needsUpdate=true;t.repeat.set(Math.round(r0*10),1);const m=new THREE.Mesh(new THREE.CylinderGeometry(r0,r1,yTop-yBot,48,1,true),new THREE.MeshBasicMaterial({map:t,transparent:true,opacity:.75,depthWrite:false,side:THREE.DoubleSide}));m.position.y=(yTop+yBot)/2;m.renderOrder=4;f.add(m);return t};
+ const f1=mkFall(.7,.82,3.06,2.18),f2=mkFall(1.48,1.62,2.2,.62);
+ // しぶき
+ const sprMat=new THREE.SpriteMaterial({map:roundTex(),color:0xffffff,transparent:true,opacity:.8,depthWrite:false});const drops=[];
+ for(let i=0;i<46;i++){const s=new THREE.Sprite(sprMat);const big=i<30;s.scale.set(.09,.09,1);s.userData={r:big?1.62:.82,y0:big?.66:2.22,a:Math.random()*6.28,t:Math.random()};f.add(s);drops.push(s)}
+ // 頂上から上がる水
+ const jet=new THREE.Mesh(new THREE.CylinderGeometry(.03,.07,.6,10,1,true),new THREE.MeshBasicMaterial({color:0xe8f7ff,transparent:true,opacity:.7,depthWrite:false}));jet.position.y=3.8;f.add(jet);
+ f.traverse(o=>{if(o.isMesh){o.castShadow=!o.material.transparent;o.receiveShadow=true}});
+ const tk=new THREE.Object3D();tk.userData.tick=(dt)=>{f1.offset.y-=dt*1.4;f2.offset.y-=dt*1.2;wt.offset.x+=dt*.03;wt.offset.y+=dt*.02;jet.scale.y=1+Math.sin(performance.now()/120)*.08;
+  for(const s of drops){const u=s.userData;u.t+=dt*1.3;if(u.t>1){u.t=0;u.a=Math.random()*6.28}const k=u.t;const rr=u.r+k*.5;s.position.set(Math.cos(u.a)*rr,u.y0+Math.sin(k*Math.PI)*.35,Math.sin(u.a)*rr);s.material.opacity=.8*(1-k)}};
+ f.add(tk);return {f,tk}}
+try{const _bpF=buildPlaza;buildPlaza=function(g){const r=_bpF.apply(this,arguments);try{let old=null;for(const c of g.children){if(c.isGroup&&Math.abs(c.position.x)<.01&&Math.abs(c.position.z-5.1)<.01&&c.children.some(m=>m.geometry&&m.geometry.type=="CylinderGeometry"&&Math.abs((m.geometry.parameters.radiusTop||0)-2.9)<.01)){old=c;break}}
+  if(old){old.visible=false;const {f,tk}=buildFountain2();f.position.copy(old.position);g.add(f);fx.push(tk)}}catch(e){console.log("fountain2",e)}return r}}catch(e){}
 
 function say(a,t){a.pop=.35;const b=a.d.querySelector(".bub");if(a.holder&&me&&me.holder&&(a===me||a.holder.position.distanceTo(me.holder.position)<12))voice(a,t);const X=a.sx??a.x;const k=X<24?["10%","-12%","22%"]:X>76?["90%","-88%","78%"]:["50%","-50%","50%"];b.style.setProperty("--bl",k[0]);b.style.setProperty("--bx",k[1]);b.style.setProperty("--ba",k[2]);b.textContent=t;b.classList.add("on");a.d.classList.remove("pop");void a.d.offsetWidth;a.d.classList.add("pop");clearTimeout(a.st);a.st=setTimeout(()=>b.classList.remove("on"),3400)}
 function heart(a){const h=a.d.querySelector(".heart");h.classList.remove("on");void h.offsetWidth;h.classList.add("on")}
