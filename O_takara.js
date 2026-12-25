@@ -15,7 +15,7 @@ var css='#tkOv{position:fixed;inset:0;z-index:2147483200;background:#fbefd9;disp
 '#tkOv iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fbefd9}'+
 '#tkLd{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:#6B1F2C;font:900 15px "M PLUS Rounded 1c",sans-serif}'+
 '#tkLd img{width:96px;animation:tkb 1s ease-in-out infinite alternate}@keyframes tkb{to{transform:translateY(-8px)}}'+
-'#tkBtn{position:fixed;left:10px;bottom:92px;z-index:60;border:3px solid #fff;border-radius:999px;background:linear-gradient(#ffd86a,#e9a823);box-shadow:0 4px 12px rgba(107,31,44,.35);font:900 13px "M PLUS Rounded 1c",sans-serif;color:#5a1622;cursor:pointer;display:flex;align-items:center;gap:5px;padding:6px 12px 6px 8px;line-height:1}'+
+'#tkBtn{position:fixed;left:max(10px,calc(50% - 200px));bottom:96px;z-index:60;border:3px solid #fff;border-radius:999px;background:linear-gradient(#ffd86a,#e9a823);box-shadow:0 4px 12px rgba(107,31,44,.35);font:900 13px "M PLUS Rounded 1c",sans-serif;color:#5a1622;cursor:pointer;display:flex;align-items:center;gap:5px;padding:6px 12px 6px 8px;line-height:1}'+
 '#tkBtn b{font-size:22px}#tkBtn small{display:block;font-size:10px;font-weight:800;color:#7a3a10;margin-top:2px}'+
 '#tkBtn i{position:absolute;top:-4px;right:-4px;width:14px;height:14px;border-radius:50%;background:#e8384a;border:2px solid #fff;display:none}#tkBtn.new i{display:block}'+
 '#tkMn{position:fixed;inset:0;z-index:2147483100;background:rgba(40,14,20,.45);display:none;align-items:flex-end;justify-content:center}#tkMn.on{display:flex}'+
