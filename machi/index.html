@@ -7744,6 +7744,53 @@ function faceTick(){const now=performance.now();const all=new Set(FACE.list);try
 (function L(){try{faceTick()}catch(e){}requestAnimationFrame(L)})();
 try{const _emo=emo;emo=function(a,t){_emo(a,t);try{faceMood(a,/[♪♡]/.test(t)?"happy":/[！!]/.test(t)?"wow":null,1800)}catch(e){}}}catch(e){}
 try{const _ht=floatText;floatText=function(t){_ht(t);try{faceMood(me,"happy",1500)}catch(e){}}}catch(e){}
+/* ===== 草花：種類のちがう草が風でゆれる・地面に三角の草もよう ===== */
+let TERR=null;const FL={u:{value:0},mats:null,grp:null,job:0};
+try{const _tr=terrain;terrain=function(g,o){const m=_tr.apply(this,arguments);try{TERR=m;m.material.map=acGrassTex();m.material.needsUpdate=true}catch(e){}return m}}catch(e){}
+function acGrassTex(){if(FL.gt)return FL.gt;const N=512,c=document.createElement("canvas");c.width=c.height=N;const x=c.getContext("2d");let s=11;const R=()=>{s=(s*16807)%2147483647;return s/2147483647};
+ x.fillStyle="#f0f0ea";x.fillRect(0,0,N,N);
+ for(let i=0;i<50;i++){const px=R()*N,py=R()*N,g=x.createRadialGradient(px,py,0,px,py,40+R()*60);g.addColorStop(0,`rgba(${R()<.5?"255,255,220":"200,215,190"},${.25*R()})`);g.addColorStop(1,"rgba(255,255,255,0)");x.fillStyle=g;x.fillRect(0,0,N,N)}
+ for(let i=0;i<520;i++){const px=R()*N,py=R()*N,sz=5+R()*6,a=R()*6.28;x.fillStyle=R()<.6?`rgba(255,255,200,${.35+R()*.3})`:`rgba(60,110,30,${.16+R()*.14})`;x.beginPath();for(let k=0;k<3;k++){const an=a+k*2.094;const X=px+Math.cos(an)*sz,Y=py+Math.sin(an)*sz*.8;k?x.lineTo(X,Y):x.moveTo(X,Y)}x.closePath();x.fill()}
+ for(let i=0;i<900;i++){const px=R()*N,py=R()*N,l=3+R()*5;x.strokeStyle=R()<.5?`rgba(40,90,20,${.12+R()*.15})`:`rgba(255,255,220,${.2+R()*.2})`;x.lineWidth=1.1;x.beginPath();x.moveTo(px,py);x.lineTo(px+(R()-.5)*3,py-l);x.stroke()}
+ const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.encoding=THREE.sRGBEncoding;t.anisotropy=4;t.repeat.set(22,24);FL.gt=t;return t}
+function swayMat(col,amt){const m=new THREE.MeshStandardMaterial({color:col,roughness:.9,side:THREE.DoubleSide});m.onBeforeCompile=sh=>{sh.uniforms.uT=FL.u;sh.vertexShader="uniform float uT;\n"+sh.vertexShader.replace("#include <begin_vertex>",`#include <begin_vertex>
+ #ifdef USE_INSTANCING
+ vec4 wp=instanceMatrix*vec4(0.,0.,0.,1.);
+ #else
+ vec4 wp=vec4(0.);
+ #endif
+ float hh=max(position.y,0.);float w=sin(uT*1.7+wp.x*.45+wp.z*.35)+.45*sin(uT*3.1+wp.x*1.3);transformed.x+=w*hh*${amt.toFixed(3)};transformed.z+=w*hh*${(amt*.5).toFixed(3)};`)};return m}
+function bladeGeo(n,h,w){const p=[],idx=[];for(let i=0;i<n;i++){const a=i/n*Math.PI+(i*.7),r=.06,bx=Math.cos(a)*r,bz=Math.sin(a)*r,lean=(i%2?1:-1)*.08;const b=p.length/3;p.push(bx-Math.sin(a)*w,0,bz+Math.cos(a)*w, bx+Math.sin(a)*w,0,bz-Math.cos(a)*w, bx+lean,h*(.75+.25*((i*37)%10)/10),bz);idx.push(b,b+1,b+2)}const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(p,3));g.setIndex(idx);g.computeVertexNormals();return g}
+function cloverGeo(){const g=new THREE.BufferGeometry(),p=[],idx=[];for(let k=0;k<3;k++){const a=k*2.094,cx=Math.cos(a)*.09,cz=Math.sin(a)*.09,b=p.length/3;p.push(cx,.06,cz);for(let j=0;j<=8;j++){const t=j/8*6.283;p.push(cx+Math.cos(t)*.085,.05+Math.sin(t)*.01,cz+Math.sin(t)*.085)}for(let j=1;j<=8;j++)idx.push(b,b+j,b+j+1)}g.setAttribute("position",new THREE.Float32BufferAttribute(p,3));g.setIndex(idx);g.computeVertexNormals();return g}
+function flowerGeo(){const g=new THREE.BufferGeometry(),p=[],idx=[];p.push(0,.32,0);for(let j=0;j<=10;j++){const t=j/10*6.283,r=j%2?.05:.1;p.push(Math.cos(t)*r,.32,Math.sin(t)*r)}for(let j=1;j<=10;j++)idx.push(0,j,j+1);const b=p.length/3;p.push(-.012,0,0,.012,0,0,0,.32,0);idx.push(b,b+1,b+2);g.setAttribute("position",new THREE.Float32BufferAttribute(p,3));g.setIndex(idx);g.computeVertexNormals();return g}
+function floraKinds(){if(FL.k)return FL.k;FL.k=[
+ {g:bladeGeo(7,.55,.035),m:swayMat(0x5f9e3a,.22),n:520,s:[.8,1.5]},
+ {g:bladeGeo(5,.32,.03),m:swayMat(0x7dbb4a,.25),n:650,s:[.8,1.3]},
+ {g:bladeGeo(9,.85,.03),m:swayMat(0x4f8a34,.2),n:160,s:[.9,1.4]},
+ {g:cloverGeo(),m:swayMat(0x4f9a52,.05),n:380,s:[.8,1.4]},
+ {g:flowerGeo(),m:swayMat(0xffffff,.3),n:90,s:[.8,1.2]},
+ {g:flowerGeo(),m:swayMat(0xffd84a,.3),n:80,s:[.8,1.2]},
+ {g:flowerGeo(),m:swayMat(0xb48cff,.3),n:60,s:[.8,1.2]},
+ {g:flowerGeo(),m:swayMat(0xff9cb8,.3),n:50,s:[.8,1.2]}];return FL.k}
+function terrH(x,z){const p=TERR.geometry.attributes.position;const cols=101;const fx=(x+50),fz=(z-(-55+4)+0);const ix=Math.floor(fx),iz=Math.floor(fz);if(ix<0||iz<0||ix>=100||iz>=110)return null;const tx=fx-ix,tz=fz-iz;const H=(a,b)=>p.getY(b*cols+a);return(H(ix,iz)*(1-tx)+H(ix+1,iz)*tx)*(1-tz)+(H(ix,iz+1)*(1-tx)+H(ix+1,iz+1)*tx)*tz}
+function occGrid(g){const W=100,D=110,occ=new Uint8Array(W*D);const bb=new THREE.Box3();g.traverse(o=>{if(!o.isMesh||o===TERR||o.isInstancedMesh&&o.userData.flora)return;bb.setFromObject(o);if(bb.isEmpty())return;const w=bb.max.x-bb.min.x,d=bb.max.z-bb.min.z;if(w>40||d>40)return;
+  const ty=terrH((bb.min.x+bb.max.x)/2,(bb.min.z+bb.max.z)/2);if(ty!=null&&bb.max.y<ty-.05)return;
+  const x0=Math.max(0,Math.floor(bb.min.x+50-.4)),x1=Math.min(W-1,Math.floor(bb.max.x+50+.4)),z0=Math.max(0,Math.floor(bb.min.z+51-.4)),z1=Math.min(D-1,Math.floor(bb.max.z+51+.4));for(let a=x0;a<=x1;a++)for(let b=z0;b<=z1;b++)occ[b*W+a]=1});return occ}
+function floraBuild(g){try{if(!TERR||!g)return;const my=++FL.job;const kinds=floraKinds();const meshes=kinds.map(k=>{const im=new THREE.InstancedMesh(k.g,k.m,k.n);im.count=0;im.frustumCulled=false;im.receiveShadow=true;im.userData.flora=1;g.add(im);return im});
+ const occ=occGrid(g);const dm=new THREE.Object3D();
+ let sd=room.length*97+7;const R=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};const seeds=[];for(let i=0;i<80;i++)seeds.push([-48+R()*96,-49+R()*106]);
+ for(let ki=0;ki<kinds.length;ki++){const k=kinds[ki],im=meshes[ki];let tries=0;while(im.count<k.n&&tries++<k.n*6){const sdp=seeds[Math.floor(R()*seeds.length)],sp=(ki<3?6:3.5)*(ki==1?2.2:1);const X=sdp[0]+(R()-.5)*2*sp,Z=sdp[1]+(R()-.5)*2*sp;
+   const cx=Math.floor(X+50),cz=Math.floor(Z+51);if(cx<1||cz<1||cx>98||cz>108||occ[cz*100+cx])continue;const y=terrH(X,Z);if(y==null||y<-.05)continue;const y1=terrH(X+.5,Z),y2=terrH(X,Z+.5);if(y1==null||y2==null||Math.abs(y1-y)>.18||Math.abs(y2-y)>.18)continue;
+   dm.position.set(X,y,Z);dm.rotation.set(0,R()*6.28,0);const sc=k.s[0]+R()*(k.s[1]-k.s[0]);dm.scale.set(sc,sc,sc);dm.updateMatrix();im.setMatrixAt(im.count++,dm.matrix)}im.instanceMatrix.needsUpdate=true}}catch(e){console.log("flora",e)}}
+try{const _en=enter;enter=function(r){const res=_en.apply(this,arguments);try{if(/^(plaza|umi|hobby|learn)$/.test(r)&&TERR&&TERR.parent)floraBuild(grp)}catch(e){}return res}}catch(e){}
+(function T(){FL.u.value=performance.now()/1000;requestAnimationFrame(T)})();
+/* 遠くをかすませて奥行き（外だけ） */
+try{const _en2=enter;enter=function(r){const res=_en2.apply(this,arguments);try{if(/^(plaza|umi|hobby|learn|street)$/.test(r)){const bg=scene.background&&scene.background.isColor?scene.background.clone():new THREE.Color(0xcfe6f2);scene.fog=new THREE.Fog(bg.lerp(new THREE.Color(0xffffff),.25),45,130)}}catch(e){}return res}}catch(e){}
+try{const _at=applyTime;applyTime=function(){const r=_at.apply(this,arguments);try{if(scene.fog&&scene.background&&scene.background.isColor)scene.fog.color.copy(scene.background).lerp(new THREE.Color(0xffffff),.2)}catch(e){}return r}}catch(e){}
+/* ミッションは2回目からは小さくたたむ（タップで開く） */
+(function(){const st=document.createElement("style");st.textContent="#quest.ms.tut .ms-bar{display:none!important}body.qfold #quest.ms.tut{width:auto!important;max-width:min(70vw,260px)!important;padding:6px 12px!important}body.qfold #quest.ms.tut .ms-body,body.qfold #quest.ms.tut .ms-step,body.qfold #quest.ms.tut .ms-rw{display:none!important}body.qfold #quest.ms.tut .ms-row::after{content:'▾ ひらく';margin-left:8px;font-size:11px;color:#F2DAAD;font-weight:800}";document.head.appendChild(st);
+ try{if(localStorage.getItem("machi_qseen"))document.body.classList.add("qfold");localStorage.setItem("machi_qseen","1")}catch(e){}
+ document.addEventListener("click",e=>{const q=e.target.closest&&e.target.closest("#quest.ms.tut");if(!q||e.target.closest(".ms-go"))return;document.body.classList.toggle("qfold")},true)})();
 
 function say(a,t){a.pop=.35;const b=a.d.querySelector(".bub");if(a.holder&&me&&me.holder&&(a===me||a.holder.position.distanceTo(me.holder.position)<12))voice(a,t);const X=a.sx??a.x;const k=X<24?["10%","-12%","22%"]:X>76?["90%","-88%","78%"]:["50%","-50%","50%"];b.style.setProperty("--bl",k[0]);b.style.setProperty("--bx",k[1]);b.style.setProperty("--ba",k[2]);b.textContent=t;b.classList.add("on");a.d.classList.remove("pop");void a.d.offsetWidth;a.d.classList.add("pop");clearTimeout(a.st);a.st=setTimeout(()=>b.classList.remove("on"),3400)}
 function heart(a){const h=a.d.querySelector(".heart");h.classList.remove("on");void h.offsetWidth;h.classList.add("on")}
