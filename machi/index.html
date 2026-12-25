@@ -7811,7 +7811,7 @@ function ocfTick(){try{const now=performance.now();if(now-OCF.t<200)return;OCF.t
 try{const _ec=enter;enter=function(){ocfClear();OCF.on.clear();OCF.cand=null;return _ec.apply(this,arguments)}}catch(e){}
 /* ===== うみの街：砂のつぶ・濡れた砂・レースみたいな波の泡・浅瀬の色・岩 ===== */
 function cvTex(w,h,draw,rep){const c=document.createElement("canvas");c.width=w;c.height=h;draw(c.getContext("2d"),w,h);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.encoding=THREE.sRGBEncoding;if(rep)t.repeat.set(rep[0],rep[1]);return t}
-function sandTex(){return cvTex(512,512,(x,W,H)=>{let s=5;const R=()=>{s=(s*16807)%2147483647;return s/2147483647};x.fillStyle="#e9d09c";x.fillRect(0,0,W,H);
+function sandTex(){return cvTex(512,512,(x,W,H)=>{let s=5;const R=()=>{s=(s*16807)%2147483647;return s/2147483647};x.fillStyle="#f1cb82";x.fillRect(0,0,W,H);
  for(let i=0;i<40;i++){const px=R()*W,py=R()*H,g=x.createRadialGradient(px,py,0,px,py,50+R()*60);g.addColorStop(0,`rgba(${R()<.5?"255,248,225":"220,195,150"},${.35*R()})`);g.addColorStop(1,"rgba(0,0,0,0)");x.fillStyle=g;x.fillRect(0,0,W,H)}
  for(let j=0;j<14;j++){x.strokeStyle="rgba(200,170,120,.18)";x.lineWidth=2;x.beginPath();const y0=j*37+R()*10;for(let k=0;k<=W;k+=16)x.lineTo(k,y0+Math.sin(k/40+j)*4);x.stroke()}
  for(let i=0;i<5000;i++){x.fillStyle=R()<.5?`rgba(150,120,80,${.15+R()*.25})`:`rgba(255,255,245,${.3+R()*.4})`;x.fillRect(R()*W,R()*H,1+R()*1.5,1+R()*1.5)}},[10,6])}
@@ -7924,13 +7924,23 @@ function plazaSea(g){try{if(!TERR)return;const p=TERR.geometry.attributes.positi
  const c=new THREE.Vector3();g.updateMatrixWorld(true);g.traverse(o=>{if(!o.isMesh||o===TERR||o.userData.ground||o.isInstancedMesh)return;o.getWorldPosition(c);if(inSea(c.x,c.z)&&c.y>-.3){const bs=o.geometry&&(o.geometry.boundingSphere||(o.geometry.computeBoundingSphere(),o.geometry.boundingSphere));if(bs&&bs.radius*Math.max(o.scale.x,o.scale.y,o.scale.z)<20)o.visible=false}});
  const L=h=>new THREE.Color(h).convertSRGBToLinear();
  // 海
- const wt=waterTex();wt.repeat.set(14,14);const sg=new THREE.PlaneGeometry(220,240,70,70);sg.rotateX(-Math.PI/2);const sp=sg.attributes.position,cols=new Float32Array(sp.count*3),cS=new THREE.Color(0x5fe0d6).convertSRGBToLinear(),cM=new THREE.Color(0x2bb3d9).convertSRGBToLinear(),cD=new THREE.Color(0x1a5fae).convertSRGBToLinear(),tc=new THREE.Color();
+ const wt=waterTex();wt.repeat.set(14,14);const sg=new THREE.PlaneGeometry(220,240,70,70);sg.rotateX(-Math.PI/2);const sp=sg.attributes.position,cols=new Float32Array(sp.count*3),cS=new THREE.Color(0x46d3d0).convertSRGBToLinear(),cM=new THREE.Color(0x1f8fd6).convertSRGBToLinear(),cD=new THREE.Color(0x0e4a9e).convertSRGBToLinear(),tc=new THREE.Color();
  for(let i=0;i<sp.count;i++){const wx=sp.getX(i)+128,d=Math.max(0,wx-19);const k=Math.min(1,d/5);if(d<5)tc.copy(cS).lerp(cM,k);else tc.copy(cM).lerp(cD,Math.min(1,(d-5)/22));cols[i*3]=tc.r;cols[i*3+1]=tc.g;cols[i*3+2]=tc.b}
  sg.setAttribute("color",new THREE.BufferAttribute(cols,3));const base=Float32Array.from(sp.array);
  const sea=new THREE.Mesh(sg,new THREE.MeshStandardMaterial({map:wt,vertexColors:true,roughness:.12,metalness:.15,envMapIntensity:1.2}));sea.position.set(128,-.12,40);sea.frustumCulled=false;g.add(sea);
  const gl=waterTex();gl.repeat.set(30,30);const glint=new THREE.Mesh(new THREE.PlaneGeometry(120,140,1,1),new THREE.MeshBasicMaterial({map:gl,transparent:true,opacity:.12,blending:THREE.AdditiveBlending,depthWrite:false}));glint.rotation.x=-Math.PI/2;glint.position.set(80,-.05,40);glint.frustumCulled=false;g.add(glint);
  const isl=new THREE.Group();const ih=new THREE.Mesh(new THREE.SphereGeometry(4,20,12,0,Math.PI*2,0,Math.PI/2),new THREE.MeshStandardMaterial({color:L(0xe2c88f),roughness:1}));ih.scale.set(1,.35,.8);isl.add(ih);const ig=new THREE.Mesh(new THREE.SphereGeometry(3,18,10,0,Math.PI*2,0,Math.PI/2),new THREE.MeshStandardMaterial({color:L(0x5c9b4a),roughness:1}));ig.scale.set(1,.55,.75);ig.position.y=.6;isl.add(ig);for(let j=0;j<3;j++){const tr=new THREE.Mesh(new THREE.CylinderGeometry(.12,.18,2.4,6),new THREE.MeshStandardMaterial({color:L(0x8a6239)}));tr.position.set(-1+j,2,j%2-.3);tr.rotation.z=(j-1)*.25;isl.add(tr);const lf=new THREE.Mesh(new THREE.ConeGeometry(1.3,.5,7),new THREE.MeshStandardMaterial({color:L(0x3f8a3e)}));lf.position.set(-1+j+(j-1)*.3,3.2,j%2-.3);isl.add(lf)}isl.position.set(46,-.4,30);g.add(isl);
  SEAW={sp,base,glint};
+ try{const fc=document.createElement("canvas");fc.width=512;fc.height=64;const x=fc.getContext("2d");const gr=x.createLinearGradient(0,0,0,64);gr.addColorStop(0,"rgba(255,255,255,0)");gr.addColorStop(.35,"rgba(255,255,255,.95)");gr.addColorStop(.6,"rgba(255,255,255,.85)");gr.addColorStop(1,"rgba(255,255,255,0)");x.fillStyle=gr;x.fillRect(0,0,512,64);for(let i=0;i<70;i++){x.fillStyle="rgba(255,255,255,.9)";x.beginPath();x.ellipse(Math.random()*512,10+Math.random()*44,6+Math.random()*16,2+Math.random()*4,0,0,7);x.fill()}
+  const ft=new THREE.CanvasTexture(fc);ft.wrapS=THREE.RepeatWrapping;ft.repeat.set(3,1);
+  const line=(len,px,pz,rz)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(len,1.1),new THREE.MeshBasicMaterial({map:ft,transparent:true,depthWrite:false}));m.rotation.x=-Math.PI/2;m.rotation.z=rz;m.position.set(px,.06,pz);m.renderOrder=4;g.add(m);return m};
+  const f1=line(26,19.6,47,Math.PI/2),f2=line(15,21.3,28,Math.PI/2);
+  const wc=document.createElement("canvas");wc.width=64;wc.height=8;const wx=wc.getContext("2d");const wg=wx.createLinearGradient(0,0,64,0);wg.addColorStop(0,"rgba(150,110,60,0)");wg.addColorStop(1,"rgba(150,110,60,.45)");wx.fillStyle=wg;wx.fillRect(0,0,64,8);
+  const ws=new THREE.Mesh(new THREE.PlaneGeometry(1.6,26),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(wc),transparent:true,depthWrite:false}));ws.rotation.x=-Math.PI/2;ws.position.set(18.6,.045,47);g.add(ws);
+  const fk=new THREE.Object3D();fk.userData.tick=(dt)=>{const T=performance.now()/1000;ft.offset.x=(T*.02)%1;const e=(Math.sin(T*.9)+1)/2;f1.position.x=19.3+e*.55;f2.position.x=21+e*.5;f1.material.opacity=f2.material.opacity=.75+.25*(1-e)};g.add(fk);fx.push(fk);
+  [[90,-20,14,4],[120,60,22,5],[70,95,10,3]].forEach(([ix,iz,w,h])=>{const m=new THREE.Mesh(new THREE.SphereGeometry(1,16,8,0,Math.PI*2,0,Math.PI/2),new THREE.MeshBasicMaterial({color:new THREE.Color(0x3c8f8a).convertSRGBToLinear()}));m.scale.set(w,h,w*.5);m.position.set(ix,-.2,iz);g.add(m)});
+ }catch(e){}
+
  // 砂浜（帯）
  const sm=new THREE.MeshStandardMaterial({map:(()=>{const t=sandTex();t.repeat.set(2,8);return t})(),roughness:1});
  const s1=new THREE.Mesh(new THREE.PlaneGeometry(6.5,24),sm);s1.rotation.x=-Math.PI/2;s1.position.set(15.2,.025,47);s1.userData.ground=true;s1.receiveShadow=true;g.add(s1);
@@ -7952,6 +7962,61 @@ try{const _bpS=buildPlaza;buildPlaza=function(g){const r=_bpS.apply(this,argumen
 /* 海の近くでは、カメラを少し海のほうへ寄せる */
 const SEAC={k:0};
 try{const _fsea=follow;follow=function(dt,snap){_fsea.apply(this,arguments);try{if(room!="plaza"||attract||!me||!me.holder||(typeof DLG!="undefined"&&DLG.on))return;const p=me.holder.position;const want=(p.x>6&&p.z>33)?Math.min(1,(p.x-6)/5):0;SEAC.k+=(want-SEAC.k)*Math.min(1,(dt||.016)*3);if(SEAC.k<.01)return;const off=SEAC.k*3.2;camera3.position.x+=off;camera3.lookAt(camLook.x+off,camLook.y,camLook.z)}catch(e){}}}catch(e){}
+
+// レベルの上げ方シート（左上のLvをタップ）
+(function(){try{
+ const st=document.createElement("style");st.textContent=`
+ .me-b .lv{cursor:pointer;position:relative}
+ .me-b .lv::after{content:"上げ方";position:absolute;left:30px;top:-13px;font-size:9px;font-weight:900;background:#C9A86A;color:#fff;border-radius:8px;padding:1px 5px;line-height:1.3;animation:lvh 2.4s ease-in-out infinite}
+ body.lvseen .me-b .lv::after{display:none}
+ @keyframes lvh{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
+ #lvh{position:fixed;inset:0;z-index:9000;background:rgba(40,20,10,.45);display:flex;align-items:flex-end;justify-content:center}
+ #lvh .lvp{width:100%;max-width:480px;max-height:86vh;overflow:auto;background:#FBF3E4;border-radius:22px 22px 0 0;padding:18px 16px 26px;box-sizing:border-box;font-family:inherit;color:#3d2a1e}
+ #lvh h3{margin:0 0 2px;font-size:19px;font-weight:900;color:#6B1F2C}
+ #lvh .lvn{font-size:12px;font-weight:700;color:#8a6a50;margin-bottom:10px}
+ #lvh .lvbar{height:12px;border-radius:8px;background:#ead9b8;overflow:hidden;margin:6px 0 4px}
+ #lvh .lvbar i{display:block;height:100%;background:linear-gradient(90deg,#C9A86A,#e6c27a);border-radius:8px}
+ #lvh .lvnext{background:#fff3cf;border-radius:14px;padding:10px 12px;margin:10px 0;font-size:13px;font-weight:800;box-shadow:0 0 0 2px #f0c94a}
+ #lvh .lvsec{font-size:13px;font-weight:900;color:#6B1F2C;margin:14px 0 6px}
+ #lvh .lvrow{display:flex;align-items:center;gap:10px;background:#fff;border-radius:12px;padding:9px 11px;margin-bottom:6px;box-shadow:0 0 0 1.5px #ead9b8}
+ #lvh .lvrow b{flex:1;font-size:13.5px;font-weight:800}
+ #lvh .lvrow small{display:block;font-size:11px;font-weight:700;color:#8a6a50}
+ #lvh .lvrow em{font-style:normal;font-weight:900;color:#6B1F2C;font-size:13px;white-space:nowrap}
+ #lvh .lvrow .ic{width:30px;height:30px;border-radius:9px;background:#F2DAAD;display:flex;align-items:center;justify-content:center;font-size:16px;flex:none}
+ #lvh .lvclose{display:block;width:100%;margin-top:14px;border:0;border-radius:14px;background:#6B1F2C;color:#F2DAAD;font-size:16px;font-weight:900;padding:13px 0}
+ `;document.head.appendChild(st);
+ try{if(localStorage.getItem("lvseen"))document.body.classList.add("lvseen")}catch(e){}
+ const WAYS=[
+  ["🦉","館長や住人と話す","広場の人に「話す」",5],
+  ["🎯","ミッションをこなす","左上のミッションの手順どおりに",40],
+  ["🃏","ゲームで勝つ","あそぶ→大富豪・4つならべなど",15],
+  ["❓","お金クイズに答える","まなびの街のクイズ",15],
+  ["🎣","釣り・虫とり","広場の「海でつり」など",8],
+  ["⛏","地面を掘る・木をゆらす","光っている所を掘る",8],
+  ["🥬","やさい（カブ）を売り買い","やさい売りのヤギから",10],
+  ["🛋","家を模様替えする","自分の家で家具を置く",6],
+  ["📝","タイムラインに投稿する","みんな→投稿",10],
+  ["👍","いいね・コメントする","みんなの投稿に",2]
+ ];
+ const UN={2:"「しゅみの街」へ行ける",3:"「まなびの街」へ行ける",4:"新しい着がえが1つ開く",5:"タイムラインに写真が貼れる"};
+ window.lvHelp=function(){try{document.body.classList.add("lvseen");try{localStorage.setItem("lvseen","1")}catch(e){}
+  const old=document.getElementById("lvh");if(old)old.remove();
+  const L=(typeof lv!="undefined")?lv:1,X=(typeof xp!="undefined")?xp:0,N=(typeof need=="function")?need(L):100,rest=Math.max(0,N-X);
+  const nx=UN[L+1]||"住人としての信頼が上がり、まちの人の反応が増える";
+  const d=document.createElement("div");d.id="lvh";
+  d.innerHTML=`<div class="lvp"><h3>レベルの上げ方</h3><div class="lvn">いま Lv.${L}　あと <b>${rest}</b> ポイントで Lv.${L+1}</div>
+  <div class="lvbar"><i style="width:${Math.min(100,X/N*100)}%"></i></div>
+  <div class="lvnext">次のレベルでできること：${nx}</div>
+  <div class="lvsec">ポイントがたまること</div>
+  ${WAYS.map(w=>`<div class="lvrow"><span class="ic">${w[0]}</span><b>${w[1]}<small>${w[2]}</small></b><em>+${w[3]}</em></div>`).join("")}
+  <div class="lvsec">早く上げるコツ</div>
+  <div class="lvrow"><span class="ic">⭐</span><b>まずはミッションを最後まで<small>全部終わると一気に+40。左上の「ミッション」をタップ</small></b></div>
+  <div class="lvrow"><span class="ic">📅</span><b>毎日少しずつ<small>話す・掘る・ゲームを毎日少しずつ続けるのが一番早い</small></b></div>
+  <button class="lvclose" type="button">わかった</button></div>`;
+  d.addEventListener("click",e=>{if(e.target===d||e.target.classList.contains("lvclose"))d.remove()});
+  document.body.appendChild(d)}catch(e){}};
+ document.addEventListener("click",e=>{const t=e.target&&e.target.closest&&e.target.closest(".me-b .lv");if(t){e.stopPropagation();lvHelp()}},true);
+}catch(e){}})();
 
 function say(a,t){a.pop=.35;const b=a.d.querySelector(".bub");if(a.holder&&me&&me.holder&&(a===me||a.holder.position.distanceTo(me.holder.position)<12))voice(a,t);const X=a.sx??a.x;const k=X<24?["10%","-12%","22%"]:X>76?["90%","-88%","78%"]:["50%","-50%","50%"];b.style.setProperty("--bl",k[0]);b.style.setProperty("--bx",k[1]);b.style.setProperty("--ba",k[2]);b.textContent=t;b.classList.add("on");a.d.classList.remove("pop");void a.d.offsetWidth;a.d.classList.add("pop");clearTimeout(a.st);a.st=setTimeout(()=>b.classList.remove("on"),3400)}
 function heart(a){const h=a.d.querySelector(".heart");h.classList.remove("on");void h.offsetWidth;h.classList.add("on")}
