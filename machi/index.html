@@ -7574,6 +7574,20 @@ setInterval(()=>{try{if(typeof AC=="undefined"||!AC||AC.state!="running")return;
  const t=AC.currentTime;let base=0,mod=0,fr=600;if(!mute&&out){if(r=="umi"){base=.05;mod=.035;fr=900}else{base=snow?.008:.014;mod=snow?.002:.006;fr=snow?380:520}}
  AMB.g.gain.setTargetAtTime(base,t,.8);AMB.lg.gain.setTargetAtTime(mod,t,.8);AMB.f.frequency.setTargetAtTime(fr,t,.8);
  if(!mute&&out&&night&&!snow&&Math.random()<.55){for(let i=0;i<3;i++)beep(4100+Math.random()*300,.025,"sine",.006,i*.07)}}catch(e){}},1200);
+/* 冬の服：12〜2月は住人がマフラーとニット帽 */
+const WCOL=[0xb8323f,0x2f5f8a,0xe0b04a,0x3f7a4f,0xf2e6d0,0x8a4fa0,0xd9773a,0x6b1f2c];
+function winterOn(){const m=new Date().getMonth();return m==11||m<=1}
+function wearWinter(a){try{if(!a||!a.body||a.body.getObjectByName("wint"))return;const g=a.body.children.find(c=>c.isGroup);if(!g||!g.children[0])return;
+ let hs=0;for(const ch of (a.name||"")+"")hs=(hs*31+ch.charCodeAt(0))>>>0;const c1=WCOL[hs%8],c2=WCOL[(hs>>3)%8]==c1?0xf2e6d0:WCOL[(hs>>3)%8];
+ const w=new THREE.Group();w.name="wint";const mat=(c)=>new THREE.MeshStandardMaterial({color:c,roughness:.95});
+ const sc=new THREE.Mesh(new THREE.TorusGeometry(.42,.12,10,22),mat(c1));sc.rotation.x=Math.PI/2;sc.position.y=(a.h||2.3)*.45;sc.castShadow=true;w.add(sc);
+ const tail=new THREE.Mesh(new THREE.BoxGeometry(.16,.42,.07),mat(c1));tail.position.set(.18,(a.h||2.3)*.37,.36);tail.rotation.z=-.15;w.add(tail);
+ const H=a.h||2.3,r=H*.27,cw={x:0,z:0},cy=H*.63+r*.28;
+ const hat=new THREE.Mesh(new THREE.SphereGeometry(r*1.04,22,12,0,Math.PI*2,0,Math.PI*.5),mat(c2));hat.position.set(cw.x,cy,cw.z);hat.castShadow=true;w.add(hat);
+ const rim=new THREE.Mesh(new THREE.TorusGeometry(r*1.02,r*.11,8,26),mat(c1));rim.rotation.x=Math.PI/2;rim.position.set(cw.x,cy+.02,cw.z);w.add(rim);
+ const pom=new THREE.Mesh(new THREE.SphereGeometry(r*.24,12,10),mat(0xfaf3e6));pom.position.set(cw.x,cy+r*1.04,cw.z);w.add(pom);
+ g.add(w)}catch(e){}}
+setInterval(()=>{try{if(!winterOn()||typeof npcs=="undefined")return;for(const a of npcs)wearWinter(a);if(typeof resid!="undefined"&&Array.isArray(resid))for(const a of resid)wearWinter(a)}catch(e){}},1500);
 /* ===== 住人の家の中：住人ごとに性格が分かる部屋（家具・色・あかり・ひとこと）（12/25）===== */
 const VTH=[
  {t:"ミニマリスト",l:0,say:"物は少なくていいの。好きな物だけ置いてるよ",lay:[["bed",-6,-5,0,1],["plant",6,-6,0],["rug2",0,0,0,1],["chair",3,1,0,1],["clock",0,2.6]]},
