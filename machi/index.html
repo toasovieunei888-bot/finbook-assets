@@ -7983,6 +7983,10 @@ try{const _fsea=follow;follow=function(dt,snap){_fsea.apply(this,arguments);try{
  #lvh .lvrow small{display:block;font-size:11px;font-weight:700;color:#8a6a50}
  #lvh .lvrow em{font-style:normal;font-weight:900;color:#6B1F2C;font-size:13px;white-space:nowrap}
  #lvh .lvrow .ic{width:30px;height:30px;border-radius:9px;background:#F2DAAD;display:flex;align-items:center;justify-content:center;font-size:16px;flex:none}
+ #lvh .lvbig{font-size:15px;font-weight:900;margin:8px 0 2px}#lvh .lvbig b{font-size:30px;color:#6B1F2C}#lvh .lvbig span{background:#6B1F2C;color:#F2DAAD;border-radius:8px;padding:1px 8px;margin-left:2px}
+ #lvh .lvgo{display:flex;align-items:center;gap:10px;width:100%;border:0;background:#fff;border-radius:14px;padding:11px 12px;margin-bottom:8px;box-shadow:0 0 0 2px #C9A86A,0 3px 0 #C9A86A;text-align:left;font-family:inherit;color:#3d2a1e}
+ #lvh .lvgo b{flex:1;font-size:14.5px;font-weight:900}#lvh .lvgo small{display:block;font-size:11.5px;font-weight:700;color:#8a6a50}#lvh .lvgo em{font-style:normal;font-weight:900;color:#fff;background:#6B1F2C;border-radius:10px;padding:4px 8px;font-size:13px}#lvh .lvgo .ic{width:34px;height:34px;border-radius:10px;background:#F2DAAD;display:flex;align-items:center;justify-content:center;font-size:18px;flex:none}
+ #lvh .lvmore{margin-top:8px}#lvh .lvmore summary{font-size:13px;font-weight:900;color:#8a6a50;padding:8px 2px;cursor:pointer}
  #lvh .lvclose{display:block;width:100%;margin-top:14px;border:0;border-radius:14px;background:#6B1F2C;color:#F2DAAD;font-size:16px;font-weight:900;padding:13px 0}
  `;document.head.appendChild(st);
  try{if(localStorage.getItem("lvseen"))document.body.classList.add("lvseen")}catch(e){}
@@ -8003,16 +8007,19 @@ try{const _fsea=follow;follow=function(dt,snap){_fsea.apply(this,arguments);try{
   const old=document.getElementById("lvh");if(old)old.remove();
   const L=(typeof lv!="undefined")?lv:1,X=(typeof xp!="undefined")?xp:0,N=(typeof need=="function")?need(L):100,rest=Math.max(0,N-X);
   const nx=UN[L+1]||"住人としての信頼が上がり、まちの人の反応が増える";
-  const d=document.createElement("div");d.id="lvh";
-  d.innerHTML=`<div class="lvp"><h3>レベルの上げ方</h3><div class="lvn">いま Lv.${L}　あと <b>${rest}</b> ポイントで Lv.${L+1}</div>
+  const d=document.createElement("div");d.id="lvh";const gm=Math.max(1,Math.ceil(rest/15));
+  d.innerHTML=`<div class="lvp"><h3>レベルを上げると、できることが増える</h3>
+  <div class="lvbig">あと <b>${rest}</b> ポイントで <span>Lv.${L+1}</span></div>
   <div class="lvbar"><i style="width:${Math.min(100,X/N*100)}%"></i></div>
-  <div class="lvnext">次のレベルでできること：${nx}</div>
-  <div class="lvsec">ポイントがたまること</div>
-  ${WAYS.map(w=>`<div class="lvrow"><span class="ic">${w[0]}</span><b>${w[1]}<small>${w[2]}</small></b><em>+${w[3]}</em></div>`).join("")}
-  <div class="lvsec">早く上げるコツ</div>
-  <div class="lvrow"><span class="ic">⭐</span><b>まずはミッションを最後まで<small>全部終わると一気に+40。左上の「ミッション」をタップ</small></b></div>
-  <div class="lvrow"><span class="ic">📅</span><b>毎日少しずつ<small>話す・掘る・ゲームを毎日少しずつ続けるのが一番早い</small></b></div>
-  <button class="lvclose" type="button">わかった</button></div>`;
+  <div class="lvnext">🎁 Lv.${L+1}になると：<b>${nx}</b></div>
+  <div class="lvsec">いますぐできること（押すとその場所へ）</div>
+  <button class="lvgo" data-go="quest" type="button"><span class="ic">🎯</span><b>ミッションを進める<small>全部終えると一気に +40</small></b><em>+40</em></button>
+  <button class="lvgo" data-go="game" type="button"><span class="ic">🃏</span><b>ゲームを1回あそぶ<small>勝つと +15（あと${gm}回勝てばレベルアップ）</small></b><em>+15</em></button>
+  <button class="lvgo" data-go="owl" type="button"><span class="ic">🦉</span><b>館長と話す<small>広場の真ん中のフクロウに「話す」</small></b><em>+5</em></button>
+  <details class="lvmore"><summary>ほかにもポイントがたまること</summary>
+  ${WAYS.map(w=>`<div class="lvrow"><span class="ic">${w[0]}</span><b>${w[1]}<small>${w[2]}</small></b><em>+${w[3]}</em></div>`).join("")}</details>
+  <button class="lvclose" type="button">とじる</button></div>`;
+  d.querySelectorAll(".lvgo").forEach(bt=>bt.addEventListener("click",()=>{const g=bt.dataset.go;d.remove();setTimeout(()=>{try{if(g=="quest"){document.body.classList.remove("qfold");const q=document.getElementById("quest");if(q)q.scrollIntoView&&0}else if(g=="game"){const q=document.getElementById("qk-btn");q&&q.click()}else{typeof toast=="function"&&toast("広場の真ん中にいるフクロウ館長に近づいて「話す」")}}catch(e){}},50)}));
   d.addEventListener("click",e=>{if(e.target===d||e.target.classList.contains("lvclose"))d.remove()});
   document.body.appendChild(d)}catch(e){}};
  document.addEventListener("click",e=>{const t=e.target&&e.target.closest&&e.target.closest(".me-b .lv");if(t){e.stopPropagation();lvHelp()}},true);
