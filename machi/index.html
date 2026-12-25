@@ -715,9 +715,9 @@ function act(){if(!me)return;if(placing||removing){placing=removing=null;gridSho
 function sparkle(p){for(let i=0;i<8;i++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:roundTex(),color:0xffd34d,transparent:true,depthWrite:false}));s.position.copy(p);s.scale.set(.25,.25,1);s.userData.life=0;s.userData.v=new THREE.Vector3(Math.cos(i/8*6.28)*2.5,3,Math.sin(i/8*6.28)*2.5);grp.add(s);fx.push(s)}}
 function floatText(t){const h=me.d.querySelector(".heart");h.textContent=t;h.classList.remove("on");void h.offsetWidth;h.classList.add("on");setTimeout(()=>h.textContent="ありがとう",1200)}
 function spawnCoin(){let x,y,n=0;do{x=8+Math.random()*84;y=32+Math.random()*62}while(blocked(x,y)&&n++<40);const c=new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,.1,18),M(0xffc93c,{emissive:0xffaa00,emissiveIntensity:.45}));c.rotation.x=Math.PI/2;const g=new THREE.Group();g.add(c);c.castShadow=true;const p=W3(x,y);g.position.set(p.x,.9,p.z);grp.add(g);coinsM.push(g)}
-function follow(dt,snap){if(attract){attractCam(dt||.016);return}if(!me)return;const p=me.holder.position,inR=!(room=="plaza"||room=="umi");let off=room=="game"?new THREE.Vector3(0,15,21):inR?new THREE.Vector3(0,12.5,15.5):new THREE.Vector3(0,8.6,13.4);
+function follow(dt,snap){if(attract){attractCam(dt||.016);return}if(!me)return;const p=me.holder.position,inR=!(room=="plaza"||room=="umi");let off=room=="game"?new THREE.Vector3(0,15,21):inR?new THREE.Vector3(0,12.5,15.5):new THREE.Vector3(0,(self.CAMO?CAMO.y:8.6),(self.CAMO?CAMO.z:13.4));
  if(!inR){let k=0;for(const o of (OCC[room]||[])){const dz=o[1]-p.z;if(dz>0&&dz<9&&Math.abs(o[0]-p.x)<o[2]/2+1.5)k=Math.max(k,Math.min(1,1.3-dz/9))}camK+=(k-camK)*Math.min(1,(dt||1)*4);off.lerp(new THREE.Vector3(0,24,6.5),camK)}
- const tgt=p.clone().add(off),look=p.clone().add(new THREE.Vector3(0,inR?1.6:2,inR?-6:-3.2));if(inR){tgt.x=THREE.MathUtils.clamp(tgt.x*.5,-4,4);look.x=THREE.MathUtils.clamp(look.x*.5,-4,4);tgt.z=THREE.MathUtils.clamp(tgt.z,13,30);look.z=THREE.MathUtils.clamp(look.z,-3,14)}
+ const tgt=p.clone().add(off),look=p.clone().add(new THREE.Vector3(0,inR?1.6:(self.CAMO?CAMO.ly:2),inR?-6:(self.CAMO?CAMO.lz:-3.2)));try{const fv=(!inR&&room!="game"&&self.CAMO)?CAMO.fov:38;if(camera3.fov!=fv&&!(camera3.view&&camera3.view.enabled)){camera3.fov=fv;camera3.updateProjectionMatrix()}}catch(_){};if(inR){tgt.x=THREE.MathUtils.clamp(tgt.x*.5,-4,4);look.x=THREE.MathUtils.clamp(look.x*.5,-4,4);tgt.z=THREE.MathUtils.clamp(tgt.z,13,30);look.z=THREE.MathUtils.clamp(look.z,-3,14)}
  const k=snap?1:1-Math.exp(-dt*5);camPos.lerp(tgt,k);camLook.lerp(look,k);camera3.position.copy(camPos);camera3.lookAt(camLook)}
 const v3=new THREE.Vector3();
 function overlay(){const w=map.clientWidth,h=map.clientHeight;
@@ -7791,6 +7791,22 @@ try{const _at=applyTime;applyTime=function(){const r=_at.apply(this,arguments);t
 (function(){const st=document.createElement("style");st.textContent="#quest.ms.tut .ms-bar{display:none!important}body.qfold #quest.ms.tut{width:auto!important;max-width:min(70vw,260px)!important;padding:6px 12px!important}body.qfold #quest.ms.tut .ms-body,body.qfold #quest.ms.tut .ms-step,body.qfold #quest.ms.tut .ms-rw{display:none!important}body.qfold #quest.ms.tut .ms-row::after{content:'▾ ひらく';margin-left:8px;font-size:11px;color:#F2DAAD;font-weight:800}";document.head.appendChild(st);
  try{if(localStorage.getItem("machi_qseen"))document.body.classList.add("qfold");localStorage.setItem("machi_qseen","1")}catch(e){}
  document.addEventListener("click",e=>{const q=e.target.closest&&e.target.closest("#quest.ms.tut");if(!q||e.target.closest(".ms-go"))return;document.body.classList.toggle("qfold")},true)})();
+/* ===== 外のカメラ：少し引いて遠くと空まで見せる ===== */
+self.CAMO={y:6.8,z:15.5,ly:2.2,lz:-6,fov:46};
+/* カメラと自分のあいだの物は半透明に（看板・街灯・屋根でキャラが隠れない） */
+const OCF={on:new Map(),rc:new THREE.Raycaster(),t:0};
+function ocfFade(o,on){try{if(on){if(OCF.on.has(o))return;const m0=o.material;const m=Array.isArray(m0)?m0.map(x=>x.clone()):m0.clone();(Array.isArray(m)?m:[m]).forEach(x=>{x.transparent=true;x.opacity=Math.min(x.opacity,.28);x.depthWrite=false});OCF.on.set(o,m0);o.material=m}else{const m0=OCF.on.get(o);if(!m0)return;const m=o.material;o.material=m0;OCF.on.delete(o);(Array.isArray(m)?m:[m]).forEach(x=>x.dispose&&x.dispose())}}catch(e){}}
+function ocfClear(){for(const o of [...OCF.on.keys()])ocfFade(o,false)}
+function ocfTick(){try{const now=performance.now();if(now-OCF.t<200)return;OCF.t=now;if(typeof me=="undefined"||!me||!me.holder||!camera3||!grp){return}
+ if(document.body.classList.contains("bding")||(typeof DLG!="undefined"&&DLG.on&&false)){ocfClear();return}
+ const tgts=[me.holder.position.clone().add(new THREE.Vector3(0,1.2,0))];if(typeof DLG!="undefined"&&DLG.on&&DLG.a&&DLG.a.holder)tgts.push(DLG.a.holder.position.clone().add(new THREE.Vector3(0,1.2,0)));
+ const hitSet=new Set();if(!OCF.cand||now-OCF.ct>3000||OCF.cg!==grp){const avs=new Set();try{me.holder.traverse(o=>avs.add(o))}catch(e){}try{for(const n of npcs)n.holder&&n.holder.traverse(o=>avs.add(o))}catch(e){}const c=[];grp.traverse(o=>{if(o.isMesh&&!o.isInstancedMesh&&!o.userData.ground&&o!==TERR&&!avs.has(o)&&!o.userData.flora&&o.geometry){if(!o.geometry.boundingSphere)o.geometry.computeBoundingSphere();if(o.geometry.boundingSphere.radius>.15)c.push(o)}});OCF.cand=c;OCF.ct=now;OCF.cg=grp}const avs=new Set();
+ for(const t of tgts){const from=camera3.position.clone(),dir=t.clone().sub(from),L=dir.length();dir.normalize();OCF.rc.set(from,dir);OCF.rc.far=L-.6;
+  const hs=OCF.rc.intersectObjects(OCF.cand,false);for(const h of hs)hitSet.add(h.object)}
+ const dP=camera3.position.distanceTo(tgts[0]);for(const [nx,ny] of [[-.6,-.75],[0,-.75],[.6,-.75],[-.3,-.45],[.3,-.45],[0,-.2]]){OCF.rc.setFromCamera(new THREE.Vector2(nx,ny),camera3);OCF.rc.far=dP*.7;const hs=OCF.rc.intersectObjects(OCF.cand,false);for(const h of hs)hitSet.add(h.object)}
+ for(const o of [...OCF.on.keys()])if(!hitSet.has(o)||!o.parent)ocfFade(o,false);for(const o of hitSet)ocfFade(o,true)}catch(e){}}
+(function L(){ocfTick();requestAnimationFrame(L)})();
+try{const _ec=enter;enter=function(){ocfClear();OCF.on.clear();OCF.cand=null;return _ec.apply(this,arguments)}}catch(e){}
 
 function say(a,t){a.pop=.35;const b=a.d.querySelector(".bub");if(a.holder&&me&&me.holder&&(a===me||a.holder.position.distanceTo(me.holder.position)<12))voice(a,t);const X=a.sx??a.x;const k=X<24?["10%","-12%","22%"]:X>76?["90%","-88%","78%"]:["50%","-50%","50%"];b.style.setProperty("--bl",k[0]);b.style.setProperty("--bx",k[1]);b.style.setProperty("--ba",k[2]);b.textContent=t;b.classList.add("on");a.d.classList.remove("pop");void a.d.offsetWidth;a.d.classList.add("pop");clearTimeout(a.st);a.st=setTimeout(()=>b.classList.remove("on"),3400)}
 function heart(a){const h=a.d.querySelector(".heart");h.classList.remove("on");void h.offsetWidth;h.classList.add("on")}
