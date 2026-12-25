@@ -7600,6 +7600,16 @@ try{const _evF=ev;ev=function(k){const r=_evF.apply(this,arguments);try{if(k=="l
 /* 仲良しになると、あいさつが親しくなる */
 try{const _sayF=say;say=function(a,t){try{const n=a&&((a.data&&a.data.n)||a.name);if(n&&typeof t=="string"&&/^こんにちは、|^あ、.*だ！$/.test(t)){const l=frLv(n),me1=nmClean(MYN);if(l>=4)t=[`${me1}〜！ 会いたかった！`,`あ、${me1}！ 今日なにする？`][Math.random()*2|0];else if(l>=2)t=[`やっほー、${me1}！`,`あ、${me1}だ！ 元気？`][Math.random()*2|0]}}catch(e){}return _sayF.call(this,a,t)}}catch(e){}
 (function(){const s=document.createElement("style");s.textContent=`.frh{display:flex;align-items:center;gap:8px;background:#fff0f4;border-radius:12px;padding:7px 10px;margin:6px 0}.frh span{color:#e8405a;font-size:16px;letter-spacing:1px}.frh span i{color:#f0d0d8;font-style:normal}.frh b{font-size:13px;color:#6b1f2c}.frh small{margin-left:auto;font-size:11px;color:#a07a80;font-weight:700}`;document.head.appendChild(s)})();
+/* 仲良しの住人から、ポストに手紙（1日1通まで）。部屋や庭・マイデザインの感想つき */
+function frLetter(){try{const today=new Date().toDateString(),st=LS("machi_frmail",{d:""});if(st.d==today)return;const fr=Object.keys(FRD).filter(n=>frLv(n)>=1&&BOTS.find(b=>b.n==n));if(!fr.length)return;
+ st.d=today;SS("machi_frmail",st);const n=fr[Math.floor(Math.random()*fr.length)],lv=frLv(n),me1=nmClean(MYN),L=[];
+ try{const t=rdType();L.push(`このあいだ部屋に行ったとき思ったんだけど、${me1}の部屋って「${RDX[t.main][0]}」って感じだよね。${RDX[t.main][1].split("。")[0]}って、${me1}らしいなあって。`)}catch(e){}
+ try{const go=Object.values(GDN.o||{}).length;if(go>=3)L.push(`家の前を通ったら、庭がまた変わってたね！ 通るたびにちょっと楽しみなんだ。`);else L.push(`${me1}の家の前、なにか植えてみたら？ お花ならわたし、ちょっとくわしいよ。`)}catch(e){}
+ try{if(MYD.some(Boolean))L.push(`${me1}のマイデザイン、見たよ。センスあるね…わたしにも1つかいてほしいな。`)}catch(e){}
+ L.push(`最近どう？ むりしすぎてない？ たまにはひろばでのんびりしようね。`,`この前の話、ずっと考えてた。${me1}と話すと元気出るんだ。`);
+ const body=L[Math.floor(Math.random()*L.length)]+(lv>=2?`\n\nP.S. ${me1}とはもう${FRL[lv][1]}だと思ってるよ。`:"");MAIL.in.unshift([n,body,Date.now(),0]);try{msave()}catch(e){SS("machi_mail",MAIL)}
+ setTimeout(()=>{try{toast(`${nmClean(n)}から手紙が届いています（家のポスト）`)}catch(e){}},6000)}catch(e){}}
+setTimeout(frLetter,8000);
 
 function say(a,t){a.pop=.35;const b=a.d.querySelector(".bub");if(a.holder&&me&&me.holder&&(a===me||a.holder.position.distanceTo(me.holder.position)<12))voice(a,t);const X=a.sx??a.x;const k=X<24?["10%","-12%","22%"]:X>76?["90%","-88%","78%"]:["50%","-50%","50%"];b.style.setProperty("--bl",k[0]);b.style.setProperty("--bx",k[1]);b.style.setProperty("--ba",k[2]);b.textContent=t;b.classList.add("on");a.d.classList.remove("pop");void a.d.offsetWidth;a.d.classList.add("pop");clearTimeout(a.st);a.st=setTimeout(()=>b.classList.remove("on"),3400)}
 function heart(a){const h=a.d.querySelector(".heart");h.classList.remove("on");void h.offsetWidth;h.classList.add("on")}
