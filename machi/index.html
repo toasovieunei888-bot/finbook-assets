@@ -7713,9 +7713,37 @@ try{const _act=act;act=function(){try{if(!DLG.on&&near&&near.k=="talk"&&near.a&&
 document.addEventListener("keydown",e=>{if(DLG.on&&(e.key=="Enter"||e.key==" ")){e.preventDefault();dlgNext()}},true);
 /* 会話中のカメラ：ふたりを横から映す */
 (function(){const s=document.createElement("style");s.textContent="body.dlgon #npt,body.dlgon #joy,body.dlgon #act{opacity:0!important;pointer-events:none!important}body.dlgon #acd{bottom:calc(env(safe-area-inset-bottom) + 18px)}";document.head.appendChild(s)})();
+const DRC=new THREE.Raycaster();
+function dlgCamPick(M,d){const side=new THREE.Vector3(-d.z,0,d.x);let best=null;const objs=[];scene.traverse(o=>{if(o.isMesh&&o.visible&&!o.userData.ground&&o.geometry&&o.geometry.type!="PlaneGeometry"||(o.isMesh&&o.userData.hot!==undefined))objs.push(o)});
+ const avs=new Set();try{for(const n of npcs)n.holder&&n.holder.traverse(o=>avs.add(o))}catch(e){}try{me.holder.traverse(o=>avs.add(o))}catch(e){}const cand=objs.filter(o=>!avs.has(o));
+ for(const sg of [1,-1])for(const fw of [.62,.2,1]){const dir=d.clone().multiplyScalar(fw).add(side.clone().multiplyScalar(.8*sg)).normalize();const want=8.5;const from=M.clone().add(new THREE.Vector3(0,1.2,0));const to=M.clone().add(dir.clone().multiplyScalar(want)).add(new THREE.Vector3(0,3.6,0));const v=to.clone().sub(from);const L=v.length();DRC.set(from,v.normalize());DRC.far=L;const h=DRC.intersectObjects(cand,false)[0];const dist=h?h.distance:L;const sc=dist/L-(fw==.62?0:.05);if(!best||sc>best.sc)best={sc,dir,f:Math.max(.42,Math.min(1,(dist-.6)/L))};if(sc>=.999&&fw==.62)return best}
+ return best}
 try{const _fdl=follow;follow=function(dt,snap){if(DLG.on&&DLG.a&&DLG.a.holder&&me&&me.holder&&!attract){const A=DLG.a.holder.position,B=me.holder.position;const M=A.clone().add(B).multiplyScalar(.5);let d=B.clone().sub(A);d.y=0;if(d.length()<.01)d.set(0,0,1);d.normalize();
-  const side=new THREE.Vector3(-d.z,0,d.x);if(side.z<0)side.negate();const dir=d.clone().add(side.multiplyScalar(.45)).normalize();const tgt=M.clone().add(dir.multiplyScalar(10)).add(new THREE.Vector3(0,5.2,0)),look=M.clone().add(new THREE.Vector3(0,.2,0));
-  const k=snap?1:1-Math.exp(-(dt||.016)*4);camPos.lerp(tgt,k);camLook.lerp(look,k);camera3.position.copy(camPos);camera3.lookAt(camLook);return}return _fdl.apply(this,arguments)}}catch(e){}
+  const now=performance.now();if(!DLG.cam||now-DLG.camT>700){DLG.cam=dlgCamPick(M,d);DLG.camT=now}const c=DLG.cam;const tgt=M.clone().add(c.dir.clone().multiplyScalar(8.5*c.f)).add(new THREE.Vector3(0,1.2+2.4*c.f,0)),look=M.clone().add(new THREE.Vector3(0,.5,0));
+  const k=snap?1:1-Math.exp(-(dt||.016)*4);camPos.lerp(tgt,k);camLook.lerp(look,k);camera3.position.copy(camPos);camera3.lookAt(camLook);return}if(DLG.cam)DLG.cam=null;return _fdl.apply(this,arguments)}}catch(e){}
+/* ===== 表情：まばたき・しゃべる口・うれしい／びっくり ===== */
+const FACE={list:new Set()};
+try{const _mk=mkAv;mkAv=function(){const o=_mk.apply(this,arguments);try{FACE.list.add(o)}catch(e){}return o}}catch(e){}
+function faceInit(a){if(!a||!a.body)return null;if(a._face)return a._face;const nw=performance.now();if(a._faceT&&nw-a._faceT<1500)return null;a._faceT=nw;const g=a.body.children.find(c=>c.isGroup);const h=g&&g.children[0];if(!h||!h.children)return null;
+ const eyes=[],hi=[];let nose=null,muz=null;for(const o of h.children){if(!o.isMesh||!o.geometry||o.geometry.type!="SphereGeometry"||!o.material||!o.material.color)continue;const C=o.material.color,lum=C.r+C.g+C.b,y=o.position.y,x=o.position.x;
+  if(lum<.16&&Math.abs(x)>.1&&Math.abs(x)<.45&&y>-.05)eyes.push(o);else if(lum>2.7&&Math.abs(x)>.1&&y>0)hi.push(o);else if(lum<.16&&Math.abs(x)<.05)nose=o;else if(Math.abs(x)<.05&&y<0&&o.scale.y>.12)muz=o}
+ if(eyes.length!=2)return null;
+ for(const o of eyes.concat(hi))o.userData.s0=o.scale.clone();
+ const my=nose?nose.position.y-.1:-.2,mz=nose?nose.position.z-.04:.6;const mouth=new THREE.Mesh(new THREE.SphereGeometry(1,14,10),new THREE.MeshStandardMaterial({color:0x5a2330,roughness:.6}));mouth.position.set(0,my,mz);mouth.scale.set(.07,.012,.03);mouth.visible=true;h.add(mouth);
+ a._face={eyes,hi,mouth,next:performance.now()+1500+Math.random()*3000,bl:0,mood:null,mt:0};return a._face}
+function faceMood(a,m,ms){const f=faceInit(a);if(!f)return;f.mood=m;f.mt=performance.now()+(ms||1800)}
+function faceTick(){const now=performance.now();const all=new Set(FACE.list);try{for(const n of npcs)all.add(n)}catch(e){}try{if(me)all.add(me)}catch(e){}
+ for(const a of all){if(!a||!a.body||!a.holder||!a.holder.visible)continue;const f=faceInit(a);if(!f)continue;
+  if(now>f.next){f.bl=now;f.next=now+2200+Math.random()*3800}const blink=now-f.bl<130;
+  const mood=now<f.mt?f.mood:null;
+  for(const e of f.eyes){const s=e.userData.s0;let sx=1,sy=1;if(mood=="happy"){sy=.28;sx=1.15}else if(mood=="wow"){sx=sy=1.3}if(blink)sy=.1;e.scale.set(s.x*sx,s.y*sy,s.z)}
+  for(const e of f.hi)e.visible=!blink&&mood!="happy";
+  const talking=(typeof DLG!="undefined"&&DLG.on&&DLG.a===a&&DLG.typ<DLG.full.length)||(a.d&&a.d.querySelector(".bub.on")&&a.pop>0&&a!==me);
+  let oy=.012,ox=.07;if(talking){oy=.012+Math.abs(Math.sin(now/70))*.05;ox=.06}else if(mood=="wow"){oy=.05;ox=.05}else if(mood=="happy"){oy=.03;ox=.085}
+  f.mouth.scale.y+=(oy-f.mouth.scale.y)*.5;f.mouth.scale.x+=(ox-f.mouth.scale.x)*.5}}
+(function L(){try{faceTick()}catch(e){}requestAnimationFrame(L)})();
+try{const _emo=emo;emo=function(a,t){_emo(a,t);try{faceMood(a,/[♪♡]/.test(t)?"happy":/[！!]/.test(t)?"wow":null,1800)}catch(e){}}}catch(e){}
+try{const _ht=floatText;floatText=function(t){_ht(t);try{faceMood(me,"happy",1500)}catch(e){}}}catch(e){}
 
 function say(a,t){a.pop=.35;const b=a.d.querySelector(".bub");if(a.holder&&me&&me.holder&&(a===me||a.holder.position.distanceTo(me.holder.position)<12))voice(a,t);const X=a.sx??a.x;const k=X<24?["10%","-12%","22%"]:X>76?["90%","-88%","78%"]:["50%","-50%","50%"];b.style.setProperty("--bl",k[0]);b.style.setProperty("--bx",k[1]);b.style.setProperty("--ba",k[2]);b.textContent=t;b.classList.add("on");a.d.classList.remove("pop");void a.d.offsetWidth;a.d.classList.add("pop");clearTimeout(a.st);a.st=setTimeout(()=>b.classList.remove("on"),3400)}
 function heart(a){const h=a.d.querySelector(".heart");h.classList.remove("on");void h.offsetWidth;h.classList.add("on")}
