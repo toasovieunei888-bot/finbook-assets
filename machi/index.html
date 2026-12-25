@@ -7792,7 +7792,7 @@ try{const _at=applyTime;applyTime=function(){const r=_at.apply(this,arguments);t
  try{if(localStorage.getItem("machi_qseen"))document.body.classList.add("qfold");localStorage.setItem("machi_qseen","1")}catch(e){}
  document.addEventListener("click",e=>{const q=e.target.closest&&e.target.closest("#quest.ms.tut");if(!q||e.target.closest(".ms-go"))return;document.body.classList.toggle("qfold")},true)})();
 /* ===== 外のカメラ：少し引いて遠くと空まで見せる ===== */
-self.CAMO={y:13.5,z:13.5,ly:.8,lz:-2.2,fov:40};const CAMP={plaza:{y:13.5,z:13.5,ly:.8,lz:-2.2,fov:40},umi:{y:11.5,z:13,ly:1,lz:-3,fov:44}};
+self.CAMO={y:17,z:16,ly:.4,lz:-2.6,fov:42};const CAMP={plaza:{y:17,z:16,ly:.4,lz:-2.6,fov:42},umi:{y:11.5,z:13,ly:1,lz:-3,fov:44}};
 try{const _ecm=enter;enter=function(r){self.CAMO=CAMP[r]||CAMP.plaza;return _ecm.apply(this,arguments)}}catch(e){}
 /* カメラと自分のあいだの物は半透明に（看板・街灯・屋根でキャラが隠れない） */
 const OCF={on:new Map(),rc:new THREE.Raycaster(),t:0};
