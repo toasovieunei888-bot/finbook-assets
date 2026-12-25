@@ -142,7 +142,7 @@ h1,h2{margin:0;line-height:1.15;color:var(--deep)}
   <p class="note" style="margin:6px 0 0">★はあなたのタイプのおすすめ。あとからいつでも着替えられます。</p>
   <div class="sec">いま選べるキャラ（17）</div>
   <div class="grid" id="g-open" style="row-gap:26px"></div>
-  <div class="sec">コイン・ログイン日数で手に入るキャラ（23）</div>
+  <div class="sec">まちコイン・ログイン日数で手に入るキャラ（23）</div>
   <div class="grid" id="g-lock" style="grid-template-columns:repeat(6,minmax(0,1fr));gap:6px"></div>
   <p class="note">鍵つきの23体は枠だけです。絵は今のキャラと同じ絵柄で追加します。</p>
   <button class="btn" id="enter">この姿でまちに入る</button>
@@ -240,7 +240,7 @@ h1,h2{margin:0;line-height:1.15;color:var(--deep)}
     <div class="get" id="get"></div><div class="fade" id="fade"></div><div class="edge" id="edge"></div>
     <div class="hud">
       <div class="me-b"><div class="mbi" id="mbi"></div><div><b id="roomname">ひろば</b><div class="lv"><span id="lvt">Lv.1</span><i><em id="lvb"></em></i></div></div></div>
-      <div class="hr"><div class="hrow"><span class="pill coin" id="coin">12コイン</span><button class="pill live" id="live">7人</button><button class="pill snd" id="mute" aria-label="音">音</button><button class="help" id="help" aria-label="あそびかた">?</button></div><span class="pill" id="wx" hidden>晴れ</span></div>
+      <div class="hr"><div class="hrow"><span class="pill coin" id="coin">12まちコイン</span><button class="pill live" id="live">7人</button><button class="pill snd" id="mute" aria-label="音">音</button><button class="help" id="help" aria-label="あそびかた">?</button></div><span class="pill" id="wx" hidden>晴れ</span></div>
     </div>
     <div class="quest" id="quest"></div>
     <button class="npt" id="npt" onclick="event.stopPropagation()"></button><button class="recm" id="rec" hidden></button><button class="talkf" id="n-talk" aria-label="話す"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M4 5h16v10H10l-5 4v-4H4z"/></svg><span>話す</span></button><div class="pop" id="pop"><div class="chips" id="chips"></div><form class="say" id="say"><input id="msg" maxlength="30" placeholder="ひとこと（30文字まで）" autocomplete="off"><button>送る</button></form></div>
@@ -338,7 +338,7 @@ function drawP(){const t=T[st.type];if(st.ch==null)st.ch=t.c;
  $("g-open").innerHTML=A.slice(0,16).map((c,i)=>`<button class="ch${i==st.ch?" sel":""}" data-i="${i}">${t.p.includes(i)?'<span class="star">★</span>':""}${face(c)}<span class="nm">${c[0]}</span></button>`).join("");
  $("g-open").querySelectorAll(".ch").forEach(b=>b.onclick=()=>{st.ch=+b.dataset.i;drawP()});
  const L=["冬服","浴衣","スーツ","王冠","メガネ","帽子","パーカー","エプロン","魔法使い","探偵","コック","海賊"];
- $("g-lock").innerHTML=Array.from({length:24},(_,i)=>`<div class="ch lock"><div class="fb">${L[i%12]}<br>🔒${i<12?(i+1)*50+"コイン":(i-11)*7+"日"}</div></div>`).join("")}
+ $("g-lock").innerHTML=Array.from({length:24},(_,i)=>`<div class="ch lock"><div class="fb">${L[i%12]}<br>🔒${i<12?(i+1)*50+"まちコイン":(i-11)*7+"日"}</div></div>`).join("")}
 $("enter").onclick=()=>go("plaza");
 
 
@@ -696,9 +696,9 @@ function tick(t){const dt=Math.min(.05,(t-(lastT||t))/1000);lastT=t;if(scrCovere
  world3(dt,t);if(me){play3(dt,t);play4(dt,t);game3(dt,t)}follow(dt);if(!(document.hidden||(sheet.classList.contains("on")&&(frameN++%3))))renderer.render(scene,camera3);overlay();requestAnimationFrame(tick)}
 function world3(dt,t){if(!me)return;const mp=me.holder.position;
  sun.position.set(mp.x-8,20,mp.z+10);sun.target.position.copy(mp);
- // コイン
+ // まちコイン
  for(let i=coinsM.length-1;i>=0;i--){const c=coinsM[i];c.rotation.y+=dt*3;c.position.y=.9+Math.sin(t/300+i)*.12;
-  if(Math.hypot(c.position.x-mp.x,c.position.z-mp.z)<1.1&&(me.jy||0)<1.5){grp.remove(c);coinsM.splice(i,1);coins++;setCoin();sparkle(c.position);floatText("+1コイン");setTimeout(()=>{if(room=="plaza"&&grp)spawnCoin()},20000)}}
+  if(Math.hypot(c.position.x-mp.x,c.position.z-mp.z)<1.1&&(me.jy||0)<1.5){grp.remove(c);coinsM.splice(i,1);coins++;setCoin();sparkle(c.position);floatText("+1まちコイン");setTimeout(()=>{if(room=="plaza"&&grp)spawnCoin()},20000)}}
  // 近くにいる住人があいさつ・近くのものを調べる
  ctimer+=dt;if(ctimer>.25){ctimer=0;
   avs.forEach(a=>{const d=Math.hypot(a.holder.position.x-mp.x,a.holder.position.z-mp.z);if(d<2.6&&!a.metMe){a.metMe=true;a.tx=a.x;a.ty=a.y;lookAt(a,me);say(a,["こんにちは、"+nmClean(MYN)+"！","あ、"+nmClean(MYN)+"だ！","やっほー！"][Math.random()*3|0])}});
@@ -770,10 +770,10 @@ function jingle(){[660,880,1100,1320].forEach((f,i)=>beep(f,.14,"sine",.05,i*.09
 function addApples(t,s){t.userData.apples=[];[-.6,.4,1.2].forEach(an=>{const m=add(t,new THREE.IcosahedronGeometry(.24*s,0),M(0xe8473c),Math.sin(an)*1.25*s,2.05*s,Math.cos(an)*1.25*s);t.userData.apples.push(m)});t.userData.cool=0;treesS.push(t)}
 function groundSpot(minPath=3.2){let x,y,n=0,p;do{x=8+Math.random()*84;y=32+Math.random()*62;p=W3(x,y);n++}while((blocked(x,y)||Math.abs(p.x)<minPath||Math.abs(p.z-5.1)<2.2||Math.hypot(p.x,p.z-5.1)<7.4)&&n<60);return p}
 function spawnDig(){const p=groundSpot();const g=new THREE.Group();[1,-1].forEach(s=>{const b=new THREE.Mesh(new THREE.BoxGeometry(1,.05,.2),M(0x7a5530));b.rotation.y=s*Math.PI/4;g.add(b)});g.position.set(p.x,.04,p.z);grp.add(g);digs.push(g)}
-function addDrop(key,pos,fall){const it=ITEMS[key]||["コイン",1,"#ffc93c"];let m;if(key=="coin"){m=new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,.1,18),M(0xffc93c,{emissive:0xffaa00,emissiveIntensity:.45}));m.rotation.x=Math.PI/2}else m=new THREE.Mesh(new THREE.IcosahedronGeometry(.26,0),M(new THREE.Color(it[2])));
+function addDrop(key,pos,fall){const it=ITEMS[key]||["まちコイン",1,"#ffc93c"];let m;if(key=="coin"){m=new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,.1,18),M(0xffc93c,{emissive:0xffaa00,emissiveIntensity:.45}));m.rotation.x=Math.PI/2}else m=new THREE.Mesh(new THREE.IcosahedronGeometry(.26,0),M(new THREE.Color(it[2])));
  const g=new THREE.Group();g.add(m);g.position.copy(pos);g.userData={key,vy:fall?0:null,spin:key=="coin"};grp.add(g);drops.push(g);return g}
-function getItem(key,how){ev("get",key);if(key!="coin")zkAdd(key);if(key=="coin"){coins++;setCoin();floatText("+1コイン");beep(880,.08,"sine",.05);beep(1320,.12,"sine",.05,.08);save();return}
- pocket[key]=(pocket[key]||0)+1;const it=ITEMS[key];showGet(`${it[0]}を${how}！`,`青たぬきのお店で ${it[1]}コイン で売れます`);jingle();save()}
+function getItem(key,how){ev("get",key);if(key!="coin")zkAdd(key);if(key=="coin"){coins++;setCoin();floatText("+1まちコイン");beep(880,.08,"sine",.05);beep(1320,.12,"sine",.05,.08);save();return}
+ pocket[key]=(pocket[key]||0)+1;const it=ITEMS[key];showGet(`${it[0]}を${how}！`,`青たぬきのお店で ${it[1]}まちコイン で売れます`);jingle();save()}
 function showGet(t,sub){const e=$("get");e.innerHTML=`<b></b><small></small>`;e.querySelector("b").textContent=t;e.querySelector("small").textContent=sub;e.classList.add("on");clearTimeout(e.t);e.t=setTimeout(()=>e.classList.remove("on"),2200)}
 function leaves(p,c=0x6cbf52,n=10){for(let i=0;i<n;i++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:roundTex(),color:c,transparent:true,depthWrite:false}));s.position.set(p.x+(Math.random()-.5)*2.4,p.y+Math.random(),p.z+(Math.random()-.5)*2.4);s.scale.set(.22,.16,1);s.userData.life=0;s.userData.v=new THREE.Vector3((Math.random()-.5)*1.5,Math.random()*1.5,(Math.random()-.5)*1.5);grp.add(s);fx.push(s)}}
 function shakeTree(t){ev("shake");t.userData.shake=.7;beep(200,.15,"sawtooth",.02);const p=t.position.clone();p.y=2.6*t.userData.s;leaves(p);
@@ -783,7 +783,7 @@ function shakeTree(t){ev("shake");t.userData.shake=.7;beep(200,.15,"sawtooth",.0
   if(!t.userData.apples.length){t.userData.cool=40;}}}
 function digAt(g){ev("dig");digs.splice(digs.indexOf(g),1);grp.remove(g);const hole=new THREE.Mesh(new THREE.CircleGeometry(.55,10),new THREE.MeshBasicMaterial({color:0x5b3a1e}));hole.rotation.x=-Math.PI/2;hole.position.set(g.position.x,.05,g.position.z);grp.add(hole);
  for(let i=0;i<3;i++)setTimeout(()=>{beep(120+i*30,.07,"square",.03);leaves(g.position.clone().setY(.3),0x9a7550,6)},i*140);
- me.jv=4;const r=Math.random();setTimeout(()=>{if(r<.45)getItem("bag","ほりだした");else if(r<.75)getItem("fossil","ほりだした");else{for(let i=0;i<3;i++)addDrop("coin",g.position.clone().add(new THREE.Vector3((i-1)*.7,1.2,.6)),true);showGet("コインが出てきた！","ひろってね");jingle()}},480);
+ me.jv=4;const r=Math.random();setTimeout(()=>{if(r<.45)getItem("bag","ほりだした");else if(r<.75)getItem("fossil","ほりだした");else{for(let i=0;i<3;i++)addDrop("coin",g.position.clone().add(new THREE.Vector3((i-1)*.7,1.2,.6)),true);showGet("まちコインが出てきた！","ひろってね");jingle()}},480);
  setTimeout(()=>{if(grp){grp.remove(hole);if(room=="plaza")spawnDig()}},45000)}
 function catchFly(o){me.jv=5;beep(500,.06,"square",.03);if(Math.random()<.75){ev("catch");const k=o.userData.fly==3?seasNow().bug:"b"+o.userData.fly;grp.remove(o);fx.splice(fx.indexOf(o),1);flies.splice(flies.indexOf(o),1);sparkle(o.position);setTimeout(()=>getItem(k,"つかまえた"),300);setTimeout(()=>{if(grp&&room=="plaza"){grp.add(o);fx.push(o);flies.push(o)}},30000)}
  else{o.userData.r=3.2;o.userData.a+=2;showGet("にげられた…","もう一度ちかづいてみよう")}}
@@ -805,7 +805,7 @@ function applyTime(r){const OUT={plaza:1,hobby:1,umi:1};const h=new Date().getHo
  setSky(P[1],P[2]);scene.background=CL(P[2]);scene.fog=new THREE.Fog(CL(P[2]).getHex(),32,72);hemi.intensity=P[3];sun.color.setHex(P[4]);sun.intensity=P[5];
  if(P[0]=="夜"){hemi.color.setHex(0x8899cc);[[-3.2,3.2],[3.4,9],[-2.6,-8],[2.6,-8]].forEach(([x,z])=>{const l=new THREE.PointLight(0xffcc66,2,10,2);l.position.set(x,2.8,z);grp.add(l)})}else hemi.color.setHex(0xffffff)}
 function pocketSheet(){const ks=Object.keys(pocket).filter(k=>pocket[k]>0);const total=ks.reduce((s,k)=>s+pocket[k]*ITEMS[k][1],0);
- open(`<h3>もちもの</h3>`+(ks.length?`<div class="pk">${ks.map(k=>`<div><i style="background:${ITEMS[k][2]}"></i><b>${ITEMS[k][0]}</b><small>×${pocket[k]}</small><em>${ITEMS[k][1]*pocket[k]}コイン</em></div>`).join("")}</div><p class="note">ぜんぶで <b>${total}コイン</b> 分。雑貨屋の青たぬきがコインにしてくれます。</p><button class="btn" id="pk-go">雑貨屋へ行く</button>`:`<p>まだ何もありません。</p><p class="note">木をゆらす・地面の × をほる・チョウをつかまえると、もちものが増えます。</p>`));
+ open(`<h3>もちもの</h3>`+(ks.length?`<div class="pk">${ks.map(k=>`<div><i style="background:${ITEMS[k][2]}"></i><b>${ITEMS[k][0]}</b><small>×${pocket[k]}</small><em>${ITEMS[k][1]*pocket[k]}まちコイン</em></div>`).join("")}</div><p class="note">ぜんぶで <b>${total}まちコイン</b> 分。雑貨屋の青たぬきがまちコインにしてくれます。</p><button class="btn" id="pk-go">雑貨屋へ行く</button>`:`<p>まだ何もありません。</p><p class="note">木をゆらす・地面の × をほる・チョウをつかまえると、もちものが増えます。</p>`));
  $("cls").insertAdjacentHTML("beforebegin",'<div style="height:10px"></div><button class="btn sub" id="pk-zk">図鑑を見る</button><div style="height:8px"></div><button class="btn sub" id="pk-mon">マネトモを見る</button>');$("pk-zk").onclick=zukan;$("pk-mon").onclick=monBox;const b=$("pk-go");if(b)b.onclick=()=>{sheet.classList.remove("on");if(room!="shop")enter("shop")}}
 function sellAll(){const ks=Object.keys(pocket).filter(k=>pocket[k]>0);if(!ks.length){toast("売れるものがありません");return 0}const total=ks.reduce((s,k)=>s+pocket[k]*ITEMS[k][1],0);pocket={};coins+=total;setCoin();save();ev("sell");return total}
 
@@ -814,7 +814,7 @@ let spots=[],fish=null,emote=null,done={};
 const S3=(sx,sy)=>new THREE.Vector3((sx-150)/10,0,(sy-200)/10);
 function busStop(g,sx,sy){const p=S3(sx,sy),b=new THREE.Group();box(b,.18,2.6,.18,0x5b6a7a,0,0,0);add(b,new THREE.CylinderGeometry(.62,.62,.12,16),M(0xe8604c),0,2.6,0).rotation.x=Math.PI/2;add(b,new THREE.PlaneGeometry(1,.42),label("バス停",256,100,"#e8604c","#ffffff"),0,2.6,.08);box(b,1.8,.12,.6,0xc98b5a,1.3,.45,.2);b.position.copy(p);g.add(b);
  spots.push({p:p.clone().add(new THREE.Vector3(0,0,1.2)),r:2,verb:"のる",fn:()=>townSheet()})}
-const TOWNS=[["umi","うみの街","砂浜で貝ひろい・桟橋で海づり・海の家。勝つと開く","#4fb3e6"],["game","あそびの街","大富豪・人狼・マネトモバトル。勝つほどメダルがたまる","#9b6bd8"],["home",MYN+"の家（マイホーム）","コインで家具を買って、自分の部屋をかざる。すてき度を上げよう","#f0b429"],["plaza","みんなの広場","ここがメイン。みんなが集まる広場。トランプ館・雑貨屋・シアターも","#8fd16a"],["learn","まなびの街","大きな図書館。本棚ごとに、お金・恋愛・健康・雑学・AI・歴史が学べる","#c98b5a"],["hobby","しゅみの街","釣り・ピアノ・カフェ。好きなことでつながる街","#7fb0ff"]];
+const TOWNS=[["umi","うみの街","砂浜で貝ひろい・桟橋で海づり・海の家。勝つと開く","#4fb3e6"],["game","あそびの街","大富豪・人狼・マネトモバトル。勝つほどメダルがたまる","#9b6bd8"],["home",MYN+"の家（マイホーム）","まちコインで家具を買って、自分の部屋をかざる。すてき度を上げよう","#f0b429"],["plaza","みんなの広場","ここがメイン。みんなが集まる広場。トランプ館・雑貨屋・シアターも","#8fd16a"],["learn","まなびの街","大きな図書館。本棚ごとに、お金・恋愛・健康・雑学・AI・歴史が学べる","#c98b5a"],["hobby","しゅみの街","釣り・ピアノ・カフェ。好きなことでつながる街","#7fb0ff"]];
 function townSheet(){open(`<h3>まちをえらぶ</h3><div class="towns">${TOWNS.map(t=>`<button class="town${t[0]==room?" here":""}${tLocked(t[0])?" lock":""}" data-r="${t[0]}" style="--c:${t[3]}"><b>${t[1]}</b><span>${t[2]}</span><small>${tLocked(t[0])?tLockText(t[0]):t[0]==room?"いまここ":BOTS.filter(b=>b.r==t[0]).length+1+"人がいます"}</small></button>`).join("")}</div>`);
  $("sheetin").querySelectorAll(".town").forEach(b=>b.onclick=()=>{if(tLocked(b.dataset.r)){toast(tLockText(b.dataset.r));return}sheet.classList.remove("on");if(b.dataset.r!=room)travel(b.dataset.r)})}
 function travel(r){const f=$("fade");f.classList.add("on");[523,659,784].forEach((x,i)=>beep(x,.18,"sine",.04,i*.12));setTimeout(()=>{enter(r);setTimeout(()=>f.classList.remove("on"),120)},380)}
@@ -837,9 +837,9 @@ function buildLearn(g){spots.push({p:new THREE.Vector3(9,0,4),r:2.4,verb:"みる
  box(g,6,1.1,3,0xc98b5a,0,0,13);add(g,new THREE.CylinderGeometry(.4,.5,.6,8),M(0xfff3d6),-1.5,1.1,13);box(g,1.2,.15,.9,0xc0503a,1.2,1.1,13);
  box(g,4,.05,2,0xc0503a,0,0,19.2)}
 function lesson(i){const L=LESSONS[i],key="L"+i,was=done[key];
- open(`<div class="ls" style="--c:#${L[6].toString(16).padStart(6,"0")}"><span class="tag">${L[0]}</span><h3>${L[1]}</h3>${L[2].map(t=>`<p>${t}</p>`).join("")}</div><div class="qz"><b>クイズ：${L[3]}</b><div class="row2">${L[4].map((o,k)=>`<button class="btn sub" data-k="${k}">${o}</button>`).join("")}</div><p class="note">${was?"このクイズは正解ずみです":"正解すると +2コイン"}</p></div><button class="btn" id="ls-more">1分シアターで動画を見る</button>`);
+ open(`<div class="ls" style="--c:#${L[6].toString(16).padStart(6,"0")}"><span class="tag">${L[0]}</span><h3>${L[1]}</h3>${L[2].map(t=>`<p>${t}</p>`).join("")}</div><div class="qz"><b>クイズ：${L[3]}</b><div class="row2">${L[4].map((o,k)=>`<button class="btn sub" data-k="${k}">${o}</button>`).join("")}</div><p class="note">${was?"このクイズは正解ずみです":"正解すると +2まちコイン"}</p></div><button class="btn" id="ls-more">1分シアターで動画を見る</button>`);
  $("sheetin").querySelectorAll(".qz .btn").forEach(b=>b.onclick=()=>{const ok=+b.dataset.k===L[5];b.style.background=ok?"#5cb85c":"#e8604c";b.style.color="#fff";
-  if(ok){ev("quiz");if(!done[key]){done[key]=1;coins+=2;setCoin();save()}jingle();showGet("正解！",was?"また来てね":"+2コイン")}else{beep(180,.2,"square",.03);showGet("ざんねん…","もう一度読んでみよう")}});
+  if(ok){ev("quiz");if(!done[key]){done[key]=1;coins+=2;setCoin();save()}jingle();showGet("正解！",was?"また来てね":"+2まちコイン")}else{beep(180,.2,"square",.03);showGet("ざんねん…","もう一度読んでみよう")}});
  $("ls-more").onclick=()=>thSheet()}
 
 /* しゅみの街：釣り・ピアノ・カフェ */
@@ -927,12 +927,12 @@ const TUT=[
  {t:"落ちたりんごの上を歩いて、ひろおう",k:"get",a:"apple",tg:()=>{const a=drops.find(g=>g.userData.key=="apple");return a?a.position:null}},
  {t:"物販のお店に入って、青たぬきにりんごを売ろう",k:"sell",tg:()=>room=="plaza"?new THREE.Vector3(10.4,0,-1.2):npcs[0]&&npcs[0].holder.position}];
 function ev(k,a){if(!me)return;const X={mus:8,raid:8,req:12,vote:5,shell:3,fuku:3,gift:3,g_learn:4,g_list:4,g_sold:6,g_ref:6,grow:6,mon:8,win:15,play:4,kabu:10,deco:6,buy:3,follow:3,comment:4,talk_owl:5,talk:3,shake:3,dig:8,catch:8,fish:8,quiz:15,like:2,post:10,sell:10,emote:2,get:1};gainXP(X[k]||0);
- dailyInit();dq.list.forEach(q=>{if(q[1]!=k||dq.done[k])return;dq.prog[k]=(dq.prog[k]||0)+1;if(dq.prog[k]>=q[2]){dq.done[k]=1;const bz=k.startsWith("g_");coins+=bz?30:10;if(bz){G.med++;gsave()}setCoin();gainXP(bz?60:30);setTimeout(()=>{if(bz)celebrate("本業のミッション達成！",q[0]+"　+30コイン・メダル1");else{showGet("ミッション達成！",q[0]+"　+10コイン");jingle()}},500);
-  if(dq.list.every(x=>dq.done[x[1]])&&!dq.bonus){dq.bonus=1;coins+=30;setCoin();setTimeout(()=>{showGet("デイリーミッション コンプリート！","+30コイン　またあしたも来てね");jingle()},2800)}}});
+ dailyInit();dq.list.forEach(q=>{if(q[1]!=k||dq.done[k])return;dq.prog[k]=(dq.prog[k]||0)+1;if(dq.prog[k]>=q[2]){dq.done[k]=1;const bz=k.startsWith("g_");coins+=bz?30:10;if(bz){G.med++;gsave()}setCoin();gainXP(bz?60:30);setTimeout(()=>{if(bz)celebrate("本業のミッション達成！",q[0]+"　+30まちコイン・メダル1");else{showGet("ミッション達成！",q[0]+"　+10まちコイン");jingle()}},500);
+  if(dq.list.every(x=>dq.done[x[1]])&&!dq.bonus){dq.bonus=1;coins+=30;setCoin();setTimeout(()=>{showGet("デイリーミッション コンプリート！","+30まちコイン　またあしたも来てね");jingle()},2800)}}});
  if(tut>=0&&TUT[tut].k==k&&(!TUT[tut].a||TUT[tut].a==a))nextTut();
  save();renderQuest()}
 function nextTut(){gainXP(12);tut++;beep(988,.1,"sine",.05);beep(1319,.15,"sine",.05,.1);
- if(tut>=TUT.length){tut=-1;coins+=30;setCoin();gainXP(40);setTimeout(()=>{showGet("ミッション全クリア！これで住人の仲間入り","+30コイン　あしたから「デイリーミッション」が届きます");jingle()},600);const o=npcs.find(n=>n.name=="フクロウ館長");if(o)say(o,"よくできました！");dailyInit()}
+ if(tut>=TUT.length){tut=-1;coins+=30;setCoin();gainXP(40);setTimeout(()=>{showGet("ミッション全クリア！これで住人の仲間入り","+30まちコイン　あしたから「デイリーミッション」が届きます");jingle()},600);const o=npcs.find(n=>n.name=="フクロウ館長");if(o)say(o,"よくできました！");dailyInit()}
  else{const o=npcs.find(n=>n.name=="フクロウ館長");if(o&&room=="plaza")setTimeout(()=>say(o,["いいね！","その調子！","上手！","あと少し！"][tut%4]),300)}
  save();renderQuest()}
 function gainXP(n){if(!n)return;if(isEv("xp"))n*=2;wxpAdd(n);xp+=n;while(xp>=need(lv)){xp-=need(lv);lv++;levelUp()}hud()}
@@ -945,13 +945,13 @@ let qOpen=false;function renderQuest(){const q=$("quest");if(!q)return;
 function helpSheetOld(){open(`<h3>あそびかた</h3><div class="hp">
  <div><b>歩く</b><span>画面のどこでも指を置いて、すべらせる。2回タップで走る</span></div>
  <div><b>話す・調べる</b><span>近くに行くと右下のボタンが金色に光る。押すと「はなす・ゆらす・ほる・つる」</span></div>
- <div><b>ひろう</b><span>コインやりんごは上を歩くだけでひろえる</span></div>
- <div><b>売る</b><span>集めた物は「物販のお店」の青たぬきに売ってコインに</span></div>
- <div><b>デイリーミッション</b><span>左上の3つをクリアするとコインとレベル。毎日変わる</span></div>
+ <div><b>ひろう</b><span>まちコインやりんごは上を歩くだけでひろえる</span></div>
+ <div><b>売る</b><span>集めた物は「物販のお店」の青たぬきに売ってまちコインに</span></div>
+ <div><b>デイリーミッション</b><span>左上の3つをクリアするとまちコインとレベル。毎日変わる</span></div>
  <div><b>レベル</b><span>Lv.2で「しゅみの街」、Lv.3で「まなびの街」へ行ける</span></div>
  <div><b>みんな</b><span>下の「みんな」で、投稿・いいね・コメント</span></div></div>`)}
 function zukan(){const ks=Object.keys(ITEMS),got=JSON.parse(localStorage.getItem("machi_zk")||"{}");const n=ks.filter(k=>got[k]).length;
- open(`<h3>図鑑 <small class="note">${n} / ${ks.length}</small></h3><div class="zk">${ks.map(k=>`<div class="${got[k]?"":"no"}"><i style="background:${got[k]?ITEMS[k][2]:"#d9cbb3"}"></i><b>${got[k]?ITEMS[k][0]:"？？？"}</b><small>${got[k]?ITEMS[k][1]+"コイン":"まだ見つけていない"}</small></div>`).join("")}</div><p class="note">ぜんぶ集めると、特別な着がえがもらえます（本番）。</p>`)}
+ open(`<h3>図鑑 <small class="note">${n} / ${ks.length}</small></h3><div class="zk">${ks.map(k=>`<div class="${got[k]?"":"no"}"><i style="background:${got[k]?ITEMS[k][2]:"#d9cbb3"}"></i><b>${got[k]?ITEMS[k][0]:"？？？"}</b><small>${got[k]?ITEMS[k][1]+"まちコイン":"まだ見つけていない"}</small></div>`).join("")}</div><p class="note">ぜんぶ集めると、特別な着がえがもらえます（本番）。</p>`)}
 function zkAdd(k){try{const z=JSON.parse(localStorage.getItem("machi_zk")||"{}");if(!z[k]){z[k]=1;localStorage.setItem("machi_zk",JSON.stringify(z));setTimeout(()=>showGet("図鑑に登録！",ITEMS[k][0]+" をはじめて見つけた"),2400)}}catch(e){}}
 /* 天気（日によって雨）・鳥の声 */
 function setWeather(r){const out=r=="plaza"||r=="hobby";const s=rnd(today()*13)();weather=out&&s<.3?"雨":"晴れ";if(rainSys){grp.remove(rainSys);rainSys=null}stopRain();
@@ -1006,7 +1006,7 @@ let streak=LS("machi_stk",{last:0,n:0}),stkDone=false;
 function streakCheck(){if(stkDone||tut>=0)return;stkDone=true;const d=today();if(streak.last==d){hudStk();return}
  const y=new Date();y.setDate(y.getDate()-1);const yd=y.getFullYear()*10000+(y.getMonth()+1)*100+y.getDate();const y2=new Date();y2.setDate(y2.getDate()-2);const yd2=y2.getFullYear()*10000+(y2.getMonth()+1)*100+y2.getDate();if(streak.last==yd2&&(streak.fz||0)>0&&streak.n>1){streak.fz--;streak.saved=(streak.saved||0)+1;streak.n++;setTimeout(()=>toast("おやすみチケットを1枚使って、連続記録を守りました"),2500)}else{const pn=streak.n;streak.n=streak.last==yd?streak.n+1:1;if(streak.n==1&&pn>=3)window.__brk=pn}streak.last=d;SS("machi_stk",streak);
  const day=(streak.n-1)%7;LBR[day][2]();setCoin();save();hudStk();if(!LS("machi_kit",0)){window.__day1=1;return}pq(()=>{loginCal(day);jingle()})}
-const LBR=[["5コイン","💰",()=>{coins+=5}],["10コイン","💰",()=>{coins+=10}],["メダル1","🏅",()=>{G.med++;gsave()}],["15コイン","💰",()=>{coins+=15}],["ふくびき+1","🎯",()=>{NEWS.fuku=Math.max(0,(NEWS.fuku||0)-1);SS("machi_news",NEWS)}],["たまご","🥚",()=>{monAdd([2,5,8][Math.floor(Math.random()*3)],3)}],["金のまねきねこ","🐱",()=>{home.own.gcat=(home.own.gcat||0)+1;SS("machi_home",home)}]];
+const LBR=[["5まちコイン","💰",()=>{coins+=5}],["10まちコイン","💰",()=>{coins+=10}],["メダル1","🏅",()=>{G.med++;gsave()}],["15まちコイン","💰",()=>{coins+=15}],["ふくびき+1","🎯",()=>{NEWS.fuku=Math.max(0,(NEWS.fuku||0)-1);SS("machi_news",NEWS)}],["たまご","🥚",()=>{monAdd([2,5,8][Math.floor(Math.random()*3)],3)}],["金のまねきねこ","🐱",()=>{home.own.gcat=(home.own.gcat||0)+1;SS("machi_home",home)}]];
 function loginCal(day){open(`<div class="lcal"><h3>ログインボーナス</h3><p class="note">連続 <b>${streak.n}日目</b>！ 7日目には めずらしい家具「金のまねきねこ」</p><div class="lgrid">${LBR.map((r,i)=>`<div class="${i<day?"lgot":i==day?"lnow":""}${i==6?" lbig":""}"><small>${i+1}日目</small><span>${r[1]}</span><b>${r[0]}</b>${i<=day?"<i>✓</i>":""}</div>`).join("")}</div><p class="note">${window.__brk?`<b style="color:#c0392b">連続${window.__brk}日が切れました。</b><a href="#" id="lc-fz">おやすみチケット</a>があれば守れます。`:"1日でも休むと1日目にもどります。"}あしたは「${LBR[(day+1)%7][0]}」</p><button class="btn" id="lc-ok">うけとった！</button></div>`);if($("lc-fz"))$("lc-fz").onclick=e=>{e.preventDefault();window.__brk=0;stkSheet()};$("lc-ok").onclick=()=>{sheet.classList.remove("on")}}
 function hudStk(){const e=$("stk");if(e)e.textContent=`連続${Math.max(1,streak.n)}日`}
 
@@ -1023,13 +1023,13 @@ function kabuSlot(){const d=new Date(),wd=d.getDay();if(wd==0)return -1;return (
 function kabuSheet(){const{base,P}=kabuPrices(),s=kabuSlot(),id=weekId();if(kabu.n&&kabu.wk!=id){showGet("カブがくさってしまった…","1週間以内に売らないと、もうけは出ません");kabu={n:0,buy:0,wk:0};SS("machi_kabu",kabu)}
  const now=s<0?null:P[s],mx=Math.max(...P,base);const D=["月","火","水","木","金","土"];
  open(`<h3>やさい市場（カブ）</h3><p class="note" style="margin:0 0 8px">日曜は仕入れの日。月〜土は午前と午後で買い取り値段が変わります。1週間で くさるので、それまでに売ろう。</p>
- <div class="kb"><div><small>${s<0?"きょうの仕入れ値":"いまの買い取り値"}</small><b>${s<0?base:now}<i>コイン/1個</i></b></div><div><small>もっているカブ</small><b>${kabu.n}<i>個</i></b>${kabu.n?`<small>仕入れ値 ${kabu.buy}コイン</small>`:""}</div></div>
+ <div class="kb"><div><small>${s<0?"きょうの仕入れ値":"いまの買い取り値"}</small><b>${s<0?base:now}<i>まちコイン/1個</i></b></div><div><small>もっているカブ</small><b>${kabu.n}<i>個</i></b>${kabu.n?`<small>仕入れ値 ${kabu.buy}まちコイン</small>`:""}</div></div>
  <div class="kc">${P.map((p,i)=>`<div class="${i==s?"now":""}${i>s?" fut":""}"><i style="height:${i>s?8:p/mx*100}%"></i><span>${i%2?"":D[i/2]}</span></div>`).join("")}</div>
- ${kabu.n&&s>=0?`<p class="kp">いま売ると <b class="${now>=kabu.buy?"up":"dn"}">${(now-kabu.buy)*kabu.n>=0?"+":""}${(now-kabu.buy)*kabu.n}コイン</b></p>`:""}
+ ${kabu.n&&s>=0?`<p class="kp">いま売ると <b class="${now>=kabu.buy?"up":"dn"}">${(now-kabu.buy)*kabu.n>=0?"+":""}${(now-kabu.buy)*kabu.n}まちコイン</b></p>`:""}
  <div class="row2">${s<0?`${kabu.n||kabu.lw==id?`<button class="btn sub" disabled style="opacity:.5">今週は仕入れ済み</button>`:`<button class="btn" id="kb-b">10個 仕入れる（代金は売るときに精算）</button>`}`:`<button class="btn sub" disabled style="opacity:.5">仕入れは日曜だけ</button>`}<button class="btn sub" id="kb-s" ${kabu.n&&s>=0?"":"disabled style=\"opacity:.5\""}>ぜんぶ売る</button></div>
- <p class="note">物販と同じ考え方です。仕入れ値より高く売れたら、そのもうけがコインで入ります。損が出てもコインは減りません（練習用）。仕入れは週1回、10個までです。</p>`);
+ <p class="note">物販と同じ考え方です。仕入れ値より高く売れたら、そのもうけがまちコインで入ります。損が出てもまちコインは減りません（練習用）。仕入れは週1回、10個までです。</p>`);
  const bb=$("kb-b");if(bb)bb.onclick=()=>{if(kabu.n||kabu.lw==id)return;kabu={n:10,buy:base,wk:id,lw:id};SS("machi_kabu",kabu);save();beep(600,.1,"sine",.04);ev("kabu");kabuSheet()};
- const sb=$("kb-s");if(sb&&kabu.n&&s>=0)sb.onclick=()=>{const pf=(now-kabu.buy)*kabu.n;if(pf>0)coins+=pf;setCoin();kabu={n:0,buy:0,wk:0,lw:id};SS("machi_kabu",kabu);save();sheet.classList.remove("on");jingle();showGet(pf>0?`${pf}コインのもうけ！`:pf==0?"もうけは0コイン":`${-pf}コインの損…`,pf>0?"安く買って高く売れた。もうけがコインで入りました":"練習なのでコインは減りません。次は値段が上がる日をねらおう");ev("kabu")}}
+ const sb=$("kb-s");if(sb&&kabu.n&&s>=0)sb.onclick=()=>{const pf=(now-kabu.buy)*kabu.n;if(pf>0)coins+=pf;setCoin();kabu={n:0,buy:0,wk:0,lw:id};SS("machi_kabu",kabu);save();sheet.classList.remove("on");jingle();showGet(pf>0?`${pf}まちコインのもうけ！`:pf==0?"もうけは0まちコイン":`${-pf}まちコインの損…`,pf>0?"安く買って高く売れた。もうけがまちコインで入りました":"練習なのでまちコインは減りません。次は値段が上がる日をねらおう");ev("kabu")}}
 function marketStall(g){const p=new THREE.Vector3(-10.5,0,2.5);const s=new THREE.Group();box(s,2.8,.9,1.3,0xc98b5a,0,0,0);[-1.25,1.25].forEach(x=>box(s,.12,2.6,.12,0x8a5a32,x,0,-.5));
  for(let i=0;i<6;i++)box(s,.47,.12,1.8,i%2?0xffffff:0x6cbf52,-1.18+i*.47,2.6,-.1);for(let i=0;i<7;i++)add(s,new THREE.IcosahedronGeometry(.18,0),M(i%2?0xfff3e8:0xd94f7a),-1+i*.33,1.05,(i%2)*.25-.1);
  add(s,new THREE.PlaneGeometry(2.2,.5),label("やさい市場",512,110,"#6cbf52","#ffffff"),0,2.2,.62);s.position.copy(p);g.add(s);
@@ -1071,10 +1071,10 @@ function buildHome(g){buildRoom(g,"poi");g.children.slice().forEach(o=>{if(o.use
 function gridShow(on){if(room!="home")return;let gg=grp.getObjectByName("grid");if(gg)grp.remove(gg);if(!on)return;gg=new THREE.Group();gg.name="grid";for(let c=0;c<gridN();c++)for(let r=0;r<gridN();r++){const used=home.lay.some(l=>l.c==c&&l.r==r);const m=add(gg,new THREE.PlaneGeometry(2.6,2.6),new THREE.MeshBasicMaterial({color:used?0xff8f3c:0xffffff,transparent:true,opacity:.35}),0,.03,0);m.rotation.x=-Math.PI/2;m.position.copy(TL(c,r)).setY(.03)}grp.add(gg)}
 function homeScore(){return home.lay.reduce((s,l)=>s+FURN[l.k][1],0)}
 function decoSheet(){const ks=Object.keys(FURN);
- open(`<h3>もようがえ <small class="note">部屋のすてき度 ${homeScore()}</small></h3>${homeTierHTML()}<p class="note" style="margin:0 0 8px">買った家具をえらんで、置きたい床をタップ。家具はコインで買えます。</p>
- <div class="fs">${ks.map(k=>`<div><b>${FURN[k][0]}</b><small>${FURN[k][3]?"メダル交換所":FURN[k][1]+"コイン"} ／ もっている ${home.own[k]||0}</small><div class="fb2">${FURN[k][3]?'<button disabled>メダルで交換</button>':`<button data-buy="${k}">買う</button>`}<button data-put="${k}" ${home.own[k]?"":"disabled"}>置く</button></div></div>`).join("")}</div>
+ open(`<h3>もようがえ <small class="note">部屋のすてき度 ${homeScore()}</small></h3>${homeTierHTML()}<p class="note" style="margin:0 0 8px">買った家具をえらんで、置きたい床をタップ。家具はまちコインで買えます。</p>
+ <div class="fs">${ks.map(k=>`<div><b>${FURN[k][0]}</b><small>${FURN[k][3]?"メダル交換所":FURN[k][1]+"まちコイン"} ／ もっている ${home.own[k]||0}</small><div class="fb2">${FURN[k][3]?'<button disabled>メダルで交換</button>':`<button data-buy="${k}">買う</button>`}<button data-put="${k}" ${home.own[k]?"":"disabled"}>置く</button></div></div>`).join("")}</div>
  <div style="height:10px"></div><button class="btn sub" id="rm">家具をしまう（床をタップ）</button><div style="height:8px"></div><button class="btn sub" id="wpb">壁紙と床をかえる</button>`);$("wpb").onclick=()=>decSheet();
- $("sheetin").querySelectorAll("[data-buy]").forEach(b=>b.onclick=()=>{const k=b.dataset.buy;if(coins<FURN[k][1]){toast("コインが足りません");return}coins-=FURN[k][1];setCoin();home.own[k]=(home.own[k]||0)+1;SS("machi_home",home);save();beep(700,.1,"sine",.04);ev("buy");decoSheet()});
+ $("sheetin").querySelectorAll("[data-buy]").forEach(b=>b.onclick=()=>{const k=b.dataset.buy;if(coins<FURN[k][1]){toast("まちコインが足りません");return}coins-=FURN[k][1];setCoin();home.own[k]=(home.own[k]||0)+1;SS("machi_home",home);save();beep(700,.1,"sine",.04);ev("buy");decoSheet()});
  $("sheetin").querySelectorAll("[data-put]").forEach(b=>b.onclick=()=>{placing=b.dataset.put;removing=false;sheet.classList.remove("on");gridShow(1);showGet(`${FURN[placing][0]}を置く場所をタップ`,"白いマスに置けます。家具のあるマスをタップすると向きが変わります");$("act").textContent="やめる"});
  $("rm").onclick=()=>{removing=true;placing=null;sheet.classList.remove("on");gridShow(1);showGet("しまう家具のマスをタップ","オレンジのマスに家具があります");$("act").textContent="やめる"}}
 function placeAt(g){const p=W3(g[0],g[1]);const c=Math.round((p.x+7.5)/3),r=Math.round((p.z+6)/3);if(c<0||c>=gridN()||r<0||r>=gridN()){toast("そこには置けません");return}
@@ -1128,12 +1128,12 @@ function medal(n,why){if(isEv("medal")){n*=2;why+="（2倍ウィーク）"}G.med
 const MT={c:["ちょきん","#4a7fc1"],t:["とうし","#e8604c"],s:["せつやく","#4f9e40"]};
 const BEAT={t:"c",c:"s",s:"t"};
 const MONS=[
- {n:"コブタン",e:"ゴールドブタン",t:"c",k:"pig",c:"#ffb3c7",c2:"#f0b429",w:5,d:"貯金箱から生まれた。コインを食べるほど丸くなる"},
+ {n:"コブタン",e:"ゴールドブタン",t:"c",k:"pig",c:"#ffb3c7",c2:"#f0b429",w:5,d:"貯金箱から生まれた。まちコインを食べるほど丸くなる"},
  {n:"ガマグチ",e:"ガマキング",t:"c",k:"frog",c:"#8fd16a",c2:"#f0b429",w:4,d:"口をパチンと閉じて、むだづかいを防ぐ"},
- {n:"ツミタテペン",e:"キングツミタテ",t:"c",k:"peng",c:"#5b6a8a",c2:"#7fb0ff",w:2,d:"毎月同じ日に1枚ずつコインを集める。とても気が長い"},
+ {n:"ツミタテペン",e:"キングツミタテ",t:"c",k:"peng",c:"#5b6a8a",c2:"#7fb0ff",w:2,d:"毎月同じ日に1枚ずつまちコインを集める。とても気が長い"},
  {n:"チャートン",e:"ブルチャートン",t:"t",k:"dragon",c:"#ff8f3c",c2:"#e8604c",w:5,d:"しっぽのグラフが上を向くと元気になる"},
  {n:"カブッチ",e:"ヘラカブッチ",t:"t",k:"beetle",c:"#a0662b",c2:"#5b3a1e",w:3,d:"値上がりするツノを持つ。日曜は寝ている"},
- {n:"コインフェニ",e:"フェニックスコイン",t:"t",k:"bird",c:"#ffd36b",c2:"#e8604c",w:1,d:"めったに見られない。何度下がってもよみがえる"},
+ {n:"まちコインフェニ",e:"フェニックスコイン",t:"t",k:"bird",c:"#ffd36b",c2:"#e8604c",w:1,d:"めったに見られない。何度下がってもよみがえる"},
  {n:"ドングリス",e:"ドングリスター",t:"s",k:"squirrel",c:"#c98b5a",c2:"#8a5a32",w:5,d:"冬にそなえて、ドングリをこつこつためる"},
  {n:"ワリビキャット",e:"ハンガクキャット",t:"s",k:"cat",c:"#f6ecd6",c2:"#e8604c",w:3,d:"夕方のスーパーにあらわれる。値引きシールが大好き"},
  {n:"エコガメ",e:"エコガメ仙人",t:"s",k:"turtle",c:"#6cbf52",c2:"#3f7a3a",w:2,d:"電気をこまめに消す。100年生きるらしい"}];
@@ -1437,7 +1437,7 @@ const ICO={
  town:`<svg viewBox="0 0 64 64"><circle cx="32" cy="34" r="22" fill="#8fd16a"/><path d="M14 36 Q32 26 50 36" stroke="#e9d9b8" stroke-width="5" fill="none"/><rect x="22" y="22" width="10" height="9" fill="#fff3e0"/><path d="M20 22 L27 16 L34 22Z" fill="#c0503a"/><circle cx="42" cy="44" r="5" fill="#4f9e40"/></svg>`};
 const PLAY=[
  {k:"news",t:"きょうのまち新聞",d:"今日だけのマネトモ・ふくびき・カブの値段・手紙",rw:"毎日かわる",ic:()=>`<svg viewBox="0 0 64 64"><rect x="8" y="10" width="48" height="44" rx="4" fill="#fff" stroke="#5b3a1e" stroke-width="3"/><rect x="14" y="16" width="36" height="8" fill="#e8604c"/><path d="M14 32 H50 M14 40 H50 M14 48 H36" stroke="#a0662b" stroke-width="3"/></svg>`,c:"#5b3a1e",st:()=>{newsDay();return NEWS.fuku<fukuMax()?"ふくびき 未":"ふくびき 済"},go:()=>newsSheet()},
- {k:"grow",t:"まちを育てる",d:"遊ぶ・学ぶ・集まる と、みんなのまちが大きくなる",rw:"コイン＋街の成長",ic:()=>`<svg viewBox="0 0 64 64"><rect x="8" y="34" width="12" height="20" fill="#e9d2a8"/><rect x="24" y="24" width="14" height="30" fill="#f0b429"/><rect x="42" y="14" width="14" height="40" fill="#e8604c"/><path d="M10 26 L28 12 L46 6" stroke="#2f9e44" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M46 6 l-8 1 l4 6z" fill="#2f9e44"/></svg>`,c:"#e8604c",st:()=>`まちレベル ${growLv()+1}`,go:()=>growSheet()},
+ {k:"grow",t:"まちを育てる",d:"遊ぶ・学ぶ・集まる と、みんなのまちが大きくなる",rw:"まちコイン＋街の成長",ic:()=>`<svg viewBox="0 0 64 64"><rect x="8" y="34" width="12" height="20" fill="#e9d2a8"/><rect x="24" y="24" width="14" height="30" fill="#f0b429"/><rect x="42" y="14" width="14" height="40" fill="#e8604c"/><path d="M10 26 L28 12 L46 6" stroke="#2f9e44" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M46 6 l-8 1 l4 6z" fill="#2f9e44"/></svg>`,c:"#e8604c",st:()=>`まちレベル ${growLv()+1}`,go:()=>growSheet()},
  {k:"raid",t:"みんなでレイド",d:"会員みんなで 巨大な「ムダヅカイ大王」をたおす。けずるほど全員にごほうび",rw:"王冠まで",ic:()=>bossSVG(56),c:"#6b3fa0",st:()=>`みんなで ${Math.round(raidTotal()/RB.hp*100)}% けずった`,go:()=>raidSheet()},
  {k:"mon",t:"マネトモ",d:"街を歩いて つかまえる → 育てて ライバルとバトル",rw:"メダル 最大+6",ic:()=>monSVG(3,0,56),c:"#4a7fc1",st:()=>`図鑑 ${Object.keys(G.seen).length}/${MONS.length}・ライバル ${G.rank}/5`,go:()=>battleMenu()},
  {k:"df",t:"大富豪",d:"手札を早くなくした人の勝ち。2〜4人・独自ルールを選べる",rw:"メダル 最大+3",ic:()=>ICO.df,c:"#2f8f5a",st:()=>`1位 ${G.win.dh}回`,go:()=>dfSetup()},
@@ -1446,8 +1446,8 @@ const PLAY=[
  {k:"bj",t:"ブラックジャック",d:"21に近い方が勝ち。1人ですぐ遊べる",rw:"メダル +2",ic:()=>`<svg viewBox="0 0 64 64"><rect x="10" y="14" width="24" height="34" rx="4" fill="#fff" stroke="#2b2b33" stroke-width="2"/><text x="22" y="36" font-size="14" font-weight="900" text-anchor="middle">K♠</text><rect x="30" y="18" width="24" height="34" rx="4" fill="#fff" stroke="#2b2b33" stroke-width="2"/><text x="42" y="40" font-size="14" font-weight="900" fill="#d9342b" text-anchor="middle">A♦</text></svg>`,c:"#2b4f8f",st:()=>BJ?`チップ ${BJ.ch}`:"チップ 300から",go:()=>bjSetup()},
  {k:"bb",t:"ばば抜き",d:"となりからひいて、そろったら捨てる。4人",rw:"メダル 最大+2",ic:()=>`<svg viewBox="0 0 64 64"><rect x="10" y="14" width="22" height="32" rx="4" fill="#c0392b" stroke="#fff" stroke-width="2" transform="rotate(-12 21 30)"/><rect x="22" y="12" width="22" height="32" rx="4" fill="#c0392b" stroke="#fff" stroke-width="2"/><rect x="34" y="14" width="22" height="32" rx="4" fill="#fff3c4" stroke="#6b1f2c" stroke-width="2" transform="rotate(12 45 30)"/><text x="45" y="35" font-size="14" font-weight="900" fill="#6b1f2c" text-anchor="middle" transform="rotate(12 45 30)">★</text></svg>`,c:"#8a2a3a",st:()=>`1位 ${G.win.bb||0}回`,go:()=>babaSetup()},
  {k:"sj",t:"神経衰弱",d:"同じ数字を2枚そろえる。館長と勝負",rw:"メダル +2",ic:()=>`<svg viewBox="0 0 64 64"><g><rect x="8" y="10" width="20" height="28" rx="4" fill="#c0392b" stroke="#fff" stroke-width="2"/><rect x="34" y="10" width="20" height="28" rx="4" fill="#fff" stroke="#2b2b33" stroke-width="2"/><text x="44" y="30" font-size="13" font-weight="900" text-anchor="middle">7</text><rect x="22" y="30" width="20" height="28" rx="4" fill="#fff" stroke="#2b2b33" stroke-width="2"/><text x="32" y="50" font-size="13" font-weight="900" text-anchor="middle">7</text></g></svg>`,c:"#25416e",st:()=>`勝ち ${G.win.sj||0}回`,go:()=>sjSetup()},
- {k:"kabu",t:"やさい市場",d:"日曜に仕入れて、高い日に売る。値動きを読む遊び",rw:"コインがふえる",ic:()=>ICO.kabu,c:"#6cbf52",st:()=>kabu.n?`カブ ${kabu.n}個 保有中`:"まだ持っていない",go:()=>kabuSheet()},
- {k:"home",t:"マイホーム",d:"コインやメダルで家具を集めて、部屋をかざる",rw:"すてき度アップ",ic:()=>ICO.home,c:"#f0b429",st:()=>`すてき度 ${homeScore()}`,go:()=>travel("home")},
+ {k:"kabu",t:"やさい市場",d:"日曜に仕入れて、高い日に売る。値動きを読む遊び",rw:"まちコインがふえる",ic:()=>ICO.kabu,c:"#6cbf52",st:()=>kabu.n?`カブ ${kabu.n}個 保有中`:"まだ持っていない",go:()=>kabuSheet()},
+ {k:"home",t:"マイホーム",d:"まちコインやメダルで家具を集めて、部屋をかざる",rw:"すてき度アップ",ic:()=>ICO.home,c:"#f0b429",st:()=>`すてき度 ${homeScore()}`,go:()=>travel("home")},
  {k:"ttl",t:"称号",d:"3日連続・はじめて売れた・モン博士…条件を満たすと名前の上に出せる",rw:"全16種",ic:()=>`<svg viewBox="0 0 64 64"><path d="M20 8 H44 L42 30 Q32 38 22 30Z" fill="#f0b429" stroke="#b07a10" stroke-width="2"/><path d="M24 34 L18 54 L26 50 L30 56 L32 38Z M40 34 L46 54 L38 50 L34 56 L32 38Z" fill="#e8604c"/><circle cx="32" cy="18" r="6" fill="#fff3c4"/></svg>`,c:"#d9902a",st:()=>`${ttlN()}こ 持っている${ttlName()?"・表示「"+ttlName()+"」":""}`,go:()=>ttlSheet()},
  {k:"share",t:"シェア画像をつくる",d:"いまの まちの写真と自分の記録で画像を作って、友だちを招待",rw:"招待でごほうび",ic:()=>`<svg viewBox="0 0 64 64"><rect x="12" y="10" width="40" height="44" rx="6" fill="#fff" stroke="#f0b429" stroke-width="3"/><rect x="18" y="16" width="28" height="20" rx="3" fill="#9fd7f5"/><circle cx="26" cy="24" r="4" fill="#fff"/><path d="M18 36 l9-8 l6 5 l5-4 l8 7z" fill="#6cbf52"/><rect x="18" y="42" width="20" height="4" fill="#a0662b"/></svg>`,c:"#f0b429",st:()=>"招待コード入り",go:()=>{sheet.classList.remove("on");setTimeout(shareCard,300)}},
  {k:"mus",t:"おかねの博物館",d:"つかまえた虫・魚・貝・たからを寄付して展示。集めるほど館長からごほうび",rw:"学者の帽子まで",ic:()=>`<svg viewBox="0 0 64 64"><path d="M8 24 L32 8 L56 24Z" fill="#4a7fc1"/><rect x="12" y="24" width="40" height="4" fill="#e9d2a8"/>${[16,26,36,46].map(x=>`<rect x="${x}" y="28" width="4" height="20" fill="#fff"/>`).join("")}<rect x="10" y="48" width="44" height="6" fill="#e9d2a8"/></svg>`,c:"#4a7fc1",st:()=>`展示 ${muCount()+Object.keys(G.seen).length}点`,go:()=>museum()},
@@ -1456,7 +1456,7 @@ const HOW={
  mon:["ひろば・しゅみの街を歩くと、くさむらから マネトモが出てくる","輪っかが黄色い円に重なった瞬間に「なげる」で つかまえる","型の相性（とうし→ちょきん→せつやく→とうし）を考えてバトル。Lv.5で成長"],
  df:["自分の番に、場のカードより強いカードを出す（同じ枚数・同じ数字）","強さは 3 → 4 → … → K → A → 2 → ジョーカー。出せないときはパス","先に手札がなくなった人が勝ち。8切り・5飛ばし・7渡し・10捨て・12ボンバー・縛りなどのルールは、はじめる前に選べる"],
  jr:["5人の中に人狼が1人。あなたの役は最初に配られる","昼：みんなの発言を読んで、人狼だと思う人に投票。いちばん票が多い人が処刑される","夜：人狼が1人をおそう。人狼を処刑できたら村人チーム、人狼が最後まで残れば人狼の勝ち"],
- kabu:["日曜だけ、カブを10個仕入れられる（代金は売るときに精算）","月〜土は午前と午後で買い取り値段が変わる。グラフを見て高い時に売る","仕入れ値より高く売れたら、もうけがコインで入る。損してもコインは減らない"]};
+ kabu:["日曜だけ、カブを10個仕入れられる（代金は売るときに精算）","月〜土は午前と午後で買い取り値段が変わる。グラフを見て高い時に売る","仕入れ値より高く売れたら、もうけがまちコインで入る。損してもまちコインは減らない"]};
 let howSeen=LS("machi_how",{});
 function playGo(p){if(HOW[p.k]&&!howSeen[p.k]){open(`<div class="how"><div class="hic" style="--c:${p.c}">${p.ic()}</div><h3>${p.t} のあそびかた</h3><ol>${HOW[p.k].map(s=>`<li>${s}</li>`).join("")}</ol><button class="btn" id="how-go">わかった、はじめる</button></div>`);$("how-go").onclick=()=>{howSeen[p.k]=1;SS("machi_how",howSeen);p.go()};return}p.go()}
 const HGRP=[["きょうのイベント",["xmas","ny","news","raid","grow"]],["ゲームで勝つ（メダルがもらえる）",["mon","df","jr","pk","bj","bb","sj","kabu"]],["集める・かざる・見せる",null,1]];
@@ -1483,7 +1483,7 @@ function boot3d(){if(booted)return booted;const tmp=st.ch==null;if(tmp)st.ch=0;i
 function attractOn(){const h=$("hero3");if(!h||!renderer)return;attract=true;h.prepend(renderer.domElement);const w=h.clientWidth,hh=h.clientHeight;renderer.setSize(w,hh);camera3.aspect=w/hh;camera3.updateProjectionMatrix();if(me)me.holder.visible=false;if(typeof marker!="undefined"&&marker)marker.visible=false}
 function attractOff(){if(!attract)return;attract=false;map.prepend(renderer.domElement);if(me)me.holder.visible=true;resize3()}
 function attractCam(dt){atA+=dt*.09;const R=21,c=new THREE.Vector3(0,0,4);camera3.position.set(Math.sin(atA)*R,10+Math.sin(atA*.7)*1.5,c.z+Math.cos(atA)*R);camera3.lookAt(c);if(typeof marker!="undefined"&&marker)marker.visible=false}
-const FEED=[["まゆ","ポーカーでフルハウス！ まち +30"],["りょう","1分シアターを見た まち +10 → まちレベルアップまで あと少し"],["まゆ","コインフェニ をつかまえた！ めずらしい！"],["けんた","大富豪で 1位（大富豪）になった"],["さくら","カブを売って +140コイン"],["りょう","人狼で 人狼を見つけた！"],["あや","部屋のすてき度が 300 をこえた"],["ゆうと","まなびの街で クイズ全問正解"],["しょう","チャー社長に勝った！ 像が建った"],["みき","はじめての投稿「メルカリで初売れ！」"],["なな","連続ログイン 30日目"]];
+const FEED=[["まゆ","ポーカーでフルハウス！ まち +30"],["りょう","1分シアターを見た まち +10 → まちレベルアップまで あと少し"],["まゆ","まちコインフェニ をつかまえた！ めずらしい！"],["けんた","大富豪で 1位（大富豪）になった"],["さくら","カブを売って +140まちコイン"],["りょう","人狼で 人狼を見つけた！"],["あや","部屋のすてき度が 300 をこえた"],["ゆうと","まなびの街で クイズ全問正解"],["しょう","チャー社長に勝った！ 像が建った"],["みき","はじめての投稿「メルカリで初売れ！」"],["なな","連続ログイン 30日目"]];
 let feedI=0,feedT=0;
 function topLoop(){if(!$("s-top").classList.contains("on")){feedT=0;return}
  const f=$("tpfeed");if(f&&(!feedT||performance.now()-feedT>3200)){feedT=performance.now();const[n,t]=FEED[feedI++%FEED.length];const b=BOTS.find(x=>x.n==n);
@@ -1494,7 +1494,7 @@ function topCards(){const d=new Date(),sd=d.getDate()+d.getMonth()*31,rn=(a,b,k)
   ["r",im(12),"トランプ・人狼","大富豪・ポーカー・人狼。通話しながら勝負",["勝つとメダル","住人と遊べる"]],
   ["o",im(4),"やさい市場","日曜に仕入れて、高い日に売り抜け",["相場は毎日変わる",""]],
   ["b",im(2),"マイホーム","メダルで家具を集めて、自慢の部屋に",["家具 "+Object.keys(FURN).length+"種",""]],
-  ["n",im(16),"まなびの街","1問30秒。正解するとコインがもらえる",["+15 経験値",""]],
+  ["n",im(16),"まなびの街","1問30秒。正解するとまちコインがもらえる",["+15 経験値",""]],
   ["t",im(13),"みんなの広場","話して、見せあって、仲良くなる",[`きょう${rn(8,24,2)}件`,""]]];
  return C.map(([c,a,t,dd,ch])=>`<div class="tg tg-${c}"><div class="tga">${a}</div><div class="tgc">${ch[0]?`<em>${ch[0]}</em>`:""}${ch[1]?`<em class="lv">${ch[1]}</em>`:""}</div><div class="tgt"><b>${t}</b><small>${dd}</small></div></div>`).join("")}
 
@@ -1533,7 +1533,7 @@ function fireworks(g){const o=new THREE.Object3D();let cd=2;o.userData.tick=dt=>
 function growReport(k){const[n,pt]=GACT[k];const before=growLv(),bt=homeTier();GR.mine+=pt;ev("g_"+k);GR.log.unshift([k,Date.now()]);GR.log=GR.log.slice(0,30);SS("machi_grow",GR);coins+=Math.round(pt/5);setCoin();save();ev("grow");
  if(growBoard){growBoard.material.map=growMeterTex();growBoard.material.needsUpdate=true}
  if(homeTier()>bt)setTimeout(()=>showGet(`家が「${HT[homeTier()][1]}」に育った！`,HT[homeTier()][4]),1400);const after=growLv();if(after>before){sheet.classList.remove("on");setTimeout(()=>{if(room=="plaza"){const k=[me.x,me.y];enter("plaza");place(me,k[0],k[1])}celebrate(`まちレベル ${after+1} になった！`,`「${GLV[after][1]}」が広場に増えました。みんなのおかげ！`)},300)}
- else{toast(`${n}　まちに +${pt}　コイン +${Math.round(pt/5)}`);growSheet()}}
+ else{toast(`${n}　まちに +${pt}　まちコイン +${Math.round(pt/5)}`);growSheet()}}
 function growSheet(){const p=growPts(),l=growLv(p),nx=GLV[l+1];const TOP=[["まゆ",420],["けんた",380],["さくら",300],["りょう",260],[MYN,GR.mine]].sort((a,b)=>b[1]-a[1]);
  open(`<div class="grw"><h3>まちの成長</h3><p class="note" style="margin:0 0 8px">街のみんなが「遊ぶ・学ぶ・集まる」ほど、このまちが育ちます。</p>
  <div class="glv"><b>まちレベル ${l+1}</b><span>${p.toLocaleString()}${nx?` / ${nx[0].toLocaleString()}`:""}</span><i><i style="width:${nx?(p-GLV[l][0])/(nx[0]-GLV[l][0])*100:100}%"></i></i>${nx?`<small>あと <b>${(nx[0]-p).toLocaleString()}</b> で「${nx[1]}」</small>`:""}</div>
@@ -1582,9 +1582,9 @@ function patTex(k,base){const c=document.createElement("canvas");c.width=c.heigh
  if(k=="tatami"){x.fillStyle="#cfd38a";x.fillRect(0,0,256,256);x.strokeStyle="#7a6a3a";x.lineWidth=6;x.strokeRect(3,3,124,250);x.strokeRect(131,3,122,250);x.strokeStyle="rgba(120,130,60,.25)";x.lineWidth=1;for(let i=0;i<256;i+=4){x.beginPath();x.moveTo(0,i);x.lineTo(256,i);x.stroke()}}
  if(k=="carpet"){x.fillStyle="#b0303a";x.fillRect(0,0,256,256);x.strokeStyle="#f0b429";x.lineWidth=4;x.strokeRect(16,16,224,224);x.beginPath();x.arc(128,128,50,0,7);x.stroke()}
  const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.wrapS=t.wrapT=THREE.RepeatWrapping;return t}
-function decSheet(){open(`<h3>壁紙と床</h3><h4 class="muh">壁紙</h4><div class="acg">${Object.entries(WP).map(([k,[n,p]])=>`<button data-w="${k}" class="${DEC.wp==k?"aon":""}"><b>${n}</b><small>${DEC.own[k]?(DEC.wp==k?"使っている":"使う"):p+"コイン"}</small></button>`).join("")}</div>
- <h4 class="muh">床</h4><div class="acg">${Object.entries(FLR).map(([k,[n,p]])=>`<button data-f="${k}" class="${DEC.fl==k?"aon":""}"><b>${n}</b><small>${DEC.own[k]?(DEC.fl==k?"使っている":"使う"):p+"コイン"}</small></button>`).join("")}</div>`);
- const buy=(k,p)=>{if(DEC.own[k])return true;if(coins<p){toast("コインが足りません");return false}coins-=p;setCoin();save();DEC.own[k]=1;jingle();return true};
+function decSheet(){open(`<h3>壁紙と床</h3><h4 class="muh">壁紙</h4><div class="acg">${Object.entries(WP).map(([k,[n,p]])=>`<button data-w="${k}" class="${DEC.wp==k?"aon":""}"><b>${n}</b><small>${DEC.own[k]?(DEC.wp==k?"使っている":"使う"):p+"まちコイン"}</small></button>`).join("")}</div>
+ <h4 class="muh">床</h4><div class="acg">${Object.entries(FLR).map(([k,[n,p]])=>`<button data-f="${k}" class="${DEC.fl==k?"aon":""}"><b>${n}</b><small>${DEC.own[k]?(DEC.fl==k?"使っている":"使う"):p+"まちコイン"}</small></button>`).join("")}</div>`);
+ const buy=(k,p)=>{if(DEC.own[k])return true;if(coins<p){toast("まちコインが足りません");return false}coins-=p;setCoin();save();DEC.own[k]=1;jingle();return true};
  $("sheetin").querySelectorAll("[data-w]").forEach(b=>b.onclick=()=>{const k=b.dataset.w;if(!buy(k,WP[k][1]))return;DEC.wp=k;SS("machi_dec",DEC);if(room=="home"){const kk=[me.x,me.y];enter("home");place(me,kk[0],kk[1])}decSheet()});
  $("sheetin").querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{const k=b.dataset.f;if(!buy(k,FLR[k][1]))return;DEC.fl=k;SS("machi_dec",DEC);if(room=="home"){const kk=[me.x,me.y];enter("home");place(me,kk[0],kk[1])}decSheet()})}
 
@@ -1641,11 +1641,11 @@ function openGift(i,b,o){if(XM.got.includes(i))return;XM.got.push(i);SS("machi_x
  const r=Math.random();if(r<.25){const nw=monAdd(SANTA_I,3);showGet("プレゼントから サンタブタン が出てきた！",nw?"クリスマスだけの マネトモ。図鑑に登録":"なかまがふえた")}
  else if(r<.45){home.own.xtree=(home.own.xtree||0)+1;SS("machi_home",home);showGet("小さなツリー（家具）が入っていた","家の「部屋づくり」で置けます")}
  else if(r<.6){G.med+=2;gsave();showGet("メダル +2","あそびの街の交換所で使えます")}
- else{const n=10+Math.floor(Math.random()*20);coins+=n;setCoin();save();showGet(`${n}コイン が入っていた`,`きょうのプレゼント のこり ${6-XM.got.length}こ`)}ev("gift")}
+ else{const n=10+Math.floor(Math.random()*20);coins+=n;setCoin();save();showGet(`${n}まちコイン が入っていた`,`きょうのプレゼント のこり ${6-XM.got.length}こ`)}ev("gift")}
 function xmasSheet(){const left=6-XM.got.length,d=new Date(),days=25-d.getDate();
  open(`<div class="how"><div class="hic" style="--c:#c0303a"><svg viewBox="0 0 64 64"><path d="M32 6 L46 30 H38 L50 50 H14 L26 30 H18Z" fill="#2f7a3a"/><rect x="28" y="50" width="8" height="8" fill="#6b4423"/><circle cx="32" cy="8" r="4" fill="#ffd36b"/><circle cx="26" cy="38" r="2.5" fill="#e8604c"/><circle cx="38" cy="42" r="2.5" fill="#4fb3e6"/><circle cx="33" cy="24" r="2.5" fill="#f0b429"/></svg></div>
  <h3>クリスマス イベント</h3><p class="note">12月25日まで（あと${days}日）</p><ol>
- <li>ひろばに毎日6このプレゼント箱が出る。近づいて「あける」</li><li>中身はコイン・メダル・家具「小さなツリー」、たまに<b>限定マネトモ「サンタブタン」</b></li><li>きょうの のこり：<b>${left}こ</b></li></ol>
+ <li>ひろばに毎日6このプレゼント箱が出る。近づいて「あける」</li><li>中身はまちコイン・メダル・家具「小さなツリー」、たまに<b>限定マネトモ「サンタブタン」</b></li><li>きょうの のこり：<b>${left}こ</b></li></ol>
  <div style="text-align:center">${monSVG(SANTA_I,0,100)}</div><button class="btn" id="xm-ok">さがしに行く</button></div>`);$("xm-ok").onclick=()=>sheet.classList.remove("on")}
 if(isXmas())PLAY.unshift({k:"xmas",t:"クリスマス イベント",d:"ひろばのプレゼント箱をあけよう。限定マネトモも",rw:"12/25まで",ic:()=>monSVG(SANTA_I,0,56),c:"#c0303a",st:()=>`きょうの のこり ${6-XM.got.length}こ`,go:()=>{if(room!="plaza")travel("plaza");setTimeout(xmasSheet,room=="plaza"?0:900)}});
 function nightFx(g){const h=new Date().getHours(),night=h>=18||h<5;if(!night)return;
@@ -1655,14 +1655,14 @@ function nightFx(g){const h=new Date().getHours(),night=h>=18||h<5;if(!night)ret
 const nowD=()=>window.__D?new Date(window.__D):new Date();
 const isNY=()=>{const d=nowD();return d.getMonth()==11&&d.getDate()>=26||d.getMonth()==0&&d.getDate()<=7};
 const SHISHI_I=MONS.length;MONS.push({n:"シシマイブタン",e:"金シシマイブタン",t:"c",k:"pig",c:"#e8604c",c2:"#2f7a3a",w:0,d:"お正月だけ現れる。かまれると1年いいことがあるらしい"});
-const OMK=[["大吉",8,()=>{const nw=monAdd(SHISHI_I,4);return nw?"限定マネトモ「シシマイブタン」が出てきた！":"メダル+3";}],["中吉",17,()=>{G.med+=2;gsave();return"メダル +2"}],["小吉",25,()=>{coins+=30;setCoin();return"30コイン"}],["吉",30,()=>{coins+=15;setCoin();return"15コイン"}],["末吉",15,()=>{coins+=5;setCoin();return"5コイン。あしたに期待"}],["凶",5,()=>{coins+=50;setCoin();return"…と思ったら、裏に「50コイン」と書いてあった"}]];
+const OMK=[["大吉",8,()=>{const nw=monAdd(SHISHI_I,4);return nw?"限定マネトモ「シシマイブタン」が出てきた！":"メダル+3";}],["中吉",17,()=>{G.med+=2;gsave();return"メダル +2"}],["小吉",25,()=>{coins+=30;setCoin();return"30まちコイン"}],["吉",30,()=>{coins+=15;setCoin();return"15まちコイン"}],["末吉",15,()=>{coins+=5;setCoin();return"5まちコイン。あしたに期待"}],["凶",5,()=>{coins+=50;setCoin();return"…と思ったら、裏に「50まちコイン」と書いてあった"}]];
 function nyPlaza(g){if(!isNY())return;
  [[-3.4,-6.4],[3.4,-6.4]].forEach(([x,z])=>{const k=new THREE.Group();add(k,new THREE.CylinderGeometry(.6,.7,.8,10),M(0xc98b5a),0,.4,0);[[0,1.9,0],[.32,1.5,.1],[-.32,1.4,-.1]].forEach(([a,h,b])=>{const s=add(k,new THREE.CylinderGeometry(.13,.13,h*1.4,8),M(0x6cbf52),a,.8+h*.7,b);s.rotation.z=a*.1});add(k,new THREE.SphereGeometry(.5,8,6),M(0x2f7a3a),0,.9,0).scale.set(1,.5,1);k.position.set(x,0,z);g.add(k)});
  const o=new THREE.Group();box(o,1.6,1.4,1.2,0xc0303a,0,0,0);box(o,1.8,.15,1.4,0x3b2a1a,0,1.4,0);add(o,new THREE.PlaneGeometry(1.2,.5),label("おみくじ",512,200,"#ffffff","#c0303a"),0,.8,.61);o.position.set(9.5,0,6.8);g.add(o);
  spots.push({p:new THREE.Vector3(8.6,0,8.8),r:2,verb:"ひく",tag:"おみくじ",fn:()=>omikuji()})}
 function omikuji(){const k="machi_omk_"+today();if(LS(k,0)){toast("おみくじは1日1回。また明日！");return}SS(k,1);let r=Math.random()*100,i=0;for(;i<OMK.length;i++){r-=OMK[i][1];if(r<0)break}i=Math.min(i,OMK.length-1);const msg=OMK[i][2]();save();ev("fuku");
  open(`<div class="omk"><div class="omkp"><small>令和の おみくじ</small><b>${OMK[i][0]}</b><p>${["お金：コツコツが大きく育つ年","お金：小さな出品が当たりになる","お金：ムダな固定費が見つかる","お金：人とのつながりが収入になる","お金：あせらず学ぶと吉","お金：ここから上がるだけ"][i]}</p></div><p class="note">${msg}</p></div>`);if(i<=1)celebrate(OMK[i][0]+"！",msg);else jingle()}
-function otoshidama(){const d=nowD();if(!(d.getMonth()==0&&d.getDate()<=3))return;const k="machi_otd_"+d.getFullYear();if(LS(k,0))return;SS(k,1);coins+=100;setCoin();save();pq(()=>celebrate("あけましておめでとう！","館長から お年玉 100コイン"))}
+function otoshidama(){const d=nowD();if(!(d.getMonth()==0&&d.getDate()<=3))return;const k="machi_otd_"+d.getFullYear();if(LS(k,0))return;SS(k,1);coins+=100;setCoin();save();pq(()=>celebrate("あけましておめでとう！","館長から お年玉 100まちコイン"))}
 if(isNY())PLAY.unshift({k:"ny",t:"お正月イベント",d:"ひろばの おみくじ（1日1回）・お年玉・限定マネトモ",rw:"1/7まで",ic:()=>monSVG(SHISHI_I,0,56),c:"#c0303a",st:()=>LS("machi_omk_"+today(),0)?"きょうは引いた":"おみくじ 未",go:()=>{if(room!="plaza")travel("plaza");toast("ひろばの右の おみくじ を引こう")}});
 
 /* ---------- 毎日開く理由：今日のまち新聞・ふくびき・今日だけのマネトモ ---------- */
@@ -1676,10 +1676,10 @@ function newsSheet(){newsDay();NEWS.shown=1;SS("machi_news",NEWS);const D=new Da
  open(`<div class="paper"><div class="pph"><small>${D.getMonth()+1}月${D.getDate()}日（${wd}）　天気：${weather}</small><h2>みんなのまち新聞</h2></div>
  <button class="nwtop" data-k="rare"><div class="nwm">${monSVG(R.s,0,84)}</div><div><em>きょうだけ</em><b>めずらしい「${S.n}」が<br>${R.rm=="plaza"?"ひろば":"しゅみの街"}の${R.spot}に出るらしい</b><small>${NEWS.rare?"✓ つかまえた！":"歩いていると、くさむらから出てくる"}</small></div></button>
  ${item("fuku",`<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="15" fill="#e8604c"/><circle cx="20" cy="20" r="6" fill="#ffd36b"/><path d="M20 5 V35 M5 20 H35" stroke="#fff" stroke-width="2"/></svg>`,"きょうのふくびき",NEWS.fuku>=fukuMax()?"きょうはもう引きました。また明日":`あと ${fukuMax()-NEWS.fuku}回 引ける（連続ログインで回数がふえる）`,NEWS.fuku>=fukuMax()?"done":"nhot")}
- ${item("kabu",ICO.kabu,`カブ ${now}コイン ${now>prev?"↑ 上がった":now<prev?"↓ 下がった":"→ かわらず"}`,sl<0?"きょうは日曜：仕入れの日":kabu.n?`持っているカブ ${kabu.n}個（仕入れ値 ${kabu.buy}）`:"日曜に仕入れて、高い日に売ろう")}
+ ${item("kabu",ICO.kabu,`カブ ${now}まちコイン ${now>prev?"↑ 上がった":now<prev?"↓ 下がった":"→ かわらず"}`,sl<0?"きょうは日曜：仕入れの日":kabu.n?`持っているカブ ${kabu.n}個（仕入れ値 ${kabu.buy}）`:"日曜に仕入れて、高い日に売ろう")}
  ${item("mail",`<svg viewBox="0 0 40 40"><rect x="5" y="10" width="30" height="20" rx="3" fill="#fff" stroke="#e8604c" stroke-width="2.5"/><path d="M5 12 L20 22 L35 12" stroke="#e8604c" stroke-width="2.5" fill="none"/></svg>`,unread?`手紙が ${unread}通 とどいています`:"ポスト",`部屋に来た人 ${MAIL.steps.length}人`,unread?"nhot":"")}
  ${item("grow",`<svg viewBox="0 0 40 40"><rect x="6" y="22" width="7" height="12" fill="#e9d2a8"/><rect x="16" y="15" width="8" height="19" fill="#f0b429"/><rect x="27" y="8" width="8" height="26" fill="#e8604c"/></svg>`,`まちレベル ${l+1}`,nx?`あと ${(nx[0]-p).toLocaleString()} で「${nx[1]}」。遊ぶ・学ぶ・集まるで育つ`:"最大レベル")}
- ${item("quest",`<svg viewBox="0 0 40 40"><rect x="8" y="6" width="24" height="28" rx="3" fill="#fff" stroke="#a0662b" stroke-width="2.5"/><path d="M13 15 l3 3 l6-6 M13 25 h14" stroke="#2f9e44" stroke-width="2.5" fill="none"/></svg>`,`デイリーミッション ${dn}/3`,"ぜんぶ終わると +30コイン")}
+ ${item("quest",`<svg viewBox="0 0 40 40"><rect x="8" y="6" width="24" height="28" rx="3" fill="#fff" stroke="#a0662b" stroke-width="2.5"/><path d="M13 15 l3 3 l6-6 M13 25 h14" stroke="#2f9e44" stroke-width="2.5" fill="none"/></svg>`,`デイリーミッション ${dn}/3`,"ぜんぶ終わると +30まちコイン")}
  ${isXmas()?item("xmas",`<svg viewBox="0 0 40 40"><path d="M20 4 L30 20 H25 L33 32 H7 L15 20 H10Z" fill="#2f7a3a"/><circle cx="20" cy="5" r="3" fill="#ffd36b"/></svg>`,`クリスマス あと${25-D.getDate()}日`,`ひろばのプレゼント きょう のこり ${6-XM.got.length}こ`):""}
  ${item("raid",bossSVG(36),`レイド：ムダヅカイ大王 ${Math.round(raidTotal()/RB.hp*100)}%`,"きょう3回こうげきできる。みんなで倒すとごほうび","nhot")}
  ${item("vote",`<svg viewBox="0 0 40 40"><rect x="7" y="16" width="26" height="18" rx="3" fill="#4a7fc1"/><rect x="14" y="6" width="12" height="14" fill="#fff" stroke="#4a7fc1" stroke-width="2"/><path d="M16 13 l3 3 l5-6" stroke="#e8604c" stroke-width="2.5" fill="none"/></svg>`,`今週は「${weekEv()[1]}」ウィーク`,VOTE.w==weekId()?"来週のイベントは投票ずみ":"来週のイベントの投票 受付中（+20）",VOTE.w==weekId()?"":"nhot")}
@@ -1688,7 +1688,7 @@ function newsSheet(){newsDay();NEWS.shown=1;SS("machi_news",NEWS);const D=new Da
  const go={rare:()=>{sheet.classList.remove("on");if(room!=R.rm)travel(R.rm)},fuku:()=>fuku(),kabu:()=>kabuSheet(),mail:()=>mailSheet(),grow:()=>growSheet(),quest:()=>{sheet.classList.remove("on");qOpen=true;renderQuest()},xmas:()=>xmasSheet(),event:()=>toast("21時になると、ひろばに人が集まります"),vote:()=>voteSheet(),raid:()=>raidSheet()};
  $("sheetin").querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{au();go[b.dataset.k]()});$("nw-go").onclick=()=>sheet.classList.remove("on")}
 const fukuMax=()=>1+(streak.n>=7?1:0)+(streak.n>=30?1:0);
-const FUKU=[["はずれ…（5コイン）",50,()=>{coins+=5}],["20コイン",25,()=>{coins+=20}],["メダル +1",12,()=>{G.med++;gsave()}],["家具「観葉植物」",6,()=>{home.own.plant=(home.own.plant||0)+1;SS("machi_home",home)}],["マネトモのたまご",5,()=>{const s=[2,5,8][Math.floor(Math.random()*3)];monAdd(s,3)}],["大当たり！ 家具「ゲーム機」",2,()=>{home.own.arcade=(home.own.arcade||0)+1;SS("machi_home",home)}]];
+const FUKU=[["はずれ…（5まちコイン）",50,()=>{coins+=5}],["20まちコイン",25,()=>{coins+=20}],["メダル +1",12,()=>{G.med++;gsave()}],["家具「観葉植物」",6,()=>{home.own.plant=(home.own.plant||0)+1;SS("machi_home",home)}],["マネトモのたまご",5,()=>{const s=[2,5,8][Math.floor(Math.random()*3)];monAdd(s,3)}],["大当たり！ 家具「ゲーム機」",2,()=>{home.own.arcade=(home.own.arcade||0)+1;SS("machi_home",home)}]];
 function fuku(){newsDay();if(NEWS.fuku>=fukuMax()){toast("きょうのふくびきは終わりました。また明日！");return}
  open(`<div class="fk"><h3>きょうのふくびき</h3><div class="fkw" id="fkw">${FUKU.map((f,i)=>`<span style="--i:${i}">${f[0].replace(/（.*/,"")}</span>`).join("")}</div><div class="fkb" id="fkb"></div><button class="btn" id="fk-go">回す！</button><p class="note">大当たりは「ゲーム機」。連続ログイン7日で1日2回、30日で3回。</p></div>`);
  $("fk-go").onclick=()=>{$("fk-go").disabled=true;let r=Math.random()*100,k=0;for(;k<FUKU.length;k++){r-=FUKU[k][1];if(r<0)break}k=Math.min(k,FUKU.length-1);
@@ -1701,14 +1701,14 @@ let newsDone=false;function newsCheck(){if(tut>=0||newsDone||!me)return;newsDone
 // 住人の会話に「きょうのできごと」を入れる（毎日ちがう話をしている）
 function liveTalks(){const R=dailyRare(),S=MONS[R.s];const{base,P}=kabuPrices(),sl=kabuSlot(),now=sl<0?base:P[sl];const p=growPts(),l=growLv(p),nx=GLV[l+1];
  const L=[["さくら",`新聞見た？きょう${S.n}が出るって`,"けんた",`${R.rm=="plaza"?"ひろば":"しゅみの街"}の${R.spot}でしょ？あとで行く！`],
- ["りょう",`カブいま${now}コインだって`,"まゆ",now>base*1.4?"高い！売り時かも":now<base?"下がってる…まだ待つ":"どうしよう、もう少し待とうかな"],
+ ["りょう",`カブいま${now}まちコインだって`,"まゆ",now>base*1.4?"高い！売り時かも":now<base?"下がってる…まだ待つ":"どうしよう、もう少し待とうかな"],
  ["けんた","きのう出品したら1日で売れた","みき","すごい！報告したらまちが育つよ"]];
  if(nx)L.push(["まゆ",`あと${(nx[0]-p).toLocaleString()}で「${nx[1]}」だって`,"りょう","みんなで報告しよう！"]);
  if(isXmas())L.push(["みき","プレゼント箱もう開けた？","さくら","さっき家具のツリー出た！"]);
  if(new Date().getDay()==6)L.push(["けんた","今夜21時に花火あるって","まゆ","作業会のあとだね！"]);
  return L}
 function starterKit(){otoshidama();if(tut>=0||LS("machi_kit",0))return;SS("machi_kit",1);coins+=30;setCoin();home.own.lamp=(home.own.lamp||0)+1;home.own.sofa=(home.own.sofa||0)+1;SS("machi_home",home);save();
- pq(()=>celebrate("ミッション全クリア！","はじめてセット：30コイン＋ログインボーナス5コイン・家具「ソファ」「スタンドライト」。あしたも来ると10コイン。下の「あそぶ」から遊べます"))}
+ pq(()=>celebrate("ミッション全クリア！","はじめてセット：30まちコイン＋ログインボーナス5まちコイン・家具「ソファ」「スタンドライト」。あしたも来ると10まちコイン。下の「あそぶ」から遊べます"))}
 // かるいモード（古いスマホ・電池節約）
 let LITE=LS("machi_lite",0);
 function applyLite(){if(!renderer)return;renderer.setPixelRatio(LITE?1:Math.min(devicePixelRatio,1.5));renderer.shadowMap.enabled=!LITE;scene&&scene.traverse(o=>{if(o.material)o.material.needsUpdate=true});resize3()}
@@ -1723,7 +1723,7 @@ function buddyStep(dt){waves(room=="umi"&&!mute);bgm(room);const m=buddyMon();if
   const sh=new THREE.Mesh(new THREE.CircleGeometry(.4,14),shadowMat);sh.rotation.x=-Math.PI/2;sh.position.y=-.68;buddy.userData.sh=sh}
  const p=me.holder.position,b=buddy.position,dx=p.x-b.x,dz=p.z-b.z,d=Math.hypot(dx,dz);const mv=d>1.7;if(mv){const k=Math.min(1,dt*3.2*(d-1.6));b.x+=dx*k/d;b.z+=dz*k/d}
  bdT+=dt*(mv?9:2.5);b.y=.68+(mv?Math.abs(Math.sin(bdT))*.32:Math.sin(bdT)*.05);
- if(mv&&(room=="plaza"||room=="hobby")){bdFind+=dt;if(bdFind>75){bdFind=0;const n=2+Math.floor(Math.random()*4);coins+=n;setCoin();save();floatText(`+${n}コイン`);toast(`${monName(m)}が コインを ${n}枚 見つけてきた！`);beep(1300,.08,"sine",.04)}}}
+ if(mv&&(room=="plaza"||room=="hobby")){bdFind+=dt;if(bdFind>75){bdFind=0;const n=2+Math.floor(Math.random()*4);coins+=n;setCoin();save();floatText(`+${n}まちコイン`);toast(`${monName(m)}が まちコインを ${n}枚 見つけてきた！`);beep(1300,.08,"sine",.04)}}}
 /* ---------- 毎週の投票イベント（みんなで来週のイベントを決める） ---------- */
 const WEV=[["mon","マネトモ大量発生","歩くと マネトモが2倍出やすい"],["kabu","カブ大暴騰","今週のカブは必ず大きく上がる日がある"],["medal","メダル2倍","ゲームで勝ったときのメダルが2倍"],["xp","経験値2倍","なにをしても経験値が2倍"]];
 function wevCounts(w){const r=rnd(w*97+11);return WEV.map(()=>8+Math.floor(r()*22))}
@@ -1738,9 +1738,9 @@ function voteSheet(){const w=weekId(),c=wevCounts(w);if(VOTE.w==w&&VOTE.k){c[WEV
  $("sheetin").querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{if(voted)return;VOTE={w,k:b.dataset.k};SS("machi_vote",VOTE);GR.mine+=20;SS("machi_grow",GR);jingle();toast("投票しました！ まちに +20");ev("vote");voteSheet()})}
 /* あそびかた（今ある機能に合わせて） */
 const HELP=[["うごく・しらべる",[["うごく","左下の「うごく」を指でうごかす。行きたい場所をタップしてもOK。2回タップで走る"],["吹き出し","人や物に近づくと、頭の上に「なにができるか」が出る。吹き出しか右下のボタンを押す"],["ジャンプ","なにもない所で右下のボタン。くるっと回る"]]],
- ["毎日やること",[["新聞","1日1回、開いたときに出る。今日だけのマネトモ・カブの値段・手紙・イベント"],["ログインボーナス","毎日もらえる。7日目は「金のまねきねこ」。休むと1日目にもどる"],["ふくびき","1日1回（連続7日で2回）。大当たりは家具「ゲーム機」"],["デイリーミッション","左上。3つクリアで+30コイン。1つは「教材を見る」など現実の行動"]]],
+ ["毎日やること",[["新聞","1日1回、開いたときに出る。今日だけのマネトモ・カブの値段・手紙・イベント"],["ログインボーナス","毎日もらえる。7日目は「金のまねきねこ」。休むと1日目にもどる"],["ふくびき","1日1回（連続7日で2回）。大当たりは家具「ゲーム機」"],["デイリーミッション","左上。3つクリアで+30まちコイン。1つは「教材を見る」など現実の行動"]]],
  ["あそぶ（下のまん中）",[["マネトモ","歩くと草むらから出る。輪っかが黄色に重なった時になげる。育ててライバルとバトル"],["大富豪・人狼","あそびの街。ルールや人数をえらべる。勝つとメダル"],["やさい市場","日曜に仕入れて高い日に売る。値動きを読む遊び"],["メダル","あそびの街の交換所で、特別な家具やたまごと交換"]]],
- ["育てる",[["まちの成長","「売れた」「出品」「教材」を報告すると、みんなのまちが育って広場が変わる"],["自分の家","自分の実績で 小屋→家→お屋敷。家具はコインやメダルで"],["新しい街","Lv.2でしゅみの街、Lv.3でまなびの街、勝つとうみの街"]]],
+ ["育てる",[["まちの成長","「売れた」「出品」「教材」を報告すると、みんなのまちが育って広場が変わる"],["自分の家","自分の実績で 小屋→家→お屋敷。家具はまちコインやメダルで"],["新しい街","Lv.2でしゅみの街、Lv.3でまなびの街、勝つとうみの街"]]],
  ["みんなと",[["みんな（下）","投稿・写真・いいね・フォロー・今週のランキング"],["プロフィール","住人をタップ → 部屋を見に行く・手紙を書く・ありがとう"],["投票","来週のイベントをみんなで決める（新聞から）"]]]];
 function helpSheet(){open(`<h3>あそびかた</h3><div class="hlp">${HELP.map(([h,L])=>`<h4>${h}</h4>${L.map(([b,t])=>`<div><b>${b}</b><span>${t}</span></div>`).join("")}`).join("")}</div><button class="btn sub" onclick="__lite()" style="margin-top:10px">かるいモード：${LITE?"オン":"オフ"}（古いスマホ・電池節約）</button><button class="btn sub" style="margin-top:8px" onclick="__bgm()">BGM：${bgmOn?"オン":"オフ"}</button><button class="btn sub" style="margin-top:8px" onclick="__guide()">ミッションをもう一度</button>`)}
 window.__guide=()=>{tut=0;sheet.classList.remove("on");renderQuest();save()};
@@ -1791,9 +1791,9 @@ function buildUmi(g){sky(g);
 }
 function umiShop(){const own=Object.entries(pocket||{}).filter(([k,n])=>/^s\d$/.test(k)&&n>0);const tot=own.reduce((s,[k,n])=>s+ITEMS[k][1]*n,0);
  open(`<h3>海の家</h3><p class="note" style="margin:0 0 8px">砂浜の貝やヒトデを買い取るよ。貝の場所は毎日かわる。しんじゅは めったに見つからない。</p>
- <div class="mex">${["s0","s3","s1","s2"].map(k=>`<div><b>${ITEMS[k][0]}</b><span style="font-weight:800;color:#a0662b">${ITEMS[k][1]}コイン</span><span style="margin-left:8px">×${(pocket||{})[k]||0}</span></div>`).join("")}</div>
- <div style="height:10px"></div><button class="btn" id="um-s" ${tot?"":"disabled"}>ぜんぶ売る（${tot}コイン）</button>`);
- $("um-s").onclick=()=>{if(!tot)return;own.forEach(([k])=>delete pocket[k]);coins+=tot;setCoin();save();sheet.classList.remove("on");jingle();showGet(`${tot}コイン になった`,"また明日も ひろいに来よう");ev("sell")}}
+ <div class="mex">${["s0","s3","s1","s2"].map(k=>`<div><b>${ITEMS[k][0]}</b><span style="font-weight:800;color:#a0662b">${ITEMS[k][1]}まちコイン</span><span style="margin-left:8px">×${(pocket||{})[k]||0}</span></div>`).join("")}</div>
+ <div style="height:10px"></div><button class="btn" id="um-s" ${tot?"":"disabled"}>ぜんぶ売る（${tot}まちコイン）</button>`);
+ $("um-s").onclick=()=>{if(!tot)return;own.forEach(([k])=>delete pocket[k]);coins+=tot;setCoin();save();sheet.classList.remove("on");jingle();showGet(`${tot}まちコイン になった`,"また明日も ひろいに来よう");ev("sell")}}
 function umiCheck(){if(umiOpen()&&!LS("machi_umi",0)){SS("machi_umi",1);pq(()=>celebrate("うみの街が開いた！","下の「まち」から行けます。砂浜で貝ひろい・海でつり"))}}
 BOTS.push({n:"なぎさ",c:9,t:"a9",i:"海が好き。週末は貝ひろいでコツコツ",k:[0,2,8],r:"umi"},{n:"かい",c:10,t:"a10",i:"つり歴3年。しんじゅ見つけたことある",k:[1,4,2],r:"umi"},{n:"ひなた",c:13,t:"a13",i:"海の写真をメルカリの背景に使ってます",k:[0,9,1],r:"umi"});
 function gulls(g){for(let i=0;i<4;i++){const b=new THREE.Group();const w1=box(b,.9,.05,.25,0xffffff,-.45,0,0),w2=box(b,.9,.05,.25,0xffffff,.45,0,0);add(b,new THREE.SphereGeometry(.16,8,6),M(0xffffff),0,0,0);add(b,new THREE.ConeGeometry(.05,.2,4),M(0xf0b429),0,0,.22).rotation.x=Math.PI/2;
@@ -1802,7 +1802,7 @@ let waveSrc=null;function waves(on){try{if(on&&!waveSrc){const ac=au();if(!ac)re
  const src=ac.createBufferSource();src.buffer=buf;src.loop=true;const lp=ac.createBiquadFilter();lp.type="lowpass";lp.frequency.value=500;const gn=ac.createGain();gn.gain.value=.02;const lfo=ac.createOscillator();lfo.frequency.value=.12;const lg=ac.createGain();lg.gain.value=.018;lfo.connect(lg);lg.connect(gn.gain);src.connect(lp);lp.connect(gn);gn.connect(ac.destination);src.start();lfo.start();waveSrc={src,lfo,gn}}
  if(!on&&waveSrc){waveSrc.src.stop();waveSrc.lfo.stop();waveSrc.gn.disconnect();waveSrc=null}}catch(e){}}
 /* ---------- アクセサリー着せ替え（頭にのせる） ---------- */
-const ACC={none:["なし",0,""],hat:["むぎわら帽子",40,"コイン"],ribbon:["リボン",30,"コイン"],flower:["花かんむり",50,"コイン"],cap:["学者の帽子",3,"メダル"],crown:["金の王冠",10,"メダル"],santa:["サンタ帽",0,"クリスマス"],ny:["しめかざり",0,"お正月"]};
+const ACC={none:["なし",0,""],hat:["むぎわら帽子",40,"まちコイン"],ribbon:["リボン",30,"まちコイン"],flower:["花かんむり",50,"まちコイン"],cap:["学者の帽子",3,"メダル"],crown:["金の王冠",10,"メダル"],santa:["サンタ帽",0,"クリスマス"],ny:["しめかざり",0,"お正月"]};
 let ACCS=LS("machi_acc",{own:{none:1},on:"none"});
 function accMesh(k){const g=new THREE.Group();
  if(k=="hat"){add(g,new THREE.CylinderGeometry(.55,.55,.05,16),M(0xf3d48a),0,0,0);add(g,new THREE.CylinderGeometry(.3,.33,.3,14),M(0xf3d48a),0,.17,0);add(g,new THREE.CylinderGeometry(.335,.335,.08,14),M(0xe8604c),0,.08,0)}
@@ -1815,10 +1815,10 @@ function accMesh(k){const g=new THREE.Group();
  return g}
 function accAttach(body,a){const k=a===me?ACCS.on:(a.acc||(a.data&&a.data.acc));if(!k||k=="none")return;const top=body.children[0]?.geometry?.userData?.top;if(!top)return;const m=accMesh(k);m.position.set(top.x,top.y-.08,top.z*.6);body.add(m)}
 function accSheet(){const own=ACCS.own;if(isXmas())own.santa=1;if(typeof isNY=="function"&&isNY())own.ny=1;SS("machi_acc",ACCS);
- open(`<h3>アクセサリー</h3><p class="note" style="margin:0 0 8px">頭にのせる飾り。コイン・メダルで買える物と、イベントだけの物があります。</p>
+ open(`<h3>アクセサリー</h3><p class="note" style="margin:0 0 8px">頭にのせる飾り。まちコイン・メダルで買える物と、イベントだけの物があります。</p>
  <div class="acg">${Object.entries(ACC).map(([k,[n,p,u]])=>`<button data-a="${k}" class="${ACCS.on==k?"aon":""}${own[k]?"":" alock"}"><b>${n}</b><small>${own[k]?(ACCS.on==k?"つけている":"つける"):u=="クリスマス"||u=="お正月"?u+"だけ":p+u}</small></button>`).join("")}</div>`);
  $("sheetin").querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>{const k=b.dataset.a,[n,p,u]=ACC[k];
-  if(!own[k]){if(u=="コイン"){if(coins<p){toast("コインが足りません");return}coins-=p;setCoin();save()}else if(u=="メダル"){if(G.med<p){toast("メダルが足りません");return}G.med-=p;gsave()}else{toast(u+"の期間だけもらえます");return}own[k]=1;jingle()}
+  if(!own[k]){if(u=="まちコイン"){if(coins<p){toast("まちコインが足りません");return}coins-=p;setCoin();save()}else if(u=="メダル"){if(G.med<p){toast("メダルが足りません");return}G.med-=p;gsave()}else{toast(u+"の期間だけもらえます");return}own[k]=1;jingle()}
   ACCS.on=k;SS("machi_acc",ACCS);setLook(me,me.ci);toast(k=="none"?"アクセサリーをはずした":`${n}をつけた`);ev("buy");accSheet()})}
 window.__acc=()=>accSheet();
 BOTS.forEach((b,i)=>{b.acc=isXmas()&&i%3==0?"santa":["hat","ribbon","none","flower","cap","none","crown","none"][i%8]});
@@ -1832,24 +1832,24 @@ function reqSheet(a){const d=a.data;if(!d||a===me)return false;const q=reqOf(d.n
  open(`<div class="rq"><div class="rqf">${face(A[d.c])}</div><div class="rqb"><b>${esc(d.n)}</b><p>「${q.t}」</p></div></div>
  <div class="rqn"><span style="background:${it?it[2]:"#ccc"}"></span><b>${it?it[0]:q.k} ×${q.c}</b><small>もっている：${have}</small></div>
  <div class="row2"><button class="btn" id="rq-g" ${ok?"":"disabled"}>${ok?"わたす":"まだ足りない"}</button><button class="btn sub" id="rq-p">プロフィール</button></div>
- <p class="note">お礼：コイン・なかよし度。なかよしになると、たまに手紙とプレゼントが届きます。</p>`);
+ <p class="note">お礼：まちコイン・なかよし度。なかよしになると、たまに手紙とプレゼントが届きます。</p>`);
  $("rq-p").onclick=()=>{a.__skip=1;prof(a);a.__skip=0};
  $("rq-g").onclick=()=>{if(!ok)return;pocket[q.k]-=q.c;if(pocket[q.k]<=0)delete pocket[q.k];RQ.done.push(d.n);SS("machi_req",RQ);FR[d.n]=(FR[d.n]||0)+1;SS("machi_fr",FR);const c=15+q.c*5;coins+=c;setCoin();save();ev("req");
   a.d.classList.remove("rqm");sheet.classList.remove("on");lookAt(a,me);say(a,"ありがとう！ほんとに助かった！");a.jv=7;heart&&heart(a);
-  const lv=FR[d.n];setTimeout(()=>{showGet(`${d.n}のおねがいを かなえた！`,`${c}コイン　なかよし度 ${"♥".repeat(Math.min(5,lv))}`);jingle()},700);
+  const lv=FR[d.n];setTimeout(()=>{showGet(`${d.n}のおねがいを かなえた！`,`${c}まちコイン　なかよし度 ${"♥".repeat(Math.min(5,lv))}`);jingle()},700);
   if(lv%3==0){setTimeout(()=>{const ks=["plant","lamp","chair","rug"];const fk=ks[lv/3%ks.length|0];home.own[fk]=(home.own[fk]||0)+1;SS("machi_home",home);MAIL.in.unshift([d.n,`いつもありがとう。お礼に家具「${FURN[fk][0]}」を送ったよ！`,Date.now(),0]);msave();showGet(`${d.n}から プレゼントが届いた`,`家具「${FURN[fk][0]}」・家のポストに手紙`)},3200)}}
  return true}
 function reqMarks(){if(!avs)return;for(const a of avs){const q=a.data&&reqOf(a.data.n);a.d.classList.toggle("rqm",!!q)}}
 // フレンドにギフト（1日5人まで・無料）
 let GF=LS("machi_gift",{d:0,to:[]});
 function giftTo(n){if(GF.d!=today())GF={d:today(),to:[]};if(GF.to.includes(n)){toast(`${n}さんには きょう送りました`);return}if(GF.to.length>=5){toast("ギフトは1日5人まで");return}GF.to.push(n);SS("machi_gift",GF);FR[n]=(FR[n]||0)+1;SS("machi_fr",FR);sheet.classList.remove("on");toast(`${n}さんに ギフト（りんご）を送りました`);beep(1100,.1,"sine",.04);ev("gift2");
- setTimeout(()=>{coins+=5;setCoin();save();MAIL.in.unshift([n,["ギフトありがとう！お返しに5コイン送るね","りんごおいしかった！お返し！","ありがとう〜！これお返しね"][Math.floor(Math.random()*3)],Date.now(),0]);msave();showGet(`${n}さんから お返しが届いた`,"5コイン・家のポストに手紙")},5000)}
+ setTimeout(()=>{coins+=5;setCoin();save();MAIL.in.unshift([n,["ギフトありがとう！お返しに5まちコイン送るね","りんごおいしかった！お返し！","ありがとう〜！これお返しね"][Math.floor(Math.random()*3)],Date.now(),0]);msave();showGet(`${n}さんから お返しが届いた`,"5まちコイン・家のポストに手紙")},5000)}
 /* ---------- みんなでレイド：会員みんなの合計で 巨大マネトモを倒す ---------- */
 const RB={n:"ムダヅカイ大王",hp:120000,t:"t"};
 let RD=LS("machi_raid",{w:0,mine:0,day:0,n:0,got:[]});
 function raidW(){const w=weekId();if(RD.w!=w){RD={w,mine:0,day:0,n:0,got:[]};SS("machi_raid",RD)}if(RD.day!=today()){RD.day=today();RD.n=0;SS("machi_raid",RD)}}
 function raidTotal(){raidW();const d=new Date(),el=((d.getDay()+6)%7)*24+d.getHours()+d.getMinutes()/60;return Math.min(RB.hp,Math.floor(el*520+rnd(weekId()*3)()*3000)+RD.mine)}
-const RRW=[[.25,"30コイン",()=>{coins+=30;setCoin()}],[.5,"メダル +2",()=>{G.med+=2;gsave()}],[.75,"マネトモのたまご",()=>{monAdd([2,5,8][Math.floor(Math.random()*3)],4)}],[1,"アクセサリー「金の王冠」",()=>{ACCS.own.crown=1;SS("machi_acc",ACCS)}]];
+const RRW=[[.25,"30まちコイン",()=>{coins+=30;setCoin()}],[.5,"メダル +2",()=>{G.med+=2;gsave()}],[.75,"マネトモのたまご",()=>{monAdd([2,5,8][Math.floor(Math.random()*3)],4)}],[1,"アクセサリー「金の王冠」",()=>{ACCS.own.crown=1;SS("machi_acc",ACCS)}]];
 function bossSVG(sz=170){return`<svg viewBox="0 0 120 120" width="${sz}" height="${sz}"><ellipse cx="60" cy="104" rx="40" ry="8" fill="#0003"/><path d="M22 52 L14 30 L36 42Z M98 52 L106 30 L84 42Z" fill="#6b3fa0"/><ellipse cx="60" cy="68" rx="44" ry="38" fill="#8a55c8"/><ellipse cx="60" cy="78" rx="26" ry="20" fill="#b48ae0"/><ellipse cx="60" cy="70" rx="13" ry="10" fill="#e6a0c8"/><circle cx="55" cy="70" r="2.5" fill="#5a2a4a"/><circle cx="65" cy="70" r="2.5" fill="#5a2a4a"/><path d="M38 50 l12 6 M82 50 l-12 6" stroke="#2b1a3a" stroke-width="4" stroke-linecap="round"/><circle cx="44" cy="58" r="4" fill="#ffd36b"/><circle cx="76" cy="58" r="4" fill="#ffd36b"/><path d="M38 24 L44 10 L52 22 L60 6 L68 22 L76 10 L82 24Z" fill="#f0b429" stroke="#b07a10" stroke-width="2"/><rect x="88" y="74" width="22" height="22" rx="6" fill="#c98b5a"/><text x="99" y="90" font-size="12" text-anchor="middle" fill="#fff" font-weight="900">¥</text><path d="M12 84 l6 -4 M8 96 l8 -2" stroke="#ffd36b" stroke-width="3"/></svg>`}
 function raidSheet(){raidW();const tot=raidTotal(),p=tot/RB.hp,left=3-RD.n;RRW.forEach((r,i)=>{if(p>=r[0]&&!RD.got.includes(i)){RD.got.push(i);r[2]();SS("machi_raid",RD);save();setTimeout(()=>celebrate(`みんなで ${Math.round(r[0]*100)}% けずった！`,`全員に「${r[1]}」`),400)}});
  const d=new Date(),dl=(7-d.getDay())%7;const TOPS=[["けんた",4200],["まゆ",3800],["りょう",3100],["さくら",2600],[MYN,RD.mine]].sort((a,b)=>b[1]-a[1]);
@@ -1890,7 +1890,7 @@ function recNow(){try{newsDay();const R=dailyRare(),S=MONS[R.s];
  if(NEWS.fuku<fukuMax())return["きょうのふくびきが まだ",()=>fuku()];
  if(G.mons.length&&RD.n<3){const p=Math.round(raidTotal()/RB.hp*100),nx=RRW.find(r=>r[0]*100>p);return[`レイド ${p}%${nx?`。あと少しで「${nx[1]}」`:""}`,()=>raidSheet()]}
  const q=RQ.list.find(q=>!RQ.done.includes(q.n));if(q)return[`${q.n}が おねがいを持っている`,()=>{const a=avs.find(v=>v.name==q.n);if(a){walk(me,a.x,a.y+6);toast(`${q.n}に話しかけよう`)}else toast(`${q.n}は ${BOTS.find(b=>b.n==q.n)?.r=="hobby"?"しゅみの街":"ひろば"}にいるよ`)}];
- if(kabu.n){const{P}=kabuPrices(),s=kabuSlot();if(s>=0&&P[s]>=kabu.buy*1.3)return[`カブが ${P[s]}コイン！ 売り時かも`,()=>kabuSheet()]}
+ if(kabu.n){const{P}=kabuPrices(),s=kabuSlot();if(s>=0&&P[s]>=kabu.buy*1.3)return[`カブが ${P[s]}まちコイン！ 売り時かも`,()=>kabuSheet()]}
  if(isXmas()&&XM.got.length<6)return[`プレゼント箱が あと${6-XM.got.length}こ`,()=>{if(room!="plaza")travel("plaza")}];
  const nx=GLV[growLv()+1];if(nx)return[`まちレベルアップまで あと${(nx[0]-growPts()).toLocaleString()}`,()=>growSheet()];return null}catch(e){return null}}
 function updateRec(){const r=recNow(),e=$("rec");if(!e)return;if(!r||tut>=0){e.hidden=true;return}e.hidden=false;if(e.dataset.t!==r[0]){e.dataset.t=r[0];e.innerHTML=`<i>おすすめ</i>${r[0]}`;e.onclick=ev0=>{ev0.stopPropagation();au();r[1]()}}}
@@ -1940,7 +1940,7 @@ function walkFade(t){if(!me)return;const mv=Math.abs(me.x-wfX)+Math.abs(me.y-wfY
 const BIZ={g_learn:["learn","おかねの図書館の教材を1本見る","5分の動画1本でOK。見終わったら「見た！」を押す","教材を開く","https://finbook888moneyplan.webflow.io"],g_list:["list","メルカリなどに1品出品する","家にある使わない物1つでOK。出品できたら「出品した！」を押す","メルカリを開く","https://jp.mercari.com/sell/create"],g_sold:["sold","売れた！を報告する","売れたら金額といっしょに報告（金額は自分にだけ見える）","",""]};
 function bizSheet(k){const b=BIZ[k];if(!b)return;const done=dq&&dq.done[k];
  open(`<div class="bzh"><b class="qhon">本業</b><h3>${b[1]}</h3></div><p class="note" style="margin:0 0 10px">${b[2]}</p>
- <div class="bzr"><div><em>ふつうのおねがい</em><b>10コイン</b></div><i>→</i><div class="on"><em>本業のおねがい</em><b>30コイン＋メダル1</b></div></div>
+ <div class="bzr"><div><em>ふつうのおねがい</em><b>10まちコイン</b></div><i>→</i><div class="on"><em>本業のおねがい</em><b>30まちコイン＋メダル1</b></div></div>
  ${b[4]?`<a class="btn sub" href="${b[4]}" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;margin-top:10px">${b[3]}</a>`:""}
  <button class="btn" id="bz-ok" ${done?"disabled":""} style="margin-top:8px">${done?"きょうは達成ずみ":b[0]=="learn"?"見た！":b[0]=="list"?"出品した！":"報告する"}</button>
  <p class="note">あなたの報告で「まちを育てる」も進みます。みんなのまちが大きくなります。</p>`);
@@ -1966,17 +1966,17 @@ TTLS.push(["inv1","まちの案内人","友だちを1人招待",()=>INV.n,1,"#2f
 function invSheet(){const nx=INVR.find(r=>r[0]>INV.n);
  open(`<h3>友だちを招待</h3><p class="note" style="margin:0 0 8px">あなたの招待コードで友だちが入ると、<b>2人とも</b>ごほうびがもらえます。</p>
  <div class="ivc"><small>あなたの招待コード</small><b id="iv-code">${INV.code}</b><button class="btn sub" id="iv-copy">コピー</button></div>
- <div class="ivb"><div><em>あなた</em><b>1人ごとに 50コイン</b><small>人数でさらにごほうび</small></div><div><em>友だち</em><b>はじめに 100コイン</b><small>＋メダル3</small></div></div>
+ <div class="ivb"><div><em>あなた</em><b>1人ごとに 50まちコイン</b><small>人数でさらにごほうび</small></div><div><em>友だち</em><b>はじめに 100まちコイン</b><small>＋メダル3</small></div></div>
  <h4 class="hgh">招待した人数 ${INV.n}人${nx?`（あと${nx[0]-INV.n}人で「${nx[1]}」）`:""}</h4>
  <div class="ivl">${INVR.map(r=>`<div class="${INV.n>=r[0]?"on":""}"><i>${r[0]}人</i><span>${r[1]}</span></div>`).join("")}</div>
  <button class="btn" id="iv-share" style="margin-top:10px">シェア画像で招待する</button>
- <h4 class="hgh">招待コードを持っている人</h4>${INV.used?`<p class="note">コードは入力ずみです（100コイン・メダル3を受け取りました）。</p>`:`<div class="ivin"><input id="iv-in" maxlength="12" placeholder="例：MAYU123" autocapitalize="characters"><button class="btn" id="iv-go">受け取る</button></div>`}
+ <h4 class="hgh">招待コードを持っている人</h4>${INV.used?`<p class="note">コードは入力ずみです（100まちコイン・メダル3を受け取りました）。</p>`:`<div class="ivin"><input id="iv-in" maxlength="12" placeholder="例：MAYU123" autocapitalize="characters"><button class="btn" id="iv-go">受け取る</button></div>`}
  <p class="note">見本では、コード入力で「招待された側」のごほうびを試せます。本番は、おかねの図書館の紹介制度（紹介リンク）とつなげて、入会が確認できたら自動で両方に届きます。</p>`);
  $("iv-copy").onclick=()=>{try{navigator.clipboard.writeText(INV.code);toast("コピーしました")}catch(e){toast(INV.code)}};
  $("iv-share").onclick=()=>{sheet.classList.remove("on");setTimeout(shareCard,300)};
  if(!INV.used)$("iv-go").onclick=()=>{const v=($("iv-in").value||"").trim().toUpperCase();if(v.length<4){toast("コードを入れてください");return}if(v==INV.code){toast("自分のコードは使えません");return}
-  INV.used=1;SS("machi_inv",INV);coins+=100;G.med+=3;gsave();setCoin();save();sheet.classList.remove("on");setTimeout(()=>celebrate("招待ごほうび！","100コイン・メダル3をもらいました。招待してくれた人にも届きます"),300)}}
-(()=>{const i=PLAY.findIndex(p=>p.k=="share");const t={k:"inv",t:"友だちを招待",d:"招待した人も、された人も ごほうび",rw:"2人ともコイン",ic:()=>`<svg viewBox="0 0 64 64"><circle cx="24" cy="24" r="10" fill="#ffd36b"/><circle cx="42" cy="26" r="9" fill="#8fd16a"/><path d="M8 52 C10 38 38 38 40 52Z" fill="#f0b429"/><path d="M28 54 C30 42 54 42 56 54Z" fill="#6cbf52"/><path d="M46 8 h10 M51 3 v10" stroke="#e8604c" stroke-width="4" stroke-linecap="round"/></svg>`,c:"#2f8f5a",st:()=>`招待 ${INV.n}人`,go:()=>invSheet()};if(i>=0)PLAY.splice(i,0,t);else PLAY.push(t)})();
+  INV.used=1;SS("machi_inv",INV);coins+=100;G.med+=3;gsave();setCoin();save();sheet.classList.remove("on");setTimeout(()=>celebrate("招待ごほうび！","100まちコイン・メダル3をもらいました。招待してくれた人にも届きます"),300)}}
+(()=>{const i=PLAY.findIndex(p=>p.k=="share");const t={k:"inv",t:"友だちを招待",d:"招待した人も、された人も ごほうび",rw:"2人ともまちコイン",ic:()=>`<svg viewBox="0 0 64 64"><circle cx="24" cy="24" r="10" fill="#ffd36b"/><circle cx="42" cy="26" r="9" fill="#8fd16a"/><path d="M8 52 C10 38 38 38 40 52Z" fill="#f0b429"/><path d="M28 54 C30 42 54 42 56 54Z" fill="#6cbf52"/><path d="M46 8 h10 M51 3 v10" stroke="#e8604c" stroke-width="4" stroke-linecap="round"/></svg>`,c:"#2f8f5a",st:()=>`招待 ${INV.n}人`,go:()=>invSheet()};if(i>=0)PLAY.splice(i,0,t);else PLAY.push(t)})();
 /* 虫・魚も季節で入れかわる */
 Object.assign(ITEMS,{b4:["ユキムシ",9,"#f4f8ff"],b5:["ミンミンゼミ",9,"#8a7a5a"],b6:["アカトンボ",10,"#e8604c"]});
 [["ワカサギ",6,"#c8d8e8"],["サクラマス",14,"#ff9fb8"],["アユ",10,"#9ac878"],["サンマ",9,"#7a8ab0"]].forEach((f,i)=>{FISH.push([f[0],f[1],f[2],0]);ITEMS["f"+(5+i)]=[f[0],f[1],f[2]]});
@@ -1990,7 +1990,7 @@ const seasOf=k=>{const s=SEAS.find(s=>s.bug==k&&k!="b3"||"f"+s.fish==k);return s
 function stkSheet(){const fz=streak.fz||0;
  open(`<h3>連続ログイン <span class="mdl">${Math.max(1,streak.n)}日</span></h3><p class="note" style="margin:0 0 8px">毎日ひらくと連続日数がのびて、7日ごとに「金のまねきねこ」。1日でも空くと1日目にもどります。</p>
  <div class="fzc"><div class="fzi">${"<i></i>".repeat(fz)}${"<i class='no'></i>".repeat(2-fz)}</div><div><b>おやすみチケット ${fz}/2枚</b><small>来られなかった日があっても、1枚使って連続が切れない（自動で使われます）</small></div></div>
- <button class="btn" id="fz-buy" ${fz>=2||coins<50?"disabled":""}>50コインで1枚買う${coins<50?"（コイン不足）":fz>=2?"（2枚まで）":""}</button>
+ <button class="btn" id="fz-buy" ${fz>=2||coins<50?"disabled":""}>50まちコインで1枚買う${coins<50?"（まちコイン不足）":fz>=2?"（2枚まで）":""}</button>
  ${streak.saved?`<p class="note">これまでにチケットで守った日：${streak.saved}日</p>`:""}`);
  $("fz-buy").onclick=()=>{if(coins<50||(streak.fz||0)>=2)return;coins-=50;setCoin();save();streak.fz=(streak.fz||0)+1;SS("machi_stk",streak);au();toast("おやすみチケットを買いました");stkSheet()}}
 /* ---------- 手ごたえ：うれしい瞬間に端末を軽くふるわせる（対応端末のみ・音オフ中はしない） ---------- */
@@ -2144,9 +2144,9 @@ function pv_poiTalk(){open(`<div class="pf"><div class="pfi">${face(A[16])}</div
  $("sheetin").querySelectorAll(".cdb").forEach(b=>b.onclick=()=>{au();const p=PLAY.find(q=>q.k==b.dataset.k);if(p)playGo(p)})}
 function pv_mon(){pv_poiTalk()}
 function pv_shopTalk(){const ks=Object.keys(pocket).filter(k=>pocket[k]>0),total=ks.reduce((s,k)=>s+pocket[k]*ITEMS[k][1],0);
- open(`<div class="pf"><div class="pfi">${face(A[4])}</div><div><h3>雑貨屋の青たぬき</h3><span class="tag">まちの雑貨屋</span></div></div><p style="margin:10px 0 14px">${total?`もちもの、ぜんぶで <b>${total}コイン</b> で引き取るよ。`:"虫・魚・貝・宝を見つけたら持ってきてね。コインと交換するよ。"}</p>
- <button class="btn" id="s3" ${total?"":"disabled"} style="margin-bottom:10px">もちものをコインにする</button><div class="row2"><button class="btn sub" id="s4">家具を見る</button><button class="btn sub" id="s5">博物館に寄付</button></div>`);
- $("s3").onclick=()=>{const v=sellAll();if(v){sheet.classList.remove("on");jingle();showGet(`${v}コインになった！`,"家具を買って、部屋をかざろう");ev("sell")}};
+ open(`<div class="pf"><div class="pfi">${face(A[4])}</div><div><h3>雑貨屋の青たぬき</h3><span class="tag">まちの雑貨屋</span></div></div><p style="margin:10px 0 14px">${total?`もちもの、ぜんぶで <b>${total}まちコイン</b> で引き取るよ。`:"虫・魚・貝・宝を見つけたら持ってきてね。まちコインと交換するよ。"}</p>
+ <button class="btn" id="s3" ${total?"":"disabled"} style="margin-bottom:10px">もちものをまちコインにする</button><div class="row2"><button class="btn sub" id="s4">家具を見る</button><button class="btn sub" id="s5">博物館に寄付</button></div>`);
+ $("s3").onclick=()=>{const v=sellAll();if(v){sheet.classList.remove("on");jingle();showGet(`${v}まちコインになった！`,"家具を買って、部屋をかざろう");ev("sell")}};
  $("s4").onclick=()=>{try{decoSheet()}catch(e){travel("home")}};$("s5").onclick=()=>{try{museum()}catch(e){toast("博物館はあそぶメニューから")}}}
 function pv_koubouTalk(){thSheet()}
 function pv_baTalk(){thSheet()}
@@ -2164,7 +2164,7 @@ const TH=[
  ["ポイント還元の見方","1%と10%、どっちがお得？",2,"#3e9a9a",[["還元率","払った金額のうち、何%がポイントで戻るか"],["1万円で1%","100ポイント"],["上限に注意","「10%還元・上限500円」なら、5,000円以上はおまけなし"],["期限にも注意","使わずに消えたら0%"],["まとめ","率・上限・期限の3つをセットで見る"]]]];
 let THS=LS("machi_th",{d:0,w:{},n:0,day:0}),thTimer=0;
 function thToday(){const d=today();if(THS.d!=d){THS.w={};THS.day=(THS.d&&today()-THS.d<=1)?THS.day:0;THS.d=d;SS("machi_th",THS)}}
-function thSheet(){thToday();open(`<div class="pf"><div class="pfi">${face(A[0])}</div><div><h3>1分シアター</h3><span class="tag">トラ支配人</span></div></div><p style="margin:10px 0 10px">お金と雑学の1分動画。その場で見られるよ。きょう初めて見た1本ごとに <b>+5コイン</b>。</p>
+function thSheet(){thToday();open(`<div class="pf"><div class="pfi">${face(A[0])}</div><div><h3>1分シアター</h3><span class="tag">トラ支配人</span></div></div><p style="margin:10px 0 10px">お金と雑学の1分動画。その場で見られるよ。きょう初めて見た1本ごとに <b>+5まちコイン</b>。</p>
  <div class="thl">${TH.map((v,i)=>`<button class="thi${THS.w[i]?" seen":""}" data-i="${i}" style="--c:${v[3]}"><span class="thp"><img src="${IMG[v[2]]}" alt=""><i>▶</i></span><span class="tht"><b>${v[0]}</b><small>${v[1]}</small></span><em>${THS.w[i]?"見た":"+5"}</em></button>`).join("")}</div>
  <p class="note">本番は、おかねの図書館の動画がここでそのまま再生されます。</p>`);
  $("sheetin").querySelectorAll(".thi").forEach(b=>b.onclick=()=>{au();thPlay(+b.dataset.i)})}
@@ -2178,13 +2178,13 @@ function thPlay(i){const v=TH[i],N=v[4].length,DUR=4200;clearInterval(thTimer);
  $("th-ps").onclick=()=>{paused=!paused;if(paused)pt=performance.now();else t0+=performance.now()-pt;$("th-ps").textContent=paused?"再生":"一時停止"};
  $("th-ls").onclick=()=>{clearInterval(thTimer);thSheet()}}
 function thDone(i){thToday();const first=!THS.w[i];THS.w[i]=1;THS.n++;if(first&&Object.keys(THS.w).length==1)THS.day++;SS("machi_th",THS);
- if(first){coins+=5;setCoin();save();ev("theater");try{growReport("learn")}catch(e){}jingle();showGet("見おわった！",`+5コイン・きょう ${Object.keys(THS.w).length}本目`)}
+ if(first){coins+=5;setCoin();save();ev("theater");try{growReport("learn")}catch(e){}jingle();showGet("見おわった！",`+5まちコイン・きょう ${Object.keys(THS.w).length}本目`)}
  const ps=$("th-ps");if(ps){ps.textContent="もう一度";ps.onclick=()=>thPlay(i)}}
-PLAY.splice(PLAY.findIndex(p=>p.k=="learn"),0,{k:"thr",t:"1分シアター",d:"お金と雑学の1分動画を、その場で見る",rw:"1本 +5コイン",ic:()=>`<svg viewBox="0 0 64 64"><rect x="8" y="14" width="48" height="32" rx="5" fill="#2a1418"/><path d="M28 23 L40 30 L28 37Z" fill="#f2daad"/><rect x="20" y="48" width="24" height="4" rx="2" fill="#c9a86a"/></svg>`,c:"#6b1f2c",st:()=>{thToday();return`きょう ${Object.keys(THS.w).length}/${TH.length}本`},go:()=>thSheet()});
+PLAY.splice(PLAY.findIndex(p=>p.k=="learn"),0,{k:"thr",t:"1分シアター",d:"お金と雑学の1分動画を、その場で見る",rw:"1本 +5まちコイン",ic:()=>`<svg viewBox="0 0 64 64"><rect x="8" y="14" width="48" height="32" rx="5" fill="#2a1418"/><path d="M28 23 L40 30 L28 37Z" fill="#f2daad"/><rect x="20" y="48" width="24" height="4" rx="2" fill="#c9a86a"/></svg>`,c:"#6b1f2c",st:()=>{thToday();return`きょう ${Object.keys(THS.w).length}/${TH.length}本`},go:()=>thSheet()});
 /* 古い「本業」おねがいが残っていたら作り直す */
 try{if(dq&&dq.list&&dq.list.some(x=>/^g_/.test(x[1]))){dq=null;dailyInit();save()}}catch(e){}
 /* 診断結果・館長のおすすめも「稼ぎ方」ではなく「このまちでの遊び方」に */
-var PM={"お小遣い作り":["1分シアター","1本1分。見るだけでコイン","thr"],"かんたん物販":["やさい市場","安く仕入れて、高い日に売る","kabu"],"ブランド品なおし":["マイホーム","家具を集めて、部屋をかざる","home"],"固定費見直し":["まなびの街","読んで、クイズに答える","learn"],"おかねを育てる":["マネトモ","つかまえて、育てて、勝負","mon"],"初めてのビジネス":["トランプ館","大富豪・ポーカー・人狼","poi"]};
+var PM={"お小遣い作り":["1分シアター","1本1分。見るだけでまちコイン","thr"],"かんたん物販":["やさい市場","安く仕入れて、高い日に売る","kabu"],"ブランド品なおし":["マイホーム","家具を集めて、部屋をかざる","home"],"固定費見直し":["まなびの街","読んで、クイズに答える","learn"],"おかねを育てる":["マネトモ","つかまえて、育てて、勝負","mon"],"初めてのビジネス":["トランプ館","大富豪・ポーカー・人狼","poi"]};
 function pmOf(k){return PM[k]||["トランプ館","大富豪・ポーカー・人狼","poi"]}
 function pmGo(k){const g=pmOf(k)[2];if(g=="poi"){enter("poi");return}if(g=="thr"){thSheet();return}const p=PLAY.find(q=>q.k==g);if(p)playGo(p)}
 
@@ -2278,8 +2278,8 @@ TUT.splice(0,TUT.length,
  {h:"噴水まで歩こう",t:"左下のスティックか、行きたい場所をタップ",k:"reach",tg:()=>new THREE.Vector3(0,0,11),rm:"plaza"},
  {h:"館長にあいさつ",t:"ボタンを押すと、館長のところまで歩くよ",k:"talk_owl",tg:()=>npcs[0]&&npcs[0].holder.position,rm:"plaza",b:["館長のところへ",()=>{const o=npcs.find(n=>n.name=="フクロウ館長");if(o)walk(me,o.x,o.y+8,()=>o.tap())}]},
  {h:"ブラックジャックで1勝負",t:"21に近いほうが勝ち。まずは1回やってみよう",k:"bjp",tg:()=>null,b:["勝負する",()=>bjSetup()]},
- {h:"自分の家をのぞこう",t:"コインで家具を買って、好きにかざれる",k:"home",tg:()=>null,b:["家へ行く",()=>travel("home")]},
- {h:"1分シアターを1本",t:"お金と雑学の1分動画。見るとコインがもらえる",k:"theater",tg:()=>null,b:["見る",()=>thSheet()]});
+ {h:"自分の家をのぞこう",t:"まちコインで家具を買って、好きにかざれる",k:"home",tg:()=>null,b:["家へ行く",()=>travel("home")]},
+ {h:"1分シアターを1本",t:"お金と雑学の1分動画。見るとまちコインがもらえる",k:"theater",tg:()=>null,b:["見る",()=>thSheet()]});
 /* ブラックジャックの1回目はガイド中だけ必ず勝てる手を配る（最初の勝ちを体験させる） */
 const _bjDeal=bjDeal;bjDeal=function(bet){if(tut>=0&&TUT[tut]&&TUT[tut].k=="bjp"&&!LS("machi_bjtut",0)){SS("machi_bjtut",1);if(BJ.ch<bet)return;BJ.bet=bet;BJ.ch-=bet;BJ.d=pkDeck();BJ.me=[12*4,11*4+1];BJ.dl=[7*4+2,5*4+3];BJ.d=BJ.d.filter(c=>!BJ.me.includes(c)&&!BJ.dl.includes(c));BJ.n++;bjDraw();bjStand();return}_bjDeal(bet)};
 const _bjEnd=bjEnd;bjEnd=function(r,t){_bjEnd(r,t);try{ev("bjp")}catch(e){}};
@@ -2287,13 +2287,13 @@ setInterval(()=>{try{if(tut>=0&&TUT[tut]&&TUT[tut].k=="home"&&room=="home")ev("h
 
 /* おすすめの遊び方：3つのコース。チェックが付くと最後にごほうび */
 const RT=[["5分だけ","すきま時間に",[["1分シアターを見る","theater",()=>thSheet()],["木をゆらす","shake",()=>{enter("plaza");toast("りんごの木に近づいて「ゆらす」")}],["ブラックジャックで1勝負","bjp",()=>bjSetup()]]],
- ["30分あそぶ","じっくり",[["マネトモを1匹つかまえる","mon",()=>playGo(PLAY.find(p=>p.k=="mon"))],["大富豪で勝負","df",()=>dfSetup()],["もちものをコインにする","sell",()=>enter("shop")],["家具を1つ置く","deco",()=>travel("home")]]],
+ ["30分あそぶ","じっくり",[["マネトモを1匹つかまえる","mon",()=>playGo(PLAY.find(p=>p.k=="mon"))],["大富豪で勝負","df",()=>dfSetup()],["もちものをまちコインにする","sell",()=>enter("shop")],["家具を1つ置く","deco",()=>travel("home")]]],
  ["みんなとワイワイ","人とつながる",[["タイムラインに1回投稿","post",()=>timeline("すべて")],["人狼に参加","jr",()=>jrSetup()],["レイドで1回こうげき","raid",()=>raidSheet()],["住人にギフトを送る","gift",()=>{toast("住人に話しかけて「ギフト」");sheet.classList.remove("on")}]]]];
 let RTD=LS("machi_rt",{d:0,k:{},c:{}});function rtToday(){const d=today();if(RTD.d!=d){RTD={d,k:{},c:{}};SS("machi_rt",RTD)}}
 const _jrStart=jrStart;jrStart=function(){_jrStart();try{ev("jr")}catch(e){}};
 const _dfStart=dfStart;dfStart=function(){_dfStart();try{ev("df")}catch(e){}};
-const _ev2=ev;ev=function(k,a){_ev2(k,a);try{rtToday();if(RT.some(r=>r[2].some(x=>x[1]==k))&&!RTD.k[k]){RTD.k[k]=1;RT.forEach((r,i)=>{if(!RTD.c[i]&&r[2].every(x=>RTD.k[x[1]])){RTD.c[i]=1;coins+=20;setCoin();setTimeout(()=>{showGet(`「${r[0]}」コース クリア！`,"+20コイン　ほかのコースもやってみよう");jingle()},1800)}});SS("machi_rt",RTD);renderQuest()}}catch(e){}};
-function routeSheet(){rtToday();open(`<div class="rth"><h3>おすすめの遊び方</h3><p class="note" style="margin:0">迷ったら、どれか1つのコースを上から順に。ぜんぶ付くと +20コイン（毎日リセット）</p></div>
+const _ev2=ev;ev=function(k,a){_ev2(k,a);try{rtToday();if(RT.some(r=>r[2].some(x=>x[1]==k))&&!RTD.k[k]){RTD.k[k]=1;RT.forEach((r,i)=>{if(!RTD.c[i]&&r[2].every(x=>RTD.k[x[1]])){RTD.c[i]=1;coins+=20;setCoin();setTimeout(()=>{showGet(`「${r[0]}」コース クリア！`,"+20まちコイン　ほかのコースもやってみよう");jingle()},1800)}});SS("machi_rt",RTD);renderQuest()}}catch(e){}};
+function routeSheet(){rtToday();open(`<div class="rth"><h3>おすすめの遊び方</h3><p class="note" style="margin:0">迷ったら、どれか1つのコースを上から順に。ぜんぶ付くと +20まちコイン（毎日リセット）</p></div>
  ${RT.map((r,i)=>{const n=r[2].filter(x=>RTD.k[x[1]]).length;return`<div class="rtc${RTD.c[i]?" done":""}"><div class="rtt"><b>${r[0]}</b><small>${r[1]}</small><em>${n}/${r[2].length}</em></div>${r[2].map((x,j)=>`<button class="rtr${RTD.k[x[1]]?" ok":""}" data-i="${i}" data-j="${j}"><i></i><span>${x[0]}</span><u>${RTD.k[x[1]]?"済":"いく"}</u></button>`).join("")}</div>`}).join("")}`);
  $("sheetin").querySelectorAll(".rtr").forEach(b=>b.onclick=()=>{au();sheet.classList.remove("on");setTimeout(()=>RT[+b.dataset.i][2][+b.dataset.j][2](),200)})}
 window.__route=routeSheet;
@@ -2395,7 +2395,7 @@ BAD.test=function(v){const w=ngCheck(String(v||""));if(w){setTimeout(()=>{if(Str
 if(!QT.includes("ちょっと相談、聞いてほしい"))QT.unshift("ちょっと相談、聞いてほしい");
 const _tl3=ux_timeline;ux_timeline=function(c){_tl3(c);const f=$("tl-f");if(f&&!document.querySelector(".tlr"))f.insertAdjacentHTML("beforebegin",`<div class="tlr"><b>みんなのルール</b>悩み・相談OK／悪口・個人が分かる内容はNG（AIが確認）</div>`)};timeline=ux_timeline;
 /* ---------- おさいふ：通貨を分けて、何に使えるかを一目で ----------
-   コイン＝遊んでためる（家具・おねがい）／メダル＝ゲームで勝つ（限定アイテム）／ジェム＝課金（家を広げる・着せ替え）／ポイント＝おかねの図書館の外でためる（マーケット専用）
+   まちコイン＝遊んでためる（家具・おねがい）／メダル＝ゲームで勝つ（限定アイテム）／ジェム＝課金（家を広げる・着せ替え）／ポイント＝おかねの図書館の外でためる（マーケット専用）
    どれもゲームの勝ち負けで「お金・商品に替わるもの」は増えない（賭博にならない設計） */
 let GEM=LS("machi_gem",{g:0,own:{}});const gsv=()=>SS("machi_gem",GEM);
 const GITEM=[["room2","家を広げる（2部屋目）",300,"部屋が2つに。寝室とゲーム部屋を分けられる","home"],["crown","金の王冠（頭）",150,"だれが見ても目立つ。広場で話しかけられやすく","acc"],["gcat","金のまねきねこ（家具）",120,"すてき度 +25","furn"],["arcade","ゲーム機（家具）",90,"部屋でミニゲームができる","furn"],["flower","花かんむり（頭）",60,"春っぽく","acc"],["piano","ピアノ（家具）",80,"しゅみの街の合奏に参加できる","furn"]];
@@ -2407,11 +2407,11 @@ const GART={room2:`<svg viewBox="0 0 80 50"><path d="M8 26 L26 12 L44 26Z" fill=
  piano:`<svg viewBox="0 0 80 50"><path d="M14 18 H66 V36 H14Z" fill="#2b2b33"/><rect x="16" y="26" width="48" height="10" fill="#fff"/>${[0,1,2,3,4,5,6].map(i=>`<rect x="${20+i*6.5}" y="26" width="3.5" height="6" fill="#2b2b33"/>`).join("")}<rect x="18" y="36" width="4" height="10" fill="#2b2b33"/><rect x="58" y="36" width="4" height="10" fill="#2b2b33"/></svg>`};
 const PACKS=[[60,"120円"],[330,"610円","+10%"],[700,"1,220円","+16%"]];
 function walletSheet(){open(`<div class="wl"><h3>おさいふ</h3><p class="note" style="margin:0 0 10px">何でためて、何に使えるか</p>
- ${[["coin","コイン",coins,"遊ぶ・おねがい達成でたまる","家具・種・おさんぽの買いもの",["雑貨屋へ",()=>enter("shop")]],
+ ${[["coin","まちコイン",coins,"遊ぶ・おねがい達成でたまる","家具・種・おさんぽの買いもの",["雑貨屋へ",()=>enter("shop")]],
   ["medal","メダル",G.med,"ゲームで勝つとたまる","メダルでしか手に入らない限定アイテム",["交換所へ",()=>medalShop()]],
   ["gem","ジェム",GEM.g,"ショップで買える","家を広げる・限定の着せ替え・特別な家具",["ジェムショップ",()=>gemShop()]],
   ["pt","ポイント","—","おかねの図書館の活動でたまる","マーケットで商品と交換（家に届く）",["マーケットを見る",()=>toast("本番では会員マーケットが開きます")]]].map((r,i)=>`<div class="wr w-${r[0]}"><i class="wi"></i><div class="wb"><div class="wh"><b>${r[1]}</b><em>${typeof r[2]=="number"?r[2].toLocaleString():r[2]}</em></div><small><span>ためる</span>${r[3]}</small><small><span>つかう</span>${r[4]}</small></div><button data-i="${i}">${r[5][0]}</button></div>`).join("")}
- <div class="wn"><b>ゲームのチップについて</b>ポーカー・ブラックジャックのチップは、その卓の中だけのもの。コイン・ジェム・ポイントには替えられず、人にも渡せません。勝つともらえるのはメダルと、限定の称号・着せ替えです。</div></div>`);
+ <div class="wn"><b>ゲームのチップについて</b>ポーカー・ブラックジャックのチップは、その卓の中だけのもの。まちコイン・ジェム・ポイントには替えられず、人にも渡せません。勝つともらえるのはメダルと、限定の称号・着せ替えです。</div></div>`);
  const go=[()=>enter("shop"),()=>medalShop(),()=>gemShop(),()=>toast("本番では会員マーケットが開きます")];
  $("sheetin").querySelectorAll(".wr button").forEach(b=>b.onclick=()=>{au();sheet.classList.remove("on");setTimeout(go[+b.dataset.i],200)})}
 function gemOwn(k){return GEM.own[k]||(GITEM.find(x=>x[0]==k)||[])[4]=="acc"&&ACCS.own[k]}
@@ -2482,7 +2482,7 @@ function drawP2(){const t=T[st.type];st.ch=(function(){try{const m=JSON.parse(lo
  const host=$("s-pick");host.innerHTML=`<h2 style="font-size:26px;margin:6px 0 2px">あなたの分身</h2><p class="note" style="margin:0 0 10px">キャラは診断で決まります。色と服は、あとからいつでも変えられます。</p>
  <div class="pk2"><div class="pk2f" style="--tc:${TINT[LOOK.t][1]||"transparent"}">${face(A[t.c])}</div><b>${t.n}</b></div>
  <div class="sec">からだの色</div><div class="tnt">${TINT.map((c,i)=>`<button class="${i==LOOK.t?"on":""}" data-i="${i}" style="--c:${c[1]||"#fff"}"><i></i><small>${c[0]}</small></button>`).join("")}</div>
- <div class="sec">あとで手に入る服・小物</div><div class="pk2l">${["冬服","浴衣","スーツ","王冠","メガネ","帽子","パーカー","エプロン"].map((n,i)=>`<span>${n}<small>${i<4?(i+1)*50+"コイン":"ジェム"}</small></span>`).join("")}</div>
+ <div class="sec">あとで手に入る服・小物</div><div class="pk2l">${["冬服","浴衣","スーツ","王冠","メガネ","帽子","パーカー","エプロン"].map((n,i)=>`<span>${n}<small>${i<4?(i+1)*50+"まちコイン":"ジェム"}</small></span>`).join("")}</div>
  <button class="btn" id="enter">この姿でまちに入る</button>`;
  host.querySelectorAll(".tnt button").forEach(b=>b.onclick=()=>{LOOK.t=+b.dataset.i;SS("machi_look",LOOK);drawP2()});
  $("enter").onclick=()=>go("plaza")}
@@ -2545,7 +2545,7 @@ function farmSheet(){const d=today();
  open(`<div class="fm"><div class="fmh"><b>みんなの畑</b><small>1日1回の水やりで育つ。水を忘れると、その日は育たない</small></div>
  <div class="fmg">${FARM_S.p.map((c,i)=>{if(!c)return`<button class="fmp emp" data-i="${i}"><span class="fmi">${cropSVG("",-1).replace(/<path.*<\/svg>/,"</svg>")}</span><b>あいている</b><small>種をまく</small></button>`;const st=cropStage(c),ok=st==3,wt=c.w==d;
   return`<button class="fmp${ok?" ok":""}${wt?" wet":""}" data-i="${i}"><span class="fmi">${cropSVG(c.k,st)}</span><b>${CROP[c.k][0]}</b><small>${ok?"収穫できる！":wt?"きょうは水やり済み":"水をあげる"}</small><i>${["たね","芽","つぼみ","実"][st]}</i></button>`}).join("")}</div>
- <div class="fmn"><b>育ち方</b>たね → 芽 → つぼみ → 実。にんじん1日・トマト2日・いちご3日・かぼちゃ4日。友だちの畑に水をあげると、2人ともコイン+2</div>
+ <div class="fmn"><b>育ち方</b>たね → 芽 → つぼみ → 実。にんじん1日・トマト2日・いちご3日・かぼちゃ4日。友だちの畑に水をあげると、2人ともまちコイン+2</div>
  <button class="btn sub" id="fm-day" style="margin-top:8px">見本：1日すすめる</button></div>`);
  $("sheetin").querySelectorAll(".fmp").forEach(b=>b.onclick=()=>{au();const i=+b.dataset.i,c=FARM_S.p[i];
   if(!c){seedSheet(i);return}const st=cropStage(c);
@@ -2553,8 +2553,8 @@ function farmSheet(){const d=today();
   if(c.w==d){toast("きょうはもう水やりしました。また明日");return}
   c.w=d;c.g++;fsv();farmDraw();beep(700,.1,"sine",.04);ev("water");farmSheet()});
  $("fm-day").onclick=()=>{FARM_S.p.forEach(c=>{if(c&&c.w==today())c.w=0});fsv();farmDraw();toast("1日すすみました（見本）。また水をあげられます");farmSheet()}}
-function seedSheet(i){open(`<h3>どの種をまく？</h3><div class="fmg">${Object.keys(CROP).map(k=>`<button class="fmp" data-k="${k}"><span class="fmi">${cropSVG(k,3)}</span><b>${CROP[k][0]}</b><small>${CROP[k][2]}日で実る・売ると${CROP[k][4]}</small><i>${CROP[k][1]}コイン</i></button>`).join("")}</div>`);
- $("sheetin").querySelectorAll(".fmp").forEach(b=>b.onclick=()=>{const k=b.dataset.k;if(coins<CROP[k][1]){toast("コインが足りません");return}coins-=CROP[k][1];setCoin();save();FARM_S.p[i]={k,g:0,w:0};fsv();farmDraw();beep(900,.08,"sine",.04);toast(`${CROP[k][0]}の種をまいた。水をあげよう`);farmSheet()})}
+function seedSheet(i){open(`<h3>どの種をまく？</h3><div class="fmg">${Object.keys(CROP).map(k=>`<button class="fmp" data-k="${k}"><span class="fmi">${cropSVG(k,3)}</span><b>${CROP[k][0]}</b><small>${CROP[k][2]}日で実る・売ると${CROP[k][4]}</small><i>${CROP[k][1]}まちコイン</i></button>`).join("")}</div>`);
+ $("sheetin").querySelectorAll(".fmp").forEach(b=>b.onclick=()=>{const k=b.dataset.k;if(coins<CROP[k][1]){toast("まちコインが足りません");return}coins-=CROP[k][1];setCoin();save();FARM_S.p[i]={k,g:0,w:0};fsv();farmDraw();beep(900,.08,"sine",.04);toast(`${CROP[k][0]}の種をまいた。水をあげよう`);farmSheet()})}
 window.__farm=farmSheet;
 
 /* ---------- 釣り：ウキが沈んだら「ひく」→ メーターを魚に重ね続けると釣れる ---------- */
@@ -2627,7 +2627,7 @@ function itemIcon(k,big){const it=ITEMS[k]||["",0,"#ccc"],c=it[2],s=big?44:30;
  if(k=="fossil")return`<svg viewBox="0 0 40 40" width="${s}" height="${s}"><circle cx="20" cy="20" r="14" fill="${c}"/><path d="M20 20 m-2 0 a2 2 0 1 1 4 0 a5 5 0 1 1 -9 1 a8 8 0 1 1 14 -2" stroke="#7a6448" stroke-width="2" fill="none"/></svg>`;
  return`<svg viewBox="0 0 40 40" width="${s}" height="${s}"><circle cx="20" cy="20" r="13" fill="${c}"/></svg>`}
 zukan=function(){const ks=Object.keys(ITEMS),got=JSON.parse(localStorage.getItem("machi_zk")||"{}");const n=ks.filter(k=>got[k]).length;const G=[["さかな",k=>/^f\d/.test(k)],["むし",k=>/^b\d/.test(k)],["かい",k=>/^s\d/.test(k)],["やさい・くだもの",k=>/^c_|apple/.test(k)],["たから",k=>/bag|fossil/.test(k)]];
- open(`<div class="zkh"><b>図鑑</b><span>${n} / ${ks.length}</span><i><i style="width:${n/ks.length*100}%"></i></i></div>${G.map(([t,f])=>{const L=ks.filter(f);if(!L.length)return"";return`<div class="zkt">${t} <small>${L.filter(k=>got[k]).length}/${L.length}</small></div><div class="zk2">${L.map(k=>`<div class="${got[k]?"":"no"}"><span>${got[k]?itemIcon(k,1):'<svg viewBox="0 0 40 40" width="44" height="44"><circle cx="20" cy="20" r="14" fill="#e3d6be"/><text x="20" y="26" font-size="16" font-weight="900" text-anchor="middle" fill="#fff">?</text></svg>'}</span><b>${got[k]?ITEMS[k][0]:"？？？"}</b><small>${got[k]?ITEMS[k][1]+"コイン":"まだ"}</small></div>`).join("")}</div>`}).join("")}<p class="note">ぜんぶ集めると、特別な着がえがもらえます（本番）。</p>`)};
+ open(`<div class="zkh"><b>図鑑</b><span>${n} / ${ks.length}</span><i><i style="width:${n/ks.length*100}%"></i></i></div>${G.map(([t,f])=>{const L=ks.filter(f);if(!L.length)return"";return`<div class="zkt">${t} <small>${L.filter(k=>got[k]).length}/${L.length}</small></div><div class="zk2">${L.map(k=>`<div class="${got[k]?"":"no"}"><span>${got[k]?itemIcon(k,1):'<svg viewBox="0 0 40 40" width="44" height="44"><circle cx="20" cy="20" r="14" fill="#e3d6be"/><text x="20" y="26" font-size="16" font-weight="900" text-anchor="middle" fill="#fff">?</text></svg>'}</span><b>${got[k]?ITEMS[k][0]:"？？？"}</b><small>${got[k]?ITEMS[k][1]+"まちコイン":"まだ"}</small></div>`).join("")}</div>`}).join("")}<p class="note">ぜんぶ集めると、特別な着がえがもらえます（本番）。</p>`)};
 const _pocket=pocketSheet;pocketSheet=function(){_pocket();const ks=Object.keys(pocket).filter(k=>pocket[k]>0);$("sheetin").querySelectorAll(".pk>div>i").forEach((el,i)=>{if(ks[i])el.outerHTML=`<span class="pki">${itemIcon(ks[i])}</span>`})};
 const _gi=getItem;getItem=function(key,how){_gi(key,how);try{const g=$("get");if(g&&ITEMS[key]&&!g.querySelector(".gti")){const h=g.querySelector("b,h3,strong");if(h)h.insertAdjacentHTML("beforebegin",`<span class="gti">${itemIcon(key,1)}</span>`)}}catch(e){}};
 /* ---------- 釣り：はじめての時だけ、やり方を絵で ---------- */
@@ -2740,7 +2740,7 @@ window.__sp=spStart;
 try{PLAY.splice(PLAY.findIndex(p=>p.k=="bb"),0,{k:"sp",t:"スピード",d:"1対1の早出し勝負。考えるより手を動かせ",rw:"メダル +2",ic:()=>`<svg viewBox="0 0 64 64"><rect x="10" y="14" width="20" height="30" rx="3" fill="#fff" stroke="#2b2b33" stroke-width="2" transform="rotate(-14 20 29)"/><rect x="32" y="14" width="20" height="30" rx="3" fill="#fff" stroke="#2b2b33" stroke-width="2" transform="rotate(12 42 29)"/><path d="M8 52 h20 M14 58 h26 M36 52 h20" stroke="#e8604c" stroke-width="3" stroke-linecap="round"/></svg>`,c:"#c0503a",st:()=>`勝ち ${G.win.sp||0}回`,go:()=>spStart()});HGRP[1][1].splice(HGRP[1][1].indexOf("bb"),0,"sp")}catch(e){}
 HOW.sp=["自分は赤、相手は黒のカード26枚ずつ。手元に4枚ならべる","「3・2・1」のあと、まん中に2枚めくる","場のどちらかの数字の1つ上か下のカードを、早い者勝ちで出す（KとAはつながる）","どちらも出せないと、自動で場をめくる。先に全部出しきったら勝ち"];
 /* ---------- ペット：つかまえたマネトモを1匹えらぶと、後ろをついてくる。自分との相性と、得意な遊びがある ---------- */
-let PET=LS("machi_pet",{id:null});const PERK={t:["つり","ウキが早く沈む"],c:["畑","水やりで2段育つことがある"],s:["虫とり","虫をつかまえるとコイン+2"]};
+let PET=LS("machi_pet",{id:null});const PERK={t:["つり","ウキが早く沈む"],c:["畑","水やりで2段育つことがある"],s:["虫とり","虫をつかまえるとまちコイン+2"]};
 function petMon(){return G.mons.find(m=>m.id==PET.id)}
 function petCompat(s){return compat(myTi(),(s*5+3)%16)}
 function petSheet(){const L=G.mons.slice().sort((a,b)=>petCompat(b.s)-petCompat(a.s));const cur=petMon();
@@ -2762,7 +2762,7 @@ let petT=0;setInterval(()=>{if(!petMon())return;if(!petSp||petSp.parent!==grp){p
 const _sf2=startFish;startFish=function(pc){_sf2(pc);const m=petMon();if(fish&&m&&MONS[m.s].t=="t"){fish.bite*=.55;say(me,"ペットが手伝ってくれてる")}};
 const _ev4=ev;ev=function(k,a){_ev4(k,a);const m=petMon();if(!m)return;const t=MONS[m.s].t;
  if(k=="water"&&t=="c"&&Math.random()<.35){try{const c=FARM_S.p.find(x=>x&&x.w==today());if(c){c.g++;fsv();farmDraw();toast(`${MONS[m.s].n}が手伝って、よく育った！`)}}catch(e){}}
- if(k=="catch"&&t=="s"){coins+=2;setCoin();save();toast(`${MONS[m.s].n}のおかげで +2コイン`)}};
+ if(k=="catch"&&t=="s"){coins+=2;setCoin();save();toast(`${MONS[m.s].n}のおかげで +2まちコイン`)}};
 try{PLAY.splice(PLAY.findIndex(p=>p.k=="mon")+1,0,{k:"pet",t:"ペット",d:"つかまえたマネトモが後ろをついてくる。相性と得意な遊びがある",rw:"つり・畑・虫とりが楽に",ic:()=>monSVG(0,0,56),c:"#e8804a",st:()=>petMon()?`${MONS[petMon().s].n} と散歩中`:"まだいない",go:()=>petSheet()})}catch(e){}
 window.__pet=petSheet;
 /* ---------- 本番の保存・ログイン・購入（Supabase＋Cloudflare窓口）----------
@@ -2787,15 +2787,15 @@ async function netStart(){if(!netLive())return;NET.on=true;
   toast("ログインしました。続きから遊べます")}catch(e){NET.on=false}
  setTimeout(async()=>{if(!NET.on)return;try{const j=await netCall("/me");await netClaim(j.wallet)}catch(e){}},8000);
  setInterval(()=>netPush(false),30000);addEventListener("pagehide",()=>netPush(true));document.addEventListener("visibilitychange",()=>{if(document.hidden)netPush(true)})}
-/* 買ったコイン・ジェムは窓口の「受け取り箱」に入る → ゲームに受け取る（先に箱から出してから足すので二重にならない） */
+/* 買ったまちコイン・ジェムは窓口の「受け取り箱」に入る → ゲームに受け取る（先に箱から出してから足すので二重にならない） */
 async function netClaim(w){if(!w)return;let got=[];
- for(const[cur,add]of[["coin",n=>{coins+=n;setCoin();save()}],["gem",n=>{GEM.g+=n;gsv()}]]){const n=w[cur]|0;if(n>0){try{await netCall("/spend",{cur,amount:n,item:"claim"});add(n);got.push(cur=="coin"?`コイン ${n.toLocaleString()}`:`ジェム ${n}`)}catch(e){}}}
+ for(const[cur,add]of[["coin",n=>{coins+=n;setCoin();save()}],["gem",n=>{GEM.g+=n;gsv()}]]){const n=w[cur]|0;if(n>0){try{await netCall("/spend",{cur,amount:n,item:"claim"});add(n);got.push(cur=="coin"?`まちコイン ${n.toLocaleString()}`:`ジェム ${n}`)}catch(e){}}}
  if(got.length){jingle();celebrate("お買い上げありがとうございます！",got.join("・")+" を受け取りました");netPush(true)}}
-const NET_PK={coin1000:["コイン",10000,1000],gem60:["ジェム",60,120],gem330:["ジェム",330,610],gem700:["ジェム",700,1220]};
+const NET_PK={coin1000:["まちコイン",10000,1000],gem60:["ジェム",60,120],gem330:["ジェム",330,610],gem700:["ジェム",700,1220]};
 /* 買う前の確認画面（特商法の最終確認画面：分量・価格・支払・付与時期・返品不可・規約） */
 function netConfirm(pack,go){const p=NET_PK[pack];if(!p){go();return}
  open(`<div class="ncf"><h3>ご購入内容の確認</h3>
- <div class="ncr"><span>商品</span><b>${p[0]} ${p[1].toLocaleString()}${p[0]=="コイン"?"枚":"個"}</b></div>
+ <div class="ncr"><span>商品</span><b>${p[0]} ${p[1].toLocaleString()}${p[0]=="まちコイン"?"枚":"個"}</b></div>
  <div class="ncr"><span>お支払い金額</span><b>${p[2].toLocaleString()}円<small>（税込）</small></b></div>
  <div class="ncr"><span>お支払い方法</span><b>クレジットカード（Stripe）<small>この後の画面で入力・お支払い時に確定</small></b></div>
  <div class="ncr"><span>受け取り</span><b>お支払い後、みんなのまちを開いたとき</b></div>
@@ -2811,14 +2811,14 @@ const nt_gemShop=gemShop;gemShop=function(){nt_gemShop();const L=$("sheetin");
  L.querySelectorAll(".gpk").forEach(b=>{const i=+b.dataset.i;b.onclick=()=>netBuy(NET_GEM[i],()=>{GEM.g+=PACKS[i][0];gsv();jingle();gemShop()})});
  const n=L.querySelector(".gs .note");if(n&&NET.on)n.textContent="お支払いはカード（Stripe）。ジェムは見た目と家づくりだけに使えて、ゲームの勝負には使えません。"};
 window.__gem=gemShop;
-/* おさいふ：コインを早く進めたい人向けのセット */
+/* おさいふ：まちコインを早く進めたい人向けのセット */
 const nt_wallet=walletSheet;walletSheet=function(){nt_wallet();const L=$("sheetin").querySelector(".wl");if(!L)return;
  const d=document.createElement("div");d.className="cset";
- d.innerHTML=`<div class="cst"><b>コインのセット</b><small>遊んでもためられます。早く家具をそろえたい人向け</small></div>
- <button class="csb"><span class="csi"><i class="cic"></i><b>10,000</b>コイン</span><em>1,000円</em></button>
- <p class="note">${NET.on?"お支払いはカード（Stripe）。コインはゲームの中だけで使え、お金や商品には替えられません。":"見本なので、押すと無料で入ります（本番はカードで1,000円）。"}</p>`;
+ d.innerHTML=`<div class="cst"><b>まちコインのセット</b><small>遊んでもためられます。早く家具をそろえたい人向け</small></div>
+ <button class="csb"><span class="csi"><i class="cic"></i><b>10,000</b>まちコイン</span><em>1,000円</em></button>
+ <p class="note">${NET.on?"お支払いはカード（Stripe）。まちコインはゲームの中だけで使え、お金や商品には替えられません。":"見本なので、押すと無料で入ります（本番はカードで1,000円）。"}</p>`;
  const w=L.querySelector(".wn");L.insertBefore(d,w);
- d.querySelector(".csb").onclick=()=>netBuy("coin1000",()=>{coins+=10000;setCoin();save();jingle();celebrate("コイン 10,000 を受け取った！","雑貨屋で家具や種をそろえよう");})};
+ d.querySelector(".csb").onclick=()=>netBuy("coin1000",()=>{coins+=10000;setCoin();save();jingle();celebrate("まちコイン 10,000 を受け取った！","雑貨屋で家具や種をそろえよう");})};
 window.__wallet=walletSheet;
 setTimeout(()=>{const c=$("coin");if(c)c.onclick=e=>{e.stopPropagation();au();walletSheet()};netStart()},0);
 window.__net=NET;
@@ -2961,9 +2961,9 @@ farmSheet=function(){pz_farm();const L=$("sheetin");
  L.querySelectorAll(".fmp:not(.emp):not(.ok):not(.wet)").forEach(b=>{if(b.dataset.i!=null)b.classList.add("dry")});
  const d=today(),P=FARM_S.p,emp=P.findIndex(c=>!c),ripe=P.filter(c=>c&&cropStage(c)==3).length,dry=P.filter(c=>c&&cropStage(c)<3&&c.w!=d).length,grow=P.filter(Boolean).length;
  const msg=ripe?`収穫できる野菜が ${ripe} つ！ 光っている畑をタップ`:dry?`水をほしがっている畑が ${dry} つ。タップで水やり`:grow?`きょうの水やりは終わり。また明日`:`まだ何も植えていません。まずは1日で実る「にんじん」から`;
- const box=document.createElement("div");box.className="fmnext";box.innerHTML=`<div><small>${grow}/${P.length} 区画で育て中</small><b>${msg}</b></div>${emp>=0&&!ripe&&!dry?`<button id="fm-quick">にんじんをまく<small>5コイン</small></button>`:""}`;
+ const box=document.createElement("div");box.className="fmnext";box.innerHTML=`<div><small>${grow}/${P.length} 区画で育て中</small><b>${msg}</b></div>${emp>=0&&!ripe&&!dry?`<button id="fm-quick">にんじんをまく<small>5まちコイン</small></button>`:""}`;
  const h=L.querySelector(".fmh");if(h)h.after(box);
- const q=$("fm-quick");if(q)q.onclick=()=>{au();if(coins<CROP.carrot[1]){toast("コインが足りません");return}coins-=CROP.carrot[1];setCoin();save();P[emp]={k:"carrot",g:0,w:0};fsv();farmDraw();try{beep(660,.08,"sine",.04)}catch(e){}toast("にんじんの種をまきました。水をあげよう");farmSheet()}};
+ const q=$("fm-quick");if(q)q.onclick=()=>{au();if(coins<CROP.carrot[1]){toast("まちコインが足りません");return}coins-=CROP.carrot[1];setCoin();save();P[emp]={k:"carrot",g:0,w:0};fsv();farmDraw();try{beep(660,.08,"sine",.04)}catch(e){}toast("にんじんの種をまきました。水をあげよう");farmSheet()}};
 window.__farm=farmSheet;
 /* ---------- 家の中を使いやすく（12/23） ----------
    ・家具は「部屋づくり」画面で上から見て置く（タップで置く・回す・動かす・しまう）
@@ -3082,7 +3082,7 @@ const fx2_r0=drawR;drawR=function(){fx2_r0();try{const r=$("rrecs");if(r&&r.pare
 /* 1) まちの成長：.grw の中だけ見た目を決め直す（上のCSSで対応） */
 
 /* 2) 診断の結果：おすすめの遊び方を分かりやすく */
-const PMD={thr:"1本1分の動画を見るだけ。見るとコインがもらえる",kabu:"毎日値段が変わる野菜を、安い日に買って高い日に売る",home:"家具を集めて、自分の部屋を好きなように模様替え",learn:"お金の話を短く読んで、クイズに答える",mon:"まちにいる生きもの「マネトモ」をつかまえて育て、勝負する",poi:"大富豪・ポーカー・人狼などを、みんなと遊べる"};
+const PMD={thr:"1本1分の動画を見るだけ。見るとまちコインがもらえる",kabu:"毎日値段が変わる野菜を、安い日に買って高い日に売る",home:"家具を集めて、自分の部屋を好きなように模様替え",learn:"お金の話を短く読んで、クイズに答える",mon:"まちにいる生きもの「マネトモ」をつかまえて育て、勝負する",poi:"大富豪・ポーカー・人狼などを、みんなと遊べる"};
 const fx2_drawR=drawR;drawR=function(){fx2_drawR();try{const t=T[st.type],box=$("rrecs");if(!box)return;
  box.innerHTML=`<p class="drsub">まちに入ったら、ここから遊ぶとあなたに合いそうです</p>`+t.r.map((r,i)=>{const m=pmOf(r[0]);return`<div class="drec${i?" s2":""}"><span class="drn">${i+1}</span><div><b>${m[0]}</b><small>${PMD[m[2]]||m[1]}</small></div></div>`}).join("")}catch(e){}};
 
@@ -3314,7 +3314,7 @@ roomEdit=function(o){o=o||{};if(o.sel)RF3.pick=o.sel;rfNorm();const inEl=documen
  ${sl?`<div class="reac"><b>${FURN[sl.k][0]}</b>${FWALL[sl.k]?"":`<button data-a="rot">向きを回す</button>`}<button data-a="dup">もう1つ</button><button data-a="rm">しまう</button><button data-a="x">えらび直す</button></div>`:""}
  <div class="rf3set">${FSET.map(s=>`<span class="${done.includes(s[0])?"ok":""}">${done.includes(s[0])?"✓ ":""}${s[0]} +${s[2]}<small style="font-weight:700"> ${s[1].map(k=>FURN[k.split("|")[0]][0]).join("・")}</small></span>`).join("")}</div>
  <div class="rf3cat">${FCAT.map(c=>`<button class="${c[0]==RF3.cat?"on":""}" data-c="${c[0]}">${c[0]}</button>`).join("")}</div>
- <div class="repal">${cats[1].filter(k=>FURN[k]).map(k=>{const n=home.own[k]||0,med=FURN[k][3];return`<button class="rep${RF3.pick==k?" on":""}${n?"":med?" lock":" no"}" data-k="${k}">${fic(k,null)}<b>${FURN[k][0]}</b>${n?`<em>×${n}</em>`:med?`<em>メダル交換</em>`:`<em class="pr">${FURN[k][1]}コイン</em>`}</button>`}).join("")}</div>
+ <div class="repal">${cats[1].filter(k=>FURN[k]).map(k=>{const n=home.own[k]||0,med=FURN[k][3];return`<button class="rep${RF3.pick==k?" on":""}${n?"":med?" lock":" no"}" data-k="${k}">${fic(k,null)}<b>${FURN[k][0]}</b>${n?`<em>×${n}</em>`:med?`<em>メダル交換</em>`:`<em class="pr">${FURN[k][1]}まちコイン</em>`}</button>`}).join("")}</div>
  <div class="rebt"><button id="re-wp">壁紙と床</button><button id="re-ok" class="ok">できた（部屋を見る）</button></div></div>`);
  sheet.classList.add("rem");RR3_ON=true;if(keepY&&inEl)inEl.scrollTop=keepY;else if(inEl&&(RF3.pick||o.top))inEl.scrollTo({top:0,behavior:"smooth"});
  const L=$("sheetin"),F=$("rf"),FW=$("rfw");
@@ -3322,7 +3322,7 @@ roomEdit=function(o){o=o||{};if(o.sel)RF3.pick=o.sel;rfNorm();const inEl=documen
  const toW=(cx,cy)=>{const r=F.getBoundingClientRect();let x=B.x0+(cx-r.left)/r.width*W,z=B.z0+(cy-r.top)/r.height*D;return[clamp(Math.round(x*4)/4,B.x0+.5,B.x1-.5),clamp(Math.round(z*4)/4,B.z0+.6,B.z1-.5)]};
  const toWall=(cx,cy)=>{const r=FW.getBoundingClientRect();let x=B.x0+(cx-r.left)/r.width*W,y=(1-(cy-r.top)/r.height)*WH;return[clamp(Math.round(x*4)/4,B.x0+.8,B.x1-.8),clamp(Math.round(y*4)/4,.8,4.2)]};
  const put=(k,x,z,y)=>{home.lay.push(FWALL[k]?{k,c:0,r:0,x,z:-9,y,rot:0}:{k,c:0,r:0,x,z,rot:0});home.own[k]--;if(!home.own[k])RF3.pick=null;RF3.sel=home.lay.length-1;rr3Focus(RF3.sel);try{ev("deco")}catch(_){}rf3Save("置きました")};
- const buy=k=>{if(FURN[k][3]){toast("メダル交換所で手に入ります");return false}if(coins<FURN[k][1]){toast(`コインが足りません（${FURN[k][1]}コイン）`);return false}coins-=FURN[k][1];setCoin();home.own[k]=(home.own[k]||0)+1;try{ev("buy")}catch(_){}try{beep(700,.1,"sine",.04)}catch(_){}toast(`${FURN[k][0]}を買いました（${FURN[k][1]}コイン）`);return true};
+ const buy=k=>{if(FURN[k][3]){toast("メダル交換所で手に入ります");return false}if(coins<FURN[k][1]){toast(`まちコインが足りません（${FURN[k][1]}まちコイン）`);return false}coins-=FURN[k][1];setCoin();home.own[k]=(home.own[k]||0)+1;try{ev("buy")}catch(_){}try{beep(700,.1,"sine",.04)}catch(_){}toast(`${FURN[k][0]}を買いました（${FURN[k][1]}まちコイン）`);return true};
  L.querySelectorAll(".rf3cat button").forEach(b=>b.onclick=()=>{au();RF3.cat=b.dataset.c;roomEdit({keep:1})});
  L.querySelectorAll(".rep").forEach(b=>b.onclick=()=>{au();const k=b.dataset.k;if(!home.own[k]){if(!buy(k))return}RF3.pick=RF3.pick==k?null:k;RF3.sel=null;roomEdit()});
  F.addEventListener("click",e=>{if(e.target!==F||!RF3.pick)return;const[x,z]=toW(e.clientX,e.clientY);if(FWALL[RF3.pick]){put(RF3.pick,x,-9,2);return}put(RF3.pick,x,z)});
@@ -3528,8 +3528,8 @@ function bdFree(k){const B=rfBox(),others=home.lay.filter(l=>!bdW(l.k)&&l.x!=nul
  for(const[x,z]of cand){if(others.every(o=>Math.hypot(o.x-x,o.z-z)>((FSZ[o.k]||2)+(FSZ[k]||2))*.5))return[x,z]}return[0,1.2]}
 function bdWallFree(){const ws=home.lay.filter(l=>bdW(l.k));for(const x of[0,-4,4,-8,8,-2,2,-6,6]){if(ws.every(w=>Math.abs(w.x-x)>2.2))return x}return 0}
 function bdSave(msg){homeObs();SS("machi_home",home);try{save()}catch(e){}if(msg)toast(msg);rr3Live();bdRingSet();bdPanel()}
-function bdBuy(k){if(FURN[k][3]){toast("メダル交換所で手に入ります");return false}if(coins<FURN[k][1]){toast(`コインが足りません（${FURN[k][1]}コイン）`);return false}coins-=FURN[k][1];setCoin();home.own[k]=(home.own[k]||0)+1;try{ev("buy")}catch(_){}try{beep(700,.1,"sine",.04)}catch(_){}return true}
-function bdAdd(k){if(!home.own[k]){if(!bdBuy(k))return;toast(`${FURN[k][0]}を買いました（${FURN[k][1]}コイン）`)}
+function bdBuy(k){if(FURN[k][3]){toast("メダル交換所で手に入ります");return false}if(coins<FURN[k][1]){toast(`まちコインが足りません（${FURN[k][1]}まちコイン）`);return false}coins-=FURN[k][1];setCoin();home.own[k]=(home.own[k]||0)+1;try{ev("buy")}catch(_){}try{beep(700,.1,"sine",.04)}catch(_){}return true}
+function bdAdd(k){if(!home.own[k]){if(!bdBuy(k))return;toast(`${FURN[k][0]}を買いました（${FURN[k][1]}まちコイン）`)}
  home.own[k]--;let l;if(bdW(k))l={k,c:0,r:0,x:bdWallFree(),z:-9,y:2.4,rot:0};else{const[x,z]=bdFree(k);l={k,c:0,r:0,x,z,rot:0}}
  home.lay.push(l);BD.sel=home.lay.length-1;try{ev("deco")}catch(_){}try{sparkle(new THREE.Vector3(l.x,bdW(k)?l.y:.8,bdW(k)?-8.6:l.z))}catch(_){}
  bdSave(bdW(k)?"かべに出しました。指でつかんで動かせます":"部屋に出しました。指でつかんで動かせます")}
@@ -3539,7 +3539,7 @@ function bdPanel(){const P=$("bd-pan");if(!P)return;const sl=BD.sel!=null?home.l
  P.innerHTML=`${sl?`<div class="bd-sel"><span class="bd-ic">${fic(sl.k,null)}</span><b>${FURN[sl.k][0]}</b><div class="bd-acts">${bdW(sl.k)?"":`<button data-a="rot"><i>⟳</i>回す</button>`}<button data-a="dup"><i>＋</i>もう1つ</button><button data-a="rm"><i>↩</i>しまう</button><button data-a="ok" class="ok"><i>✓</i>決定</button></div></div>`
   :`<div class="bd-steps"><span class="${step==1?"on":""}"><i>1</i>下から家具をえらぶ</span><span><i>2</i>部屋の家具を指でつかんで動かす</span><span><i>3</i>「できた」</span></div>`}
  <div class="bd-cat">${FCAT.map(c=>`<button class="${c[0]==BD.cat?"on":""}" data-c="${c[0]}">${c[0]}</button>`).join("")}</div>
- <div class="bd-tray">${cats[1].filter(k=>FURN[k]).map(k=>{const n=home.own[k]||0,med=FURN[k][3],placed=home.lay.filter(l=>l.k==k).length;return`<button class="bd-it${n?"":med?" lock":" buy"}" data-k="${k}"><span>${fic(k,null)}</span><b>${FURN[k][0]}</b>${n?`<em>もっている ×${n}</em>`:med?`<em>メダル交換</em>`:`<em class="pr">${FURN[k][1]}コインで買う</em>`}${placed?`<u>部屋に${placed}</u>`:""}</button>`}).join("")}</div>
+ <div class="bd-tray">${cats[1].filter(k=>FURN[k]).map(k=>{const n=home.own[k]||0,med=FURN[k][3],placed=home.lay.filter(l=>l.k==k).length;return`<button class="bd-it${n?"":med?" lock":" buy"}" data-k="${k}"><span>${fic(k,null)}</span><b>${FURN[k][0]}</b>${n?`<em>もっている ×${n}</em>`:med?`<em>メダル交換</em>`:`<em class="pr">${FURN[k][1]}まちコインで買う</em>`}${placed?`<u>部屋に${placed}</u>`:""}</button>`}).join("")}</div>
  <div class="bd-sets">${FSET.map(s=>`<span class="${done.includes(s[0])?"ok":""}">${done.includes(s[0])?"✓ ":""}${s[0]} +${s[2]}</span>`).join("")}</div>
  <div class="bd-more"><button id="bd-wp">壁紙と床</button><button id="bd-ext">家の外観</button><button id="bd-brag">部屋を自慢</button></div>`;
  P.querySelectorAll(".bd-cat button").forEach(b=>b.onclick=()=>{au();BD.cat=b.dataset.c;bdPanel()});
@@ -4024,9 +4024,9 @@ const EMB=(()=>{try{return window.parent&&window.parent!==window&&!!window.paren
 const embP=()=>EMB?window.parent:window;
 netTok=function(){try{const m=window.$memberstackDom||(EMB&&window.parent.$memberstackDom);return m&&m.getMemberCookie?m.getMemberCookie():""}catch(e){return""}};
 netLive=function(){let h="";try{h=embP().location.hostname}catch(e){h=location.hostname}return /webflow\.io$|finbook/i.test(h)&&!!netTok()};
-/* コイン・ジェムの販売：開いている。止めたいときは親ページで MACHI_PAY_OPEN=false */
+/* まちコイン・ジェムの販売：開いている。止めたいときは親ページで MACHI_PAY_OPEN=false */
 const emb_buy=netBuy;netBuy=async function(pack,sample){let open=true;try{open=embP().MACHI_PAY_OPEN!==false}catch(e){}
- if(NET.on&&!open){au();toast("コイン・ジェムの販売は、もうすぐ始まります");return}return emb_buy(pack,sample)};
+ if(NET.on&&!open){au();toast("まちコイン・ジェムの販売は、もうすぐ始まります");return}return emb_buy(pack,sample)};
 netBuy2=async function(pack,sample){if(!NET.on){document.getElementById("sheet").classList.remove("on");sample();return}
  try{toast("お支払い画面をひらいています…");await netPush(true);let back="";try{back=embP().location.href}catch(e){back=location.href}const j=await netCall("/checkout",{pack,back});embP().location.href=j.url}catch(e){toast("いまは買えませんでした。少しあとでもう一度お試しください")}};
 if(EMB){document.head.insertAdjacentHTML("beforeend",`<style>#emb-home{position:fixed;left:0;top:46%;z-index:120;border:0;border-radius:0 99px 99px 0;background:#6B1F2C;color:#fff;font:800 13px "M PLUS Rounded 1c",sans-serif;padding:8px 16px 8px 12px;box-shadow:0 3px 0 #3e0f18,0 6px 14px #0003;display:flex;align-items:center;gap:6px}#emb-home svg{width:16px;height:16px}body.bding #emb-home{display:none}<\/style>`);
@@ -4039,7 +4039,7 @@ function tkSheet(){open(`<div class="tks"><h3>特定商取引法に基づく表�
 <tr><th>所在地</th><td>〒810-0001 福岡県福岡市中央区天神2丁目2番12号 T&amp;Jビルディング7F</td></tr>
 <tr><th>電話番号</th><td>ご請求いただいた場合、遅滞なく開示します。下のメールアドレスへご連絡ください。</td></tr>
 <tr><th>メールアドレス</th><td>toasovie.unei888@gmail.com（通常3営業日以内に返信）</td></tr>
-<tr><th>販売価格（税込）</th><td>コイン10,000枚 1,000円／ジェム60個 120円／ジェム330個 610円／ジェム700個 1,220円</td></tr>
+<tr><th>販売価格（税込）</th><td>まちコイン10,000枚 1,000円／ジェム60個 120円／ジェム330個 610円／ジェム700個 1,220円</td></tr>
 <tr><th>商品代金以外の料金</th><td>インターネットの通信料はお客様のご負担です。</td></tr>
 <tr><th>支払方法・時期</th><td>クレジットカード（Stripe）。購入手続きの完了時にお支払いいただきます。</td></tr>
 <tr><th>引渡し時期</th><td>決済の完了後、みんなのまちを開いたときに付与します。</td></tr>
@@ -4049,20 +4049,20 @@ function tkSheet(){open(`<div class="tks"><h3>特定商取引法に基づく表�
 <tr><th>未成年の方</th><td>保護者の同意を得てからご購入ください。</td></tr></table>
 <button class="btn sub" id="tk-r">ゲーム内通貨のきまり</button></div>`);$("tk-r").onclick=()=>{au();rlSheet()}}
 function rlSheet(){open(`<div class="tks"><h3>ゲーム内通貨のきまり</h3><ul>
-<li><b>コイン</b>は遊ぶとたまります。早く集めたい人は買うこともできます。家具・種・服などに使えます。</li>
+<li><b>まちコイン</b>は遊ぶとたまります。早く集めたい人は買うこともできます。家具・種・服などに使えます。</li>
 <li><b>ジェム</b>は買って手に入れます。家を広げる・王冠など、特別な物に使えます。勝負には使えません。</li>
-<li>コイン・ジェム・メダル・チップは、みんなのまちの中だけで使えます。お金や商品、おかねの図書館のコインには替えられず、ほかの人に渡したり売ったりもできません。</li>
+<li>まちコイン・ジェム・メダル・チップは、みんなのまちの中だけで使えます。お金や商品、おかねの図書館のコインには替えられず、ほかの人に渡したり売ったりもできません。</li>
 <li>有効期限はありません。有料プランを解約しても消えません。退会してアカウントを削除すると、未使用分は消えます。</li>
 <li>障害で買った分が消えて戻せないときは、購入の記録をもとに付け直します。</li>
 <li>みんなのまちを終わらせるときは、30日前までにお知らせし、法令に従って未使用分の払い戻しなどをします。</li>
-<li>お金を払って引くくじ（ガチャ）はありません。ゲームの勝ち負けで、お金や買ったコイン・ジェムが増えたり減ったりすることもありません。</li>
-<li>不正なやり方で手に入れたコイン・ジェム・アイテムは取り消すことがあります。</li></ul>
+<li>お金を払って引くくじ（ガチャ）はありません。ゲームの勝ち負けで、お金や買ったまちコイン・ジェムが増えたり減ったりすることもありません。</li>
+<li>不正なやり方で手に入れたまちコイン・ジェム・アイテムは取り消すことがあります。</li></ul>
 <button class="btn sub" id="tk-t">特定商取引法に基づく表記</button></div>`);$("tk-t").onclick=()=>{au();tkSheet()}}
 const emb_cf=netConfirm;netConfirm=function(pack,go){emb_cf(pack,go);try{const n=$("sheetin").querySelector(".ncf .note");if(n){n.innerHTML=n.innerHTML.replace(/<a[\s\S]*<\/a>/,"");n.insertAdjacentHTML("beforeend",`<span class="tkl"><button type="button" id="cf-tk">特定商取引法に基づく表記</button><button type="button" id="cf-rl">ゲーム内通貨のきまり</button></span>`);const keep=()=>{const b=$("sheetin").querySelector(".ncb");return b};$("cf-tk").onclick=e=>{e.preventDefault();au();tkSheet()};$("cf-rl").onclick=e=>{e.preventDefault();au();rlSheet()}}}catch(e){}};
 const emb_gs=gemShop;gemShop=function(){emb_gs();try{const L=$("sheetin").querySelector(".gs");if(L&&!L.querySelector(".tkl"))L.insertAdjacentHTML("beforeend",`<p class="note tkl"><button type="button" id="gs-tk">特定商取引法に基づく表記</button><button type="button" id="gs-rl">ゲーム内通貨のきまり</button></p>`);$("gs-tk").onclick=()=>{au();tkSheet()};$("gs-rl").onclick=()=>{au();rlSheet()}}catch(e){}};window.__gem=gemShop;
 const emb_wl=walletSheet;walletSheet=function(){emb_wl();try{const L=$("sheetin").querySelector(".cset");if(L&&!L.querySelector(".tkl"))L.insertAdjacentHTML("beforeend",`<p class="note tkl"><button type="button" id="wl-tk">特定商取引法に基づく表記</button><button type="button" id="wl-rl">ゲーム内通貨のきまり</button></p>`);$("wl-tk").onclick=()=>{au();tkSheet()};$("wl-rl").onclick=()=>{au();rlSheet()}}catch(e){}};window.__wallet=walletSheet;
 document.head.insertAdjacentHTML("beforeend",`<style>.tks h3{font-size:17px;color:#6B1F2C;margin:0 0 10px}.tks table{width:100%;border-collapse:collapse;font-size:12px;line-height:1.55}.tks th{width:32%;text-align:left;vertical-align:top;background:#f5efe4;color:#6b5240;padding:7px 8px;border-bottom:2px solid #fff;font-weight:800}.tks td{padding:7px 8px;border-bottom:1px solid #efe4d0;color:#4a3a2a}.tks ul{margin:0 0 12px;padding-left:18px;font-size:13px;line-height:1.65;color:#4a3a2a}.tks li{margin-bottom:6px}.tks .btn{margin-top:10px}.tkl{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.tkl button{border:0;background:#f5efe4;color:#6B1F2C;font-weight:800;font-size:11.5px;border-radius:99px;padding:5px 10px;text-decoration:underline}<\/style>`);
-/* おさいふのアイコンを、画面上のコインと同じ見た目に（ただの丸をやめる） */
+/* おさいふのアイコンを、画面上のまちコインと同じ見た目に（ただの丸をやめる） */
 (function(){const s=document.createElement("style");s.textContent='.wr .wi{position:relative}.wr .wi::after{position:absolute;inset:0;text-align:center;font:900 18px/36px "M PLUS Rounded 1c","Noto Sans JP",sans-serif}.w-coin .wi{background:radial-gradient(circle at 35% 30%,#fff6c8 0 18%,#ffd54a 19% 55%,#e9a51a 56% 100%);box-shadow:inset 0 0 0 3px #c9850c,0 2px 0 #a86c08}.w-coin .wi::after{content:"¥";color:#a8680a}.w-medal .wi::after{content:"★";color:#6b1f2c;font-size:15px}.w-pt .wi::after{content:"P";color:#f2daad;font-size:17px}';document.head.appendChild(s)})();
 /* 会員の名前を、会員サイトの登録（マイルの表示名→名前の順）から取る。次回のために覚えておく */
 (function(){function nm(){try{const m=window.$memberstackDom||(EMB&&window.parent.$memberstackDom);if(!m||!m.getCurrentMember)return;
@@ -4398,11 +4398,11 @@ function tplOpen(i){if(room!="home"){goHome(()=>tplOpen(i));return}try{if(BD.on)
  if(!TPV)TPV={back:JSON.parse(JSON.stringify(home.lay)),i:0};TPV.i=((i||0)+TPL.length)%TPL.length;const t=TPL[TPV.i];home.lay=tplLay(t);try{rr3Live()}catch(e){}try{RR3_VIEW=true}catch(e){}
  let el=$("tplc");if(!el){el=document.createElement("div");el.id="tplc";document.body.appendChild(el)}const c=tplCost(t);
  el.innerHTML=`<div class="tpn"><button id="tpp">‹</button><div><small>お手本の部屋 ${TPV.i+1}/${TPL.length}</small><b>${t.n}</b></div><button id="tpx">›</button></div><p>${t.d}</p>
- <div class="tpm">${c.n?`足りない家具 <b>${c.n}個</b>・まとめて <b>${c.c}コイン</b>（いま ${coins}コイン）`:"いまの家具だけで、この部屋にできます"}${c.med.length?`<br><small>${c.med.join("・")}はメダル交換所の品なので、なしで置きます</small>`:""}</div>
- <div class="tpb"><button class="sub" id="tpb">もとの部屋に戻す</button><button id="tpo" ${coins<c.c?"disabled":""}>${coins<c.c?`あと${c.c-coins}コイン`:"この部屋にする"}</button></div>`;
+ <div class="tpm">${c.n?`足りない家具 <b>${c.n}個</b>・まとめて <b>${c.c}まちコイン</b>（いま ${coins}まちコイン）`:"いまの家具だけで、この部屋にできます"}${c.med.length?`<br><small>${c.med.join("・")}はメダル交換所の品なので、なしで置きます</small>`:""}</div>
+ <div class="tpb"><button class="sub" id="tpb">もとの部屋に戻す</button><button id="tpo" ${coins<c.c?"disabled":""}>${coins<c.c?`あと${c.c-coins}まちコイン`:"この部屋にする"}</button></div>`;
  $("tpp").onclick=()=>{au();tplOpen(TPV.i-1)};$("tpx").onclick=()=>{au();tplOpen(TPV.i+1)};$("tpb").onclick=()=>{au();tplEnd(false)};$("tpo").onclick=()=>{au();tplEnd(true)}}
 function tplEnd(ok){if(!TPV)return;const t=TPL[TPV.i],el=$("tplc");
- if(ok){const c=tplCost(t);if(coins<c.c){toast("コインが足りません");return}const own={...home.own};TPV.back.forEach(l=>own[l.k]=(own[l.k]||0)+1);
+ if(ok){const c=tplCost(t);if(coins<c.c){toast("まちコインが足りません");return}const own={...home.own};TPV.back.forEach(l=>own[l.k]=(own[l.k]||0)+1);
   const lay=tplLay(t).filter(l=>{if(own[l.k]>0){own[l.k]--;return true}if(FURN[l.k][3])return false;return true});coins-=c.c;try{setCoin()}catch(e){}
   home.own=own;home.lay=lay;TPV=null;if(el)el.remove();try{RR3_VIEW=false}catch(e){}bdSave(`「${t.n}」にしました！ 家具は部屋づくりで動かせます`);try{jingle();ev("deco")}catch(e){}return}
  home.lay=TPV.back;TPV=null;if(el)el.remove();try{RR3_VIEW=false}catch(e){}try{rr3Live()}catch(e){}toast("もとの部屋に戻しました")}
@@ -4682,14 +4682,14 @@ const _rqMs=renderQuest;renderQuest=function(){_rqMs();const q=$("quest");if(!q)
  if(tut>=0&&TUT[tut]){const T=TUT[tut],away=T.rm&&room!=T.rm,n=TUT.length;
   q.innerHTML=`<div class="ms-row"><span class="ms-tag">${MS_ICON}ミッション</span><span class="ms-cnt">${tut+1} / ${n}</span><span class="ms-step">${TUT.map((_,i)=>`<b class="${i<tut?"ok":i==tut?"on":""}"></b>`).join("")}</span><span class="ms-rw"><i>¥</i>+${MS_STEP}</span></div>
   <div class="ms-body"><div class="ms-txt"><b class="ms-h">${T.h}</b><p class="ms-p">${away?"まずはひろばに戻ろう":T.t}</p></div>${away?`<button class="ms-go" id="gd-b">ひろばへ戻る</button>`:T.b?`<button class="ms-go" id="gd-b">${T.b[0]}</button>`:""}</div>
-  <div class="ms-bar"><i style="width:${Math.round(tut/n*100)}%"></i><span>ぜんぶクリアで +30コイン ＆ デイリーミッション解放</span></div>`;
+  <div class="ms-bar"><i style="width:${Math.round(tut/n*100)}%"></i><span>ぜんぶクリアで +30まちコイン ＆ デイリーミッション解放</span></div>`;
   const b=$("gd-b");if(b)b.onclick=e=>{e.stopPropagation();au();if(away)enter("plaza");else T.b[1]()};return}
  dailyInit();const left=dq.list.filter(x=>!dq.done[x[1]]);q.classList.toggle("done",!left.length);
  const h=q.querySelector(".qh b");if(h)h.textContent="デイリーミッション";
  q.querySelectorAll(".qr").forEach(r=>{if(!r.querySelector(".ms-qr")&&!r.classList.contains("ok")){const k=r.dataset.q;const bz=k&&k.startsWith("g_");r.querySelector("span")?.insertAdjacentHTML("afterend",`<b class="ms-qr">+${bz?30:10}</b>`)}});
  const qh=q.querySelector(".qh");if(qh&&!q.querySelector(".ms-next"))qh.insertAdjacentHTML("afterend",`<div class="ms-next">${left.length?`次：${left[0][0]}　<b style="color:#ffe08a">+${left[0][1].startsWith("g_")?30:10}</b>`:"今日はコンプリート！またあした"}</div>`);
  }catch(e){}};
-const _ntMs=nextTut;nextTut=function(){const was=tut,T=TUT[was];_ntMs();if(was>=0&&T){coins+=MS_STEP;try{setCoin()}catch(e){}if(tut>=0)setTimeout(()=>msPop("MISSION CLEAR",T.h,`+${MS_STEP}コイン`),250)}};
+const _ntMs=nextTut;nextTut=function(){const was=tut,T=TUT[was];_ntMs();if(was>=0&&T){coins+=MS_STEP;try{setCoin()}catch(e){}if(tut>=0)setTimeout(()=>msPop("MISSION CLEAR",T.h,`+${MS_STEP}まちコイン`),250)}};
 setTimeout(()=>{try{renderQuest()}catch(e){}},300);
 /* ---------- 診断：12問のあとは「くわしく」を本線に（かんたん結果は小さな文字リンク） ---------- */
 try{const _dqM=drawQ;drawQ=function(){_dqM();if(st.qi==12&&st.mode!="deep"&&$("q-deep")){
@@ -4854,11 +4854,11 @@ try{const _dcT2=doorCheck;doorCheck=function(){if(!DOORZ[room])DOORZ[room]=[];re
 /* 家のドア（オレンジのマット）から出たら、広場ではなく住宅街の自分の家の前に出る（他の会員の家もそのまま見える） */
 try{DOORZ.home=[[124,384,176,400,()=>goStreet("me")]];DOORZ.visit=[[124,384,176,400,()=>goStreet(VIS)]]}catch(e){}
 
-/* ================= まちのお店：コインの使い道を増やす（頭の飾り・歩くと出るエフェクト・名札の色・花火） =================
+/* ================= まちのお店：まちコインの使い道を増やす（頭の飾り・歩くと出るエフェクト・名札の色・花火） =================
    ・毎週「今週のおすすめ」が2割引き（週ごとに入れかわる）
    ・週ごとに新しい商品が入荷（まだの物は「◯週後に入荷」で見せて、先の楽しみを作る）
    ・集めた数が見える（コレクション） */
-Object.assign(ACC,{glass:["サングラス",80,"コイン"],neko:["ねこみみ",120,"コイン"],head:["ヘッドホン",150,"コイン"],silk:["シルクハット",200,"コイン"],wiz:["魔法使いの帽子",250,"コイン"],halo:["天使の輪",300,"コイン"]});
+Object.assign(ACC,{glass:["サングラス",80,"まちコイン"],neko:["ねこみみ",120,"まちコイン"],head:["ヘッドホン",150,"まちコイン"],silk:["シルクハット",200,"まちコイン"],wiz:["魔法使いの帽子",250,"まちコイン"],halo:["天使の輪",300,"まちコイン"]});
 const _accMeshCS=accMesh;accMesh=function(k){const g=_accMeshCS(k);
  if(k=="glass"){const fm=M(0x1a1a22);[-1,1].forEach(s=>{add(g,new THREE.BoxGeometry(.26,.16,.04),fm,s*.17,-.32,.5)});add(g,new THREE.BoxGeometry(.12,.03,.03),fm,0,-.29,.5)}
  if(k=="neko"){[-1,1].forEach(s=>{const e=add(g,new THREE.ConeGeometry(.16,.3,4),M(0x2b2b33),s*.3,.12,0);e.rotation.z=-s*.35;const i=add(g,new THREE.ConeGeometry(.09,.18,4),M(0xff9db0),s*.3,.1,.05);i.rotation.z=-s*.35})}
@@ -4895,7 +4895,7 @@ function csIcon([t,k]){const I={glass:`<rect x="14" y="26" width="20" height="12
 function coinShop(tab){tab=tab||"all";const w=csWeek(),sale=csSale();const items=CSI.filter(x=>tab=="all"||x[0]==tab||(tab=="nt"&&x[0]=="fw"&&0));
  const openN=CSI.filter(x=>x[2]<=w&&x[0]!="fw").length,ownN=CSI.filter(x=>x[0]!="fw"&&csOwn(x)).length,total=CSI.filter(x=>x[0]!="fw").length;
  CSH.seen=w;cshSave();csDot();
- open(`<div class="cs"><div class="cxh"><div><b>まちのお店</b><small>コインで買える。毎週あたらしい物が入荷　<u id="cx-wl">おさいふ</u></small></div><span class="cxb"><i>¥</i>${coins.toLocaleString()}</span></div>
+ open(`<div class="cs"><div class="cxh"><div><b>まちのお店</b><small>まちコインで買える。毎週あたらしい物が入荷　<u id="cx-wl">おさいふ</u></small></div><span class="cxb"><i>¥</i>${coins.toLocaleString()}</span></div>
  <div class="cxc"><div class="cxbar"><i style="width:${Math.round(ownN/total*100)}%"></i></div><span>コレクション <b>${ownN}</b> / ${total}</span></div>
  <div class="cxt">${[["all","ぜんぶ"],["acc","頭の飾り"],["fx","エフェクト"],["nt","名札"],["fw","花火"]].map(([k,n])=>`<button data-t="${k}" class="${tab==k?"on":""}">${n}</button>`).join("")}</div>
  <div class="cxg">${(tab=="fw"?CSI.filter(x=>x[0]=="fw"):items).map(x=>{const I=csInfo(x),lock=x[2]>w,own=csOwn(x),on=(x[0]=="acc"&&ACCS.on==x[1])||(x[0]=="fx"&&CSH.fx==x[1])||(x[0]=="nt"&&CSH.nt==x[1]),pr=csPrice(x);
@@ -4905,7 +4905,7 @@ function coinShop(tab){tab=tab||"all";const w=csWeek(),sale=csSale();const items
  $("sheetin").querySelectorAll(".cxt button").forEach(b=>b.onclick=()=>{au();coinShop(b.dataset.t)});
  $("sheetin").querySelectorAll(".cxi:not(.lock)").forEach(b=>b.onclick=()=>{const[t,k]=b.dataset.k.split(":"),x=CSI.find(y=>y[0]==t&&y[1]==k);csBuy(x,tab)})}
 function csBuy(x,tab){const[t,k]=x,own=csOwn(x),pr=csPrice(x);
- if(!own){if(coins<pr){toast(`コインがあと ${pr-coins} 足りません`);return}coins-=pr;setCoin();
+ if(!own){if(coins<pr){toast(`まちコインがあと ${pr-coins} 足りません`);return}coins-=pr;setCoin();
   if(t=="fw"){cshSave();sheet.classList.remove("on");fwLaunch(true);ev("buy");return}
   if(t=="acc"){ACCS.own[k]=1;SS("machi_acc",ACCS)}else CSH.own[t+":"+k]=1;jingle();try{celebrate(`${csInfo(x).n} を手に入れた！`,"もう一度押すと、つけたり外したりできます")}catch(e){}}
  if(t=="acc"){ACCS.on=ACCS.on==k?"none":k;SS("machi_acc",ACCS);try{setLook(me,me.ci)}catch(e){}}
@@ -4937,7 +4937,7 @@ function fwLaunch(mine){try{const base=(mine?me:me).holder.position.clone();cons
   try{beep(180+b*40,.25,"triangle",.05);beep(900+b*80,.15,"sine",.03,.05)}catch(e){}},b*420)}catch(e){}
  if(mine){try{speak(`[花火]${MYN}さんが花火を打ち上げた！`)}catch(e){}}}
 try{const _sayCS=say;say=function(a,t){if(typeof t=="string"&&t.startsWith("[花火]")){if(a!==me)fwLaunch(false);t=t.slice(4)}return _sayCS(a,t)}}catch(e){}
-/* 入口：おさいふのコイン行・コインの下に「お店」・新入荷の点 */
+/* 入口：おさいふのまちコイン行・まちコインの下に「お店」・新入荷の点 */
 function csDot(){const b=$("cs-btn");if(b)b.classList.toggle("new",CSH.seen<csWeek()||coins>=80&&!CSI.some(x=>x[0]!="fw"&&csOwn(x)))}
 setTimeout(()=>{try{const c=$("coin");if(!c||$("cs-btn"))return;const b=document.createElement("i");b.id="cs-btn";b.textContent="+";c.style.position="relative";c.appendChild(b);c.onclick=e=>{e.stopPropagation();au();coinShop()};const _sc=setCoin;setCoin=function(){_sc();if(!$("cs-btn"))c.appendChild(b);csDot()};csDot()}catch(e){}},700);
 try{const _wsCS=walletSheet;walletSheet=function(){_wsCS();try{const b=$("sheetin").querySelector('.wr button[data-i="0"]');if(b){b.textContent="まちのお店";b.onclick=()=>{au();coinShop()}}}catch(e){}}}catch(e){}
@@ -4960,7 +4960,7 @@ window.__coinShop=coinShop;
 .cxsale,.cxnew{position:absolute;top:-6px;left:-4px;z-index:1;font-style:normal;font-size:10px;font-weight:900;color:#fff;background:#e8384f;border-radius:8px;padding:2px 6px;transform:rotate(-6deg)}.cxnew{left:auto;right:-4px;background:#2f7a54;transform:rotate(6deg)}`;document.head.appendChild(s)})();
 
 /* ================= 家のローンで増築（どうぶつの森の「家のローン」を、お金の勉強に） =================
-   ・実績が足りなくても、コインのローンを組めば先に家を大きくできる（借りたコインはあとで返す）
+   ・実績が足りなくても、まちコインのローンを組めば先に家を大きくできる（借りたまちコインはあとで返す）
    ・返し終わるまで次のローンは組めない
    ・画面で「本物の住宅ローンは利息がつく」ことを数字で見せる */
 const LOANP=[0,300,900,2500];
@@ -4968,15 +4968,15 @@ let LOAN=LS("machi_loan",{tier:0,debt:0,paid:0,at:0});const loanSave=()=>{SS("ma
 function loanSheet(){const t=homeTier(),nx=HT[t+1],cost=LOANP[t+1];
  open(`<div class="ln"><h3>家のローン</h3>
  <div class="lnc"><div><small>いまの家</small><b>${HT[t][1]}</b><small>${HT[t][2]}×${HT[t][2]}マス</small></div>${nx?`<i>→</i><div><small>次の家</small><b>${nx[1]}</b><small>${nx[4]}</small></div>`:""}</div>
- ${LOAN.debt>0?`<div class="lnd"><small>ローン残高</small><b><i>¥</i>${LOAN.debt.toLocaleString()}</b><div class="lnbar"><i style="width:${Math.round(LOAN.paid/(LOAN.paid+LOAN.debt)*100)}%"></i></div><small>返した分 ${LOAN.paid.toLocaleString()} コイン</small>
+ ${LOAN.debt>0?`<div class="lnd"><small>ローン残高</small><b><i>¥</i>${LOAN.debt.toLocaleString()}</b><div class="lnbar"><i style="width:${Math.round(LOAN.paid/(LOAN.paid+LOAN.debt)*100)}%"></i></div><small>返した分 ${LOAN.paid.toLocaleString()} まちコイン</small>
   <div class="lnr">${[50,100,"all"].map(v=>`<button data-p="${v}">${v=="all"?"ぜんぶ返す":v+"返す"}</button>`).join("")}</div></div>`
- :nx?`<div class="lnd"><small>増築に必要なコイン</small><b><i>¥</i>${cost.toLocaleString()}</b><small>実績を集めて大きくするなら：自分の実績 ${GR.mine} / ${nx[0]}</small>
-  <button class="lng" id="ln-go">ローンを組んで、いますぐ増築する</button><small class="note">コインは今は払わなくてOK。あとで少しずつ返します（利息はなし）</small></div>`
+ :nx?`<div class="lnd"><small>増築に必要なまちコイン</small><b><i>¥</i>${cost.toLocaleString()}</b><small>実績を集めて大きくするなら：自分の実績 ${GR.mine} / ${nx[0]}</small>
+  <button class="lng" id="ln-go">ローンを組んで、いますぐ増築する</button><small class="note">まちコインは今は払わなくてOK。あとで少しずつ返します（利息はなし）</small></div>`
  :`<div class="lnd"><b>最大のお屋敷です</b></div>`}
  <div class="lne"><b>本物の住宅ローンは「利息」がつきます</b><p>3,000万円を 金利1% で35年かけて返すと…</p><div class="lng2"><span>毎月</span><em>約8.5万円</em></div><div class="lng2"><span>返す合計</span><em>約3,557万円</em></div><div class="lng2"><span>そのうち利息</span><em class="r">約557万円</em></div><p class="note" style="margin:6px 0 0">金利が上がると、利息はもっとふえます。借りる前に「合計いくら返すか」を見るのが大事。</p></div></div>`);
  const g=$("ln-go");if(g)g.onclick=()=>{au();LOAN.tier=t+1;LOAN.debt=cost;LOAN.paid=0;LOAN.at=Date.now();loanSave();jingle();try{celebrate(`${HT[t+1][1]}に増築！`,"ローン残高はマイホームの画面から返せます")}catch(e){}if(room=="home")travel("home");else loanSheet();ev("loan")};
- $("sheetin").querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{let v=b.dataset.p=="all"?LOAN.debt:+b.dataset.p;v=Math.min(v,LOAN.debt);if(coins<v){toast(`コインがあと ${v-coins} 足りません`);return}au();coins-=v;setCoin();LOAN.debt-=v;LOAN.paid+=v;loanSave();if(LOAN.debt<=0){LOAN.debt=0;jingle();try{celebrate("ローン完済！","次の増築ができるようになりました")}catch(e){}}else beep(900,.08,"sine",.04);loanSheet()})}
-const _htLN=homeTierHTML;homeTierHTML=function(){const h=_htLN(),t=homeTier();const btn=LOAN.debt>0?`<button class="lnb" onclick="loanSheet()">ローン残高 ${LOAN.debt.toLocaleString()}コイン　返す</button>`:HT[t+1]?`<button class="lnb" onclick="loanSheet()">ローンで いますぐ増築（${LOANP[t+1].toLocaleString()}コイン）</button>`:"";return h.replace(/<\/div>$/,btn+"</div>")};
+ $("sheetin").querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{let v=b.dataset.p=="all"?LOAN.debt:+b.dataset.p;v=Math.min(v,LOAN.debt);if(coins<v){toast(`まちコインがあと ${v-coins} 足りません`);return}au();coins-=v;setCoin();LOAN.debt-=v;LOAN.paid+=v;loanSave();if(LOAN.debt<=0){LOAN.debt=0;jingle();try{celebrate("ローン完済！","次の増築ができるようになりました")}catch(e){}}else beep(900,.08,"sine",.04);loanSheet()})}
+const _htLN=homeTierHTML;homeTierHTML=function(){const h=_htLN(),t=homeTier();const btn=LOAN.debt>0?`<button class="lnb" onclick="loanSheet()">ローン残高 ${LOAN.debt.toLocaleString()}まちコイン　返す</button>`:HT[t+1]?`<button class="lnb" onclick="loanSheet()">ローンで いますぐ増築（${LOANP[t+1].toLocaleString()}まちコイン）</button>`:"";return h.replace(/<\/div>$/,btn+"</div>")};
 window.loanSheet=loanSheet;
 (function(){const s=document.createElement("style");s.textContent=`
 .lnb{display:block;width:100%;margin-top:8px;border:0;border-radius:12px;padding:10px;font-weight:900;font-size:13px;color:#fff;background:linear-gradient(180deg,#8a2a3a,#6B1F2C);box-shadow:0 3px 0 #3e0f18}
@@ -5014,7 +5014,7 @@ function wdPlace(){try{wdDay();const r=room=="street"?(ST_PAGE%st2Pages()==0?"st
   spots.push({p,r:1.25,verb:"むしる",tag:"雑草をむしる（まちの評価が上がる）",fn:()=>wdPull(w,m)})})}catch(e){}}
 function wdPull(w,m){const i=WD.list.indexOf(w);if(i<0)return;WD.list.splice(i,1);WD.tot=(WD.tot||0)+1;wdSave();try{grp.remove(m)}catch(e){}const k=spots.findIndex(s=>s.fn&&s.p.x==w.x&&s.p.z==w.z);if(k>=0)spots.splice(k,1);
  try{sparkle(new THREE.Vector3(w.x,.6,w.z));beep(520,.06,"triangle",.05);beep(780,.08,"sine",.04,.06)}catch(e){}
- if(Math.random()<.3){coins+=1;setCoin();toast(`雑草をむしった　+1コイン（のこり${WD.list.length}）`)}else toast(WD.list.length?`雑草をむしった（のこり${WD.list.length}）`:"雑草がぜんぶなくなった！まちがきれいになった");ev("weed");rateCheck()}
+ if(Math.random()<.3){coins+=1;setCoin();toast(`雑草をむしった　+1まちコイン（のこり${WD.list.length}）`)}else toast(WD.list.length?`雑草をむしった（のこり${WD.list.length}）`:"雑草がぜんぶなくなった！まちがきれいになった");ev("weed");rateCheck()}
 /* ★5：金のフクロウ像／★3：夜ライブ */
 function rtDecor(){try{if(room!="plaza")return;const n=Math.max(rateStars(),RTG.best||1);
  if(n>=5){const g=new THREE.Group();add(g,new THREE.CylinderGeometry(1.1,1.3,1.1,8),M(0xd8cfc0),0,.55,0);const gm=M(0xf0c04a,{metalness:.6,roughness:.3,emissive:0x5a3a00,emissiveIntensity:.25});add(g,new THREE.SphereGeometry(.75,14,12),gm,0,1.8,0).scale.set(1,1.15,.9);add(g,new THREE.SphereGeometry(.55,14,12),gm,0,2.75,0);[-1,1].forEach(s=>{add(g,new THREE.ConeGeometry(.14,.35,6),gm,s*.3,3.25,0);add(g,new THREE.SphereGeometry(.17,10,8),M(0xffffff),s*.2,2.8,.45);add(g,new THREE.SphereGeometry(.09,8,6),M(0x1a1a22),s*.2,2.8,.58)});g.position.set(-9,0,15);grp.add(g);spots.push({p:new THREE.Vector3(-9,0,17),r:1.6,verb:"見る",tag:"金のフクロウ像（まちの評価★5のしるし）",fn:()=>rateSheet()})}
@@ -5030,15 +5030,15 @@ let PEDS_D=LS("machi_ped",{d:0,bought:{}});const pedSave=()=>SS("machi_ped",PEDS
 function pedSheet(){const p=pedToday(),d=today();if(PEDS_D.d!=d){PEDS_D={d,bought:{}};pedSave()}const extra=Math.max(rateStars(),RTG.best||1)>=4;
  let body="";
  if(p.k=="furn"){const rare=Object.keys(FURN).filter(k=>FURN[k][3]);const r=rnd(d*3+1),picks=[rare[Math.floor(r()*rare.length)]];if(extra){const o=rare.filter(k=>k!=picks[0]);picks.push(o[Math.floor(r()*o.length)])}
-  body=`<div class="pdg">${picks.map(k=>{const pr=Math.round(FURN[k][1]*.7),own=(home.own[k]||0)>0,done=PEDS_D.bought[k];return`<button class="pdi" data-f="${k}"${done?" disabled":""}><b>${FURN[k][0]}</b><small>${done?"買った":`<s>${FURN[k][1]}</s> ${pr}コイン（今日だけ3割引き）`}</small></button>`}).join("")}</div>`}
- if(p.k=="kabu"){const{P}=kabuPrices(),s=kabuSlot(),now=s>=0?P[s]:0,sp=Math.round(now*1.25);body=s<0?`<p>日曜は買い取りがお休み。また明日来るよ。</p>`:`<p>いまの市場は <b>${now}</b>コイン。ぼくは <b style="color:#2f7a54">${sp}</b>コインで買うよ（今日だけ）。</p>${kabu.n?`<button class="pdb" id="pd-k">カブ ${kabu.n}個 を ${sp*kabu.n}コインで売る</button>`:`<p class="note">カブを持っていません。日曜に やさい市場で仕入れてね。</p>`}`}
- if(p.k=="seed"){const done=PEDS_D.bought.seed;body=`<p>植えると花だんに めずらしい色の花が咲く種。花だんができたら使えるよ。</p><button class="pdb" id="pd-s"${done?" disabled":""}>${done?"買った":"金色の花の種を買う（40コイン）"}</button>`}
+  body=`<div class="pdg">${picks.map(k=>{const pr=Math.round(FURN[k][1]*.7),own=(home.own[k]||0)>0,done=PEDS_D.bought[k];return`<button class="pdi" data-f="${k}"${done?" disabled":""}><b>${FURN[k][0]}</b><small>${done?"買った":`<s>${FURN[k][1]}</s> ${pr}まちコイン（今日だけ3割引き）`}</small></button>`}).join("")}</div>`}
+ if(p.k=="kabu"){const{P}=kabuPrices(),s=kabuSlot(),now=s>=0?P[s]:0,sp=Math.round(now*1.25);body=s<0?`<p>日曜は買い取りがお休み。また明日来るよ。</p>`:`<p>いまの市場は <b>${now}</b>まちコイン。ぼくは <b style="color:#2f7a54">${sp}</b>まちコインで買うよ（今日だけ）。</p>${kabu.n?`<button class="pdb" id="pd-k">カブ ${kabu.n}個 を ${sp*kabu.n}まちコインで売る</button>`:`<p class="note">カブを持っていません。日曜に やさい市場で仕入れてね。</p>`}`}
+ if(p.k=="seed"){const done=PEDS_D.bought.seed;body=`<p>植えると花だんに めずらしい色の花が咲く種。花だんができたら使えるよ。</p><button class="pdb" id="pd-s"${done?" disabled":""}>${done?"買った":"金色の花の種を買う（40まちコイン）"}</button>`}
  if(p.k=="fort"){const r=rnd(d*11+[...MYN].reduce((a,c)=>a+c.charCodeAt(0),0)),L=["大吉","中吉","小吉","吉","末吉"],lk=L[Math.floor(r()*L.length)],tips=["売り時は思ったより早めに","人に親切にすると、まわりまわって返ってくる","今日は家計簿をつけると発見あり","カブは焦らず、グラフを見て","話しかけた相手から、いい知らせが来るかも"],col=["赤","青","みどり","金","白"];
   body=`<div class="pdf"><small>${esc(MYN)}さんの今日の運勢</small><b>${lk}</b><p>${tips[Math.floor(r()*tips.length)]}</p><p class="note">ラッキーカラー：${col[Math.floor(r()*col.length)]}</p></div>${PEDS_D.bought.fort?"":`<button class="pdb" id="pd-f">お礼をして占ってもらう（+まちの評価）</button>`}`}
  open(`<div class="pd"><div class="pdh" style="--c:${p.col}"><span>${face(A[p.c])}</span><div><small>今日だけ来ている行商人</small><b>${p.n}</b><em>「${p.say}」</em></div></div>${body}<p class="note" style="margin-top:10px">行商人は毎日入れかわります。明日はだれが来るかな。</p></div>`);
- $("sheetin").querySelectorAll(".pdi").forEach(b=>b.onclick=()=>{const k=b.dataset.f,pr=Math.round(FURN[k][1]*.7);if(coins<pr){toast(`コインがあと ${pr-coins} 足りません`);return}coins-=pr;setCoin();home.own[k]=(home.own[k]||0)+1;SS("machi_home",home);PEDS_D.bought[k]=1;pedSave();jingle();toast(`${FURN[k][0]} を買った！部屋づくりで置けます`);ev("buy");pedSheet()});
- const kb=$("pd-k");if(kb)kb.onclick=()=>{const{P}=kabuPrices(),s=kabuSlot(),sp=Math.round(P[s]*1.25),g=sp*kabu.n,pf=g-kabu.buy*kabu.n;coins+=g;setCoin();showGet(`カブを ${g}コインで売った！`,pf>=0?`もうけ ${pf}コイン`:`${-pf}コインの損`);kabu={n:0,buy:0,wk:0};SS("machi_kabu",kabu);ev("kabu");pedSheet()};
- const sb=$("pd-s");if(sb)sb.onclick=()=>{if(coins<40){toast("コインが足りません");return}coins-=40;setCoin();PEDS_D.bought.seed=1;pedSave();const I=LS("machi_seeds",{gold:0});I.gold=(I.gold||0)+1;SS("machi_seeds",I);jingle();toast("金色の花の種を手に入れた");pedSheet()};
+ $("sheetin").querySelectorAll(".pdi").forEach(b=>b.onclick=()=>{const k=b.dataset.f,pr=Math.round(FURN[k][1]*.7);if(coins<pr){toast(`まちコインがあと ${pr-coins} 足りません`);return}coins-=pr;setCoin();home.own[k]=(home.own[k]||0)+1;SS("machi_home",home);PEDS_D.bought[k]=1;pedSave();jingle();toast(`${FURN[k][0]} を買った！部屋づくりで置けます`);ev("buy");pedSheet()});
+ const kb=$("pd-k");if(kb)kb.onclick=()=>{const{P}=kabuPrices(),s=kabuSlot(),sp=Math.round(P[s]*1.25),g=sp*kabu.n,pf=g-kabu.buy*kabu.n;coins+=g;setCoin();showGet(`カブを ${g}まちコインで売った！`,pf>=0?`もうけ ${pf}まちコイン`:`${-pf}まちコインの損`);kabu={n:0,buy:0,wk:0};SS("machi_kabu",kabu);ev("kabu");pedSheet()};
+ const sb=$("pd-s");if(sb)sb.onclick=()=>{if(coins<40){toast("まちコインが足りません");return}coins-=40;setCoin();PEDS_D.bought.seed=1;pedSave();const I=LS("machi_seeds",{gold:0});I.gold=(I.gold||0)+1;SS("machi_seeds",I);jingle();toast("金色の花の種を手に入れた");pedSheet()};
  const fb=$("pd-f");if(fb)fb.onclick=()=>{PEDS_D.bought.fort=1;pedSave();WD.tot=(WD.tot||0)+2;wdSave();beep(1046,.12,"sine",.05);toast("ミミ「いい一日を！」まちの評価が少し上がった");rateCheck();pedSheet()}}
 function pedPlace(){try{if(room!="plaza")return;const p=pedToday();const x=4.5,z=21;const a=mkAv(p.c,p.n,(x*10+150)/3,(z*10+200)/4,"",{n:p.n,i:p.say});a.tap=()=>{au();pedSheet()};avs.push(a);
  const g=new THREE.Group();box(g,2.2,.1,1.2,0x8a5a32,0,1.0,0);[-1,1].forEach(s=>add(g,new THREE.CylinderGeometry(.05,.05,1.9,6),M(0x5b3a1e),s*1.0,.95,-.5));const cl=M(new THREE.Color(p.col).getHex());box(g,2.4,.08,1.4,new THREE.Color(p.col).getHex(),0,1.9,-.2);g.position.set(x+1.8,0,z-1.4);grp.add(g);
@@ -5087,7 +5087,7 @@ try{const _bpU=bdPanel;bdPanel=function(){_bpU();const ov=$("bd"),P=$("bd-pan");
  const H=()=>$("bd-hit");const wire=()=>{const h=H();if(!h||h.__u2)return;h.__u2=1;h.addEventListener("pointerdown",e=>{try{if(BD.sel==null)return;const l=home.lay[BD.sel];if(!l||bdW(l.k))return;if(bdHit(e.clientX,e.clientY)!=null)return;const p=bdPt(e.clientX,e.clientY,false);if(!p)return;e.stopImmediatePropagation();e.preventDefault();l.x=p.x;l.z=p.z;try{bdClamp(l)}catch(_){}bdSave("");beep(700,.05,"sine",.03)}catch(_){}},true)};
  const _boU=bdOpen;bdOpen=function(o){_boU(o);wire()}}catch(e){}
 /* ---------- 下のメニュー：色つきで何があるか分かる・はじめは吹き出しで「まずここ」 ---------- */
-const NAVH=[["qk-btn","まずはここ！1タップでゲームが始まる"],["n-play","あそぶ：イベント・カブ・博物館…遊びの一覧"],["n-map","まち：広場・住宅街・あそびの街へワープ"],["n-owl","みんな：会員の投稿と、いま遊んでいる人"],["n-me","もちもの：集めた虫・魚・家具・コイン"],["n-dress","きがえ：帽子やアクセサリーをつける"]];
+const NAVH=[["qk-btn","まずはここ！1タップでゲームが始まる"],["n-play","あそぶ：イベント・カブ・博物館…遊びの一覧"],["n-map","まち：広場・住宅街・あそびの街へワープ"],["n-owl","みんな：会員の投稿と、いま遊んでいる人"],["n-me","もちもの：集めた虫・魚・家具・まちコイン"],["n-dress","きがえ：帽子やアクセサリーをつける"]];
 let NAVS=LS("machi_navs",{});
 function navTip(){try{if(document.body.classList.contains("bding")||(sheet&&sheet.classList.contains("on")))return;const n=NAVH.find(x=>!NAVS[x[0]]);let t=$("nav-tip");if(!n){if(t)t.remove();return}
  const b=$(n[0]);if(!b||!b.offsetParent)return;if(!t){t=document.createElement("div");t.id="nav-tip";document.body.appendChild(t)}
@@ -5120,7 +5120,7 @@ let QK=LS("machi_qk",{best:{},d:0,coin:0,plays:{}});const qkSave=()=>{SS("machi_
 function qkReward(k,score){const d=today();if(QK.d!=d){QK.d=d;QK.coin=0}const want=Math.min(20,Math.floor(score/2)),got=Math.max(0,Math.min(want,60-QK.coin));QK.coin+=got;if(got){coins+=got;setCoin()}const prev=QK.best[k]||0,nb=score>prev;if(nb)QK.best[k]=score;QK.plays[k]=(QK.plays[k]||0)+1;qkSave();try{ev("quick")}catch(e){}return{got,nb,prev}}
 function qkResult(k,title,score,unit,again){const r=qkReward(k,score);
  open(`<div class="qr2"><small>${title}</small><b class="qr2-s">${score}<i>${unit}</i></b>${r.nb?`<em class="qr2-nb">自己ベスト更新！</em>`:`<span class="qr2-pb">自己ベスト ${r.prev}${unit}</span>`}
- <div class="qr2-c">${r.got?`<i>¥</i>+${r.got}コイン`:"今日のコインは上限です（明日またもらえる）"}</div>
+ <div class="qr2-c">${r.got?`<i>¥</i>+${r.got}まちコイン`:"今日のまちコインは上限です（明日またもらえる）"}</div>
  <div class="qr2-b"><button id="qr-again" class="qk-main">もう1回</button><button id="qr-list" class="qk-sub">ほかのゲーム</button></div></div>`);
  $("qr-again").onclick=()=>{au();again()};$("qr-list").onclick=()=>{au();quickSheet()};if(r.nb)try{jingle()}catch(e){}}
 function qkCount(cb){const o=document.createElement("div");o.className="qk-cd";document.body.appendChild(o);let n=3;const t=()=>{o.textContent=n||"スタート！";beep(n?660:990,.12,"sine",.05);if(n<0){o.remove();cb();return}n--;setTimeout(t,n<0?450:650)};t()}
@@ -5162,7 +5162,7 @@ const QKG=[
 function qkGo(it){const k=it[0];if(it[3]){it[3]();return}sheet.classList.remove("on");if(k.startsWith("p:")){const p=PLAY.find(q=>q.k==k.slice(2));if(p)setTimeout(()=>playGo(p),150);return}if(k.startsWith("f:")){setTimeout(()=>{try{friendSheet(k.slice(2))}catch(e){toast("いまは使えません")}},150)}}
 function quickSheet(){const fl=QKG.flatMap(g=>g[1]);
  open(`<div class="qks"><div class="qks-h"><b>すぐ遊ぶ</b><small>歩かなくても、1タップで始まる</small></div>${QKG.map((g,gi)=>`<h4>${g[0]}</h4><div class="qks-g">${g[1].map((it,i)=>{const bs=QK.best[it[0]];return`<button class="qks-i" data-g="${gi}" data-i="${i}" style="--c:${it[4]}"><span class="qks-ic">${qkIcon(it)}</span><b>${it[1]}</b><small>${bs?`ベスト ${bs}`:it[2]}</small></button>`}).join("")}</div>`).join("")}
- <p class="note" style="margin-top:8px">1分チャレンジは、スコアに応じてコイン（1日60まで）。</p></div>`);
+ <p class="note" style="margin-top:8px">1分チャレンジは、スコアに応じてまちコイン（1日60まで）。</p></div>`);
  $("sheetin").querySelectorAll(".qks-i").forEach(b=>b.onclick=()=>{au();qkGo(QKG[+b.dataset.g][1][+b.dataset.i])})}
 function qkIcon(it){const k=it[0].replace(/^[pf]:/,"");const p=(typeof PLAY!="undefined")&&PLAY.find(q=>q.k==k);if(p&&p.ic)try{return p.ic()}catch(e){}
  if(k=="fish")return`<svg viewBox="0 0 64 64"><path d="M8 32 Q24 14 42 22 L56 12 L52 32 L56 52 L42 42 Q24 50 8 32Z" fill="#4fb3e6"/><circle cx="18" cy="29" r="3" fill="#1a1a22"/></svg>`;
@@ -5681,7 +5681,7 @@ try{const _otD=otDraw;otDraw=function(init){let ch=[];try{const v=BGV;if(v&&OT&&
 
 /* ================= 最初の画面をこだわる =================
    ・開いた瞬間：看板が上から落ちてきて弾む→光が走る→文字・住人の人数・流れる話・ボタン・遊びのカードが順番にポンポン出る
-   ・2回目以降の人：「おかえりなさい」カード（自分のキャラ・名前・Lv・コイン・きょうのおすすめ）と、大きな「つづきから」
+   ・2回目以降の人：「おかえりなさい」カード（自分のキャラ・名前・Lv・まちコイン・きょうのおすすめ）と、大きな「つづきから」
    ・はじめての人：「1分診断で、街に住む」を光らせて押したくなるように
    ・タイトル画面のうちにミッションがクリア扱いになる不具合を止める */
 try{const _ntTop=nextTut;nextTut=function(){const t=$("s-top");if(t&&t.classList.contains("on"))return;_ntTop()}}catch(e){}
@@ -5690,7 +5690,7 @@ function topWelcome(){const tp=$("s-top"),c=$("cont");if(!tp||!c||c.hidden||tp.q
  try{const{L}=gsRank("df"),i=L.findIndex(x=>x.me);tips.push(["🏆",`大富豪ランキング 今週 <b>${i+1}位</b>`,i>0?`あと${L[i-1].v-L[i].v+1}勝で${i}位`:"1位を守ろう"])}catch(e){}
  try{if(typeof PEDS!="undefined"&&pedToday!=null){const p=PEDS[pedToday]||pedToday;if(p&&p.n)tips.push(["🛒",`行商人の <b>${p.n}</b> が来ています`,"きょうだけの品あり"])}}catch(e){}
  try{if(typeof rateStars=="function")tips.push(["⭐",`まちの評価 <b>★${rateStars()}</b>`,"草むしりで上がる"])}catch(e){}
- try{const w=JSON.parse(localStorage.getItem("machi_weeds")||"[]");if(w.length)tips.push(["🌿",`雑草が <b>${w.length}本</b> 生えています`,"むしるとコイン"])}catch(e){}
+ try{const w=JSON.parse(localStorage.getItem("machi_weeds")||"[]");if(w.length)tips.push(["🌿",`雑草が <b>${w.length}本</b> 生えています`,"むしるとまちコイン"])}catch(e){}
  const s=gsOf("df"),best=Object.values(GS).reduce((a,x)=>Math.max(a,x.st||0),0);
  const h=document.createElement("div");h.className="tpw";
  h.innerHTML=`<div class="tpw-c"><div class="tpw-av">${face(A[st.ch])}<span class="tpw-lv">Lv.${typeof lv=="number"?lv:1}</span></div>
@@ -5840,7 +5840,7 @@ setTimeout(()=>{try{topNews()}catch(e){}},700);
 (function(){const s=document.createElement("style");s.textContent=`.tpw-news{display:grid;gap:6px;margin-top:10px}.tpw-news:empty{display:none}
 .tpw-n{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;border-radius:14px;padding:9px 12px;background:#fff;box-shadow:0 0 0 2px #f3c1a8,0 3px 0 #e6a27f;font-size:13px;font-weight:800;color:#4a141e}
 .tpw-n i{font-style:normal;font-size:18px}.tpw-n span{flex:1}.tpw-n b{color:#c0392b}.tpw-n em{font-style:normal;font-size:18px;color:#c0392b}`;document.head.appendChild(s)})();
-/* ---------- ゲームでコインがたまる：勝つと多め、負けても少し（1日 300コインまで） ---------- */
+/* ---------- ゲームでまちコインがたまる：勝つと多め、負けても少し（1日 300まちコインまで） ---------- */
 let GCN=LS("machi_gcoin",{d:0,n:0});
 const GC_WIN={df:25,pk:25,jr:25,bj:12,bb:15,nn:15,sp:15,sj:15,pl:15,ot:20,c4:20,gm:20,bq:20},GC_LOSE=6,GC_CAP=300;
 const _evGC=ev;ev=function(k,a){_evGC(k,a);if((k!="win"&&k!="play")||!CUR_G||!GC_WIN[CUR_G])return;const d=today();if(GCN.d!=d){GCN={d,n:0}}
@@ -5856,7 +5856,7 @@ EXD.push([0x3f9a3a,"みどり"],[0xf2a7bd,"ピンク"],[0x7a5ab0,"むらさき"]
 
 /* ================= 家具を大幅に増やす（第4弾）=================
    ソファ・ベッド・テーブル・いす・照明・ぜいたく・趣味・かべ・ラグをカテゴリごとに細かく。色ちがいも。
-   高級品はコインが高い（遊んでためる目標）。組み合わせボーナスも追加 */
+   高級品はまちコインが高い（遊んでためる目標）。組み合わせボーナスも追加 */
 (function(){
 const C={gray:0x8a8f99,navy:0x2f3f6a,must:0xd9a332,pink:0xf2a7bd,green:0x4f8a5a,cream:0xf1e6cf,brown:0x7a4a2a,black:0x2a2a30,white:0xf4f2ee,red:0xb8323f,blue:0x3f7ac0,gold:0xf0b429,wood:0xb0773f,dark:0x5b3a1e,marble:0xece9e3,purple:0x7a4ab0,teal:0x2f8f8a};
 const N={},S={},CAT={},IC={},WALL={},TOP={},FLAT={},SURF={},BLD={};
@@ -6112,7 +6112,7 @@ const _fb5=fBuild;fBuild=function(k){if(BL[k]){const f=new THREE.Group();try{BL[
 const FI=[["アユ",9,"#9ab89a","day"],["ヤマメ",12,"#b0c0a0","morning"],["イワナ",14,"#8a9a7a","morning"],["サケ",20,"#e88a6a","any"],["カジカ",6,"#8a7a5a","night"],["テナガエビ",5,"#c8b090","night"],["タナゴ",6,"#a0b8d8","day"],["ワカサギ",4,"#c0d0e0","morning"],["ブラウントラウト",18,"#a08050","morning"],["チョウザメ",60,"#6a7a8a","night"],["ピラルク",90,"#c86a4a","day"],["アロワナ",70,"#d8c060","day"],["グッピー",3,"#ff8ac0","day"],["ネオンテトラ",4,"#4dd0ff","night"],["エンゼルフィッシュ",10,"#f0e0a0","day"],["ディスカス",16,"#ff8a3a","day"],["カクレクマノミ",8,"#ff7a2a","day"],["ナンヨウハギ",10,"#3a7aff","day"],["チョウチョウウオ",9,"#ffd34d","day"],["ハリセンボン",12,"#c8b870","any"],["フグ",14,"#d8c8a0","any"],["タイ",16,"#ff8f8f","morning"],["ヒラメ",20,"#8a7a5a","night"],["カレイ",14,"#a08a6a","night"],["アジ",4,"#9ab0c8","any"],["サバ",6,"#5a8aa8","any"],["イワシ",3,"#a8c0d8","morning"],["サンマ",7,"#8ab0d0","night"],["カツオ",18,"#3a5a8a","day"],["マグロ",80,"#2a3a6a","day"],["カジキ",100,"#2a4a8a","day"],["シイラ",30,"#6ac0a0","day"],["ブリ",28,"#8ab0c0","morning"],["スズキ",18,"#a0b0b8","night"],["タチウオ",22,"#d0d8e0","night"],["アナゴ",12,"#7a6a5a","night"],["ウツボ",24,"#8a7a3a","night"],["タコ",16,"#c85a4a","night"],["イカ",14,"#f0e0e0","night"],["ホタルイカ",10,"#6ad0ff","night"],["クラゲ",5,"#d8e8ff","any"],["マンボウ",120,"#a0a8b8","day"],["エイ",40,"#6a6a7a","any"],["ジンベエザメ",300,"#3a5a7a","day"],["シュモクザメ",150,"#6a7a8a","day"],["リュウグウノツカイ",260,"#e0e0f0","night"],["シーラカンス",400,"#3a4a6a","night"],["チョウチンアンコウ",180,"#3a2a2a","night"],["オニカサゴ",30,"#d84a3a","night"],["ニシキゴイ",60,"#ff6a4a","morning"],["金のナマズ",200,"#ffc93c","rain"],["虹のマス",150,"#ff9fff","rain"],["ザリガニ（青）",40,"#4a7aff","rain"],["カブトガニ",50,"#6a5a3a","night"],["メガマウス",350,"#4a4a5a","night"],["ピラニア",20,"#c84a4a","day"],["デンキウナギ",45,"#6a6a3a","night"],["ベタ",12,"#d82a6a","day"],["ハコフグ",14,"#f0d040","day"],["タツノオトシゴ",30,"#f0b050","day"]];
 const BU=[["カブトムシ",20,"#5a3a1a","night"],["ミヤマクワガタ",30,"#6a4a2a","night"],["オオクワガタ",60,"#2a1a10","night"],["ノコギリクワガタ",25,"#7a3a1a","night"],["ヘラクレスオオカブト",150,"#c8b060","night"],["コーカサスオオカブト",120,"#2a2a2a","night"],["ギラファノコギリクワガタ",130,"#3a2a1a","night"],["ニジイロクワガタ",140,"#7affc0","night"],["アゲハチョウ",10,"#ffd34d","day"],["クロアゲハ",14,"#2a2a3a","day"],["オオムラサキ",40,"#6a4ac0","day"],["モルフォチョウ",90,"#3aa0ff","day"],["アサギマダラ",30,"#a0d0ff","day"],["ミヤマカラスアゲハ",50,"#3a8a6a","day"],["シジミチョウ",6,"#a0c0ff","day"],["ベニシジミ",8,"#ff8a4a","day"],["トンボ",6,"#6aa0d0","day"],["オニヤンマ",30,"#3a3a1a","day"],["アキアカネ",8,"#e84a2a","day"],["ギンヤンマ",20,"#5ab0a0","day"],["セミ（アブラゼミ）",8,"#6a4a2a","day"],["ミンミンゼミ",10,"#4a7a5a","day"],["ヒグラシ",14,"#8a6a3a","morning"],["ツクツクボウシ",12,"#5a6a4a","day"],["スズムシ",10,"#3a2a1a","night"],["コオロギ",6,"#2a2a1a","night"],["キリギリス",10,"#6aa04a","day"],["バッタ",4,"#7ab04a","day"],["ショウリョウバッタ",8,"#8ac05a","day"],["カマキリ",14,"#6ab04a","day"],["テントウムシ",4,"#e83a2a","day"],["ナナホシテントウ",6,"#ff3a2a","day"],["ホタル",20,"#d8ff6a","night"],["ゲンジボタル",30,"#e8ff8a","night"],["タマムシ",60,"#3ac08a","day"],["カミキリムシ",16,"#2a2a3a","day"],["ハンミョウ",30,"#ff6aa0","day"],["コガネムシ",8,"#4ab06a","day"],["ミツバチ",6,"#e8b030","day"],["マルハナバチ",10,"#2a2a2a","day"],["ダンゴムシ",2,"#5a5a5a","any"],["カタツムリ",4,"#c8a870","rain"],["アメンボ",4,"#4a4a3a","rain"],["ゲンゴロウ",30,"#2a3a2a","night"],["タガメ",40,"#6a5a3a","night"],["ヤゴ",6,"#6a6a3a","day"],["ナナフシ",20,"#8a9a5a","night"],["オオミズアオ",50,"#c0ffd0","night"],["ヨナグニサン",100,"#c86a3a","night"],["金色のチョウ",200,"#ffc93c","morning"],["ルリボシカミキリ",80,"#6ac0ff","day"],["オオゴマダラ",45,"#f4f2ee","day"],["サソリ",60,"#5a3a2a","night"],["タランチュラ",90,"#3a2a2a","night"],["ナミアゲハの幼虫",3,"#6ab04a","day"]];
 const SE=[["タカラガイ",10,"#e8c0a0"],["サザエ",14,"#8a7a5a"],["アサリ",4,"#c8b8a0"],["ハマグリ",8,"#d8c8b0"],["ホタテ",12,"#f0d8b8"],["ウニ",20,"#4a2a4a"],["ナマコ",10,"#6a4a3a"],["サンゴのかけら",16,"#ff8a9a"],["シーグラス（青）",6,"#8ad0f0"],["シーグラス（緑）",6,"#8ad08a"],["ヤドカリ",8,"#e88a5a"],["カニ",10,"#d84a3a"],["イセエビ",60,"#c84a2a"],["タツノオトシゴの貝",30,"#f0b050"],["オウムガイ",80,"#e8d0b0"],["黒しんじゅ",120,"#3a3a4a"],["ピンクしんじゅ",100,"#ffd0e0"],["流木",4,"#a08a6a"],["ボトルメール",40,"#9fd7f5"],["人魚のうろこ",300,"#7affe0"]];
-const TR=[["アンモナイトの化石",40,"#b9a48a"],["三葉虫の化石",50,"#8a7a6a"],["恐竜の歯",90,"#e8e0c8"],["恐竜のたまご",150,"#d8d0b0"],["ルビー",120,"#e8384f"],["サファイア",120,"#2a5fb0"],["エメラルド",120,"#3f9a5a"],["ダイヤモンド",250,"#eaf6ff"],["アメジスト",60,"#9a6ad8"],["水晶",30,"#f0f4ff"],["古いコイン",20,"#c9a86a"],["金の小判",100,"#ffc93c"],["銀のスプーン",15,"#c9ced6"],["ガラス玉",8,"#9fd7f5"],["琥珀",80,"#e8a030"],["隕石のかけら",200,"#5a5a6a"],["古地図",60,"#e8d8b0"],["王冠",400,"#f0b429"]];
+const TR=[["アンモナイトの化石",40,"#b9a48a"],["三葉虫の化石",50,"#8a7a6a"],["恐竜の歯",90,"#e8e0c8"],["恐竜のたまご",150,"#d8d0b0"],["ルビー",120,"#e8384f"],["サファイア",120,"#2a5fb0"],["エメラルド",120,"#3f9a5a"],["ダイヤモンド",250,"#eaf6ff"],["アメジスト",60,"#9a6ad8"],["水晶",30,"#f0f4ff"],["古いまちコイン",20,"#c9a86a"],["金の小判",100,"#ffc93c"],["銀のスプーン",15,"#c9ced6"],["ガラス玉",8,"#9fd7f5"],["琥珀",80,"#e8a030"],["隕石のかけら",200,"#5a5a6a"],["古地図",60,"#e8d8b0"],["王冠",400,"#f0b429"]];
 const nowOk=w=>{const h=new Date().getHours();return w=="any"||(w=="day"&&h>=6&&h<18)||(w=="morning"&&h>=5&&h<10)||(w=="night"&&(h>=19||h<5))||(w=="rain"&&typeof weather!="undefined"&&weather=="雨")};
 const NF=[],NB=[],NS=[],NT=[];
 FI.forEach(f=>{const i=FISH.length;FISH.push([f[0],f[1],f[2],0]);ITEMS["f"+i]=[f[0],f[1],f[2]];NF.push([i,f[1],f[3]])});
@@ -6147,7 +6147,7 @@ window.__zkCount=()=>({fish:Object.keys(ITEMS).filter(k=>/^f\d/.test(k)).length,
 
 /* ================= 着せかえ（頭・顔の飾り）を大幅に追加：60種類以上 ================= */
 (function(){const W={},IC={};const hx=c=>"#"+c.toString(16).padStart(6,"0");
-const reg=(k,n,p,mk,ic,wk)=>{ACC[k]=[n,p,"コイン"];W[k]=mk;IC[k]=ic;CSI.push(["acc",k,wk||0])};
+const reg=(k,n,p,mk,ic,wk)=>{ACC[k]=[n,p,"まちコイン"];W[k]=mk;IC[k]=ic;CSI.push(["acc",k,wk||0])};
 const cy=(g,rt,rb,h,c,x,y,z,o)=>add(g,new THREE.CylinderGeometry(rt,rb,h,16),M(c,o||{}),x,y,z),sp=(g,r,c,x,y,z,o)=>add(g,new THREE.SphereGeometry(r,12,10),M(c,o||{}),x,y,z);
 const CL=[["赤",0xd8343f],["青",0x3f7ac0],["黒",0x2a2a30],["白",0xf4f2ee],["緑",0x3f9a5a],["ピンク",0xf2a7bd]];
 const svg=(body)=>body;
@@ -6230,7 +6230,7 @@ function drop(){const my=++TOK,list=[];try{grp.children.forEach(o=>{if(o.userDat
    const e=1-Math.pow(1-t,3),bo=t>.75?Math.sin((t-.75)/.25*Math.PI)*.08:0;b.o.position.y=b.y+(1-e)*7;b.o.scale.copy(b.s).multiplyScalar(Math.min(1,.3+e*.8)+bo)});
   if(!done)requestAnimationFrame(step);else{try{jingle()}catch(e){}wow()}};requestAnimationFrame(step)}
 function wow(){if(!TPV)return;const t=TPL[TPV.i];if(!t.raw)return;let w=$("tplwow");if(w)w.remove();w=document.createElement("div");w.id="tplwow";
- w.innerHTML=`<i>${t.tag}</i><b>${t.n}</b><span>この部屋の家具の総額</span><em id="tplv">0</em><small>コイン</small>`;document.body.appendChild(w);
+ w.innerHTML=`<i>${t.tag}</i><b>${t.n}</b><span>この部屋の家具の総額</span><em id="tplv">0</em><small>まちコイン</small>`;document.body.appendChild(w);
  for(let k=0;k<26;k++){const s=document.createElement("u");s.style.left=Math.random()*100+"%";s.style.animationDelay=Math.random()*.6+"s";s.style.background=["#f0d080","#fff4c8","#c9a86a","#ffd34d"][k%4];w.appendChild(s)}
  const V=val(t),t0=performance.now();const up=()=>{const p=Math.min(1,(performance.now()-t0)/1100),e=$("tplv");if(!e)return;e.textContent=Math.round(V*(1-Math.pow(1-p,3))).toLocaleString();if(p<1)requestAnimationFrame(up);else e.classList.add("pop")};up();
  setTimeout(()=>{const x=$("tplwow");if(x){x.classList.add("out");setTimeout(()=>x.remove(),500)}},2600)}
@@ -6238,7 +6238,7 @@ function decSet(wp,fl){if(!TPV)return;if(!TPV.dec)TPV.dec={wp:DEC.wp,fl:DEC.fl};
 function decBack(){if(TPV&&TPV.dec){DEC.wp=TPV.dec.wp;DEC.fl=TPV.dec.fl;return true}return false}
 const _open=tplOpen;tplOpen=function(i){const prev=TPV?TPV.i:-1;_open(i);if(!TPV||room!="home")return;const t=TPL[TPV.i];TOK++;document.body.classList.add("tplon");let du=$("tpldust");if(t.raw&&!du){du=document.createElement("div");du.id="tpldust";for(let k=0;k<22;k++){const d=document.createElement("i");d.style.left=Math.random()*100+"%";d.style.animationDuration=5+Math.random()*6+"s";d.style.animationDelay=-Math.random()*8+"s";d.style.transform=`scale(${.5+Math.random()})`;du.appendChild(d)}document.body.appendChild(du)}if(!t.raw&&du)du.remove();try{decSet(t.wp,t.fl)}catch(e){}
  const el=$("tplc");if(el){el.classList.toggle("lux",!!t.raw);const sm=el.querySelector(".tpn small");if(sm)sm.innerHTML=t.raw?`<span class="tplux">豪邸クラス</span> ${TPV.i+1}/${TPL.length}`:`お手本の部屋 ${TPV.i+1}/${TPL.length}`;
-  if(t.raw){const m=el.querySelector(".tpm");if(m)m.insertAdjacentHTML("afterbegin",`<div class="tpv">家具 ${tplLay(t).length}点・総額 <b>${val(t).toLocaleString()}コイン</b></div>`);const o=$("tpo");if(o&&o.disabled)o.textContent=`目標まで あと${(tplCost(t).c-coins).toLocaleString()}コイン`}}
+  if(t.raw){const m=el.querySelector(".tpm");if(m)m.insertAdjacentHTML("afterbegin",`<div class="tpv">家具 ${tplLay(t).length}点・総額 <b>${val(t).toLocaleString()}まちコイン</b></div>`);const o=$("tpo");if(o&&o.disabled)o.textContent=`目標まで あと${(tplCost(t).c-coins).toLocaleString()}まちコイン`}}
  if(t.raw&&prev!==TPV.i)setTimeout(drop,30);TPV.t0=performance.now()};
 /* カメラ：豪邸は部屋全体が入る高さから、ゆっくり回って見せる */
 try{const _f=follow;follow=function(dt,snap){if(TPV&&room=="home"&&!attract&&TPL[TPV.i]&&TPL[TPV.i].raw){_f(dt,snap);try{stFov(62);const a=Math.sin((performance.now()-(TPV.t0||0))/5200)*.55,k=snap?1:1-Math.exp(-(dt||.016)*3);
@@ -6370,7 +6370,7 @@ function arcOpen(){try{sheet.classList.remove("on")}catch(e){}let A=$("arc");if(
  ${nx?`<div class="arc-goal">勝つとメダル。<b>${nx.p>G.med?`あと${nx.p-G.med}枚で、家に「${nx.n}」`:`家に「${nx.n}」をつけられる！`}</b></div>`:""}
  ${QKG.map((g,gi)=>`<h4>${g[0]}</h4><div class="arc-row">${g[1].map((it,ii)=>arcCard(it,gi,ii)).join("")}</div>`).join("")}
  <h4>もうすぐ登場 <span class="arc-soonl">COMING SOON</span></h4><div class="arc-row">${ARC_SOON.map(([n,d,c],i)=>`<div class="arc-cd soon" style="--c:${c}"><span class="arc-art"><span class="arc-lock">？</span><i class="arc-new soonb">近日</i></span><b>${n}</b><small>${d}</small><button class="arc-bell${ARCW[n]?" on":""}" data-n="${n}">${ARCW[n]?"✓ 出たら知らせる":"🔔 出たら知らせて"}</button></div>`).join("")}</div>
- <p class="arc-note">1分チャレンジはスコアでコイン（1日60まで）。対戦は勝つとメダル、負けてもコインが少しもらえます。</p></div>`;
+ <p class="arc-note">1分チャレンジはスコアでまちコイン（1日60まで）。対戦は勝つとメダル、負けてもまちコインが少しもらえます。</p></div>`;
  document.body.appendChild(A);requestAnimationFrame(()=>A.classList.add("on"));
  const close=()=>{A.classList.remove("on");setTimeout(()=>A.remove(),250)};$("arcx").onclick=()=>{au();close()};
  const enterRoom=(el,fn)=>{au();beep(523,.06,"sine",.05);setTimeout(()=>beep(784,.08,"sine",.05),90);const r=el.getBoundingClientRect(),z=document.createElement("div");z.className="arc-zoom";z.style.cssText=`left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;--c:${getComputedStyle(el).getPropertyValue("--c")||"#6b1f2c"}`;z.innerHTML=`<span class="arc-dl"></span><span class="arc-dr"></span>`;document.body.appendChild(z);
@@ -6540,7 +6540,7 @@ function trialMemberUrl(){let q="";try{q=(location.hash.match(/ch=([^&]+)/)||[])
 /* 自慢の文：リンクは誰でも開ける体験ページへ */
 try{const _bl=bragLink;bragLink=function(o){return _bl(o).replace(/\/finbook-standard-member\?/,"/challenge?")}}catch(e){}
 /* 送ったあと：「これ何？」と聞かれたときの説明文 */
-const TRIAL_EXPLAIN="おかねの図書館っていう、副業とお金の勉強ができる会員サービスの中のゲームだよ。勝つとコインがたまって、自分の家を豪華にできる。リンクから登録なしで1回だけ挑戦できるから、やってみて！";
+const TRIAL_EXPLAIN="おかねの図書館っていう、副業とお金の勉強ができる会員サービスの中のゲームだよ。勝つとまちコインがたまって、自分の家を豪華にできる。リンクから登録なしで1回だけ挑戦できるから、やってみて！";
 function trialExplain(){if($("txp"))return;const d=document.createElement("div");d.id="txp";d.innerHTML=`<div class="txp-c"><b>友だちに「これ何？」と聞かれたら</b><p>${TRIAL_EXPLAIN}</p><div><button id="txp-c">この文をコピー</button><button class="sub" id="txp-x">閉じる</button></div><small>相手が入会すると、紹介の特典があなたにも届きます</small></div>`;document.body.appendChild(d);
  $("txp-c").onclick=()=>{try{navigator.clipboard.writeText(TRIAL_EXPLAIN)}catch(e){}toast("コピーしました。聞かれたら貼ってね");d.remove()};$("txp-x").onclick=()=>d.remove()}
 if(TRIAL){
@@ -6558,7 +6558,7 @@ if(TRIAL){
   const bk=$("ch-back")||$("ch-re");const isQ=unit!=null;const tx=(won?(isQ?`${score}${unit}で勝った！ 次はそっちの番`:`勝った！ 館長のフクロウ倒したよ`):(isQ?`${score}${unit}…あと少しだった。もう1回やる`:`負けた…もう1回やる`))+"\n"+bragLink(isQ?{k,sc:score}:{k,sc:2}).replace(/\.[^.]*$/,"."+encodeURIComponent("ともだち"));
   const sb=document.createElement("button");sb.textContent=won?`${c?c.nm+"さんに":""}勝ったって送る`:"「くやしい」って送る";sb.onclick=()=>{au();try{window.open("https://line.me/R/share?text="+encodeURIComponent(tx),"_blank")}catch(e){}};
   if(bk&&bk.id=="ch-back")bk.replaceWith(sb);else if(bk)bk.insertAdjacentElement("afterend",sb);
-  card.insertAdjacentHTML("beforeend",`<div class="tr-cta"><b>このゲーム、どこの？</b><p>「おかねの図書館」っていう、お金や副業のことを学べるサービスの中にある街です。トランプやボードゲームなど20種類以上あって、勝つとコインで自分の家をかざれます。</p><a href="${TRIAL_JOIN}" target="_top">どんな所か見てみる</a></div>`);
+  card.insertAdjacentHTML("beforeend",`<div class="tr-cta"><b>このゲーム、どこの？</b><p>「おかねの図書館」っていう、お金や副業のことを学べるサービスの中にある街です。トランプやボードゲームなど20種類以上あって、勝つとまちコインで自分の家をかざれます。</p><a href="${TRIAL_JOIN}" target="_top">どんな所か見てみる</a></div>`);
   const cl=$("ch-cl");if(cl){cl.textContent="挑戦状の画面にもどる";cl.onclick=()=>{B.remove();try{bgClose()}catch(e){}trialShow(c)}}},1800);return r}}catch(e){}
  (function(){const s=document.createElement("style");s.textContent=`#trial{position:fixed;inset:0;z-index:3400;display:grid;place-items:center;font-family:"M PLUS Rounded 1c",sans-serif}.tr-bg{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 0,#8a2a3c,#2a0c16 60%,#0c0408)}
  .tr-c{position:relative;width:min(90vw,380px);text-align:center;color:#fff6dc;padding:20px}.tr-lb{display:block;color:#c9a86a;font-weight:800;letter-spacing:.1em;font-size:12px}.tr-env{font-size:70px;margin:10px 0;animation:chEnv 1s ease-in-out infinite}
@@ -7231,15 +7231,15 @@ body.tplon #quest{visibility:hidden!important}
 try{kabuSheet=function(){const{base,P}=kabuPrices(),s=kabuSlot(),id=weekId();if(kabu.n&&kabu.wk!=id){showGet("カブがくさってしまった…","1週間以内に売らないと、もうけは出ません");kabu={n:0,buy:0,wk:0};SS("machi_kabu",kabu)}
  const now=s<0?base:P[s],mx=Math.max(...P,base,kabu.buy||0),D=["月","火","水","木","金","土"],has=kabu.n>0,done=!has&&kabu.lw==id,pf=has?(now-kabu.buy)*kabu.n:0;
  const step=has?2:done?3:1;
- open(`<div class="kb2"><h3>やさい市場</h3><p class="kb2-l">安く仕入れて、高い時に売る。<b>物販と同じ練習</b>です（損してもコインは減りません）</p>
+ open(`<div class="kb2"><h3>やさい市場</h3><p class="kb2-l">安く仕入れて、高い時に売る。<b>物販と同じ練習</b>です（損してもまちコインは減りません）</p>
  <div class="kb2-st">${["10個 仕入れる","値段が上がったら売る","差がもうけ"].map((t,i)=>`<span class="${step==i+1?"on":step>i+1?"ok":""}"><i>${step>i+1?"✓":i+1}</i>${t}</span>`).join("")}</div>
- <div class="kb"><div><small>${has?"あなたの仕入れ値":"今週の仕入れ値"}</small><b>${has?kabu.buy:base}<i>コイン/個</i></b></div><div><small>${s<0?"きょう（日曜）の買い取り":"いまの買い取り値"}</small><b class="${has?(now>kabu.buy?"up":now<kabu.buy?"dn":""):""}">${s<0?"お休み":now}${s<0?"":`<i>コイン/個</i>`}</b></div></div>
- ${has&&s>=0?`<div class="kb2-pf ${pf>0?"up":pf<0?"dn":""}">いま売ると <b>${pf>0?"+":""}${pf}コイン</b>${pf>0?"　売り時かも！":pf<0?"　まだ待つ？":""}</div>`:""}
+ <div class="kb"><div><small>${has?"あなたの仕入れ値":"今週の仕入れ値"}</small><b>${has?kabu.buy:base}<i>まちコイン/個</i></b></div><div><small>${s<0?"きょう（日曜）の買い取り":"いまの買い取り値"}</small><b class="${has?(now>kabu.buy?"up":now<kabu.buy?"dn":""):""}">${s<0?"お休み":now}${s<0?"":`<i>まちコイン/個</i>`}</b></div></div>
+ ${has&&s>=0?`<div class="kb2-pf ${pf>0?"up":pf<0?"dn":""}">いま売ると <b>${pf>0?"+":""}${pf}まちコイン</b>${pf>0?"　売り時かも！":pf<0?"　まだ待つ？":""}</div>`:""}
  <div class="kc">${P.map((p,i)=>`<div class="${i==s?"now":""}${i>s?" fut":""}"><i style="height:${i>s?14:p/mx*100}%">${i>s?"?":""}</i><span>${i%2?"":D[i/2]}</span></div>`).join("")}${has?`<u class="kb2-line" style="bottom:calc(18px + ${(kabu.buy/mx)*(96-26)}px)"><em>仕入れ値</em></u>`:""}</div>
  <p class="kb2-sm">1日に2回（午前・午後）値段が変わります。<b>？</b>はまだ分からない日。土曜の夜までに売らないとくさります。</p>
- <div class="row2">${!has&&!done?`<button class="btn" id="kb-b">10個 仕入れる（${base*10}コイン分）</button>`:has?`<button class="btn" id="kb-s" ${s<0?"disabled style=\"opacity:.5\"":""}>${s<0?"日曜は売れません（月曜から）":`ぜんぶ売る（${pf>0?"+":""}${pf}コイン）`}</button>`:`<button class="btn sub" disabled style="opacity:.6">今週は終わり。来週また仕入れよう</button>`}</div></div>`);
+ <div class="row2">${!has&&!done?`<button class="btn" id="kb-b">10個 仕入れる（${base*10}まちコイン分）</button>`:has?`<button class="btn" id="kb-s" ${s<0?"disabled style=\"opacity:.5\"":""}>${s<0?"日曜は売れません（月曜から）":`ぜんぶ売る（${pf>0?"+":""}${pf}まちコイン）`}</button>`:`<button class="btn sub" disabled style="opacity:.6">今週は終わり。来週また仕入れよう</button>`}</div></div>`);
  const bb=$("kb-b");if(bb)bb.onclick=()=>{kabu={n:10,buy:base,wk:id,lw:id};SS("machi_kabu",kabu);save();beep(600,.1,"sine",.04);try{ev("kabu")}catch(e){}toast("10個 仕入れました。値段が上がる日をねらおう");kabuSheet()};
- const sb=$("kb-s");if(sb&&has&&s>=0)sb.onclick=()=>{if(pf>0)coins+=pf;setCoin();kabu={n:0,buy:0,wk:0,lw:id};SS("machi_kabu",kabu);save();sheet.classList.remove("on");jingle();showGet(pf>0?`${pf}コインのもうけ！`:pf==0?"もうけは0コイン":`${-pf}コインの損…`,pf>0?"安く買って高く売れた。もうけがコインで入りました":"練習なのでコインは減りません。次は値段が上がる日をねらおう");try{ev("kabu")}catch(e){}}}}catch(e){}
+ const sb=$("kb-s");if(sb&&has&&s>=0)sb.onclick=()=>{if(pf>0)coins+=pf;setCoin();kabu={n:0,buy:0,wk:0,lw:id};SS("machi_kabu",kabu);save();sheet.classList.remove("on");jingle();showGet(pf>0?`${pf}まちコインのもうけ！`:pf==0?"もうけは0まちコイン":`${-pf}まちコインの損…`,pf>0?"安く買って高く売れた。もうけがまちコインで入りました":"練習なのでまちコインは減りません。次は値段が上がる日をねらおう");try{ev("kabu")}catch(e){}}}}catch(e){}
 (function(){const s=document.createElement("style");s.textContent=`.kb2 h3{margin:0 0 4px}.kb2-l{font-size:13px;color:#7a6650;margin:0 0 10px;line-height:1.5}.kb2-l b{color:#6b1f2c}
 .kb2-st{display:flex;gap:6px;margin-bottom:10px}.kb2-st span{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:800;color:#a08a70;text-align:center;background:#f5efe4;border-radius:12px;padding:7px 4px}
 .kb2-st i{width:22px;height:22px;border-radius:50%;background:#e8dcc8;color:#fff;font-style:normal;display:grid;place-items:center;font-size:12px}.kb2-st span.on{background:#6b1f2c;color:#fff}.kb2-st span.on i{background:#C9A86A}.kb2-st span.ok{color:#3f8a3a;background:#eef7e6}.kb2-st span.ok i{background:#6cbf52}
@@ -7333,11 +7333,11 @@ function gdSheet(){if(room!="street"){goStreet("me");setTimeout(gdSheet,900);ret
  const cat=GDCAT.find(c=>c[0]==GD.cat)||GDCAT[0],isT=k=>!!GDT[k];
  const cell=(i,j)=>{const key=i+","+j,t=GDN.t[key],o=GDN.o[key],ok=o?(Array.isArray(o)?o:[o,0]):null;return`<button class="gdc" data-i="${i}" data-j="${j}" style="${t?`background:${GDT[t][2]}`:""}">${ok&&GDO[ok[0]]?`<i style="background:${GDO[ok[0]][2]};${GDO[ok[0]][3]?`transform:rotate(${ok[1]*90}deg)`:""}" class="${GDO[ok[0]][3]?"long":""}"></i>`:""}</button>`};
  let grid="";for(let j=0;j<GDH;j++)for(let i=0;i<GDW;i++)grid+=cell(i,j);
- open(`<div class="gds"><div class="gdh"><b>庭づくり</b><span>${coins}コイン</span></div>
+ open(`<div class="gds"><div class="gdh"><b>庭づくり</b><span>${coins}まちコイン</span></div>
  <p class="gdtip">${GD.pick=="erase"?"消したいマスをタップ":GD.pick?`「${(GDT[GD.pick]||GDO[GD.pick])[0]}」を置くマスをタップ${GDO[GD.pick]&&GDO[GD.pick][3]?"（もう一度タップで向きを回す）":""}`:"下から選んでね"}</p>
  <div class="gdg-w"><div class="gdhouse">あなたの家</div><div class="gdg">${grid}</div><div class="gdroad">とおり</div></div>
  <div class="gdcat">${GDCAT.map(c=>`<button class="${c[0]==GD.cat?"on":""}" data-c="${c[0]}">${c[0]}</button>`).join("")}<button class="${GD.pick=="erase"?"on er":"er"}" data-c="消す">消す</button></div>
- <div class="gdpal">${cat[1].map(k=>{const d=GDT[k]||GDO[k];return`<button class="${GD.pick==k?"on":""}" data-k="${k}"><span class="${isT(k)?"t":""}" style="background:${d[2]}"></span><b>${d[0]}</b><em>${d[1]}コイン</em></button>`}).join("")}</div>
+ <div class="gdpal">${cat[1].map(k=>{const d=GDT[k]||GDO[k];return`<button class="${GD.pick==k?"on":""}" data-k="${k}"><span class="${isT(k)?"t":""}" style="background:${d[2]}"></span><b>${d[0]}</b><em>${d[1]}まちコイン</em></button>`}).join("")}</div>
  <div class="rebt"><button id="gd-ext">家の外観</button><button id="gd-ok" class="ok">できた</button></div></div>`);
  GD.on=true;EXT_ON=true;sheet.classList.add("exm");try{follow(0,false)}catch(e){}
  const L=$("sheetin");
@@ -7345,8 +7345,8 @@ function gdSheet(){if(room!="street"){goStreet("me");setTimeout(gdSheet,900);ret
  L.querySelectorAll(".gdpal button").forEach(b=>b.onclick=()=>{au();GD.pick=b.dataset.k;gdKeep()});
  L.querySelectorAll(".gdc").forEach(b=>b.onclick=()=>{const key=b.dataset.i+","+b.dataset.j,k=GD.pick;if(!k)return;
   if(k=="erase"){if(GDN.o[key])delete GDN.o[key];else if(GDN.t[key])delete GDN.t[key];else return;try{beep(300,.05,"triangle",.03)}catch(_){}gdSave();gdKeep();return}
-  if(GDT[k]){if(GDN.t[key]==k)return;if(coins<GDT[k][1]){toast("コインが足りません");return}coins-=GDT[k][1];setCoin();GDN.t[key]=k}
-  else{const cur=GDN.o[key],ck=cur?(Array.isArray(cur)?cur:[cur,0]):null;if(ck&&ck[0]==k){if(GDO[k][3]){GDN.o[key]=[k,(ck[1]+1)%4]}else return}else{if(coins<GDO[k][1]){toast(`コインが足りません（${GDO[k][1]}コイン）`);return}coins-=GDO[k][1];setCoin();GDN.o[key]=[k,0]}}
+  if(GDT[k]){if(GDN.t[key]==k)return;if(coins<GDT[k][1]){toast("まちコインが足りません");return}coins-=GDT[k][1];setCoin();GDN.t[key]=k}
+  else{const cur=GDN.o[key],ck=cur?(Array.isArray(cur)?cur:[cur,0]):null;if(ck&&ck[0]==k){if(GDO[k][3]){GDN.o[key]=[k,(ck[1]+1)%4]}else return}else{if(coins<GDO[k][1]){toast(`まちコインが足りません（${GDO[k][1]}まちコイン）`);return}coins-=GDO[k][1];setCoin();GDN.o[key]=[k,0]}}
   try{beep(700,.05,"triangle",.04)}catch(_){}try{ev("deco")}catch(_){}gdSave();gdKeep()});
  $("gd-ok").onclick=()=>{au();GD.on=false;try{me.holder.visible=true}catch(_){}EXT_ON=false;sheet.classList.remove("on");toast("庭を保存しました")};
  $("gd-ext").onclick=()=>{au();GD.on=false;extSheet()}}
@@ -7701,8 +7701,8 @@ function dlgEnd(){clearInterval(DLG.iv);DLG.on=false;$("acd").classList.remove("
 /* 住人ごとの会話 */
 function tz(){const h=new Date().getHours();return h<5?"夜ふかし":h<11?"おはよう":h<17?"こんにちは":"こんばんは"}
 const ACT={
- "フクロウ館長":a=>({l:[{t:"ホッホ、よく来たね！\nわしは この図書館の館長じゃ。",e:"♪"},"ここは おかねの図書館の\nみんなの広場。",{t:"遊んで コインをためて、\n家を かざっていく まちなんじゃ。",e:"！"},"まずは きみに合う遊びを\n教えてあげよう。"],c:[["おすすめを聞く",a],["またあとで",()=>{try{ev("talk_owl")}catch(e){}}]]}),
- "やさい売りのヤギ":a=>({l:[{t:`${tz()=="おはよう"?"おはようメェ〜！":"いらっしゃいメェ〜！"}\nここは やさい市場だメェ。`,e:"♪"},"毎週日曜日に カブを仕入れて、\n平日に 売るんだメェ。",{t:"値段は 毎日かわるから…\n安く買って 高く売れたら もうけだメェ！",e:"！"},"株と おんなじ しくみだメェ。\nちょっと やってみるメェ？"],c:[["カブを見てみる",a],["しくみをもっと聞く",()=>dlg(DLG.lastA,"やさい売りのヤギ",["日曜に 1つ 100コインくらいで 買えるメェ。",{t:"月〜土の どこかで 売るメェ。\n値段は 朝と昼で かわるメェ。",e:"💡"},"次の日曜までに 売らないと\nカブは くさっちゃうメェ…",{t:"だから「いつ売るか」が だいじだメェ！",e:"！"}],[["やってみる",a],["またこんど",null]])],["またね",null]]})
+ "フクロウ館長":a=>({l:[{t:"ホッホ、よく来たね！\nわしは この図書館の館長じゃ。",e:"♪"},"ここは おかねの図書館の\nみんなの広場。",{t:"遊んで まちコインをためて、\n家を かざっていく まちなんじゃ。",e:"！"},"まずは きみに合う遊びを\n教えてあげよう。"],c:[["おすすめを聞く",a],["またあとで",()=>{try{ev("talk_owl")}catch(e){}}]]}),
+ "やさい売りのヤギ":a=>({l:[{t:`${tz()=="おはよう"?"おはようメェ〜！":"いらっしゃいメェ〜！"}\nここは やさい市場だメェ。`,e:"♪"},"毎週日曜日に カブを仕入れて、\n平日に 売るんだメェ。",{t:"値段は 毎日かわるから…\n安く買って 高く売れたら もうけだメェ！",e:"！"},"株と おんなじ しくみだメェ。\nちょっと やってみるメェ？"],c:[["カブを見てみる",a],["しくみをもっと聞く",()=>dlg(DLG.lastA,"やさい売りのヤギ",["日曜に 1つ 100まちコインくらいで 買えるメェ。",{t:"月〜土の どこかで 売るメェ。\n値段は 朝と昼で かわるメェ。",e:"💡"},"次の日曜までに 売らないと\nカブは くさっちゃうメェ…",{t:"だから「いつ売るか」が だいじだメェ！",e:"！"}],[["やってみる",a],["またこんど",null]])],["またね",null]]})
 };
 function genLines(name){const h=new Date().getHours(),snow=typeof snowOn=="function"&&snowOn();const pool=[
  {t:`${tz()}！\n今日も いい日に なりそうだね。`,e:"♪"},snow?{t:"さむいね〜。\nマフラー してきて せいかいだった！",e:"💧"}:{t:"今日は ぽかぽかだね〜。",e:"♪"},
@@ -7832,7 +7832,7 @@ try{const _bu=buildUmi;buildUmi=function(g){const res=_bu.apply(this,arguments);
   rockGroup(g,-19,-8.5,1.2);rockGroup(g,21,-7.5,1);rockGroup(g,-8,-12.5,.6);
   
  }catch(e){console.log("umi2",e)}return res}}catch(e){}
-/* ===== 効果音：コイン・アイテム・掘る・木をゆらす ===== */
+/* ===== 効果音：まちコイン・アイテム・掘る・木をゆらす ===== */
 function sfxOk(){return typeof AC!="undefined"&&AC&&!mute&&AC.state=="running"}
 function sfxTone(f,d,type,vol,when,f2){if(!sfxOk())return;const c=AC,o=c.createOscillator(),g=c.createGain(),t=c.currentTime+(when||0);o.type=type||"triangle";o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol||.05,t+.01);g.gain.exponentialRampToValueAtTime(.0008,t+d);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+d+.05)}
 function sfxNoise(d,fr,vol,when){if(!sfxOk())return;const c=AC,n=c.createBufferSource(),len=Math.floor(c.sampleRate*d),b=c.createBuffer(1,len,c.sampleRate),a=b.getChannelData(0);for(let i=0;i<len;i++)a[i]=(Math.random()*2-1)*(1-i/len);n.buffer=b;const f=c.createBiquadFilter();f.type="bandpass";f.frequency.value=fr;f.Q.value=.8;const g=c.createGain(),t=c.currentTime+(when||0);g.gain.value=vol;n.connect(f);f.connect(g);g.connect(c.destination);n.start(t)}
@@ -7841,7 +7841,7 @@ const SFX={coin(){sfxTone(1568,.09,"square",.03);sfxTone(2093,.22,"square",.03,.
  dig(){sfxNoise(.12,500,.25);sfxTone(140,.12,"sine",.08,0,70);sfxNoise(.1,700,.18,.16)},
  rustle(){sfxNoise(.35,2600,.12);sfxNoise(.25,1800,.08,.12)},
  pop(){sfxTone(660,.08,"sine",.05,0,990)}};
-try{const _ft=floatText;floatText=function(t){try{if(/^\+\d+\s*コイン/.test(t))SFX.coin()}catch(e){}return _ft.apply(this,arguments)}}catch(e){}
+try{const _ft=floatText;floatText=function(t){try{if(/^\+\d+\s*まちコイン/.test(t))SFX.coin()}catch(e){}return _ft.apply(this,arguments)}}catch(e){}
 try{const _gi=getItem;getItem=function(){try{SFX.item();SFX._l=performance.now()}catch(e){}return _gi.apply(this,arguments)}}catch(e){}
 try{const _dg=digAt;digAt=function(){try{SFX.dig()}catch(e){}return _dg.apply(this,arguments)}}catch(e){}
 try{const _st=shakeTree;shakeTree=function(){try{SFX.rustle()}catch(e){}return _st.apply(this,arguments)}}catch(e){}
@@ -8095,8 +8095,8 @@ let started=false;function startPlaza(){if(!started){started=true;
  setCoin();if(ready)enter("plaza");setTimeout(hideHint,7000)}
 window.__machi={ex:c=>eval(c),get s(){return[me.x,me.y,room]},go:(x,y)=>walk(me,x,y),get j(){return joy},tp:(x,y)=>place(me,x,y),act:()=>act(),get pocket(){return pocket},get coins(){return coins},get trees(){return treesS.map(t=>[(t.position.x*10+150)/3,(t.position.z*10+200)/4])},get digs(){return digs.map(t=>[(t.position.x*10+150)/3,(t.position.z*10+200)/4])},get near(){return near&&near.k},get yaw(){return me.yaw},get drops(){return drops.map(g=>[(g.position.x*10+150)/3,(g.position.z*10+200)/4,g.userData.key])},get tut(){return tut},get lv(){return [lv,xp,coins]},get npc(){return npcs.map(n=>[n.x,n.y,n.name])},get cam(){return [camera3.position.x,camera3.position.y,camera3.position.z,camK,me.holder.position.z]}};
 function hideHint(){if(!hinted){hinted=true;$("hint").style.opacity=0}}
-function speak(t){say(me,t);if(!greeted&&/こんにちは|はじめまして/.test(t)){greeted=true;coins++;setCoin();toast("はじめてのあいさつ +1コイン");const a=avs[0];if(a)timers.push(setTimeout(()=>say(a,"こんにちは〜！"),1200))}else if(/教えて/.test(t)){const a=avs.find(v=>v.data.k[1]>5)||avs[0];if(a){walk(a,me.x+12,me.y);timers.push(setTimeout(()=>say(a,"いいよ！質問ポストにも書いてみて"),1300))}}}
-function setCoin(){$("coin").innerHTML=`<i class="cic"></i>${coins.toLocaleString()}`;$("coin").setAttribute("aria-label",coins+"コイン")}
+function speak(t){say(me,t);if(!greeted&&/こんにちは|はじめまして/.test(t)){greeted=true;coins++;setCoin();toast("はじめてのあいさつ +1まちコイン");const a=avs[0];if(a)timers.push(setTimeout(()=>say(a,"こんにちは〜！"),1200))}else if(/教えて/.test(t)){const a=avs.find(v=>v.data.k[1]>5)||avs[0];if(a){walk(a,me.x+12,me.y);timers.push(setTimeout(()=>say(a,"いいよ！質問ポストにも書いてみて"),1300))}}}
+function setCoin(){$("coin").innerHTML=`<i class="cic"></i>${coins.toLocaleString()}`;$("coin").setAttribute("aria-label",coins+"まちコイン")}
 function toast(t){const e=$("toast");e.textContent=t;e.classList.add("on");clearTimeout(e.t);e.t=setTimeout(()=>e.classList.remove("on"),1600)}
 const sheet=$("sheet");sheet.onclick=e=>{if(e.target==sheet)sheet.classList.remove("on")};
 function open(h){$("sheetin").innerHTML=h+`<div style="height:12px"></div><button class="btn sub" id="cls">とじる</button>`;sheet.classList.add("on");$("cls").onclick=()=>sheet.classList.remove("on")}
@@ -8110,10 +8110,10 @@ function prof(a){if(!a.__skip&&reqSheet(a))return;const d=a.data,isMe=a===me,t=T
   $("p-room").onclick=()=>visitRoom(d.n);$("p-gift").onclick=()=>giftTo(d.n);$("p-mail").onclick=()=>letterTo(d.n);$("p-ty").onclick=()=>{sheet.classList.remove("on");heart(a);toast(`${d.n}さんに「ありがとう」を送りました`)}}}
 function people(){const all=[me,...npcs,...avs];open(`<h3>${ROOMS[room].name}にいる人（${avs.length+1}人）</h3><p class="note" style="margin:-4px 0 6px">お店の人・案内係もいっしょに表示しています</p>`+all.map((a,i)=>`<button class="li" data-i="${i}"><span class="lf">${a.ci==="owl"?`<img class="av-img" src="${IMG[16]}" alt="">`:face(A[a.data?a.data.c:(typeof a.ci=="number"?a.ci:0)])}</span><span><b>${esc(a.name)}</b><small>${a.data?((T[a.data.t]||{n:"住人"}).n):"案内係"}</small></span></button>`).join(""));
  $("sheetin").querySelectorAll(".li").forEach(b=>b.onclick=()=>{const a=all[b.dataset.i];if(a.data)prof(a);else{sheet.classList.remove("on");a.d.click()}})}
-function mapSheet(){const L=[["plaza","ひろば","館長・質問ポスト・実績の看板"],["poi","トランプ館","ポーカー・大富豪のテーブル"],["shop","まちの雑貨屋","もちものをコインに"],["koubou","1分シアター","お金と雑学の動画"]];
+function mapSheet(){const L=[["plaza","ひろば","館長・質問ポスト・実績の看板"],["poi","トランプ館","ポーカー・大富豪のテーブル"],["shop","まちの雑貨屋","もちものをまちコインに"],["koubou","1分シアター","お金と雑学の動画"]];
  open(`<h3>まちの地図</h3>`+L.map(l=>`<button class="li" data-r="${l[0]}"><span class="dot${l[0]==room?" on":""}"></span><span><b>${l[1]}</b><small>${l[2]}・${BOTS.filter(b=>b.r==l[0]).length+(l[0]==room?1:0)}人</small></span></button>`).join(""));
  $("sheetin").querySelectorAll(".li").forEach(b=>b.onclick=()=>{sheet.classList.remove("on");if(b.dataset.r!=room)enter(b.dataset.r)})}
-function dress(){open(`<h3>着がえる</h3><button class="btn sub" onclick="__acc()" style="margin-bottom:8px">アクセサリー（帽子・王冠など）</button><div class="dg">${A.slice(0,16).map((c,i)=>`<button class="ch${i==st.ch?" sel":""}" data-i="${i}">${T[st.type].p.includes(i)?'<span class="star">★</span>':""}${face(c)}</button>`).join("")}</div><p class="note">鍵つきの23体は、コインかログイン日数で手に入る予定です。</p>`);
+function dress(){open(`<h3>着がえる</h3><button class="btn sub" onclick="__acc()" style="margin-bottom:8px">アクセサリー（帽子・王冠など）</button><div class="dg">${A.slice(0,16).map((c,i)=>`<button class="ch${i==st.ch?" sel":""}" data-i="${i}">${T[st.type].p.includes(i)?'<span class="star">★</span>':""}${face(c)}</button>`).join("")}</div><p class="note">鍵つきの23体は、まちコインかログイン日数で手に入る予定です。</p>`);
  $("sheetin").querySelectorAll(".ch").forEach(b=>b.onclick=()=>{st.ch=+b.dataset.i;setLook(me,st.ch);me.data.c=st.ch;sheet.classList.remove("on");save()})}
 let QS=[["ポイ活は1日どれくらい時間かかりますか？","まゆ",4,"慣れたら10分くらいです"],["物販の写真、どうやったらきれいに撮れる？","けんた",2,"窓ぎわの自然光がおすすめ"],["美容モニターって本当に送り返すだけ？","さくら",6,"届いたら使ってアンケートして返送です"]];
 function post(){open(`<h3>質問ポスト</h3><p class="note" style="margin:0 0 10px">その場にいない人も、あとから答えられます。答えてもらえたら通知が届きます。</p><div id="ql">`+QS.map(q=>`<div class="q">${esc(q[0])}<small>${esc(q[1])}さん・回答${q[2]}件</small>${q[3]?`<div class="ans">${esc(q[3])}</div>`:""}</div>`).join("")+`</div><form id="pf" class="say" style="padding:6px 0 0"><input id="pq" maxlength="40" placeholder="質問を書く（40文字まで）"><button>置く</button></form>`);
@@ -8127,7 +8127,7 @@ function owl(){const t=T[st.type];open(`<div class="pf"><div class="pfi"><img cl
 function libr(){open(`<h3>おかねの図書館</h3><p style="margin:0 0 12px">中に入ると、いつもの「まなぶ」の動画が見られます。</p><button class="btn" id="lb">まなぶを開く</button>`);$("lb").onclick=()=>toast("本番では会員ホームの「まなぶ」が開きます")}
 function mon(){open(`<h3>いま受けられるモニター</h3>`+[["美容モニター","商品を受け取って、使って、送り返すだけ"],["まとめて申し込み","Zoomで一緒に一気に進める"],["FX口座","条件を満たすともらえる"]].map(r=>`<div class="q"><b>${r[0]}</b><small>${r[1]}</small></div>`).join("")+`<p class="note">本番は今のポイ活一覧につながります。</p>`)}
 function poiTalk(){open(`<div class="pf"><div class="pfi">${face(A[16])}</div><div><h3>ポイ活係のネコ</h3><span class="tag">お小遣い作り</span></div></div><p style="margin:10px 0 14px">まずは「美容モニター」が一番かんたん。お金はいらないよ。</p><button class="btn" id="pt">モニターを見る</button>`);$("pt").onclick=mon}
-function shopTalk(){open(`<div class="pf"><div class="pfi">${face(A[4])}</div><div><h3>物販係の青たぬき</h3><span class="tag">かんたん物販</span></div></div><p style="margin:10px 0 14px">メルカリで売れたら、ここで報告してね。発送はこっちでやるよ。</p><button class="btn" id="s3" style="margin-bottom:10px;background:var(--gold);box-shadow:0 5px 0 #b07a10">もちものを売る</button><div class="row2"><button class="btn" id="s1">売れた！を報告</button><button class="btn sub" id="s2">1分で分かる物販</button></div>`);$("s3").onclick=()=>{const v=sellAll();if(v){sheet.classList.remove("on");jingle();showGet(`${v}コインで売れた！`,"家具を買って、部屋をかざろう");const tn=npcs[0];if(tn)say(tn,"まいどあり！")}};
+function shopTalk(){open(`<div class="pf"><div class="pfi">${face(A[4])}</div><div><h3>物販係の青たぬき</h3><span class="tag">かんたん物販</span></div></div><p style="margin:10px 0 14px">メルカリで売れたら、ここで報告してね。発送はこっちでやるよ。</p><button class="btn" id="s3" style="margin-bottom:10px;background:var(--gold);box-shadow:0 5px 0 #b07a10">もちものを売る</button><div class="row2"><button class="btn" id="s1">売れた！を報告</button><button class="btn sub" id="s2">1分で分かる物販</button></div>`);$("s3").onclick=()=>{const v=sellAll();if(v){sheet.classList.remove("on");jingle();showGet(`${v}まちコインで売れた！`,"家具を買って、部屋をかざろう");const tn=npcs[0];if(tn)say(tn,"まいどあり！")}};
  $("s1").onclick=()=>{sheet.classList.remove("on");say(me,"売れました！");avs.forEach((a,i)=>timers.push(setTimeout(()=>say(a,"おめでとう！"),500+i*500)));toast("本番では青たぬきのLINEにつながります")};$("s2").onclick=()=>toast("本番では1分の物販説明動画が流れます")}
 function koubouTalk(){open(`<div class="pf"><div class="pfi">${face(A[0])}</div><div><h3>工房のトラ親方</h3><span class="tag">ブランド品なおし</span></div></div><p style="margin:10px 0 14px">小さい資金から始められる。まずはビフォーアフターを見ていって。</p><div class="row2"><button class="btn" id="k1">ビフォーアフター</button><button class="btn sub" id="k2">無料で相談する</button></div>`);$("k1").onclick=baTalk;$("k2").onclick=()=>toast("本番ではZoom相談の申し込みが開きます")}
 function baTalk(){open(`<h3>ビフォー → アフター</h3>`+[["シャネル マトラッセ","角スレ・色はげ"],["ヴィトン モノグラム","持ち手の黒ずみ"]].map(r=>`<div class="q"><b>${r[0]}</b><small>${r[1]}を補修</small><div class="ba"><span>ビフォー</span><span>アフター</span></div></div>`).join("")+`<p class="note">本番は会員が上げた写真が並びます。</p>`)}
