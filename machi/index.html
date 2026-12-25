@@ -6731,18 +6731,18 @@ try{const _dgs=dgShow;dgShow=function(d,trial){_dgs.apply(this,arguments);try{co
 @keyframes duoin{to{opacity:1;transform:none}}`;document.head.appendChild(s)})();
 /* 回数だけを数える（だれかは送らない。キーの名前だけ） */
 const EV_URL="https://minna-no-machi-api.toasovie-unei888.workers.dev/ev?k=";const EV_SENT={};
-function ev(k){if(EV_SENT[k])return;EV_SENT[k]=1;try{if(/^file:/.test(location.protocol)&&!window.__EVTEST)return;if(window.__EVTEST){window.__EVLOG=(window.__EVLOG||[]).concat(k);return}fetch(EV_URL+k,{mode:"no-cors",keepalive:true}).catch(()=>{})}catch(e){}}
+function evT(k){if(EV_SENT[k])return;EV_SENT[k]=1;try{if(/^file:/.test(location.protocol)&&!window.__EVTEST)return;if(window.__EVTEST){window.__EVLOG=(window.__EVLOG||[]).concat(k);return}fetch(EV_URL+k,{mode:"no-cors",keepalive:true}).catch(()=>{})}catch(e){}}
 (function(){try{
- if(TRIAL){ev("t_open");if(typeof DGQ!=="undefined"&&DGQ)ev("t_dg_open")}
+ if(TRIAL){evT("t_open");if(typeof DGQ!=="undefined"&&DGQ)evT("t_dg_open")}
  else{const jd=d=>new Date(d.getTime()+9*3600e3).toISOString().slice(0,10),today=jd(new Date()),y=jd(new Date(Date.now()-864e5));let last=null,first=null;
   try{last=localStorage.getItem("fb_ev_last");first=localStorage.getItem("fb_ev_first")}catch(e){}
-  if(last!==today){ev("m_open");if(!first){ev("m_new");try{localStorage.setItem("fb_ev_first",today)}catch(e){}}else{if(last===y)ev("m_ret1");if(first===jd(new Date(Date.now()-7*864e5)))ev("m_ret7")}try{localStorage.setItem("fb_ev_last",today)}catch(e){}}}
+  if(last!==today){evT("m_open");if(!first){evT("m_new");try{localStorage.setItem("fb_ev_first",today)}catch(e){}}else{if(last===y)evT("m_ret1");if(first===jd(new Date(Date.now()-7*864e5)))evT("m_ret7")}try{localStorage.setItem("fb_ev_last",today)}catch(e){}}}
 }catch(e){}})();
 document.addEventListener("click",e=>{if(!TRIAL)return;const t=e.target.closest&&e.target.closest("button,a");if(!t)return;
- if(t.id==="tr-go")ev("t_start");
- else if(t.matches(".dgs-l,.dgs-x,#dg-send")||/LINE|送る|Xに/.test(t.textContent||""))ev("t_send");
- else if(t.tagName==="A"&&(t.href||"").indexOf(TRIAL_JOIN)===0)ev("t_peek")},true);
-try{if(TRIAL){const rs=document.getElementById("s-result");if(rs)new MutationObserver(()=>{if(rs.classList.contains("on"))ev("t_done")}).observe(rs,{attributes:true,attributeFilter:["class"]})}}catch(e){}
+ if(t.id==="tr-go")evT("t_start");
+ else if(t.matches(".dgs-l,.dgs-x,#dg-send")||/LINE|送る|Xに/.test(t.textContent||""))evT("t_send");
+ else if(t.tagName==="A"&&(t.href||"").indexOf(TRIAL_JOIN)===0)evT("t_peek")},true);
+try{if(TRIAL){const rs=document.getElementById("s-result");if(rs)new MutationObserver(()=>{if(rs.classList.contains("on"))evT("t_done")}).observe(rs,{attributes:true,attributeFilter:["class"]})}}catch(e){}
 /* 初日は赤い通知を出さない（入口を迷わせない） */
 (function(){try{const jd=new Date(Date.now()+9*3600e3).toISOString().slice(0,10);let d0=null;try{d0=localStorage.getItem("machi_d0");if(!d0){d0=jd;localStorage.setItem("machi_d0",jd)}}catch(e){}
  window.__MACHI_D0=(d0===jd);
@@ -7701,6 +7701,7 @@ function dlgEnd(){clearInterval(DLG.iv);DLG.on=false;$("acd").classList.remove("
 /* 住人ごとの会話 */
 function tz(){const h=new Date().getHours();return h<5?"夜ふかし":h<11?"おはよう":h<17?"こんにちは":"こんばんは"}
 const ACT={
+ "フクロウ館長":a=>({l:[{t:"ホッホ、よく来たね！\nわしは この図書館の館長じゃ。",e:"♪"},"ここは おかねの図書館の\nみんなの広場。",{t:"遊んで コインをためて、\n家を かざっていく まちなんじゃ。",e:"！"},"まずは きみに合う遊びを\n教えてあげよう。"],c:[["おすすめを聞く",a],["またあとで",()=>{try{ev("talk_owl")}catch(e){}}]]}),
  "やさい売りのヤギ":a=>({l:[{t:`${tz()=="おはよう"?"おはようメェ〜！":"いらっしゃいメェ〜！"}\nここは やさい市場だメェ。`,e:"♪"},"毎週日曜日に カブを仕入れて、\n平日に 売るんだメェ。",{t:"値段は 毎日かわるから…\n安く買って 高く売れたら もうけだメェ！",e:"！"},"株と おんなじ しくみだメェ。\nちょっと やってみるメェ？"],c:[["カブを見てみる",a],["しくみをもっと聞く",()=>dlg(DLG.lastA,"やさい売りのヤギ",["日曜に 1つ 100コインくらいで 買えるメェ。",{t:"月〜土の どこかで 売るメェ。\n値段は 朝と昼で かわるメェ。",e:"💡"},"次の日曜までに 売らないと\nカブは くさっちゃうメェ…",{t:"だから「いつ売るか」が だいじだメェ！",e:"！"}],[["やってみる",a],["またこんど",null]])],["またね",null]]})
 };
 function genLines(name){const h=new Date().getHours(),snow=typeof snowOn=="function"&&snowOn();const pool=[
