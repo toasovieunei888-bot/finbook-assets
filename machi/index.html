@@ -7582,10 +7582,10 @@ function wearWinter(a){try{if(!a||!a.body||a.body.getObjectByName("wint"))return
  const w=new THREE.Group();w.name="wint";const mat=(c)=>new THREE.MeshStandardMaterial({color:c,roughness:.95});
  const sc=new THREE.Mesh(new THREE.TorusGeometry(.42,.12,10,22),mat(c1));sc.rotation.x=Math.PI/2;sc.position.y=(a.h||2.3)*.45;sc.castShadow=true;w.add(sc);
  const tail=new THREE.Mesh(new THREE.BoxGeometry(.16,.42,.07),mat(c1));tail.position.set(.18,(a.h||2.3)*.37,.36);tail.rotation.z=-.15;w.add(tail);
- const H=a.h||2.3,r=H*.27,cw={x:0,z:0},cy=H*.63+r*.28;
- const hat=new THREE.Mesh(new THREE.SphereGeometry(r*1.04,22,12,0,Math.PI*2,0,Math.PI*.5),mat(c2));hat.position.set(cw.x,cy,cw.z);hat.castShadow=true;w.add(hat);
- const rim=new THREE.Mesh(new THREE.TorusGeometry(r*1.02,r*.11,8,26),mat(c1));rim.rotation.x=Math.PI/2;rim.position.set(cw.x,cy+.02,cw.z);w.add(rim);
- const pom=new THREE.Mesh(new THREE.SphereGeometry(r*.24,12,10),mat(0xfaf3e6));pom.position.set(cw.x,cy+r*1.04,cw.z);w.add(pom);
+ const H=a.h||2.3,r=H*.27,cw={x:0,z:0},cy=H*.63+r*.45;
+ const hat=new THREE.Mesh(new THREE.SphereGeometry(r*.9,22,12,0,Math.PI*2,0,Math.PI*.5),mat(c2));hat.position.set(cw.x,cy,cw.z);hat.castShadow=true;w.add(hat);
+ const rim=new THREE.Mesh(new THREE.TorusGeometry(r*.9,r*.1,8,26),mat(c1));rim.rotation.x=Math.PI/2;rim.position.set(cw.x,cy+.02,cw.z);w.add(rim);
+ const pom=new THREE.Mesh(new THREE.SphereGeometry(r*.24,12,10),mat(0xfaf3e6));pom.position.set(cw.x,cy+r*.9,cw.z);w.add(pom);
  g.add(w)}catch(e){}}
 setInterval(()=>{try{if(!winterOn()||typeof npcs=="undefined")return;for(const a of npcs)wearWinter(a);if(typeof resid!="undefined"&&Array.isArray(resid))for(const a of resid)wearWinter(a)}catch(e){}},1500);
 /* 足あと：雪の季節、外を歩くと少し残って消える */
@@ -7650,6 +7650,72 @@ function frLetter(){try{const today=new Date().toDateString(),st=LS("machi_frmai
  const body=L[Math.floor(Math.random()*L.length)]+(lv>=2?`\n\nP.S. ${me1}とはもう${FRL[lv][1]}だと思ってるよ。`:"");MAIL.in.unshift([n,body,Date.now(),0]);try{msave()}catch(e){SS("machi_mail",MAIL)}
  setTimeout(()=>{try{toast(`${nmClean(n)}から手紙が届いています（家のポスト）`)}catch(e){}},6000)}catch(e){}}
 setTimeout(frLetter,8000);
+/* ===== 広場の質感：石畳・レンガ道 ===== */
+const CBT={};
+function cobbleTex(kind){if(CBT[kind])return CBT[kind];const S=1024,c=document.createElement("canvas");c.width=c.height=S;const x=c.getContext("2d");
+ let sd=kind=="path"?7:3;const R=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};
+ const pal=kind=="path"?["#d8c7a4","#cfbb93","#e2d3b3","#c9b48c","#dccaa6"]:["#e6dccb","#d9ccb6","#efe6d6","#cfc1a8","#e0d3bd","#d2c6b3"];
+ x.fillStyle=kind=="path"?"#a8946f":"#b3a68f";x.fillRect(0,0,S,S);
+ const n=kind=="path"?11:13,cw=S/n;
+ for(let j=0;j<n;j++)for(let i=0;i<n;i++){const off=kind=="path"&&j%2?cw/2:0;const w=cw*(.82+R()*.1),h=cw*(.8+R()*.12),px=i*cw+off+(cw-w)/2+(R()-.5)*cw*.08,py=j*cw+(cw-h)/2+(R()-.5)*cw*.08,r=cw*(kind=="path"?.16:.3);
+  for(const dx of [0,-S,S])for(const dy of [0,-S,S]){const X=px+dx,Y=py+dy;if(X>S||Y>S||X+w<0||Y+h<0)continue;
+   x.fillStyle="rgba(60,45,25,.25)";rr(x,X+3,Y+5,w,h,r);x.fill();
+   const col=pal[Math.floor(R()*pal.length)];const g=x.createLinearGradient(X,Y,X+w*.4,Y+h);g.addColorStop(0,"#fffaf0");g.addColorStop(.18,col);g.addColorStop(1,shade(col,-18));x.fillStyle=g;rr(x,X,Y,w,h,r);x.fill();
+   x.strokeStyle="rgba(255,255,255,.35)";x.lineWidth=2;x.beginPath();x.moveTo(X+r,Y+3);x.lineTo(X+w-r,Y+3);x.stroke();
+   for(let k=0;k<6;k++){x.fillStyle=`rgba(${R()<.5?"90,70,40":"255,250,235"},.08)`;x.beginPath();x.arc(X+R()*w,Y+R()*h,2+R()*6,0,7);x.fill()}}}
+ // ところどころ草
+ for(let k=0;k<(kind=="path"?40:24);k++){const X=R()*S,Y=R()*S;x.strokeStyle=`rgba(${90+R()*40|0},${140+R()*40|0},60,.8)`;x.lineWidth=2;for(let b=0;b<4;b++){x.beginPath();x.moveTo(X,Y);x.lineTo(X+(R()-.5)*10,Y-6-R()*8);x.stroke()}}
+ const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.encoding=THREE.sRGBEncoding;t.anisotropy=4;CBT[kind]=t;return t}
+function rr(x,X,Y,w,h,r){x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+w,Y,X+w,Y+h,r);x.arcTo(X+w,Y+h,X,Y+h,r);x.arcTo(X,Y+h,X,Y,r);x.arcTo(X,Y,X+w,Y,r);x.closePath()}
+function shade(h,a){const n=parseInt(h.slice(1),16);const f=v=>Math.max(0,Math.min(255,v+a));return`rgb(${f(n>>16)},${f(n>>8&255)},${f(n&255)})`}
+try{const _bp=buildPlaza;buildPlaza=function(g){const r=_bp.apply(this,arguments);try{g.traverse(o=>{if(!o.isMesh||!o.userData.ground)return;const gt=o.geometry.type;
+  if(gt=="CircleGeometry"&&o.geometry.parameters.radius>6){const t=cobbleTex("plaza").clone();t.needsUpdate=true;t.repeat.set(4.2,4.2);o.material=new THREE.MeshStandardMaterial({map:t,roughness:.92});o.receiveShadow=true}
+  else if(gt=="PlaneGeometry"&&o.material&&o.material.map&&o.position.y<.03&&o.position.y>.015){const p=o.geometry.parameters;if(Math.min(p.width,p.height)<4.2&&Math.max(p.width,p.height)>8){const t=cobbleTex("path").clone();t.needsUpdate=true;t.repeat.set(p.width/2.2,p.height/2.2);o.material=new THREE.MeshStandardMaterial({map:t,roughness:.95});o.receiveShadow=true}}})}catch(e){}return r}}catch(e){}
+
+/* ===== どうぶつの森みたいな会話 ===== */
+const DLG={on:false,q:[],a:null,typ:0,full:"",done:null,choices:null};
+(function(){const st=document.createElement("style");st.textContent=`
+#acd{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 92px);transform:translateX(-50%) translateY(30px);width:min(94vw,520px);z-index:60;opacity:0;pointer-events:none;transition:.22s cubic-bezier(.3,1.4,.5,1)}
+#acd.on{opacity:1;transform:translateX(-50%) translateY(0);pointer-events:auto}
+#acd .bx{position:relative;background:#fdf8e8;border-radius:46% 46% 40% 40%/34% 34% 30% 30%;padding:30px 30px 34px;min-height:96px;box-shadow:0 6px 0 rgba(120,90,50,.12),0 14px 34px rgba(60,40,20,.25)}
+#acd .nm{position:absolute;left:30px;top:-17px;background:linear-gradient(#e98a3e,#d9772c);color:#fffbf2;font-weight:900;font-size:16px;letter-spacing:.06em;padding:6px 18px 7px;border-radius:14px 14px 14px 4px;transform:rotate(-3deg);box-shadow:0 3px 0 rgba(120,60,20,.25)}
+#acd .tx{font-size:18px;line-height:1.65;font-weight:800;color:#6b5a44;white-space:pre-wrap;min-height:58px}
+#acd .nx{position:absolute;left:50%;bottom:10px;width:0;height:0;border:11px solid transparent;border-top:13px solid #f0b13a;transform:translateX(-50%);animation:acb .8s infinite;opacity:0}
+#acd.wait .nx{opacity:1}
+@keyframes acb{50%{transform:translate(-50%,4px)}}
+#acd .acch{position:absolute;right:6px;bottom:100%;margin-bottom:22px;display:flex;flex-direction:column;gap:8px;align-items:flex-end}
+#acd .acch button{background:#fdf8e8;border:0;border-radius:22px;padding:11px 22px;font-weight:900;font-size:16px;color:#6b5a44;box-shadow:0 4px 0 rgba(120,90,50,.14),0 8px 18px rgba(60,40,20,.18);font-family:inherit}
+#acd .acch button:first-child{color:#b5651d}
+body.dlgon #quest,body.dlgon .tabbar,body.dlgon #topbar,body.dlgon .hud,body.dlgon #n-talk,body.dlgon #jump,body.dlgon #qplay,body.dlgon .pad,body.dlgon #rd-fab,body.dlgon #frback{opacity:0!important;pointer-events:none!important;transition:opacity .2s}
+.emo{position:absolute;left:50%;top:-34px;transform:translateX(-50%) scale(0);font-size:30px;font-weight:900;color:#e8513a;text-shadow:0 2px 0 #fff,0 0 6px #fff;transition:.25s cubic-bezier(.3,1.8,.5,1);pointer-events:none}
+.emo.on{transform:translateX(-50%) scale(1)}`;document.head.appendChild(st);
+ const d=document.createElement("div");d.id="acd";d.innerHTML='<div class="acch"></div><div class="bx"><div class="nm"></div><div class="tx"></div><div class="nx"></div></div>';document.body.appendChild(d);
+ d.querySelector(".bx").addEventListener("click",e=>{e.stopPropagation();dlgNext()});})();
+function emo(a,t){try{if(!a||!a.d)return;let e=a.d.querySelector(".emo");if(!e){e=document.createElement("div");e.className="emo";a.d.appendChild(e)}e.textContent=t;e.classList.remove("on");void e.offsetWidth;e.classList.add("on");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("on"),1600);a.pop=.5}catch(x){}}
+function dlg(a,name,lines,choices){DLG.a=a;DLG.name=name;DLG.q=lines.slice();DLG.choices=choices||null;DLG.on=true;document.body.classList.add("dlgon");const d=$("acd");d.querySelector(".nm").textContent=name;d.querySelector(".acch").innerHTML="";d.classList.add("on");dlgLine()}
+function dlgLine(){const d=$("acd"),L=DLG.q.shift();if(L==null){dlgEnd();return}let t=L,em="";if(typeof L=="object"){t=L.t;em=L.e||""}if(em)emo(DLG.a,em);DLG.full=t;DLG.typ=0;d.classList.remove("wait");const tx=d.querySelector(".tx");tx.textContent="";clearInterval(DLG.iv);
+ DLG.iv=setInterval(()=>{DLG.typ++;tx.textContent=DLG.full.slice(0,DLG.typ);const ch=DLG.full[DLG.typ-1];if(ch&&!/[\s、。！？…]/.test(ch)&&DLG.typ%2==0){try{beep(380+((ch.charCodeAt(0)*37)%9)*45,.045,"triangle",.018)}catch(e){}}if(DLG.typ>=DLG.full.length){clearInterval(DLG.iv);dlgReady()}},38)}
+function dlgReady(){const d=$("acd");if(!DLG.q.length&&DLG.choices){const c=d.querySelector(".acch");c.innerHTML="";DLG.choices.forEach(([lb,fn])=>{const b=document.createElement("button");b.textContent=lb;b.onclick=e=>{e.stopPropagation();au();const f=fn;dlgEnd();if(f)setTimeout(f,120)};c.appendChild(b)})}else d.classList.add("wait")}
+function dlgNext(){if(!DLG.on)return;au();if(DLG.typ<DLG.full.length){DLG.typ=DLG.full.length-1;return}if(!DLG.q.length&&DLG.choices)return;dlgLine()}
+function dlgEnd(){clearInterval(DLG.iv);DLG.on=false;$("acd").classList.remove("on","wait");$("acd").querySelector(".acch").innerHTML="";document.body.classList.remove("dlgon")}
+/* 住人ごとの会話 */
+function tz(){const h=new Date().getHours();return h<5?"夜ふかし":h<11?"おはよう":h<17?"こんにちは":"こんばんは"}
+const ACT={
+ "やさい売りのヤギ":a=>({l:[{t:`${tz()=="おはよう"?"おはようメェ〜！":"いらっしゃいメェ〜！"}\nここは やさい市場だメェ。`,e:"♪"},"毎週日曜日に カブを仕入れて、\n平日に 売るんだメェ。",{t:"値段は 毎日かわるから…\n安く買って 高く売れたら もうけだメェ！",e:"！"},"株と おんなじ しくみだメェ。\nちょっと やってみるメェ？"],c:[["カブを見てみる",a],["しくみをもっと聞く",()=>dlg(DLG.lastA,"やさい売りのヤギ",["日曜に 1つ 100コインくらいで 買えるメェ。",{t:"月〜土の どこかで 売るメェ。\n値段は 朝と昼で かわるメェ。",e:"💡"},"次の日曜までに 売らないと\nカブは くさっちゃうメェ…",{t:"だから「いつ売るか」が だいじだメェ！",e:"！"}],[["やってみる",a],["またこんど",null]])],["またね",null]]})
+};
+function genLines(name){const h=new Date().getHours(),snow=typeof snowOn=="function"&&snowOn();const pool=[
+ {t:`${tz()}！\n今日も いい日に なりそうだね。`,e:"♪"},snow?{t:"さむいね〜。\nマフラー してきて せいかいだった！",e:"💧"}:{t:"今日は ぽかぽかだね〜。",e:"♪"},
+ h>=20?{t:"夜の 広場って\nちょっと ロマンチックじゃない？",e:"♡"}:{t:"さっき 図書館で\nおもしろい本 見つけたんだ！",e:"！"},
+ {t:"ねえねえ、きみの家の 庭って\nどんな感じ？ こんど 見に行きたいな。",e:"?"}];let s=0;for(const ch of name)s+=ch.charCodeAt(0);const d=new Date().getDate();return[pool[(s+d)%pool.length],pool[(s+d+1)%pool.length]]}
+try{const _act=act;act=function(){try{if(!DLG.on&&near&&near.k=="talk"&&near.a&&near.a!==me){const a=near.a,nm=a.name||"";lookAt(a,me);lookAt(me,a);const orig=a.tap?()=>a.tap():null;DLG.lastA=a;
+  if(ACT[nm]){const r=ACT[nm](orig);dlg(a,nm,r.l,r.c);return}
+  if(a.kind=="npc"||!a.data||!a.data.id){const isB=typeof BOTS!="undefined"&&BOTS.find(b=>b.n==((a.data&&a.data.n)||nm));if(isB)try{frAdd((a.data&&a.data.n)||nm,3,"talk")}catch(e){}dlg(a,(a.data&&a.data.n)||nm,genLines(nm),orig?[[isB?"プロフィールを見る":"用事がある",orig],["またね",null]]:null);return}}}catch(e){}return _act.apply(this,arguments)}}catch(e){}
+document.addEventListener("keydown",e=>{if(DLG.on&&(e.key=="Enter"||e.key==" ")){e.preventDefault();dlgNext()}},true);
+/* 会話中のカメラ：ふたりを横から映す */
+(function(){const s=document.createElement("style");s.textContent="body.dlgon #npt,body.dlgon #joy,body.dlgon #act{opacity:0!important;pointer-events:none!important}body.dlgon #acd{bottom:calc(env(safe-area-inset-bottom) + 18px)}";document.head.appendChild(s)})();
+try{const _fdl=follow;follow=function(dt,snap){if(DLG.on&&DLG.a&&DLG.a.holder&&me&&me.holder&&!attract){const A=DLG.a.holder.position,B=me.holder.position;const M=A.clone().add(B).multiplyScalar(.5);let d=B.clone().sub(A);d.y=0;if(d.length()<.01)d.set(0,0,1);d.normalize();
+  const side=new THREE.Vector3(-d.z,0,d.x);if(side.z<0)side.negate();const dir=d.clone().add(side.multiplyScalar(.45)).normalize();const tgt=M.clone().add(dir.multiplyScalar(10)).add(new THREE.Vector3(0,5.2,0)),look=M.clone().add(new THREE.Vector3(0,.2,0));
+  const k=snap?1:1-Math.exp(-(dt||.016)*4);camPos.lerp(tgt,k);camLook.lerp(look,k);camera3.position.copy(camPos);camera3.lookAt(camLook);return}return _fdl.apply(this,arguments)}}catch(e){}
 
 function say(a,t){a.pop=.35;const b=a.d.querySelector(".bub");if(a.holder&&me&&me.holder&&(a===me||a.holder.position.distanceTo(me.holder.position)<12))voice(a,t);const X=a.sx??a.x;const k=X<24?["10%","-12%","22%"]:X>76?["90%","-88%","78%"]:["50%","-50%","50%"];b.style.setProperty("--bl",k[0]);b.style.setProperty("--bx",k[1]);b.style.setProperty("--ba",k[2]);b.textContent=t;b.classList.add("on");a.d.classList.remove("pop");void a.d.offsetWidth;a.d.classList.add("pop");clearTimeout(a.st);a.st=setTimeout(()=>b.classList.remove("on"),3400)}
 function heart(a){const h=a.d.querySelector(".heart");h.classList.remove("on");void h.offsetWidth;h.classList.add("on")}
