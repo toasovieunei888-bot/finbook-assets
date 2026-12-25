@@ -36,19 +36,19 @@ select{font:inherit;font-size:16px;font-weight:900;padding:10px;border-radius:12
 .day i img{width:32px}.day.done i{background:#fff3cf}.day.now i{box-shadow:0 0 0 3px #ffb42a,0 0 14px rgba(255,180,42,.6)}
 .day small{font-size:10px;font-weight:900;color:#a08060}.day.now small{color:#c0303a}
 /* reveal */
-#rv{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;background:rgba(40,14,20,.78)}
+#rv{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 45%,rgba(70,24,34,.82),rgba(20,6,10,.93))}#rv .rray{position:absolute;inset:-190px;border-radius:50%;opacity:0;transition:opacity .5s;background:repeating-conic-gradient(var(--rc1,rgba(255,240,200,.55)) 0 7deg,transparent 7deg 22deg);-webkit-mask:radial-gradient(circle,#000 18%,transparent 66%);mask:radial-gradient(circle,#000 18%,transparent 66%);animation:rspin 9s linear infinite}#rv.lit .rray{opacity:1}@keyframes rspin{to{transform:rotate(360deg)}}#rv .burst{-webkit-mask:radial-gradient(circle,#000 25%,transparent 68%);mask:radial-gradient(circle,#000 25%,transparent 68%)}#rv .rlab{position:absolute;top:-78px;left:0;right:0;text-align:center;z-index:4;font-size:44px;font-weight:900;letter-spacing:2px;color:#fff;-webkit-text-stroke:2px #5a1622;text-shadow:0 4px 0 #5a1622,0 0 24px var(--gl,#fff);opacity:0;transform:scale(.3) rotate(-8deg)}#rv.card .rlab{opacity:1;animation:rlab .55s cubic-bezier(.2,1.6,.4,1) forwards}@keyframes rlab{to{transform:scale(1) rotate(-4deg)}}#rv.shake .rimg{filter:drop-shadow(0 0 18px rgba(255,220,120,.55))}
 #rv.on{display:flex}
 #rv .rbox{position:relative;width:300px;height:300px;display:flex;align-items:center;justify-content:center}
-#rv .rimg{width:240px;transition:transform .2s}
+#rv .rimg{width:240px;transition:transform .2s;position:relative;z-index:2}
 #rv.shake .rimg{animation:shk .12s linear infinite}
 @keyframes shk{0%{transform:translate(0,0) rotate(0)}25%{transform:translate(-6px,2px) rotate(-5deg)}50%{transform:translate(5px,-2px) rotate(4deg)}75%{transform:translate(-3px,1px) rotate(-3deg)}}
 #rv .burst{position:absolute;inset:-60px;border-radius:50%;opacity:0;transform:scale(.3);transition:all .6s ease-out}
-#rv.lit .burst{opacity:1;transform:scale(1.2)}
+#rv.lit .burst{opacity:.8;transform:scale(1.2)}
 #rv .gata{position:absolute;font-size:26px;font-weight:900;color:#ffb42a;text-shadow:0 2px 0 #4a1520;opacity:0}
 #rv.shake .gata{opacity:1;animation:gt .3s ease-in-out infinite alternate}
 @keyframes gt{to{transform:scale(1.15)}}
 #rv .rtxt{position:absolute;bottom:-46px;left:0;right:0;text-align:center;color:#fff;font-size:18px;font-weight:900}
-#rv .flip{position:absolute;width:190px;height:260px;border-radius:18px;opacity:0;transform:rotateY(90deg) scale(.6);transition:all .5s cubic-bezier(.2,1.4,.4,1)}
+#rv .flip{z-index:3;box-shadow:0 0 0 3px rgba(255,255,255,.6),0 0 40px var(--gl,rgba(255,255,255,.6));position:absolute;width:190px;height:260px;border-radius:18px;opacity:0;transform:rotateY(90deg) scale(.6);transition:all .5s cubic-bezier(.2,1.4,.4,1)}
 #rv.card .flip{opacity:1;transform:rotateY(0) scale(1)}
 #rv.card .rimg{opacity:0}
 /* result card */
@@ -302,7 +302,7 @@ body{-webkit-font-smoothing:antialiased}
 <section class="scr" id="sCal"></section>
 <section class="scr" id="sQ"></section>
 
-<div id="rv"><div class="rbox"><div class="burst"></div><span class="gata" style="left:0;top:20px">ガタ</span><span class="gata" style="right:0;bottom:30px">ガタッ</span><img class="rimg" src="img/chest_silver.png" alt=""><div class="flip"></div><div class="rtxt"></div></div></div>
+<div id="rv"><div class="rbox"><div class="rray"></div><div class="burst"></div><div class="rlab"></div><span class="gata" style="left:0;top:20px">ガタ</span><span class="gata" style="right:0;bottom:30px">ガタッ</span><img class="rimg" src="img/chest_silver.png" alt=""><div class="flip"></div><div class="rtxt"></div></div></div>
 <div class="sheet" id="sheet"><div class="p" id="sheetP"></div></div>
 <div class="toast" id="toast"></div><div id="cap"></div><div id="finger"></div><div id="demoBar"><button id="dPause" style="background:#fff;color:#6B1F2C">⏸ 止めて自分で触る</button></div><div id="demoEnd"><div class="p"><img src="img/owl_c.png" style="width:90px;margin:0 auto"><b>はじめて開いた人は、こんな流れになります</b><span style="font-size:13px;font-weight:800;color:#7a5a40">2日目からは、登録なしで宝箱から始まります</span><button class="btn" id="dAgain">▶ もう一度見る</button><button class="btn2" id="dSelf">自分で触ってみる</button><button class="btn2" id="dNext" style="font-size:13px">2日目の朝を自動で見る</button></div></div>
 <nav class="tabbar" id="tabbar"><button data-t="box" class="on"><i>🎁</i>きょう</button><button data-t="zukan"><i>📖</i>図鑑</button><button data-t="cal"><i>📅</i>カレンダー</button><button data-t="q"><i>📜</i>名言帳</button><button data-t="home"><i>🏠</i>ホームへ</button></nav>
@@ -406,7 +406,7 @@ function doOpen(){const first=!Object.keys(S.log).length;const c=pickChar(S.toda
  const isNew=!S.got[c.id];S.got[c.id]=(S.got[c.id]||0)+1;const qi=pickQuote(S.today,f.ri);const qNew=!(qi in S.qs);S.qs[qi]=S.today;S.log[S.today]={c:c.id,rank:f.rank,claimed:false,isNew,q:qi,qNew};save();
  const rv=$("#rv");rv.className="on shake";rv.querySelector(".rimg").src="img/chest_"+(first?"silver":chestFor(S.streak))+".png";rv.querySelector(".rtxt").textContent="なにが出るかな…";
  const lc={N:"radial-gradient(circle,#fff,rgba(255,255,255,0) 65%)",R:"radial-gradient(circle,#cfe6ff,rgba(120,170,255,0) 65%)",SR:"radial-gradient(circle,#fff6b0,rgba(255,200,58,0) 65%)",UR:"conic-gradient(#ff8a8a,#ffd93d,#7fd8a0,#7fb0ff,#d29bff,#ff8a8a)"}[c.rare];
- rv.querySelector(".burst").style.background=lc;rv.querySelector(".burst").style.filter=c.rare=="UR"?"blur(18px)":"none";
+ rv.querySelector(".burst").style.background=lc;const GL={N:"rgba(255,255,255,.7)",R:"rgba(120,180,255,.9)",SR:"rgba(255,205,60,.95)",UR:"rgba(255,120,220,.95)"}[c.rare];rv.style.setProperty("--gl",GL);rv.style.setProperty("--rc1",{N:"rgba(255,255,255,.35)",R:"rgba(150,200,255,.5)",SR:"rgba(255,225,120,.6)",UR:"rgba(255,170,240,.6)"}[c.rare]);rv.querySelector(".rlab").textContent={N:"ノーマル",R:"レア！",SR:"SR！！",UR:"UR！！！"}[c.rare];rv.querySelector(".burst").style.filter=c.rare=="UR"?"blur(10px)":"none";
  const fl=rv.querySelector(".flip");fl.style.background=RC[c.rare];fl.innerHTML=`<div style="position:absolute;inset:6px;border-radius:13px;background:#fffaf0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px"><span class="rbadge" style="position:static">${c.rare}</span><img src="${ci(c.id)}" style="height:130px"><b style="font-size:18px">${c.name}</b></div>`;
  beep(220,.08);setTimeout(()=>beep(260,.08),200);setTimeout(()=>beep(300,.08),400);
  setTimeout(()=>{rv.className="on lit";rv.querySelector(".rimg").src="img/chest_open.png";rv.querySelector(".rtxt").textContent={N:"白い光…",R:"青い光！",SR:"金色の光！！",UR:"虹色…！？"}[c.rare];beep(520,.15)},1300);
