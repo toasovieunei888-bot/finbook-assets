@@ -7792,7 +7792,7 @@ try{const _at=applyTime;applyTime=function(){const r=_at.apply(this,arguments);t
  try{if(localStorage.getItem("machi_qseen"))document.body.classList.add("qfold");localStorage.setItem("machi_qseen","1")}catch(e){}
  document.addEventListener("click",e=>{const q=e.target.closest&&e.target.closest("#quest.ms.tut");if(!q||e.target.closest(".ms-go"))return;document.body.classList.toggle("qfold")},true)})();
 /* ===== 外のカメラ：少し引いて遠くと空まで見せる ===== */
-self.CAMO={y:6.8,z:15.5,ly:2.2,lz:-6,fov:46};const CAMP={plaza:{y:6.8,z:15.5,ly:2.2,lz:-6,fov:46},umi:{y:11.5,z:13,ly:1,lz:-3,fov:44}};
+self.CAMO={y:13.5,z:13.5,ly:.8,lz:-2.2,fov:40};const CAMP={plaza:{y:13.5,z:13.5,ly:.8,lz:-2.2,fov:40},umi:{y:11.5,z:13,ly:1,lz:-3,fov:44}};
 try{const _ecm=enter;enter=function(r){self.CAMO=CAMP[r]||CAMP.plaza;return _ecm.apply(this,arguments)}}catch(e){}
 /* カメラと自分のあいだの物は半透明に（看板・街灯・屋根でキャラが隠れない） */
 const OCF={on:new Map(),rc:new THREE.Raycaster(),t:0};
@@ -7805,7 +7805,7 @@ function ocfTick(){try{const now=performance.now();if(now-OCF.t<200)return;OCF.t
  for(const t of tgts){const from=camera3.position.clone(),dir=t.clone().sub(from),L=dir.length();dir.normalize();OCF.rc.set(from,dir);OCF.rc.far=L-.6;
   const hs=OCF.rc.intersectObjects(OCF.cand,false);for(const h of hs)hitSet.add(h.object)}
  const dP=camera3.position.distanceTo(tgts[0]);for(const [nx,ny] of [[-.6,-.75],[0,-.75],[.6,-.75],[-.3,-.45],[.3,-.45],[0,-.2]]){OCF.rc.setFromCamera(new THREE.Vector2(nx,ny),camera3);OCF.rc.far=dP*.7;const hs=OCF.rc.intersectObjects(OCF.cand,false);for(const h of hs)hitSet.add(h.object)}
- for(const o of [...OCF.on.keys()])if(!hitSet.has(o)||!o.parent)ocfFade(o,false);for(const o of hitSet)ocfFade(o,true)}catch(e){}}
+ for(const o of hitSet)o.userData._ocT=now;for(const o of [...OCF.on.keys()])if(!o.parent||(!hitSet.has(o)&&now-(o.userData._ocT||0)>900))ocfFade(o,false);for(const o of hitSet)ocfFade(o,true)}catch(e){}}
 (function L(){ocfTick();requestAnimationFrame(L)})();
 try{const _ec=enter;enter=function(){ocfClear();OCF.on.clear();OCF.cand=null;return _ec.apply(this,arguments)}}catch(e){}
 /* ===== うみの街：砂のつぶ・濡れた砂・レースみたいな波の泡・浅瀬の色・岩 ===== */
@@ -7831,6 +7831,20 @@ try{const _bu=buildUmi;buildUmi=function(g){const res=_bu.apply(this,arguments);
   rockGroup(g,-19,-8.5,1.2);rockGroup(g,21,-7.5,1);rockGroup(g,-8,-12.5,.6);
   
  }catch(e){console.log("umi2",e)}return res}}catch(e){}
+/* ===== 効果音：コイン・アイテム・掘る・木をゆらす ===== */
+function sfxOk(){return typeof AC!="undefined"&&AC&&!mute&&AC.state=="running"}
+function sfxTone(f,d,type,vol,when,f2){if(!sfxOk())return;const c=AC,o=c.createOscillator(),g=c.createGain(),t=c.currentTime+(when||0);o.type=type||"triangle";o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol||.05,t+.01);g.gain.exponentialRampToValueAtTime(.0008,t+d);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+d+.05)}
+function sfxNoise(d,fr,vol,when){if(!sfxOk())return;const c=AC,n=c.createBufferSource(),len=Math.floor(c.sampleRate*d),b=c.createBuffer(1,len,c.sampleRate),a=b.getChannelData(0);for(let i=0;i<len;i++)a[i]=(Math.random()*2-1)*(1-i/len);n.buffer=b;const f=c.createBiquadFilter();f.type="bandpass";f.frequency.value=fr;f.Q.value=.8;const g=c.createGain(),t=c.currentTime+(when||0);g.gain.value=vol;n.connect(f);f.connect(g);g.connect(c.destination);n.start(t)}
+const SFX={coin(){sfxTone(1568,.09,"square",.03);sfxTone(2093,.22,"square",.03,.07)},
+ item(){[784,988,1175,1568].forEach((f,i)=>sfxTone(f,.18,"triangle",.05,i*.08));sfxTone(2093,.35,"sine",.03,.34)},
+ dig(){sfxNoise(.12,500,.25);sfxTone(140,.12,"sine",.08,0,70);sfxNoise(.1,700,.18,.16)},
+ rustle(){sfxNoise(.35,2600,.12);sfxNoise(.25,1800,.08,.12)},
+ pop(){sfxTone(660,.08,"sine",.05,0,990)}};
+try{const _ft=floatText;floatText=function(t){try{if(/^\+\d+\s*コイン/.test(t))SFX.coin()}catch(e){}return _ft.apply(this,arguments)}}catch(e){}
+try{const _gi=getItem;getItem=function(){try{SFX.item();SFX._l=performance.now()}catch(e){}return _gi.apply(this,arguments)}}catch(e){}
+try{const _dg=digAt;digAt=function(){try{SFX.dig()}catch(e){}return _dg.apply(this,arguments)}}catch(e){}
+try{const _st=shakeTree;shakeTree=function(){try{SFX.rustle()}catch(e){}return _st.apply(this,arguments)}}catch(e){}
+try{const _sg=showGet;showGet=function(){try{if(!SFX._l||performance.now()-SFX._l>400)SFX.item();SFX._l=performance.now()}catch(e){}return _sg.apply(this,arguments)}}catch(e){}
 
 function say(a,t){a.pop=.35;const b=a.d.querySelector(".bub");if(a.holder&&me&&me.holder&&(a===me||a.holder.position.distanceTo(me.holder.position)<12))voice(a,t);const X=a.sx??a.x;const k=X<24?["10%","-12%","22%"]:X>76?["90%","-88%","78%"]:["50%","-50%","50%"];b.style.setProperty("--bl",k[0]);b.style.setProperty("--bx",k[1]);b.style.setProperty("--ba",k[2]);b.textContent=t;b.classList.add("on");a.d.classList.remove("pop");void a.d.offsetWidth;a.d.classList.add("pop");clearTimeout(a.st);a.st=setTimeout(()=>b.classList.remove("on"),3400)}
 function heart(a){const h=a.d.querySelector(".heart");h.classList.remove("on");void h.offsetWidth;h.classList.add("on")}
