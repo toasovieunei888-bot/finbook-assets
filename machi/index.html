@@ -8025,15 +8025,17 @@ try{const _fsea=follow;follow=function(dt,snap){_fsea.apply(this,arguments);try{
  document.addEventListener("click",e=>{const t=e.target&&e.target.closest&&e.target.closest(".me-b .lv");if(t){e.stopPropagation();lvHelp()}},true);
 }catch(e){}})();
 
-// 奥の地面がゆるく丸く沈む（あつ森の転がる丸太のような見え方）。近く（カメラから26以内）は変えない。影の計算には使わない。
+// 光：日差しの影を自分のまわりで常にくっきり出す・色を暖かく（屋外の昼だけ）
 (function(){try{
- const BEND="\n#ifndef DEPTH_PACKING\n{float cvD=max(0.0,-mvPosition.z-22.0);mvPosition.y-=cvD*cvD*0.006;}\n#endif\n";
- const pv=THREE.ShaderChunk.project_vertex;
- if(pv.indexOf("cvD")<0)THREE.ShaderChunk.project_vertex=pv.replace("mvPosition = modelViewMatrix * mvPosition;","mvPosition = modelViewMatrix * mvPosition;"+BEND);
- const sv=THREE.ShaderLib.sprite.vertexShader;
- if(sv.indexOf("cvD")<0){const i=sv.lastIndexOf("gl_Position = projectionMatrix * mvPosition;");if(i>0)THREE.ShaderLib.sprite.vertexShader=sv.slice(0,i)+BEND+sv.slice(i)}
- // すでに作られた材質も作り直す
- if(typeof scene!="undefined"&&scene)scene.traverse(o=>{const m=o.material;if(!m)return;(Array.isArray(m)?m:[m]).forEach(x=>{x.needsUpdate=true})});
+ const SUNOFF=new THREE.Vector3(-9,22,12);
+ const _fl=follow;follow=function(dt,snap){_fl.apply(this,arguments);try{if(!sun||!me||!me.holder)return;if(!(room=="plaza"||room=="umi"||room=="hobby"||room=="learn"))return;const p=me.holder.position;sun.target.position.set(p.x,0,p.z);sun.position.set(p.x+SUNOFF.x,SUNOFF.y,p.z+SUNOFF.z);sun.target.updateMatrixWorld()}catch(e){}};
+ const _at=applyTime;applyTime=function(r){const res=_at.apply(this,arguments);try{
+  const out=/^(plaza|hobby|umi|learn)$/.test(r);const sc=sun.shadow.camera;
+  if(out){Object.assign(sc,{left:-26,right:26,top:26,bottom:-26,near:1,far:70});sc.updateProjectionMatrix();sun.shadow.radius=4;sun.shadow.bias=-.0012;sun.shadow.normalBias=.02;
+   const h=new Date().getHours();if(h>=9&&h<16){hemi.color.setHex(0xdcebff);hemi.groundColor.setHex(0xa8946a);sun.color.setHex(0xffe2b8);sun.intensity=Math.max(sun.intensity,1.75)}
+   else if(h>=5&&h<9||h>=16&&h<19){hemi.groundColor.setHex(0xa88a66)}}
+  else{Object.assign(sc,{left:-20,right:20,top:20,bottom:-20,near:1,far:60});sc.updateProjectionMatrix();sun.position.set(-8,20,10);sun.target.position.set(0,0,0);sun.target.updateMatrixWorld();hemi.groundColor.setHex(0x7fa860)}
+ }catch(e){}return res};
 }catch(e){}})();
 
 function say(a,t){a.pop=.35;const b=a.d.querySelector(".bub");if(a.holder&&me&&me.holder&&(a===me||a.holder.position.distanceTo(me.holder.position)<12))voice(a,t);const X=a.sx??a.x;const k=X<24?["10%","-12%","22%"]:X>76?["90%","-88%","78%"]:["50%","-50%","50%"];b.style.setProperty("--bl",k[0]);b.style.setProperty("--bx",k[1]);b.style.setProperty("--ba",k[2]);b.textContent=t;b.classList.add("on");a.d.classList.remove("pop");void a.d.offsetWidth;a.d.classList.add("pop");clearTimeout(a.st);a.st=setTimeout(()=>b.classList.remove("on"),3400)}
