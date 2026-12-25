@@ -7429,6 +7429,15 @@ try{const _bdpM=bdPanel;bdPanel=function(){_bdpM();try{const m=$("bd-pan")&&$("b
 .mygrid i{display:block;box-shadow:inset 0 0 0 .5px rgba(0,0,0,.08)}
 .mytools{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:10px 0 6px}.mytools button{border:0;border-radius:99px;padding:7px 12px;font-weight:800;font-size:12px;background:#f5efe4;color:#7a6050}.mytools button.on{background:#6b1f2c;color:#fff}
 .mypal{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;width:min(88vw,340px);margin:0 auto}.mypal button{aspect-ratio:1;border:2px solid #fff;border-radius:50%;box-shadow:0 0 0 1.5px #d8c0a0}.mypal button.on{box-shadow:0 0 0 3px #6b1f2c;transform:scale(1.12)}`;document.head.appendChild(s)})();
+/* マイデザインを自分のキャラのTシャツに */
+let MYSH=LS("machi_myshirt",-1);
+function myShirtApply(){try{if(typeof me=="undefined"||!me||!me.body)return;const old=me.body.getObjectByName("myshirt");if(old&&old.parent)old.parent.remove(old);if(MYSH<0||!MYD[MYSH])return;
+ const s=me.h||2.3,BY=s*.27,t=myTex(MYSH).clone();t.needsUpdate=true;t.wrapS=THREE.RepeatWrapping;t.repeat.set(2,1);t.offset.x=.25;
+ const m=new THREE.Mesh(new THREE.SphereGeometry(1,28,18,0,Math.PI*2,Math.PI*.3,Math.PI*.52),new THREE.MeshStandardMaterial({map:t,roughness:.85}));m.name="myshirt";m.position.set(0,BY,0);m.scale.set(s*.178,s*.21,s*.165);m.castShadow=true;
+ const root=me.body.children.find(c=>c.isGroup)||me.body;root.add(m)}catch(e){}}
+setInterval(()=>{try{if(typeof me!="undefined"&&me&&me.body&&MYSH>=0&&!me.body.getObjectByName("myshirt"))myShirtApply()}catch(e){}},1000);
+try{const _myd=myDraw;myDraw=function(){_myd.apply(this,arguments);try{const r=document.querySelector("#sheetin .rebt");if(r&&!$("my-shirt")){const b=document.createElement("button");b.id="my-shirt";b.textContent=MYSH==MYE.slot?"Tシャツをぬぐ":"Tシャツにして着る";b.onclick=()=>{au();myStore();MYSH=MYSH==MYE.slot?-1:MYE.slot;SS("machi_myshirt",MYSH);myShirtApply();toast(MYSH<0?"Tシャツをぬぎました":"マイデザインのTシャツを着ました");myKeep()};r.appendChild(b)}}catch(e){}}}catch(e){}
+try{const _mr=myRefresh;myRefresh=function(i){_mr(i);if(i==MYSH)myShirtApply()}}catch(e){}
 /* ===== 部屋診断：置いた家具・色・あかり・庭・マイデザインから「あなたはこういう人」（12/25）===== */
 const RDX=[
  ["ミニマリスト","物は少なく、気に入った物だけ。決めたらブレない人","お金：必要な物にだけ使える。貯める力は最強クラス","#e9e4da"],
