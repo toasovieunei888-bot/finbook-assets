@@ -7845,6 +7845,21 @@ try{const _gi=getItem;getItem=function(){try{SFX.item();SFX._l=performance.now()
 try{const _dg=digAt;digAt=function(){try{SFX.dig()}catch(e){}return _dg.apply(this,arguments)}}catch(e){}
 try{const _st=shakeTree;shakeTree=function(){try{SFX.rustle()}catch(e){}return _st.apply(this,arguments)}}catch(e){}
 try{const _sg=showGet;showGet=function(){try{if(!SFX._l||performance.now()-SFX._l>400)SFX.item();SFX._l=performance.now()}catch(e){}return _sg.apply(this,arguments)}}catch(e){}
+/* ===== もこもこの木：葉っぱのかたまり＋根っこのある幹 ===== */
+const TR2={};
+function leafTex(){if(TR2.lt)return TR2.lt;const N=256,c=document.createElement("canvas");c.width=c.height=N;const x=c.getContext("2d");let s=3;const R=()=>{s=(s*16807)%2147483647;return s/2147483647};
+ x.fillStyle="#d8d8d8";x.fillRect(0,0,N,N);
+ for(let i=0;i<420;i++){const px=R()*N,py=R()*N,sz=7+R()*9,a=R()*6.28;x.save();x.translate(px,py);x.rotate(a);const l=200+R()*55|0;x.fillStyle=`rgb(${l},${l},${l})`;x.beginPath();x.moveTo(0,-sz);x.quadraticCurveTo(sz*.75,-sz*.2,0,sz);x.quadraticCurveTo(-sz*.75,-sz*.2,0,-sz);x.fill();x.strokeStyle="rgba(120,120,120,.35)";x.lineWidth=1;x.beginPath();x.moveTo(0,-sz*.8);x.lineTo(0,sz*.8);x.stroke();x.restore()}
+ const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(2,2);TR2.lt=t;return t}
+function leafGeo(){if(TR2.lg)return TR2.lg;const g=new THREE.IcosahedronGeometry(1,3),p=g.attributes.position,v=new THREE.Vector3();for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);const n=Math.sin(v.x*5.1)*Math.sin(v.y*4.3+1)*Math.sin(v.z*4.7+2);const k=1+n*.09+(v.y<-.4?(-.4-v.y)*-.25:0);v.multiplyScalar(k);p.setXYZ(i,v.x,v.y,v.z)}g.computeVertexNormals();TR2.lg=g;return g}
+function trunkGeo(){if(TR2.tg)return TR2.tg;const pts=[];for(let i=0;i<=10;i++){const y=i/10;const r=.17+.06*(1-y)+(y<.18?(.18-y)*1.6:0);pts.push(new THREE.Vector2(r,y*1.7-.85))}const g=new THREE.LatheGeometry(pts,10);TR2.tg=g;return g}
+const TR2M=new Map();function leafMat(col){let m=TR2M.get(col);if(!m){m=new THREE.MeshStandardMaterial({color:col,map:leafTex(),roughness:.95});TR2M.set(col,m)}return m}
+try{const _tree=tree;tree=function(g,x,z,s){const t=_tree.apply(this,arguments);try{for(const m of t.children){if(!m.isMesh)continue;if(m.geometry===TREEG){const col=m.material.color.getHex();m.geometry=leafGeo();m.material=leafMat(col);m.castShadow=true}else if(m.geometry===TRUNK){m.geometry=trunkGeo();m.material=new THREE.MeshStandardMaterial({color:0x8a5a32,roughness:1})}}
+  // 根っこ
+  const sc=t.userData.s||1;for(let k=0;k<4;k++){const r=new THREE.Mesh(new THREE.ConeGeometry(.12*sc,.7*sc,6),new THREE.MeshStandardMaterial({color:0x7d5230,roughness:1}));const a=k*1.57+.4;r.position.set(Math.cos(a)*.26*sc,.12*sc,Math.sin(a)*.26*sc);r.rotation.set(Math.sin(a)*1.25,0,-Math.cos(a)*1.25);t.add(r)}}catch(e){}return t}}catch(e){}
+/* 部屋ができたあと：残りのカクカクした木・しげみも、もこもこに */
+function leafify(root){try{root.traverse(o=>{if(!o.isMesh||o.isInstancedMesh||!o.geometry||!o.material||!o.material.color||Array.isArray(o.material))return;const g=o.geometry;const isTree=g===TREEG;const isIco=g.type=="IcosahedronGeometry"&&(g.parameters.detail||0)<=1&&g.parameters.radius*Math.max(o.scale.x,o.scale.y)>=.45;if(!isTree&&!isIco)return;const c=o.material.color;if(!(c.g>c.r*1.05&&c.g>c.b*1.05))return;const col=c.getHex();const rr=g.parameters.radius||1;o.geometry=leafGeo();if(rr!==1)o.scale.multiplyScalar(rr);o.material=leafMat(col)})}catch(e){}}
+try{const _enT=enter;enter=function(){const r=_enT.apply(this,arguments);try{leafify(grp)}catch(e){}return r}}catch(e){}
 
 function say(a,t){a.pop=.35;const b=a.d.querySelector(".bub");if(a.holder&&me&&me.holder&&(a===me||a.holder.position.distanceTo(me.holder.position)<12))voice(a,t);const X=a.sx??a.x;const k=X<24?["10%","-12%","22%"]:X>76?["90%","-88%","78%"]:["50%","-50%","50%"];b.style.setProperty("--bl",k[0]);b.style.setProperty("--bx",k[1]);b.style.setProperty("--ba",k[2]);b.textContent=t;b.classList.add("on");a.d.classList.remove("pop");void a.d.offsetWidth;a.d.classList.add("pop");clearTimeout(a.st);a.st=setTimeout(()=>b.classList.remove("on"),3400)}
 function heart(a){const h=a.d.querySelector(".heart");h.classList.remove("on");void h.offsetWidth;h.classList.add("on")}
