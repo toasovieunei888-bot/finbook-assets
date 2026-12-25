@@ -114,4 +114,8 @@ if(CHQ)setTimeout(function(){try{openGame()}catch(e){}},1200);
 (function(){var U=['https://raw.githubusercontent.com/toasovieunei888-bot/finbook-assets/main/N_diary.js?t='+Date.now(),'https://cdn.jsdelivr.net/gh/toasovieunei888-bot/finbook-assets@main/N_diary.js'];
  function ld(i){if(i>=U.length)return;fetch(U[i],{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){if(t.indexOf('fb_diary_')<0)throw 0;(0,eval)(t)}).catch(function(){ld(i+1)})}
  setTimeout(function(){ld(0)},300)})();
+/* 毎朝の宝箱（O_takara.js）：テスト用サイト（webflow.io）でだけ読み込む。本番では読み込まない */
+if(/\.webflow\.io$/.test(location.hostname))(function(){var U=['https://raw.githubusercontent.com/toasovieunei888-bot/finbook-assets/main/O_takara.js?t='+Date.now(),'https://cdn.jsdelivr.net/gh/toasovieunei888-bot/finbook-assets@main/O_takara.js'];
+ function ld(i){if(i>=U.length)return;fetch(U[i],{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){if(t.indexOf('__tk')<0)throw 0;(0,eval)(t)}).catch(function(){ld(i+1)})}
+ setTimeout(function(){ld(0)},200)})();
 })();
