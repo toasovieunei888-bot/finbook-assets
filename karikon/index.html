@@ -328,7 +328,16 @@ label.f .small{font-weight:500;margin-left:6px}
 .plans .hot{border:2px solid var(--red)}.plans .hot small{color:var(--red);font-weight:700}
 .tlnote{display:block;font-style:normal;font-size:10.5px;color:var(--sub);font-weight:400;font-family:"Zen Kaku Gothic New",sans-serif}
 .tlh{flex-wrap:wrap}.tlnote{order:3;width:100%;margin-top:2px}
-</style>
+
+.envh{text-align:center;margin-bottom:8px}.envh .mincho{font-size:20px;font-weight:800}
+.envs{display:grid;gap:10px;margin:10px 0 14px}
+.lt3{position:relative;display:block;width:100%;text-align:left;background:#FBF6EA;border:1px solid #D9CDB3;padding:14px 56px 14px 14px;font-family:inherit;color:var(--ink);cursor:pointer;box-shadow:0 2px 0 #E6DCC6}
+.lt3:before{content:"";position:absolute;left:0;right:0;top:0;height:0;border-left:0 solid transparent;border-top:12px solid #EFE4CC;opacity:.7}
+.envtag{display:inline-block;color:#fff;font-size:11px;font-weight:700;padding:2px 8px;margin-right:6px}
+.envmeta{font-size:11.5px;color:var(--sub)}
+.envtx{display:block;font-family:"Shippori Mincho B1",serif;font-size:14.5px;line-height:1.7;margin-top:8px}
+.envseal{position:absolute;right:12px;top:50%;transform:translateY(-50%);width:34px;height:34px;border-radius:50%;background:#B8432A;color:#F7E7D0;font-style:normal;font-family:"Shippori Mincho B1",serif;font-size:14px;display:grid;place-items:center;box-shadow:inset 0 0 0 3px #9E3520}
+.lptarget{font-size:12.5px;line-height:1.9;color:#C9CFDB;text-align:center;margin:-4px 0 12px}</style>
 </head>
 <body>
 <div id="app"></div>
@@ -464,6 +473,7 @@ V.top=()=>{const c=cd();return `
   </div>
  </div>
  <div class="tapme">${LP.open?"10日間だけ、<br>知らない人の妻（夫）になる。":"祝儀袋をタップして開封"}</div>
+ ${LP.open?`<div class="lptarget">マッチングアプリに疲れた人へ。<br>いいねの数も、写真選びも、「すぐ会おう」もない10日間。</div>`:""}
  ${LP.open?`<button class="btn gold" data-a="start">${S.grp&&S.signed?"わが家に帰る":"招待を受ける"}</button>`:""}
 </section>
 
@@ -587,14 +597,17 @@ ${S.pick.g?`<div class="card beige" style="font-size:13.5px"><b>${grpOf(S.prof.t
 V.spin=()=>{const pt=partner(),g=TYPES[S.grp];return bar("配偶者ガチャ")+`
 <div class="stage" id="stage"><div class="cap" id="cap"><div class="tp"></div><div class="bt" style="background:${g.c}"></div></div></div>
 <div id="rv" style="display:none" class="reveal">
- <div class="small" style="text-align:center">${S.saikon?"再婚の期・経験者どうし　":""}あなたの配偶者（仮）</div>
+ ${!S.envPick?`<div class="envh"><div class="mincho">手紙が3通、出てきました</div><p class="small">名前も顔もまだ分かりません。手紙の書き出しだけで、1通を選んでください。選んだ相手も、あなたの手紙を読んで合鍵を受け取るか決めます。</p></div>
+ <div class="envs">${(S.cands||[S.grp]).map(k=>{const q=P[sx()][k],t=TYPES[k];return `<button class="lt3" data-a="env" data-v="${k}"><span class="envtag" style="background:${t.c}">${t.name}</span><span class="envmeta">${q.type}・${q.age}</span><span class="envtx">「${esc(q.letter.slice(0,26))}…」</span><i class="envseal">封</i></button>`}).join("")}</div>
+ <button class="btn line" data-a="reroll">${S.rerolls>0?"3通とも引き直す（あと1回無料）":"引き直す（300円・デモでは無料）"}</button>`:`
+ <div class="small" style="text-align:center">${S.saikon?"再婚の期・経験者どうし　":""}あなたが選んだ手紙の人</div>
  <div class="mincho" style="text-align:center;font-size:30px;font-weight:800">${pt.n}</div>
  <div style="text-align:center;margin-bottom:10px"><span class="tag" style="background:${g.c}">${g.name}</span><span class="small">${pt.type}・${pt.age}・審査済み</span></div>
  <div class="letter">${nl(pt.letter)}<div class="seal">${esc(pt.n[0])}</div></div>
  <div class="aisho"><b class="small" style="color:var(--red)">2人の相性</b><br>${aisho(grpOf(S.prof.type),S.grp)}</div>
  ${(()=>{const m=matchList(pt);if(!m.length)return"";const ok=m.filter(x=>x[2]).length;return `<div class="conds"><div class="chd"><span>あなたの希望との一致</span><b>${ok}／${m.length}</b></div>${m.map(([l,v,o])=>`<div class="crow ${o?"ok":""}"><span>${l}</span><em>${esc(v)}</em><i>${o?"一致":"希望外"}</i></div>`).join("")}<div class="small" style="margin-top:6px">デモでは相手が4人しかいないため、希望外の項目が出ることがあります。</div></div>`})()}
  <button class="btn red" data-a="accept">この人と仮婚する</button>
- <button class="btn line" data-a="reroll">${S.rerolls>0?"引き直す（あと1回無料）":"引き直す（300円・デモでは無料）"}</button>
+ <button class="btn line" data-a="envback">ほかの2通に戻る</button>`}
 </div>`};
 
 function doorSvg(st){const open=st==="got";return `<svg viewBox="0 0 260 210" class="door ${st||""}" aria-hidden="true">
@@ -853,7 +866,7 @@ function after(){
  const ci=document.getElementById("ci");if(ci)ci.onkeydown=e=>{if(e.key==="Enter"&&!e.isComposing)act("send")};
  if(S.scr==="home"&&S.grp&&!S.chat[S.day]){const D=DAYS[S.day];S.chat[S.day]=[];if(LUNCH[S.day])S.chat[S.day].push({w:"photo",t:LUNCH[S.day]});(D.chat||[]).forEach(t=>S.chat[S.day].push({w:"p",t}));save()}
 }
-function runSpin(){setTimeout(()=>{const c=document.getElementById("cap");if(c)c.classList.add("open")},1100);setTimeout(()=>{const r=document.getElementById("rv"),st=document.getElementById("stage");if(r){r.style.display="block";st.style.height="30px";st.innerHTML=""}},1700)}
+function runSpin(){if(S.envPick||S.extra.spun){const r=document.getElementById("rv"),st=document.getElementById("stage");if(r){r.style.display="block";st.style.height="30px";st.innerHTML=""}return}setTimeout(()=>{S.extra.spun=1;save()},1700);setTimeout(()=>{const c=document.getElementById("cap");if(c)c.classList.add("open")},1100);setTimeout(()=>{const r=document.getElementById("rv"),st=document.getElementById("stage");if(r){r.style.display="block";st.style.height="30px";st.innerHTML=""}},1700)}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b||b.disabled)return;act(b.dataset.a,b.dataset.v,b)});
 const val=id=>{const e=document.getElementById(id);return e?e.value:""};
 function pushChat(w,t,day){const d=day||S.day;(S.chat[d]=S.chat[d]||[]).push({w,t})}
@@ -892,8 +905,10 @@ function act(a,v,b){const pt=partner();
  case"hint":{const t=document.getElementById("lt");t.value=(t.value?t.value+"\n":"")+"【"+v+"】";t.focus();break}
  case"letterdone":{const t=val("lt").trim();if(t.length<30)return toast("30字以上で書いてください");S.myLetter=t;S.pick={};save();go("kibou");break}
  case"selg":S.pick.g=v;save();render();break;
- case"spin":S.grp=S.pick.g;delete S.pick.g;save();go("spin");break;
- case"reroll":{const ks=Object.keys(TYPES).filter(k=>k!==S.grp);if(S.rerolls>0)S.rerolls--;S.grp=ks[Math.floor(Math.random()*ks.length)];save();render();break}
+ case"spin":{S.extra.spun=0;const g=S.pick.g;S.cands=[g].concat(shuf(Object.keys(TYPES).filter(k=>k!==g)).slice(0,2));S.envPick=null;S.grp=g;delete S.pick.g;save();go("spin");break}
+ case"env":S.grp=v;S.envPick=v;save();render();window.scrollTo(0,0);break;
+ case"envback":S.envPick=null;save();render();break;
+ case"reroll":{if(S.rerolls>0)S.rerolls--;const ks=shuf(Object.keys(TYPES));S.cands=ks.slice(0,3);S.grp=ks[0];S.envPick=null;S.extra.spun=0;save();render();break}
  case"accept":S.pick={};S.day=1;S.key=null;save();go(S.member?"aikagi":"plan");break;
  case"join":if(!S.verified)return toast("先に本人確認を済ませてください");S.member={plan:S.prof.sex==="男性"?"m":"f",since:Date.now()};save();toast(S.prof.sex==="男性"?"仮婚会員になりました（デモ）":"はじめての月は無料です（デモ）");go("aikagi");break;
  case"givekey":{S.key="sent";save();render();let n=1;const iv=setInterval(()=>{n++;const e=document.getElementById("akc");if(e)e.textContent="20:"+Math.min(58,40+n*2)},380);setTimeout(()=>{clearInterval(iv);S.key="got";save();if(S.scr==="aikagi")render();toast(`${pt.n}が合鍵を受け取りました`)},3400);break}
