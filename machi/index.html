@@ -2886,9 +2886,10 @@ const PLSYM={sk:"⊘",rv:"⇄",d2:"+2",w:"",w4:"+4"};
 let PL=null;
 function plDeck(){const d=[];for(const[c]of PLC){d.push({c,v:"0"});for(let i=0;i<2;i++){for(let n=1;n<=9;n++)d.push({c,v:String(n)});d.push({c,v:"sk"},{c,v:"rv"},{c,v:"d2"})}}for(let i=0;i<4;i++)d.push({c:"k",v:"w"},{c:"k",v:"w4"});
  for(let i=d.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[d[i],d[j]]=[d[j],d[i]]}return d}
-function plStart(){const d=plDeck(),ops=[...BOTS].sort(()=>Math.random()-.5).slice(0,3);
+function plPick(){open(`<div class="gx plx"><div class="gxh"><span class="gxt">パレット</span><span class="gxs">同じ色か、同じ数字・記号を出す。最後の1枚で「パレット！」</span></div><div class="sppk"><button class="gxgo" id="pl-1">ひとりで（CPU3人と）<small>勝てばメダル +2</small></button><button class="gxgo" id="pl-2">👫 ふたりで（＋CPU2人・このスマホ1台）<small>交代のたびにスマホを渡す画面が出ます・メダルなし</small></button></div></div>`);$("pl-1").onclick=()=>plStart();$("pl-2").onclick=()=>plStart(1)}
+function plStart(two){const d=plDeck(),ops=[...BOTS].sort(()=>Math.random()-.5).slice(0,3);
  PL={d,dis:[],pl:[{n:"あなた",me:1,h:[]},...ops.map(o=>({n:o.n,c:o.c,h:[]}))],t:0,dir:1,col:"",end:0,msg:"",last:-1,said:0,pick:0,drawn:null,log:[]};
- for(let i=0;i<7;i++)PL.pl.forEach(p=>p.h.push(PL.d.pop()));
+ if(two===1){PL.two=1;PL.pl[0].n="1P";Object.assign(PL.pl[2],{n:"2P",me:1})}for(let i=0;i<7;i++)PL.pl.forEach(p=>p.h.push(PL.d.pop()));
  let f;do{f=PL.d.pop();if(f.c=="k")PL.d.unshift(f)}while(f.c=="k");PL.dis.push(f);PL.col=f.c;
  PL.msg="同じ色か、同じ数字・記号のカードを出そう";plFx(f,-1);plSort();plDraw()}
 const plTop=()=>PL.dis[PL.dis.length-1];
@@ -2910,7 +2911,7 @@ function plFx(c,who){/* 出したカードの効果 */
 function plPlay(who,i,col){const p=PL.pl[who],c=p.h.splice(i,1)[0];PL.dis.push(c);PL.col=c.c=="k"?col:c.c;PL.drawn=null;PL.last=who;
  try{beep(c.c=="k"?880:620,.06,"triangle",.03)}catch(e){}
  if(!p.h.length){plFx(c,who);plEnd(who);return}
- if(p.h.length==1){if(p.me){PL.said=0;PL.wait=setTimeout(()=>{if(PL&&!PL.said&&!PL.end){plTake(p,2);PL.msg="「パレット！」を言い忘れ…2枚ひいた";plDraw()}},2600)}
+ if(p.h.length==1){if(p.me&&PL.two){PL.said=1;PL.log.push(`${p.n}「パレット！」`)}else if(p.me){PL.said=0;PL.wait=setTimeout(()=>{if(PL&&!PL.said&&!PL.end){plTake(p,2);PL.msg="「パレット！」を言い忘れ…2枚ひいた";plDraw()}},2600)}
   else if(Math.random()<.82)PL.log.push(`${p.n}「パレット！」`);else{plTake(p,2);PL.log.push(`${p.n}がパレットを言い忘れて+2`)}}
  plFx(c,who)}
 function plCpu(){if(!PL||PL.end||PL.t==0)return;const w=PL.t,p=PL.pl[w];
@@ -2922,7 +2923,7 @@ function plCpu(){if(!PL||PL.end||PL.t==0)return;const w=PL.t,p=PL.pl[w];
   plPlay(w,i,plBest(p,c));plDraw();plCpu()},750+Math.random()*450)}
 function plScore(c,atk){let s=c.v.length==1?+c.v/10:1;if(["sk","rv","d2"].includes(c.v))s+=atk?4:1.5;if(c.v=="w")s=-1;if(c.v=="w4")s=atk?5:-2;return s}
 function plBest(p,skip){const n={r:0,b:0,g:0,y:0};p.h.forEach(c=>{if(c!==skip&&c.c!="k")n[c.c]++});return Object.keys(n).sort((a,b)=>n[b]-n[a])[0]}
-function plEnd(w){PL.end=1;clearTimeout(PL.wait);const me=w==0;
+function plEnd(w){PL.end=1;clearTimeout(PL.wait);if(PL.two){PL.msg=`${PL.pl[w].n}の勝ち！（ふたり対戦はメダルなし）`;try{jingle()}catch(e){}plDraw();return}const me=w==0;
  const pts=PL.pl.reduce((a,p)=>a+p.h.reduce((s,c)=>s+(c.c=="k"?50:c.v.length>1?20:+c.v),0),0);
  PL.msg=me?`あなたの勝ち！ 相手の残り札 ${pts}点分。メダル +2`:`${PL.pl[w].n}の勝ち…あなたの残り ${PL.pl[0].h.length}枚`;
  if(me){G.win.pl=(G.win.pl||0)+1;gsave();medal(2,"パレットで勝利");ev("win")}else ev("play");plDraw()}
@@ -2946,7 +2947,7 @@ function plDraw(){const P=PL,me=P.pl[0],my=P.t==0&&!P.end;
  ${P.drawn&&!P.pick&&my?`<div class="plact"><button id="pl-keep">とっておく（次の人へ）</button></div>`:""}
  ${me.h.length==1&&!P.said&&!P.end&&P.last==0?`<button class="plsay" id="pl-say">パレット！</button>`:""}
  <div class="plh">${me.h.map((c,i)=>`<button class="plk${my&&!P.pick&&plOk(c)&&(!P.drawn||c===P.drawn)?" ok":""}${c===P.drawn?" new":""}" data-i="${i}">${plCard(c)}</button>`).join("")}</div>
- <div class="spm"><small>あなたの手札 ${me.h.length}枚・山札 ${P.d.length}枚</small></div>
+ <div class="spm"><small>${PL.two?esc(me.n)+"の":"あなたの"}手札 ${me.h.length}枚・山札 ${P.d.length}枚</small></div>
  ${P.end?`<button class="gxgo" id="pl-again">もう一回</button>`:""}</div>`);
  const L=$("sheetin");
  L.querySelectorAll(".plk").forEach(b=>b.onclick=()=>plMeTap(+b.dataset.i));
@@ -2959,7 +2960,7 @@ function plDraw(){const P=PL,me=P.pl[0],my=P.t==0&&!P.end;
  $("cls").onclick=()=>{if(PL){PL.end=1;clearTimeout(PL.wait)}PL=null;sheet.classList.remove("on")};}
 const pl_draw0=plDraw;plDraw=function(){pl_draw0();if(PL&&!PL.end&&PL.t!=0&&!PL._cpu){PL._cpu=1;setTimeout(()=>{if(PL){PL._cpu=0;plCpu()}},0)}};
 window.__pl=plStart;
-try{PLAY.splice(PLAY.findIndex(p=>p.k=="bb"),0,{k:"pl",t:"パレット",d:"色と数字を合わせて出しきれ。4人でワイワイ",rw:"メダル +2",ic:()=>`<svg viewBox="0 0 64 64"><rect x="8" y="16" width="20" height="30" rx="4" fill="#e0503a" transform="rotate(-16 18 31)"/><rect x="22" y="12" width="20" height="30" rx="4" fill="#e8b123"/><rect x="36" y="16" width="20" height="30" rx="4" fill="#3a7fd0" transform="rotate(16 46 31)"/><ellipse cx="32" cy="27" rx="6" ry="9" fill="#fff" opacity=".9"/></svg>`,c:"#3a7fd0",st:()=>`勝ち ${G.win.pl||0}回`,go:()=>plStart()});HGRP[1][1].splice(HGRP[1][1].indexOf("bb"),0,"pl")}catch(e){}
+try{PLAY.splice(PLAY.findIndex(p=>p.k=="bb"),0,{k:"pl",t:"パレット",d:"色と数字を合わせて出しきれ。4人でワイワイ",rw:"メダル +2",ic:()=>`<svg viewBox="0 0 64 64"><rect x="8" y="16" width="20" height="30" rx="4" fill="#e0503a" transform="rotate(-16 18 31)"/><rect x="22" y="12" width="20" height="30" rx="4" fill="#e8b123"/><rect x="36" y="16" width="20" height="30" rx="4" fill="#3a7fd0" transform="rotate(16 46 31)"/><ellipse cx="32" cy="27" rx="6" ry="9" fill="#fff" opacity=".9"/></svg>`,c:"#3a7fd0",st:()=>`勝ち ${G.win.pl||0}回`,go:()=>plPick()});HGRP[1][1].splice(HGRP[1][1].indexOf("bb"),0,"pl")}catch(e){}
 HOW.pl=["1人7枚ずつ配る。場のカードと同じ色か、同じ数字・記号のカードを1枚出す","出せないときは山札から1枚ひく。出せるカードなら、そのまま出してもいい","⊘スキップ＝次の人はお休み／⇄リバース＝回る向きが逆に／+2＝次の人は2枚ひいてお休み","色変え・+4はいつでも出せて、次の色を決められる。+4は次の人が4枚ひいてお休み","残り1枚になったら「パレット！」を押す。押し忘れると2枚ひく。先に出しきったら勝ち"];
 /* ---------- 使ってみて気になったところの手直し（12/23） ----------
    ・バッジ：まだの物も名前と「あと何回」が読めるように（灰色で読めなかった）。近い順に並べる
@@ -8248,6 +8249,15 @@ try{const _jrU2=ux_jrDraw;const W=function(){const old=document.getElementById("
 function jrTwoStart(n){JRN=n;JR2ON=1;try{jrStart()}finally{JR2ON=0}jrTwoDayBegin()}
 try{const _jrS2=jrSetup;jrSetup=function(){const o=document.getElementById("jrho");if(o)o.remove();const r=_jrS2.apply(this,arguments);try{const m=$("sheetin").querySelector(".gx-jr");if(m&&!$("jr-two5")){m.insertAdjacentHTML("beforeend",`<div class="jrtwo"><button class="gxgo dftwo" id="jr-two5">👫 ふたりで 5人村<small>このスマホ1台・人間2人＋CPU3人・メダルなし</small></button><button class="gxgo dftwo" id="jr-two7">👫 ふたりで 7人村<small>人間2人＋CPU5人</small></button></div>`);$("jr-two5").onclick=()=>{au();jrTwoStart(5)};$("jr-two7").onclick=()=>{au();jrTwoStart(7)}}}catch(e){}return r}}catch(e){}
 (function(){try{const s=document.createElement("style");s.textContent=`#jrho{position:fixed;inset:0;z-index:460;display:grid;place-items:center;background:#120a14}#jrho>div{width:min(86%,330px);text-align:center;padding:20px 14px;border-radius:18px;background:#1e1222;box-shadow:0 0 0 2px #c9a86a,0 12px 30px rgba(0,0,0,.5);color:#f2daad}#jrho b{display:block;font-size:20px;color:#ffd36b;margin-bottom:6px}#jrho p{margin:0 0 14px;font-size:13px;line-height:1.6}.jrtwo{display:grid;gap:8px;margin-top:10px}.jre2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 6px}.jre2>div{border-radius:14px;padding:10px 6px;text-align:center;background:rgba(0,0,0,.35);box-shadow:0 0 0 1.5px rgba(201,168,106,.5)}.jre2>div.w{background:rgba(255,211,107,.18);box-shadow:0 0 0 2px #ffd36b}.jre2 b{display:block;font-size:16px}.jre2 small{display:block;font-size:11px;opacity:.85}.jre2 em{display:block;font-style:normal;font-weight:900;font-size:18px;color:#ffd36b;margin-top:2px}.jre2 .l em{color:#cdbfa6}.jrroles{font-size:11.5px;line-height:1.7;color:#cdbfa6;margin:4px 0;text-align:center}`;document.head.appendChild(s)}catch(e){}})();
+
+/* ===== パレット：ふたりで（このスマホ1台）。1Pと2Pは向かいの席。人の番が来たら手前に回して渡す画面 ===== */
+function plRot(k){if(!k)return;const m=i=>(i-k+4)%4;PL.pl=PL.pl.slice(k).concat(PL.pl.slice(0,k));PL.t=m(PL.t);if(PL.last>=0)PL.last=m(PL.last);plSort()}
+try{const _plD2=plDraw;plDraw=function(){const old=document.getElementById("plho");if(old)old.remove();
+  try{if(PL&&PL.two&&!PL.end){const p=PL.pl[PL.t];if(p&&p.me&&PL.t!==0){plRot(PL.t);PL.hide=1}}}catch(e){}
+  const r=_plD2.apply(this,arguments);try{if(!PL||!PL.two)return r;const root=$("sheetin");root.classList.toggle("plcov",!PL.end&&(PL.hide||PL.t!==0));
+   if(PL.end){const ag=$("pl-again");if(ag){ag.textContent="もう一回（ふたりで）";ag.onclick=()=>plStart(1);ag.insertAdjacentHTML("afterend",`<button class="gxsub" id="pl-menu">えらび直す</button>`);$("pl-menu").onclick=plPick}}
+   else if(PL.hide){const me=PL.pl[0];const o=document.createElement("div");o.id="plho";o.innerHTML=`<div><b>次は ${esc(me.n)} の番</b><p>スマホを ${esc(me.n)} に渡してね<br>ほかの人に手札が見えないように</p><button class="btn" id="pl-see">${esc(me.n)}が手札を見る</button></div>`;document.body.appendChild(o);o.querySelector("#pl-see").onclick=()=>{au();PL.hide=0;o.remove();plDraw()}}}catch(e){}return r}}catch(e){}
+(function(){try{const s=document.createElement("style");s.textContent=`.plcov .plh{filter:blur(14px) brightness(.6);pointer-events:none}#plho{position:fixed;inset:0;z-index:460;display:grid;place-items:center;background:rgba(10,6,8,.55)}#plho>div{width:min(86%,330px);text-align:center;padding:20px 14px;border-radius:18px;background:rgba(20,10,14,.95);box-shadow:0 0 0 2px #c9a86a,0 12px 30px rgba(0,0,0,.5);color:#f2daad}#plho b{display:block;font-size:20px;color:#ffd36b;margin-bottom:6px}#plho p{margin:0 0 14px;font-size:13px;line-height:1.6}`;document.head.appendChild(s)}catch(e){}})();
 
 function hideHint(){if(!hinted){hinted=true;$("hint").style.opacity=0}}
 function speak(t){say(me,t);if(!greeted&&/こんにちは|はじめまして/.test(t)){greeted=true;coins++;setCoin();toast("はじめてのあいさつ +1まちコイン");const a=avs[0];if(a)timers.push(setTimeout(()=>say(a,"こんにちは〜！"),1200))}else if(/教えて/.test(t)){const a=avs.find(v=>v.data.k[1]>5)||avs[0];if(a){walk(a,me.x+12,me.y);timers.push(setTimeout(()=>say(a,"いいよ！質問ポストにも書いてみて"),1300))}}}
