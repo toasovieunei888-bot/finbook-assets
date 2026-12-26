@@ -1474,7 +1474,7 @@ function nearTag(){const e=$("npt");if(!e)return;if(!near||!me||sheet.classList.
  else if(n.k=="spot"){p=n.o.p;h=2.4;txt=n.o.tag||n.o.verb}
  else if(n.k=="hot"){p=W3(n.o.x,n.o.y);h=3.4;txt=n.o.lbl[0]}
  else{p=n.o.position;h=n.k=="tree"?4.6:1.4;txt={tree:"木をゆらす",dig:"ここをほる",fly:"つかまえる"}[n.k]||"しらべる"}
- nv.copy(p);nv.y+=h;proj(nv);const w=map.clientWidth,hh=map.clientHeight;e.style.left=(nv.x+1)/2*w+"px";e.style.top=(1-nv.y)/2*hh+"px";
+ nv.copy(p);nv.y+=h;proj(nv);const w=map.clientWidth,hh=map.clientHeight;e.style.left=Math.max(74,Math.min(w-74,(nv.x+1)/2*w))+"px";e.style.top=Math.max(70,(1-nv.y)/2*hh)+"px";
  if(e.dataset.t!==txt){e.dataset.t=txt;e.innerHTML=`<b>${txt}</b><i>タップ</i>`}e.classList.add("on")}
 
 /* ---------- タイトル画面：本物のまちを動かして見せる ---------- */
@@ -2500,6 +2500,7 @@ ROOMS.plaza.walk=[30,158];
 OBS.plaza.push([10,540,58]);
 const _blocked=blocked;blocked=function(x,y){if(room!="plaza"||y<=99)return _blocked(x,y);const X=x*3,Y=y*4;if(X<-118||X>418||Y>632)return true;return OBS.plaza.some(o=>o.length==3?Math.hypot(X-o[0],(Y-o[1])*1.1)<o[2]+2:X>o[0]-3&&X<o[2]+3&&Y>o[1]-1&&Y<o[3]+2)};
 const _walk=walk;walk=function(a,x,y,arr){const r=_walk(a,x,y,arr);if(room=="plaza"&&a.ty>99)a.tx=Math.max(-38,Math.min(138,x));return r};
+{const _blkSea=blocked;blocked=function(x,y){if(room=="plaza"&&typeof inSea=="function"){const X=(x*3-150)/10,Z=(y*4-200)/10;const onPier=Math.abs(Z-43)<.72&&X>13.4&&X<20.1;if(!onPier&&(inSea(X+.45,Z)||inSea(X,Z+.45)||inSea(X,Z-.45)))return true}return _blkSea(x,y)}}
 const POND=new THREE.Vector3(-14,0,34),FARM=new THREE.Vector3(14,0,30);let farmG=null;
 const _bp=buildPlaza;buildPlaza=function(g){_bp(g);try{buildSouth(g)}catch(e){console.warn(e)}};
 function buildSouth(g){
@@ -7976,7 +7977,7 @@ function plazaSea(g){try{if(!TERR)return;const p=TERR.geometry.attributes.positi
  for(let i=0;i<5;i++){const b=new THREE.Mesh(new THREE.BoxGeometry(1.3,.18,1.6),new THREE.MeshStandardMaterial({color:L(0xb58a5a),roughness:.8}));b.position.set(14.6+i*1.3,.2,43);b.castShadow=true;b.receiveShadow=true;g.add(b)}
  [-1,1].forEach(s=>{for(let i=0;i<3;i++){const po=new THREE.Mesh(new THREE.CylinderGeometry(.1,.12,1.4,8),new THREE.MeshStandardMaterial({color:L(0x7a5530)}));po.position.set(16.2+i*2,-.3,43+s*.75);g.add(po)}});
  try{sign(g,13.2,41,"海でつり")}catch(e){}
- const pc=new THREE.Vector3(22.5,0,43);spots.push({p:new THREE.Vector3(14,0,43),r:2.6,verb:"つる",tag:"海でつり",fn:()=>startFish(pc)});
+ const pc=new THREE.Vector3(22.5,0,43),pc2=new THREE.Vector3(24.5,0,43);spots.push({p:new THREE.Vector3(14,0,43),r:2.6,verb:"つる",tag:"海でつり",fn:()=>startFish(pc)});spots.push({p:new THREE.Vector3(19,0,43),r:2.2,verb:"つる",tag:"桟橋からつる",fn:()=>startFish(pc2)});
 }catch(e){console.log("plazaSea",e)}}
 try{const _bpS=buildPlaza;buildPlaza=function(g){const r=_bpS.apply(this,arguments);plazaSea(g);return r}}catch(e){}
 
