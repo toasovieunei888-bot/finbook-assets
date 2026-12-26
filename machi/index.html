@@ -7062,7 +7062,7 @@ function ptOpen(){try{sheet.classList.remove("on")}catch(e){}PT.gen++;PT.alive=f
  bd.querySelectorAll(".pt-gi").forEach(b=>b.onclick=()=>{ptSfx(880);ptStart(PTG[+b.dataset.i])});
  $("pt-rand").onclick=()=>{const gi=bd.querySelectorAll(".pt-gi");let k=0,n=14+Math.floor(Math.random()*PTG.length);const step=()=>{gi.forEach(x=>x.classList.remove("hl"));const e=gi[k%gi.length];e.classList.add("hl");ptSfx(500+k*25,.04,"triangle",.04);k++;if(k<n)setTimeout(step,60+k*12);else setTimeout(()=>ptStart(PTG[(k-1)%PTG.length]),600)};step()};
  $("pt-ft").innerHTML=`<small>${PT.cpu?"あなた＋CPU":"1台を順番に回して遊ぶ"}・${PT.n}人</small>`}
-function ptStart(g){const gen=++PT.gen;PT.P=ptPlayers();PT.turn=Math.floor(Math.random()*PT.P.length);PT.g=g;PT.alive=true;const v=ptShell(g.t);$("pt-bd").innerHTML="";$("pt-ft").innerHTML="";
+function ptStart(g){const gen=++PT.gen;PT.P=ptPlayers();PT.turn=Math.floor(ptRand()*PT.P.length);PT.g=g;PT.alive=true;const v=ptShell(g.t);$("pt-bd").innerHTML="";$("pt-ft").innerHTML="";
  const ctx={ok(){return gen===PT.gen&&PT.alive},bd:$("pt-bd"),ft:$("pt-ft"),get p(){return PT.P[PT.turn]},cpu(){return PT.P[PT.turn].cpu},
   say(t){$("pt-ft").innerHTML=`<div class="pt-say">${t}</div>`},
   next(){if(gen!==PT.gen||!PT.alive)return;let k=0;do{PT.turn=(PT.turn+1)%PT.P.length;k++}while(PT.P[PT.turn].out&&k<12);ptWho();if(g.turn)g.turn(ctx)},
@@ -7071,7 +7071,7 @@ function ptStart(g){const gen=++PT.gen;PT.P=ptPlayers();PT.turn=Math.floor(Math.
  ptWho();g.start(ctx);if(g.turn)g.turn(ctx)}
 function ptWho(){const p=PT.P[PT.turn],w=$("pt-who");if(w&&p)w.innerHTML=`<i style="background:${p.c}"></i>${p.n}の番`;
  try{if(!p||!PT.alive||p.cpu)return;const v=$("pt");if(!v)return;let o=v.querySelector(".pt-pass");if(o)o.remove();o=document.createElement("div");o.className="pt-pass";o.style.setProperty("--c",p.c);o.innerHTML=`<i></i><b>${p.n}</b><small>${PT.cpu?"あなたの番":"スマホをわたして！"}</small>`;v.appendChild(o);setTimeout(()=>o.remove(),1000)}catch(e){}}
-function ptLose(g,i,why){const p=PT.P[i];ptSfx(180,.3,"sawtooth",.06);ptSfx(120,.4,"square",.05);const ba=PTBATSU[Math.floor(Math.random()*PTBATSU.length)];
+function ptLose(g,i,why){const p=PT.P[i];ptSfx(180,.3,"sawtooth",.06);ptSfx(120,.4,"square",.05);const ba=PTBATSU[Math.floor(ptRand()*PTBATSU.length)];
  PT.stats[p.n]=(PT.stats[p.n]||0)+1;
  $("pt-bd").innerHTML=`<div class="pt-lose"><div class="pt-boom">${why||"アウト！"}</div><div class="pt-lp" style="--c:${p.c}"><i></i><b>${p.n}の負け！</b></div>
  <div class="pt-ba"><small>罰ゲーム</small><b>${p.cpu?"（CPUなので免除…）":ba}</b></div>
@@ -7079,7 +7079,7 @@ function ptLose(g,i,why){const p=PT.P[i];ptSfx(180,.3,"sawtooth",.06);ptSfx(120,
  $("pt-ft").innerHTML=`<div class="pt-btns"><button id="pt-again">もう一回</button><button class="s" id="pt-hub">ほかのゲーム</button></div>`;
  $("pt-again").onclick=()=>{ptSfx(880);ptStart(g)};$("pt-hub").onclick=()=>{ptSfx(660);ptOpen()};$("pt-who").textContent="";
  try{if(typeof qkReward=="function")qkReward("party",3)}catch(e){}}
-const ptR=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const ptR=(a,b)=>a+Math.floor(ptRand()*(b-a+1));
 /* ---------------- 12のゲーム ---------------- */
 const PTG=[
 /* 1 風船 */{k:"balloon",t:"ドキドキ風船",d:"空気を入れて割った人の負け",c:"#e8403a",ic:`<svg viewBox="0 0 64 64"><ellipse cx="32" cy="26" rx="18" ry="21" fill="#e8403a"/><path d="M32 47l-4 5h8z" fill="#b02a24"/><path d="M32 52q-5 6 0 10" stroke="#555" fill="none" stroke-width="2"/><ellipse cx="25" cy="18" rx="4" ry="6" fill="#fff" opacity=".5"/></svg>`,
@@ -7103,7 +7103,7 @@ const PTG=[
   const g=this.seg.map(([a0,a1,i])=>`${P[i].c} ${a0}deg ${a1}deg`).join(",");this.rot=0;
   c.bd.innerHTML=`<div class="pt-rl"><div class="pt-ptr"></div><div class="pt-wh" id="ptwh" style="background:conic-gradient(${g})"></div></div><div class="pt-act"><button id="pt-spin">回す！</button></div>`;
   $("pt-spin").onclick=()=>{if(!c.cpu())this.spin(c)};c.say(`<b>${c.p.n}</b>が回す。小さい人ほど安全…？`)},
- spin(c){if(this.busy)return;this.busy=true;$("pt-spin").disabled=true;const t=ptR(1440,2520)+Math.random()*360;this.rot+=t;const w=$("ptwh");w.style.transition="transform 3.6s cubic-bezier(.12,.7,.15,1)";w.style.transform=`rotate(${this.rot}deg)`;
+ spin(c){if(this.busy)return;this.busy=true;$("pt-spin").disabled=true;const t=ptR(1440,2520)+ptRand()*360;this.rot+=t;const w=$("ptwh");w.style.transition="transform 3.6s cubic-bezier(.12,.7,.15,1)";w.style.transform=`rotate(${this.rot}deg)`;
   let k=0;const tick=()=>{if(k++<26){ptSfx(900,.02,"square",.03);setTimeout(tick,40+k*k*.35)}};tick();
   setTimeout(()=>{if(!c.ok())return;const ang=((360-(this.rot%360))%360);const s=this.seg.find(([a0,a1])=>ang>=a0&&ang<a1)||this.seg[0];c.lose(s[2],PT.P[s[2]].n+"に止まった！")},3800)},
  turn(c){if(c.cpu())c.later(()=>this.spin(c),900)}},
@@ -7114,7 +7114,7 @@ const PTG=[
  draw(){$("ptcd").innerHTML=`<b>${this.lab(this.cur)}</b>`;$("ptnx").textContent="?";$("ptnx").className="pt-card back";$("ptst").textContent=this.streak?`${this.streak}連続セーフ`:"同じ数字ならセーフ"},
  guess(c,d){if(this.busy)return;this.busy=true;let nx;do{nx=ptR(1,13)}while(false);const e=$("ptnx");e.className="pt-card flip";e.innerHTML=`<b>${this.lab(nx)}</b>`;ptSfx(700,.06,"triangle",.05);
   setTimeout(()=>{if(!c.ok()){this.busy=false;return}const ok=nx==this.cur||(d>0?nx>this.cur:nx<this.cur);if(!ok){this.busy=false;return c.lose(PT.turn,`${this.lab(nx)}！ はずれ`)}ptSfx(1046,.08);this.cur=nx;this.streak++;setTimeout(()=>{this.busy=false;if(!c.ok())return;this.draw();c.next()},700)},650)},
- turn(c){c.say(`<b>${c.p.n}</b>：次は ${this.lab(this.cur)} より上？下？`);if(c.cpu())c.later(()=>this.guess(c,this.cur<7?1:this.cur>7?-1:(Math.random()<.5?1:-1)),1000)}},
+ turn(c){c.say(`<b>${c.p.n}</b>：次は ${this.lab(this.cur)} より上？下？`);if(c.cpu())c.later(()=>this.guess(c,this.cur<7?1:this.cur>7?-1:(ptRand()<.5?1:-1)),1000)}},
 /* 5 炭酸 */{k:"cola",t:"シュワシュワ炭酸",d:"ボトルを振って、ふき出させたら負け",c:"#8a3a1a",ic:`<svg viewBox="0 0 64 64"><path d="M26 6h12v8l6 10v32a4 4 0 0 1-4 4H24a4 4 0 0 1-4-4V24l6-10z" fill="#6b2a10"/><rect x="20" y="30" width="24" height="12" fill="#e8403a"/><circle cx="30" cy="22" r="2" fill="#fff" opacity=".6"/><circle cx="35" cy="50" r="1.6" fill="#fff" opacity=".6"/></svg>`,
  start(c){this.busy=false;this.max=ptR(7,18);this.v=0;c.bd.innerHTML=`<div class="pt-cola"><div class="pt-bt" id="ptbt"><div class="pt-liq"></div><div class="pt-bub" id="ptbu"></div></div><div class="pt-meter"><i id="ptme"></i></div></div><div class="pt-act"><button id="pt-a1">1回ふる</button><button id="pt-a2">2回</button><button id="pt-a3">3回</button></div>`;
   [1,2,3].forEach(n=>$("pt-a"+n).onclick=()=>{if(!c.cpu())this.shake(c,n)});this.draw()},
@@ -7128,7 +7128,7 @@ const PTG=[
   [1,2,3].forEach(n=>$("pt-a"+n).onclick=()=>{if(!c.cpu())this.draw(c,n)})},
  draw(c,n){if(this.busy)return;this.busy=true;let k=0;const go=()=>{if(!c.ok()){this.busy=false;return}this.n++;$("pt1n").textContent=this.n;ptSfx(600+this.n*3,.04,"triangle",.04);k++;
   if(this.n>=101){this.busy=false;return c.lose(PT.turn,"101枚目…！")}if(k<n)setTimeout(go,220);else{this.busy=false;c.next()}};go()},
- turn(c){c.say(`<b>${c.p.n}</b>：何枚引く？（いま${this.n}枚）`);if(c.cpu())c.later(()=>{const r=100-this.n;let n=r%4;if(!n||Math.random()<.35)n=ptR(1,3);this.draw(c,Math.min(3,Math.max(1,n)))},1000)}},
+ turn(c){c.say(`<b>${c.p.n}</b>：何枚引く？（いま${this.n}枚）`);if(c.cpu())c.later(()=>{const r=100-this.n;let n=r%4;if(!n||ptRand()<.35)n=ptR(1,3);this.draw(c,Math.min(3,Math.max(1,n)))},1000)}},
 /* 7 ネコのヒゲ */{k:"cat",t:"ネコのヒゲぬき",d:"1本だけ怒らせるヒゲがある",c:"#f0a040",ic:`<svg viewBox="0 0 64 64"><path d="M14 18l8 10M50 18l-8 10" stroke="#e09030" stroke-width="6" stroke-linecap="round"/><circle cx="32" cy="36" r="20" fill="#f0a040"/><circle cx="25" cy="33" r="2.5" fill="#222"/><circle cx="39" cy="33" r="2.5" fill="#222"/><path d="M8 38h14M8 44h14M42 38h14M42 44h14" stroke="#555" stroke-width="1.6"/></svg>`,
  start(c){this.busy=false;this.n=12;this.bad=ptR(0,11);this.got={};const wk=Array.from({length:12},(_,i)=>{const L=i<6,j=i%6,y=48+j*9,x1=L?118:182,x2=L?20:280,y2=y+(j-2.5)*7;return`<line class="pt-wk" data-i="${i}" x1="${x1}" y1="${y}" x2="${x2}" y2="${y2}"/>`}).join("");
   c.bd.innerHTML=`<div class="pt-cat" id="ptcat"><svg viewBox="0 0 300 160"><path d="M95 40l15-35 30 25M205 40l-15-35-30 25" fill="#f0a040"/><ellipse cx="150" cy="80" rx="62" ry="58" fill="#f0a040"/><ellipse class="pt-ey" cx="128" cy="68" rx="7" ry="9" fill="#222"/><ellipse class="pt-ey" cx="172" cy="68" rx="7" ry="9" fill="#222"/><path d="M144 90l6 6 6-6" fill="#e86a8a"/><path class="pt-mo" d="M136 104q14 8 28 0" stroke="#222" stroke-width="3" fill="none"/><g stroke="#444" stroke-width="3" stroke-linecap="round">${wk}</g></svg></div>`;
@@ -7143,9 +7143,9 @@ const PTG=[
   c.bd.querySelectorAll("#ptra button").forEach(b=>b.onclick=()=>{if(!c.cpu())this.choose(c,+b.dataset.i)})},
  choose(c,i){if(this.pick[PT.turn]!=null)return;this.pick[PT.turn]=i;ptSfx(880);const e=$("ptp"+i);e.innerHTML+=`<i style="background:${c.p.c}"></i>`;
   if(Object.keys(this.pick).length>=PT.P.length)return this.run(c);c.next()},
- run(c){c.say("スタート！");const pos=this.A.map(()=>0),sp=this.A.map(()=>.6+Math.random()*.9);let fin=[];const t0=performance.now();
-  const step=()=>{if(!c.ok())return;this.A.forEach((a,i)=>{if(pos[i]>=100)return;pos[i]=Math.min(100,pos[i]+sp[i]*(.4+Math.random()*1.4));if(Math.random()<.04)sp[i]=.5+Math.random()*1.1;$("pta"+i).style.left=`calc(${pos[i]*.78}% )`;if(pos[i]>=100)fin.push(i)});
-   if(Math.random()<.2)ptSfx(300+ptR(0,300),.02,"square",.02);
+ run(c){c.say("スタート！");const pos=this.A.map(()=>0),sp=this.A.map(()=>.6+ptRand()*.9);let fin=[];const t0=performance.now();
+  const step=()=>{if(!c.ok())return;this.A.forEach((a,i)=>{if(pos[i]>=100)return;pos[i]=Math.min(100,pos[i]+sp[i]*(.4+ptRand()*1.4));if(ptRand()<.04)sp[i]=.5+ptRand()*1.1;$("pta"+i).style.left=`calc(${pos[i]*.78}% )`;if(pos[i]>=100)fin.push(i)});
+   if(ptRand()<.2)ptSfx(300+ptR(0,300),.02,"square",.02);
    const picked=[...new Set(Object.values(this.pick))];const doneP=picked.every(a=>fin.includes(a));
    if(!doneP&&performance.now()-t0<14000)requestAnimationFrame(step);else{const rank=[...fin,...this.A.map((_,i)=>i).filter(i=>!fin.includes(i)).sort((a,b)=>pos[b]-pos[a])];
     const worst=picked.sort((a,b)=>rank.indexOf(b)-rank.indexOf(a))[0];const el=$("pta"+worst);if(el)el.classList.add("lastp");
@@ -7159,8 +7159,8 @@ const PTG=[
   b.out=true;const e=c.bd.querySelector(`.pt-bk[data-i="${i}"]`);e.classList.add("out");ptSfx(420,.08,"triangle",.05);
   const left=row.length-1,mid=this.B.find(x=>x.r==b.r&&x.k==1);const weak=left==1&&(b.k==1||(mid&&mid.out))?.12:0;this.risk+=.035+(b.r<3?.03:0)+weak;
   const tw=$("pttw");tw.style.setProperty("--wob",(Math.min(8,this.risk*30))+"deg");tw.classList.remove("wob");void tw.offsetWidth;tw.classList.add("wob");
-  this.busy=true;setTimeout(()=>{if(!c.ok()){this.busy=false;return}if(Math.random()<this.risk){tw.classList.add("fall");ptSfx(110,.6,"sawtooth",.08);this.busy=false;return c.lose(PT.turn,"ガラガラ…！")}this.busy=false;c.next()},700)},
- turn(c){c.say(`<b>${c.p.n}</b>：ブロックを1つぬいて（いちばん上はダメ）`);if(c.cpu())c.later(()=>{const ok=this.B.map((b,i)=>[b,i]).filter(([b])=>!b.out&&b.r<this.rows-1&&this.B.filter(x=>x.r==b.r&&!x.out).length>1);const s=ok.sort(()=>Math.random()-.5).find(([b])=>b.k!=1)||ok[0];if(s)this.take(c,s[1])},1000)}},
+  this.busy=true;setTimeout(()=>{if(!c.ok()){this.busy=false;return}if(ptRand()<this.risk){tw.classList.add("fall");ptSfx(110,.6,"sawtooth",.08);this.busy=false;return c.lose(PT.turn,"ガラガラ…！")}this.busy=false;c.next()},700)},
+ turn(c){c.say(`<b>${c.p.n}</b>：ブロックを1つぬいて（いちばん上はダメ）`);if(c.cpu())c.later(()=>{const ok=this.B.map((b,i)=>[b,i]).filter(([b])=>!b.out&&b.r<this.rows-1&&this.B.filter(x=>x.r==b.r&&!x.out).length>1);const s=ok.sort(()=>ptRand()-.5).find(([b])=>b.k!=1)||ok[0];if(s)this.take(c,s[1])},1000)}},
 /* 10 チンチロ */{k:"chin",t:"チンチロ",d:"サイコロ3つ。いちばん弱い目の人が負け",c:"#c0392b",ic:`<svg viewBox="0 0 64 64"><ellipse cx="32" cy="40" rx="28" ry="16" fill="#f3e6c8" stroke="#8a5a2a" stroke-width="3"/>${[[18,34],[32,42],[44,32]].map(([x,y])=>`<rect x="${x-6}" y="${y-6}" width="12" height="12" rx="3" fill="#fff" stroke="#999"/><circle cx="${x}" cy="${y}" r="2" fill="#e8403a"/>`).join("")}</svg>`,
  start(c){this.busy=false;this.res={};this.tries=0;c.bd.innerHTML=`<div class="pt-chin"><div class="pt-bowl"><div class="pt-dice" id="ptdc"><i>?</i><i>?</i><i>?</i></div></div><div class="pt-yaku" id="ptyk"></div><div class="pt-tbl" id="pttb"></div></div><div class="pt-act"><button id="pt-roll">サイコロをふる</button></div>`;
   $("pt-roll").onclick=()=>{if(!c.cpu())this.roll(c)};this.tbl()},
@@ -7178,12 +7178,12 @@ const PTG=[
   [0,1,2].forEach(i=>$("pts"+i).onclick=()=>{if(!c.cpu())this.hit(c,i)})},
  spin(){this.stop=[0,0,0];clearInterval(this.iv);this.iv=setInterval(()=>{if(!$("ptr0")){clearInterval(this.iv);return}[0,1,2].forEach(i=>{if(this.stop[i])return;this.v[i]=(this.v[i]+1)%this.S.length;const r=$("ptr"+i);if(r)r.innerHTML=`<b>${this.S[this.v[i]]}</b>`})},70);[0,1,2].forEach(i=>{const b=$("pts"+i);if(b)b.disabled=false})},
  hit(c,i){if(this.stop[i])return;this.stop[i]=1;$("pts"+i).disabled=true;ptSfx(700+i*120,.06,"square",.04);
-  this.rd=(this.rd||0)+(i==0?1:0);const bias=Math.min(.75,.46+this.rd*.025);if(Math.random()<bias)this.v[i]=0;$("ptr"+i).innerHTML=`<b>${this.S[this.v[i]]}</b>`;
+  this.rd=(this.rd||0)+(i==0?1:0);const bias=Math.min(.75,.46+this.rd*.025);if(ptRand()<bias)this.v[i]=0;$("ptr"+i).innerHTML=`<b>${this.S[this.v[i]]}</b>`;
   if(this.stop.every(x=>x)){clearInterval(this.iv);const sk=this.v.filter(x=>x==0).length;if(sk==3){ptSfx(90,.6,"sawtooth",.08);return c.lose(PT.turn,"💀💀💀 そろった…")}ptSfx(sk==2?300:900,.1);c.say(sk==2?"ドクロ2つ…あぶない！":"セーフ！");setTimeout(()=>{if(c.ok())c.next()},900)}},
  turn(c){this.spin();c.say(`<b>${c.p.n}</b>：左からストップ！`);if(c.cpu()){c.later(()=>{this.hit(c,0);setTimeout(()=>{if(c.ok())this.hit(c,1)},500);setTimeout(()=>{if(c.ok())this.hit(c,2)},1000)},900)}}},
 /* 12 ふくらむ爆弾まわし */{k:"pass",t:"時限爆弾まわし",d:"タップで次の人へ。手元で爆発したら負け",c:"#ff6a2a",ic:`<svg viewBox="0 0 64 64"><circle cx="30" cy="38" r="18" fill="#2a2a2a"/><path d="M40 22l6-8" stroke="#8a5a2a" stroke-width="4"/><circle cx="48" cy="12" r="5" fill="#ff6a2a"/><ellipse cx="24" cy="32" rx="4" ry="6" fill="#fff" opacity=".25"/></svg>`,
  start(c){this.busy=false;this.end=performance.now()+ptR(9000,22000);this.hold=0;c.bd.innerHTML=`<div class="pt-tb"><button class="pt-bm" id="ptbm"><span class="pt-fz"></span></button><p class="pt-sub">爆弾をタップして、すぐ次の人にスマホを渡す！<br>どこで爆発するかは だれにも分からない</p></div>`;
-  $("ptbm").onclick=()=>{if(!c.cpu())this.pass(c)};clearInterval(this.iv);this.iv=setInterval(()=>{if(!c.ok()){clearInterval(this.iv);return}const left=this.end-performance.now();const b=$("ptbm");if(b)b.style.animationDuration=Math.max(.12,left/9000)+"s";if(Math.random()<.5)ptSfx(left<4000?1100:800,.02,"square",.03);if(left<=0){clearInterval(this.iv);if(b)b.classList.add("ex");ptSfx(70,.8,"sawtooth",.1);c.lose(PT.turn,"ドカーン！！")}},260)},
+  $("ptbm").onclick=()=>{if(!c.cpu())this.pass(c)};clearInterval(this.iv);this.iv=setInterval(()=>{if(!c.ok()){clearInterval(this.iv);return}const left=this.end-performance.now();const b=$("ptbm");if(b)b.style.animationDuration=Math.max(.12,left/9000)+"s";if(ptRand()<.5)ptSfx(left<4000?1100:800,.02,"square",.03);if(left<=0){clearInterval(this.iv);if(b)b.classList.add("ex");ptSfx(70,.8,"sawtooth",.1);c.lose(PT.turn,"ドカーン！！")}},260)},
  pass(c){if(!c.ok())return;ptSfx(900,.05);c.next()},
  turn(c){c.say(`<b>${c.p.n}</b>が持ってる！`);if(c.cpu())c.later(()=>this.pass(c),ptR(500,1600))}}
 ];
@@ -8404,6 +8404,61 @@ try{const _bgm8=buildGame;buildGame=function(g){_bgm8(g);try{
   const mat=new THREE.MeshBasicMaterial({map:cardBoardTex(),transparent:true,toneMapped:false});const ry=.4,cx=10.2,cz=4.3;add(g,new THREE.PlaneGeometry(4.2,2.5),mat,cx,4,cz,ry);
   [-1.9,1.9].forEach(dx=>add(g,new THREE.CylinderGeometry(.06,.06,2.8,8),M(0x5b3a1e),cx+dx*Math.cos(ry),1.4,cz-dx*Math.sin(ry)-.02));
   const sp=spots.find(s=>s.tag=="トランプで あそぶ");if(sp){sp.tag="トランプ8種から えらぶ"}}catch(e){}}}catch(e){}
+
+/* ===== ドキドキパーティー：みんなのスマホで遊ぶ（オンライン・2〜8人） =====
+   部屋（合言葉4けた）にみんなが入る→ホストがゲームを選んで開始→全員の画面で同じ乱数（seed）で同じゲームを動かす。
+   自分の番の人だけ押せる。押したボタンの番号を部屋に送り、ほかの人の画面でも同じボタンを押す */
+var PTO=null;
+function ptRand(){return PT&&PT.rng?PT.rng():Math.random()}
+function ptMul(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const PTO_OK=["balloon","wire","roul","hl","cola","c101","cat","tower","chin"];
+function ptoEls(){const bd=$("pt-bd");return bd?[...bd.querySelectorAll("button,.pt-wk")]:[]}
+function ptoMine(){return PTO&&PT.alive&&PT.P[PT.turn]&&PT.P[PT.turn].mine}
+try{const _ptP9=ptPlayers;ptPlayers=function(){if(PTO&&PTO.plist)return PTO.plist.map(p=>Object.assign({},p));return _ptP9.apply(this,arguments)}}catch(e){}
+try{const _ptW9=ptWho;ptWho=function(){if(!PTO)return _ptW9.apply(this,arguments);const p=PT.P[PT.turn],w=$("pt-who");if(w&&p)w.innerHTML=`<i style="background:${p.c}"></i>${esc(p.n)}の番`;
+  try{if(!p||!PT.alive)return;const v=$("pt");if(!v)return;let o=v.querySelector(".pt-pass");if(o)o.remove();o=document.createElement("div");o.className="pt-pass";o.style.setProperty("--c",p.c);o.innerHTML=`<i></i><b>${esc(p.n)}</b><small>${p.mine?"あなたの番！":"の番です"}</small>`;v.appendChild(o);setTimeout(()=>o.remove(),1000)}catch(e){}}}catch(e){}
+/* 自分の番でないときは押せない。自分の番に押したら、その番号を送る */
+document.addEventListener("click",e=>{try{if(!PTO||!PT.alive||PTO.replay)return;const bd=$("pt-bd");if(!bd||!bd.contains(e.target))return;const el=e.target.closest("button,.pt-wk");if(!el||!bd.contains(el))return;
+ if(!ptoMine()){e.stopPropagation();e.preventDefault();toast(`いまは${PT.P[PT.turn]?PT.P[PT.turn].n:"ほかの人"}の番です`);return}
+ const i=ptoEls().indexOf(el);if(i>=0)ptoSend({i,k:PTO.gn})}catch(x){}},true);
+async function ptoSend(m){if(!PTO)return;for(let k=0;k<3;k++){try{const j=await netCall("/room/act",{id:PTO.id,n:PTO.cur+PTO.pend+1-1,m});PTO.pend++;return}catch(e){await ptoPoll(true)}}toast("通信が不安定です")}
+function ptoName(){try{return(typeof MYN!="undefined"&&MYN)||"会員"}catch(e){return"会員"}}
+function ptoOpen(){if(!onOK()){toast("会員ホームから開いたときに使えます");return}const v=ptShell("みんなのスマホで遊ぶ");$("pt-who").textContent="";
+ $("pt-bd").innerHTML=`<div class="pto"><p class="pt-lead">それぞれのスマホで同じゲームに参加。<br><b>2〜8人</b>で遊べます</p><button class="pt-rand" id="pto-new">部屋を作る（合言葉を出す）</button><div class="pto-j"><input id="pto-code" inputmode="numeric" maxlength="4" placeholder="合言葉 4けた"><button id="pto-join">入る</button></div></div>`;
+ $("pt-ft").innerHTML=`<small>部屋を作った人がゲームを選んで始めます</small>`;
+ $("pt-x").onclick=()=>{ptoLeave();ptClose()};
+ $("pto-new").onclick=async()=>{au();try{const j=await netCall("/room/new",{game:"pt",name:ptoName(),look:onLook()});ptoEnter(j.room)}catch(e){toast("部屋を作れませんでした")}};
+ $("pto-join").onclick=async()=>{au();const c=($("pto-code").value||"").replace(/\D/g,"");if(c.length!=4){toast("合言葉は4けたです");return}try{const j=await netCall("/room/join",{code:c,name:ptoName(),look:onLook()});ptoEnter(j.room)}catch(e){toast(e.code=="full"?"満員です（8人まで）":"部屋が見つかりません")}}}
+function ptoEnter(r){if(!r||r.me<0){toast("入れませんでした");return}PTO={id:r.id,code:r.code,me:r.me,cur:0,pend:0,players:[],plist:null,gn:0,started:0,replay:0};ptoApply(r);clearInterval(PTO.iv);PTO.iv=setInterval(()=>ptoPoll(),1000);ptoLobby()}
+function ptoLeave(){if(!PTO)return;clearInterval(PTO.iv);netCall("/room/leave",{id:PTO.id}).catch(()=>{});PTO=null;PT.rng=null}
+function ptoLobby(){if(!PTO)return;PT.alive=false;PT.g=null;const v=ptShell("みんなのスマホで遊ぶ");$("pt-x").onclick=()=>{ptoLeave();ptClose()};$("pt-who").textContent="合言葉 "+PTO.code;
+ const host=PTO.me==0,L=PTO.players;
+ $("pt-bd").innerHTML=`<div class="pto"><div class="pto-code"><small>合言葉</small><b>${PTO.code}</b><button id="pto-line">LINEで送る</button></div>
+ <div class="pto-pl">${L.map((p,i)=>`<span class="${p.out?"out":""}" style="--c:${PTC[i%PTC.length]}"><i></i>${esc(p.n)}${i==0?"<em>ホスト</em>":""}${i==PTO.me?"<em>あなた</em>":""}</span>`).join("")}</div>
+ ${host?`<p class="pt-lead">${L.filter(p=>!p.out).length<2?"友だちが入るのを待っています…":"ゲームを選んで始めよう"}</p><div class="pt-grid">${PTG.filter(g=>PTO_OK.includes(g.k)).map(g=>`<button class="pt-gi" data-k="${g.k}" style="--c:${g.c}" ${L.filter(p=>!p.out).length<2?"disabled":""}><span class="pt-ic">${g.ic}</span><b>${g.t}</b><small>${g.d}</small></button>`).join("")}</div>`:`<p class="pt-lead">ホストがゲームを選ぶのを待っています…</p>`}</div>`;
+ $("pt-ft").innerHTML=`<small>${L.filter(p=>!p.out).length}人が参加中（8人まで）</small>`;
+ $("pto-line").onclick=()=>{try{const t=`おかねの図書館の「みんなのまち」で一緒に遊ぼう！ドキドキパーティーの部屋の合言葉は ${PTO.code} です`;location.href="https://line.me/R/msg/text/?"+encodeURIComponent(t)}catch(e){}};
+ $("pt-bd").querySelectorAll(".pt-gi[data-k]").forEach(b=>b.onclick=async()=>{au();try{await netCall(PTO.started?"/room/again":"/room/start",{id:PTO.id,g:b.dataset.k})}catch(e){toast(e.code=="alone"?"2人以上で始められます":"始められませんでした")}ptoPoll(true)})}
+function ptoApply(r){if(!PTO||!r)return;PTO.players=r.players||[];const ev=r.ev||[];let lob=false;
+ while(PTO.cur<ev.length){const e=ev[PTO.cur];PTO.cur++;
+  if(e.t=="j"||e.t=="x"){lob=true;if(e.t=="x"&&PT.alive&&PTO.plist){const k=PTO.plist.findIndex(p=>p.pi===e.p);if(k>=0&&PT.P[k]){PT.P[k].cpu=true;PT.P[k].n+="（CPU）";try{if(PT.turn==k&&PT.g&&PT.g.turn){const c=PTO.ctx;}}catch(x){}}}}
+  else if(e.t=="s"){ptoStart(e)}
+  else if(e.t=="a"){if(e.p===PTO.me){if(PTO.pend>0)PTO.pend--;continue}ptoReplay(e.m)}}
+ if(lob&&!PT.alive&&!PTO.started)ptoLobby()}
+async function ptoPoll(force){if(!PTO||(PTO.busy&&!force))return;PTO.busy=true;try{const j=await netCall("/room/get",{id:PTO.id});ptoApply(j.room);if(j.room&&j.room.status=="done"&&PTO.me!=0&&!PTO.started){toast("ホストが部屋を閉じました");ptoLeave();ptClose()}}catch(e){}finally{if(PTO)PTO.busy=false}}
+function ptoStart(e){const g=PTG.find(x=>x.k==e.g);if(!g)return;PTO.started=1;PTO.gn++;
+ PTO.plist=PTO.players.map((p,i)=>({n:p.n,c:PTC[i%PTC.length],cpu:!!p.out,out:false,mine:i==PTO.me,pi:i}));PT.rng=ptMul(e.seed>>>0);
+ PTO.queue=[];ptStart(g);try{$("pt-x").onclick=()=>{ptoLeave();ptClose()}}catch(x){}}
+function ptoReplay(m){if(!m||!PT.alive){return}if(m.k!==PTO.gn)return;PTO.queue=PTO.queue||[];PTO.queue.push(m);ptoDrain()}
+function ptoDrain(){if(!PTO||!PTO.queue||!PTO.queue.length)return;const m=PTO.queue[0];const g=PT.g;if(!PT.alive||(g&&g.busy)){setTimeout(ptoDrain,250);return}
+ const el=ptoEls()[m.i];PTO.queue.shift();if(el){PTO.replay=1;try{el.dispatchEvent(new MouseEvent("click",{bubbles:true}))}finally{PTO.replay=0}}setTimeout(ptoDrain,300)}
+/* 負けの画面：ホストだけ「もう一回」「ほかのゲーム」。ほかの人は待つ */
+try{const _ptL9=ptLose;ptLose=function(g){const r=_ptL9.apply(this,arguments);try{if(!PTO)return r;const f=$("pt-ft");if(!f)return r;
+  if(PTO.me==0){f.innerHTML=`<div class="pt-btns"><button id="pto-again">もう一回</button><button class="s" id="pto-other">ほかのゲーム</button></div>`;$("pto-again").onclick=async()=>{au();try{await netCall("/room/again",{id:PTO.id,g:g.k})}catch(e){toast(e.code=="alone"?"2人以上で始められます":"始められませんでした")}ptoPoll(true)};$("pto-other").onclick=()=>{au();ptoLobby()}}
+  else f.innerHTML=`<div class="pt-say">ホストが次のゲームを選ぶのを待っています…</div>`}catch(e){}return r}}catch(e){}
+try{const _ptC9=ptClose;ptClose=function(){const r=_ptC9.apply(this,arguments);if(PTO){ptoLeave()}PT.rng=null;return r}}catch(e){}
+try{const _ptO9=ptOpen;ptOpen=function(){if(PTO)ptoLeave();PT.rng=null;const r=_ptO9.apply(this,arguments);try{const set=$("pt-bd").querySelector(".pt-set:last-of-type");const b=document.createElement("button");b.className="pt-rand pto-go";b.innerHTML="📱 みんなのスマホで遊ぶ（オンライン・2〜8人）";b.onclick=()=>{au();ptoOpen()};const rd=$("pt-rand");if(rd)rd.parentNode.insertBefore(b,rd)}catch(e){}return r}}catch(e){}
+(function(){try{const s=document.createElement("style");s.textContent=`.pto{display:flex;flex-direction:column;gap:12px;padding:6px 4px}.pto-j{display:flex;gap:8px}.pto-j input{flex:1;min-width:0;border-radius:14px;border:1.5px solid #8a5a4a;background:rgba(0,0,0,.3);color:#fff;font-size:22px;font-weight:900;text-align:center;letter-spacing:.3em;padding:10px}.pto-j button,#pto-line{border:0;border-radius:14px;padding:10px 16px;font-weight:900;background:#F2DAAD;color:#6B1F2C}.pto-code{display:flex;align-items:center;gap:10px;justify-content:center;background:rgba(0,0,0,.3);border-radius:16px;padding:10px;box-shadow:inset 0 0 0 1.5px rgba(242,218,173,.4)}.pto-code small{font-size:12px;color:#d8c4a8}.pto-code b{font-size:30px;letter-spacing:.2em;color:#ffd36b}#pto-line{background:#06c755;color:#fff;padding:8px 12px}.pto-pl{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.pto-pl span{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:99px;background:rgba(255,255,255,.08);font-weight:800;font-size:13px}.pto-pl span i{width:10px;height:10px;border-radius:50%;background:var(--c)}.pto-pl span.out{opacity:.4;text-decoration:line-through}.pto-pl em{font-style:normal;font-size:10px;padding:1px 6px;border-radius:99px;background:#F2DAAD;color:#6B1F2C;margin-left:3px}.pto-go{background:linear-gradient(90deg,#2f6fd0,#9a4fd0)!important;color:#fff!important;margin-bottom:6px}`;document.head.appendChild(s)}catch(e){}})();
 
 function hideHint(){if(!hinted){hinted=true;$("hint").style.opacity=0}}
 function speak(t){say(me,t);if(!greeted&&/こんにちは|はじめまして/.test(t)){greeted=true;coins++;setCoin();toast("はじめてのあいさつ +1まちコイン");const a=avs[0];if(a)timers.push(setTimeout(()=>say(a,"こんにちは〜！"),1200))}else if(/教えて/.test(t)){const a=avs.find(v=>v.data.k[1]>5)||avs[0];if(a){walk(a,me.x+12,me.y);timers.push(setTimeout(()=>say(a,"いいよ！質問ポストにも書いてみて"),1300))}}}
