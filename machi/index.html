@@ -4289,13 +4289,13 @@ function bqStart(lv){const v=bgFrame("バリケード",lv,{n:"赤（下から）
  const hit=v.querySelector("#bqhit");hit.addEventListener("pointerdown",bqTapEv);hit.addEventListener("pointermove",e=>{if(e.pointerType=="mouse"&&BQ.mode=="w")bqHover(e)});
  bqDraw();bgTurn(0,"あなたの番です（赤）");bqTip()}
 function bqTip(){const t=BGV&&BGV.querySelector("#bqtip");if(t)t.textContent=BQ.mode=="w"?"すき間をタップ → もう一度タップで決定":"光っているマスをタップして進む"}
-function bqMode(m){if(BQ.turn!=0||BQ.busy)return;if(m=="w"&&!BQ.wl[0]){bgBan("もう壁がありません");return}BQ.mode=m;BQ.ghost=null;const v=BGV;v.querySelector("#bqm").classList.toggle("on",m=="m");v.querySelector("#bqw").classList.toggle("on",m=="w");v.querySelector("#bqo").style.display=m=="w"?"":"none";bqGhost();bqDraw();bqTip()}
+function bqMode(m){if((BQ.turn!=0&&!BQ.two)||BQ.busy)return;if(m=="w"&&!BQ.wl[BQ.two?BQ.turn:0]){bgBan("もう壁がありません");return}BQ.mode=m;BQ.ghost=null;const v=BGV;v.querySelector("#bqm").classList.toggle("on",m=="m");v.querySelector("#bqw").classList.toggle("on",m=="w");v.querySelector("#bqo").style.display=m=="w"?"":"none";bqGhost();bqDraw();bqTip()}
 function bqLoc(e){const r=e.currentTarget.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*BQT,y=(e.clientY-r.top)/r.height*BQT;return{x,y}}
 function bqSlot(x,y){const k=v=>Math.max(0,Math.min(7,Math.round((v+BQG/2)/BQP-1)));return{r:k(y),c:k(x)}}
 function bqHover(e){const{x,y}=bqLoc(e),s=bqSlot(x,y);BQ.ghost={o:BQ.o,r:s.r,c:s.c};bqGhost()}
-function bqTapEv(e){if(!BQ.alive||BQ.busy||BQ.turn!=0)return;au();const{x,y}=bqLoc(e);
- if(BQ.mode=="m"){const c=Math.floor(x/BQP),r=Math.floor(y/BQP);if(bqMoves(BQ.W,BQ.P,0).some(([a,b])=>a==r&&b==c))bqDo(0,{t:"m",r,c});else beep(160,.08,"square",.03);return}
- const s=bqSlot(x,y),g=BQ.ghost;if(g&&g.r==s.r&&g.c==s.c&&g.o==BQ.o){if(bqWallOk(BQ.W,BQ.P,g.o,g.r,g.c)){BQ.ghost=null;bqGhost();bqDo(0,{t:"w",o:g.o,r:g.r,c:g.c})}else{beep(160,.1,"square",.03);bgBan("そこは置けません",900)}return}
+function bqTapEv(e){if(!BQ.alive||BQ.busy||(BQ.turn!=0&&!BQ.two))return;au();const{x,y}=bqLoc(e);const I=BQ.two?BQ.turn:0;
+ if(BQ.mode=="m"){const c=Math.floor(x/BQP),r=Math.floor(y/BQP);if(bqMoves(BQ.W,BQ.P,I).some(([a,b])=>a==r&&b==c))bqDo(I,{t:"m",r,c});else beep(160,.08,"square",.03);return}
+ const s=bqSlot(x,y),g=BQ.ghost;if(g&&g.r==s.r&&g.c==s.c&&g.o==BQ.o){if(bqWallOk(BQ.W,BQ.P,g.o,g.r,g.c)){BQ.ghost=null;bqGhost();bqDo(I,{t:"w",o:g.o,r:g.r,c:g.c})}else{beep(160,.1,"square",.03);bgBan("そこは置けません",900)}return}
  BQ.ghost={o:BQ.o,r:s.r,c:s.c};bqGhost();beep(600,.04,"sine",.03)}
 function bqWallEl(o,r,c){const e=document.createElement("div"),a=(BQC/BQT)*100,g=(BQG/BQT)*100,L=(2*BQC+BQG)/BQT*100;
  if(o=="h"){e.style.left=(c*BQP/BQT*100)+"%";e.style.top=(((r+1)*BQP-BQG)/BQT*100+g*.15)+"%";e.style.width=L+"%";e.style.height=(g*.7)+"%"}
@@ -4303,13 +4303,13 @@ function bqWallEl(o,r,c){const e=document.createElement("div"),a=(BQC/BQT)*100,g
 function bqGhost(){const v=BGV;if(!v)return;const old=v.querySelector(".bq-w.gh");if(old)old.remove();const g=BQ.ghost;if(!g||BQ.mode!="w")return;
  const e=bqWallEl(g.o,g.r,g.c);e.className="bq-w gh"+(bqWallOk(BQ.W,BQ.P,g.o,g.r,g.c)?"":" ng");v.querySelector("#bqin").appendChild(e)}
 function bqDraw(){const v=BGV;if(!v||!BQ.alive)return;BQ.P.forEach((p,i)=>{const e=v.querySelector("#bqp"+i),[x,y]=bqXY(p.r,p.c);e.style.left=x+"%";e.style.top=y+"%"});
- const mv=BQ.turn==0&&!BQ.busy&&BQ.mode=="m"?bqMoves(BQ.W,BQ.P,0):[];v.querySelectorAll(".bq-c").forEach(c=>c.classList.toggle("mv",mv.some(([a,b])=>a==+c.dataset.r&&b==+c.dataset.c)));
+ const mv=(BQ.turn==0||BQ.two)&&!BQ.busy&&BQ.mode=="m"?bqMoves(BQ.W,BQ.P,BQ.two?BQ.turn:0):[];v.querySelectorAll(".bq-c").forEach(c=>c.classList.toggle("mv",mv.some(([a,b])=>a==+c.dataset.r&&b==+c.dataset.c)));
  v.querySelector("#bgs0").innerHTML=`<span class="bq-wc r">${BQ.wl[0]}</span>`;v.querySelector("#bgs1").innerHTML=`<span class="bq-wc b">${BQ.wl[1]}</span>`;
- const w=v.querySelector("#bqw");if(w){w.textContent=`壁を置く（${BQ.wl[0]}）`;w.disabled=!BQ.wl[0]}}
+ const w=v.querySelector("#bqw");if(w){w.textContent=`壁を置く（${BQ.wl[BQ.two?BQ.turn:0]}）`;w.disabled=!BQ.wl[BQ.two?BQ.turn:0]}}
 function bqDo(i,a){BQ.busy=true;if(i==0&&BQ.online)onSend(BQ.side=="b"?bqMir(a):a);if(a.t=="m"){BQ.P[i]={r:a.r,c:a.c};beep(i?440:560,.06,"sine",.06)}else{BQ.W.add(`${a.o}${a.r},${a.c}`);BQ.wl[i]--;const e=bqWallEl(a.o,a.r,a.c);e.className="bq-w "+(i?"b":"r");BGV.querySelector("#bqin").appendChild(e);beep(220,.12,"square",.05);beep(330,.08,"square",.04,.06)}
  if(i==0&&BQ.mode=="w"&&!BQ.wl[0])BQ.mode="m";bqDraw();
  setTimeout(()=>{if(!BQ.alive)return;if(BQ.P[0].r==0)return bqEnd(true);if(BQ.P[1].r==8)return bqEnd(false);
-  if(i==0){BQ.turn=1;bqDraw();if(BQ.online){bgTurn(1,"相手の番です",1);return}bgTurn(1,"考えています",1);setTimeout(()=>{if(!BQ.alive)return;const a2=bqCpu();bqDo(1,a2)},450+Math.random()*450)}
+  if(BQ.two){BQ.turn=1-i;BQ.busy=false;BQ.mode="m";BQ.ghost=null;const v=BGV;v.querySelector("#bqm").classList.add("on");v.querySelector("#bqw").classList.remove("on");v.querySelector("#bqo").style.display="none";bqGhost();bqDraw();const d0=bqDist(BQ.W,BQ.P[0],0),d1=bqDist(BQ.W,BQ.P[1],8);bgTurn(BQ.turn,(BQ.turn?"青":"赤")+`の番です｜ゴールまで 赤${d0}・青${d1}`);bqTip();return}if(i==0){BQ.turn=1;bqDraw();if(BQ.online){bgTurn(1,"相手の番です",1);return}bgTurn(1,"考えています",1);setTimeout(()=>{if(!BQ.alive)return;const a2=bqCpu();bqDo(1,a2)},450+Math.random()*450)}
   else{BQ.turn=0;BQ.busy=false;if(BQ.mode=="w"&&!BQ.wl[0])BQ.mode="m";const v=BGV;v.querySelector("#bqm").classList.toggle("on",BQ.mode=="m");v.querySelector("#bqw").classList.toggle("on",BQ.mode=="w");v.querySelector("#bqo").style.display=BQ.mode=="w"?"":"none";
    bqDraw();const d0=bqDist(BQ.W,BQ.P[0],0),d1=bqDist(BQ.W,BQ.P[1],8);bgTurn(0,`あなたの番です｜ゴールまで あなた${d0}・相手${d1}`);bqTip()}},380)}
 function bqEnd(win){BQ.busy=true;bqDraw();bgTurn(-1,"おわり");setTimeout(()=>bgResult(win,false,win?"先にゴールへ着いた！":"相手が先にゴールした",BQ.lv,"バリケード",()=>bqStart(BQ.lv),"bq"),600)}
@@ -6999,7 +6999,7 @@ liveResume=async function(){const o=liveGet();if(!o||o.game!="bq")return _lr.app
   BQ.turn=myTurn?0:1;BQ.busy=!myTurn;BQ.mode="m";bqDraw();
   bgTurn(myTurn?0:1,myTurn?"あなたの番です（対戦にもどりました）":"相手の番です",!myTurn);toast("対戦にもどりました")}catch(e){toast("いまは戻れません")}};
 const _bqs=bqStart;bqStart=function(lv){const r=_bqs.apply(this,arguments);
- setTimeout(()=>{try{if(BQ.online||ON.id||!CPU_SIDE||!BQ.alive)return;BQ.turn=1;BQ.busy=true;bqDraw();bgTurn(1,"考えています",1);
+ setTimeout(()=>{try{if(BQ.online||ON.id||!CPU_SIDE||!BQ.alive||BQ.two)return;BQ.turn=1;BQ.busy=true;bqDraw();bgTurn(1,"考えています",1);
   setTimeout(()=>{if(!BQ.alive||BQ.online)return;bqDo(1,bqCpu())},650)}catch(e){}},90);return r};
 }catch(e){}})();
 /* 続きの対戦があるあいだは、上に「対戦にもどる」をずっと出す（ポップアップを閉じても消えない） */
@@ -8129,15 +8129,17 @@ try{const _c4T=c4Start;c4Start=function(lv){C4.two=false;if(lv!=9){TWO.on=false;
  twoSetup("c4","赤（先手）",TWO_IC.r,"黄（後手）",TWO_IC.y,()=>c4Start(9));bgTurn(0,"赤の番です｜列をタップして落とす");return r}}catch(e){}
 try{const _gmT=gmStart;gmStart=function(lv){GM.two=false;if(lv!=9){TWO.on=false;return _gmT.apply(this,arguments)}const r=_gmT(0);GM.two=true;GM.lv=9;GM.turn=1;GM.busy=false;
  twoSetup("gm","黒（先手）",TWO_IC.k,"白（後手）",TWO_IC.w,()=>gmStart(9));bgTurn(0,"黒の番です｜交点をタップ");return r}}catch(e){}
+try{const _bqT=bqStart;bqStart=function(lv){BQ.two=false;if(lv!=9){TWO.on=false;return _bqT.apply(this,arguments)}const r=_bqT(0);BQ.two=true;BQ.lv=9;BQ.turn=0;BQ.busy=false;
+ twoSetup("bq","赤（下から）",TWO_IC.r,"青（上から）",'<span style="width:24px;height:24px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#9ad0ff,#3a7ae0 55%,#1a3a90)"></span>',()=>bqStart(9));bqDraw();bgTurn(0,"赤の番です｜光っているマスへ進む・壁も置ける");return r}}catch(e){}
 /* 勝ち負けの画面：ふたり対戦は「〇〇の勝ち！」（メダルはなし） */
 try{const _brT=bgResult;bgResult=function(win,draw,sub,lv,label,again,key){if(!(TWO.on&&!ON.id))return _brT.apply(this,arguments);const v=BGV;
- sub=String(sub).replace("相手に4つそろえられた","4つそろった！").replace("相手に5つ並べられた","5つ並んだ！");
+ sub=String(sub).replace("相手に4つそろえられた","4つそろった！").replace("相手に5つ並べられた","5つ並んだ！").replace("相手が先にゴールした","先にゴールへ着いた！");
  v.querySelector("#bgrt").textContent=draw?"引き分け":(win?TWO.n[0]:TWO.n[1]).replace(/（.*）/,"")+"の勝ち！";v.querySelector("#bgrt").className="rt win";
  v.querySelector("#bgrs").textContent=sub;v.querySelector("#bgrm").innerHTML='<span class="rs" style="display:block;margin:-6px 0 14px">ふたり対戦はメダルなし。先手と後手を入れかえて、もう一回！</span>';
  v.querySelector("#bgres").classList.add("on");v.querySelector("#bgr1").onclick=again;v.querySelector("#bgr2").onclick=bgClose;try{jingle()}catch(e){}}}catch(e){}
-try{const _bcT=bgClose;bgClose=function(){TWO.on=false;try{OT.two=C4.two=GM.two=false;BGV&&BGV.classList.remove("two")}catch(e){}return _bcT.apply(this,arguments)}}catch(e){}
+try{const _bcT=bgClose;bgClose=function(){TWO.on=false;try{OT.two=C4.two=GM.two=BQ.two=false;BGV&&BGV.classList.remove("two")}catch(e){}return _bcT.apply(this,arguments)}}catch(e){}
 /* 相手えらびの画面に「ふたりで（1台）」を足す */
-try{const TWO_T={"オセロ":1,"4つならべ":1,"五目ならべ":1};const _bpT=bgPick;bgPick=function(title,lead,start){_bpT.apply(this,arguments);if(!TWO_T[title])return;const box=BGV&&BGV.querySelector(".bg-pick");if(!box||box.querySelector(".bg-two"))return;
+try{const TWO_T={"オセロ":1,"4つならべ":1,"五目ならべ":1,"バリケード":1};const _bpT=bgPick;bgPick=function(title,lead,start){_bpT.apply(this,arguments);if(!TWO_T[title])return;const box=BGV&&BGV.querySelector(".bg-pick");if(!box||box.querySelector(".bg-two"))return;
  const b=document.createElement("button");b.className="bg-lv bg-two";b.innerHTML=`<span class="fc frf" style="font-size:30px;display:grid;place-items:center">👫</span><span><b>ふたりで対戦</b><small>このスマホ1台を交代で。目の前の人と遊べる</small></span><em>メダルなし</em>`;
  b.onclick=()=>{au();try{beep(660,.08,"sine",.05)}catch(e){}start(9)};const lv=box.querySelectorAll(".bg-lv");const last=lv[lv.length-1];if(lv.length>=3)lv[2].after(b);else box.appendChild(b)}}catch(e){}
 
