@@ -8530,6 +8530,31 @@ try{const _pkE11=pkEnd;pkEnd=function(){const two=PK&&PK.two;const r=_pkE11.appl
 try{const _dfE11=dfEnd;dfEnd=function(){const two=DF&&DF.two;const r=_dfE11.apply(this,arguments);if(two){const H=DF.P.filter(p=>p.me).map(p=>p.n).sort();const top=DF.P[DF.out[0]];const S=scN("df"+H.length,H,top&&top.me?top.n:null);setTimeout(()=>scNPut("df-again2",S),1300)}return r}}catch(e){}
 (function(){try{const s=document.createElement("style");s.textContent=`.tsc div{flex-wrap:wrap}.tb .tsc{background:rgba(0,0,0,.3);color:#f2daad}.gx .tsc,.spx .tsc{background:rgba(0,0,0,.28);color:#f2daad}`;document.head.appendChild(s)}catch(e){}})();
 
+/* ===== CPU戦の結果に「次の目標」：もう一回を押したくなる一言とワンタップ挑戦 ===== */
+const NG_START={ot:l=>otStart(l),c4:l=>c4Start(l),gm:l=>gmStart(l),bq:l=>bqStart(l),pg:l=>pgStart(l)};
+try{const _bgR12=bgResult;bgResult=function(win,draw,sub,lv,label,again,winKey){const r=_bgR12.apply(this,arguments);try{
+  const v=BGV;if(!v||!NG_START[winKey]||typeof lv!="number"||!BGLV[lv])return r;
+  if(typeof TWO!="undefined"&&TWO.on)return r;if(winKey=="bq"&&BQ&&BQ.two)return r;if(!/Start\(/.test(String(again)))return r;
+  const res=v.querySelector("#bgres"),rc=res&&res.querySelector(".bg-rc");if(!rc)return r;rc.querySelectorAll(".ngx").forEach(e=>e.remove());
+  const s=winKey=="bq"?bqStat():gwStat(winKey),L=BGLV[lv];let goal="",btn=null;
+  if(draw)goal="あと一歩！ 次は勝ち切って連勝をはじめよう";
+  else if(win&&lv<2){const N=BGLV[lv+1];goal=`「${N.n}」の${N.who}に挑戦 <small>${N.st}・勝てばメダル +${N.m}</small>`;btn={t:`${N.n}で対戦する`,l:lv+1}}
+  else if(win){goal=s.s>=s.b?`あと1勝で ${s.s+1}連勝（最高記録を更新）`:`あと${s.b-s.s+1}勝で 最高連勝 ${s.b} を更新`}
+  else if(lv>0){goal=`まず1勝！ むずかしければ「${BGLV[lv-1].n}」で練習しよう`;btn={t:`${BGLV[lv-1].n}で練習`,l:lv-1,sub:1}}
+  else goal=`初勝利でメダル +${L.m}。相手はときどき見のがしてくれます`;
+  const html=`<div class="ngx ngoal"><span>🎯 次の目標</span><p>${goal}</p>${btn?`<button class="ngb${btn.sub?" sub":""}" data-l="${btn.l}">${btn.t}</button>`:""}</div>`;
+  const tb=rc.querySelector(".gwtb,.bqtb"),m=v.querySelector("#bgrm");if(tb)tb.insertAdjacentHTML("afterend",html);else if(m)m.insertAdjacentHTML("afterend",html);if(m)m.style.display=(!win&&!draw)?"none":"";
+  const b=rc.querySelector(".ngb");if(b)b.onclick=()=>{try{au()}catch(e){}const l=+b.dataset.l;try{res.classList.remove("on")}catch(e){}NG_START[winKey](l)};
+ }catch(e){}return r}}catch(e){}
+(function(){try{const s=document.createElement("style");s.textContent=`.ngoal{margin:2px 0 12px;padding:10px 12px;border-radius:14px;background:linear-gradient(135deg,rgba(255,214,90,.22),rgba(255,160,60,.14));box-shadow:inset 0 0 0 1.5px rgba(230,170,60,.55);text-align:left}
+.ngoal span{display:inline-block;font-size:11px;font-weight:900;letter-spacing:.08em;color:#a35a00;background:rgba(255,255,255,.7);padding:2px 8px;border-radius:99px}
+.ngoal p{margin:6px 0 0;font-size:14px;font-weight:900;line-height:1.5;color:#4a2e10}.ngoal p small{display:block;font-size:11px;font-weight:700;opacity:.75}
+.ngoal .ngb{display:block;width:100%;margin-top:8px;padding:10px;border:0;border-radius:12px;font-weight:900;font-size:14px;color:#fff;background:linear-gradient(180deg,#ff9a3c,#e66a12);box-shadow:0 3px 0 #b44c05}
+.ngoal .ngb.sub{background:#fff;color:#8a5a20;box-shadow:inset 0 0 0 1.5px rgba(200,150,80,.6)}
+.bqneon .ngoal{background:rgba(20,26,60,.75);box-shadow:inset 0 0 0 1.5px rgba(255,200,60,.55),0 0 16px rgba(255,190,60,.2)}
+.bqneon .ngoal span{background:rgba(255,210,60,.18);color:#ffd23a}.bqneon .ngoal p{color:#fff}
+.bqneon .ngoal .ngb{background:linear-gradient(180deg,#ffcf3a,#ff8a1a);color:#2a1400;box-shadow:0 0 14px rgba(255,190,60,.5)}.bqneon .ngoal .ngb.sub{background:transparent;color:#dfe8ff;box-shadow:inset 0 0 0 1.5px rgba(120,160,255,.5)}`;document.head.appendChild(s)}catch(e){}})();
+
 function hideHint(){if(!hinted){hinted=true;$("hint").style.opacity=0}}
 function speak(t){say(me,t);if(!greeted&&/こんにちは|はじめまして/.test(t)){greeted=true;coins++;setCoin();toast("はじめてのあいさつ +1まちコイン");const a=avs[0];if(a)timers.push(setTimeout(()=>say(a,"こんにちは〜！"),1200))}else if(/教えて/.test(t)){const a=avs.find(v=>v.data.k[1]>5)||avs[0];if(a){walk(a,me.x+12,me.y);timers.push(setTimeout(()=>say(a,"いいよ！質問ポストにも書いてみて"),1300))}}}
 function setCoin(){$("coin").innerHTML=`<i class="cic"></i>${coins.toLocaleString()}`;$("coin").setAttribute("aria-label",coins+"まちコイン")}
