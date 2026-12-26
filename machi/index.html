@@ -8339,7 +8339,7 @@ try{const _bgR4=bgResult;bgResult=function(win,draw){const r=_bgR4.apply(this,ar
 
 /* ===== オセロ・4つならべ・五目ならべ：勝ったときに王冠・連勝・最高連勝・対戦数・勝率（色は今の雰囲気のまま） ===== */
 function gwStat(k){let s={};try{s=JSON.parse(localStorage.getItem("machi_st_"+k)||"{}")}catch(e){}return Object.assign({p:0,w:0,s:0,b:0},s)}
-try{const _bgR5=bgResult;bgResult=function(win,draw,sub,lv,label,again,winKey){const r=_bgR5.apply(this,arguments);try{const v=BGV;if(!v||v.classList.contains("bqneon")||!["ot","c4","gm"].includes(winKey))return r;
+try{const _bgR5=bgResult;bgResult=function(win,draw,sub,lv,label,again,winKey){const r=_bgR5.apply(this,arguments);try{const v=BGV;if(!v||v.classList.contains("bqneon")||!["ot","c4","gm","pg"].includes(winKey))return r;
   const res=v.querySelector("#bgres"),rc=res&&res.querySelector(".bg-rc");if(!rc)return r;rc.querySelectorAll(".gwx").forEach(e=>e.remove());res.querySelectorAll(".bqsp").forEach(e=>e.remove());[0,50,400].forEach(ms=>setTimeout(()=>{try{v.scrollTop=0}catch(e){}},ms));
   const t=v.querySelector("#bgrt"),b1=v.querySelector("#bgr1");rc.classList.remove("gwin");
   if(typeof TWO!="undefined"&&TWO.on){if(!draw){rc.classList.add("gwin");rc.insertAdjacentHTML("afterbegin",`<div class="gwx gwcr">${BQCROWN}</div>`);bqSparks(res)}return r}
@@ -8373,6 +8373,20 @@ function gmBest2(b,N){const L=gmNear(b,N);if(!L.length)return((N/2)|0)*N+((N/2)|
  const four=C.find(x=>x[1]>=5e4);if(four)return four[0];
  let best=C[0][0],bv=-1e18;for(const[i,a,d,s]of C.slice(0,12)){b[i]=-1;let opp=0;for(const j of gmNear(b,N)){const t=gmEval(b,j,1,N)+gmEval(b,j,-1,N)*.5;if(t>opp)opp=t}b[i]=0;const v=s-opp*.8+Math.random()*3;if(v>bv){bv=v;best=i}}return best}
 try{const _gmC6=gmCpu;gmCpu=function(){if(GM&&GM.lv==2){try{return gmBest2(GM.b,GM.N)}catch(e){}}return _gmC6.apply(this,arguments)}}catch(e){}
+
+/* ===== ペンギンかさね：オンライン対戦（友だちと・合言葉／ランダム）。部屋を作った人が赤（先手）。どちらも自分を赤として見る ===== */
+try{ONG.pg=["ペンギンかさね",()=>PG]}catch(e){}
+try{const _onS7=onStart;onStart=function(m){if(m&&m.game=="pg"){const first=m.me=="a";pgStart(1);PG.online=true;if(!first){PG.turn=-1;PG.busy=true;pgDraw()}}return _onS7.apply(this,arguments)}}catch(e){}
+try{const _pgDo7=pgDo;pgDo=function(m){if(!PG.online||PG.turn!=1)return _pgDo7.apply(this,arguments);
+  onSend(m);const p=1,st=PG.st,cov=pgTop(st.b,m.to);PG.st=pgApply(st,p,m);PG.sel=null;PG.n++;pgDraw(m.to);beep(m.s==3?330:m.s==2?440:560,.12,"triangle",.05);
+  if(cov)setTimeout(()=>{bgBan(cov.p==p?"重ねた！":`パクッ！ ${["","小","中","大"][cov.s]}をかくした`,900)},180);
+  const w=pgJudge(PG.st,p);if(w){pgEnd(w,m.f!="h"&&w==-p);return}if(PG.n>=60){pgEnd(0);return}
+  PG.turn=-1;PG.busy=true;pgDraw();bgTurn(1,"相手の番です",1)}}catch(e){}
+try{const _onA7=onApply;onApply=function(x){if(ON.game!="pg")return _onA7.apply(this,arguments);return new Promise(res=>{try{if(!PG.alive||PG.turn!=-1)return res();const c2=pgTop(PG.st.b,x.to);
+  PG.st=pgApply(PG.st,-1,x);PG.n++;pgDraw(x.to);beep(x.s==3?300:x.s==2?400:520,.12,"triangle",.05);if(c2&&c2.p==1)setTimeout(()=>bgBan(`パクッ！ あなたの${["","小","中","大"][c2.s]}がかくされた`,1000),180);
+  const w=pgJudge(PG.st,-1);if(w){pgEnd(w,x.f!="h"&&w==1);return res()}if(PG.n>=60){pgEnd(0);return res()}PG.turn=1;PG.busy=false;pgDraw();bgTurn(0,"あなたの番です")}catch(e){}res()})}}catch(e){}
+try{const _pgO7=pgOpen;pgOpen=function(){const r=_pgO7.apply(this,arguments);try{const box=BGV.querySelector(".pg-pick");if(box&&!box.querySelector(".pg-fr")){const b=document.createElement("button");b.className="bg-lv bg-fr pg-fr";b.innerHTML=`<span class="fc frf">👥</span><span><b>友だちと対戦</b><small>合言葉で呼ぶ・会員とランダムで対戦</small></span><em>オンライン</em>`;b.onclick=()=>{au();try{friendSheet("pg")}catch(e){toast("いまは使えません")}};box.appendChild(b)}}catch(e){}return r}}catch(e){}
+try{const fr=QKG.find(g=>g[0]=="友だちと対戦");if(fr&&!fr[1].some(x=>x[0]=="f:pg"))fr[1].push(["f:pg","ペンギンかさね","LINEで呼んで対戦",null,"#2a8fd0"])}catch(e){}
 
 function hideHint(){if(!hinted){hinted=true;$("hint").style.opacity=0}}
 function speak(t){say(me,t);if(!greeted&&/こんにちは|はじめまして/.test(t)){greeted=true;coins++;setCoin();toast("はじめてのあいさつ +1まちコイン");const a=avs[0];if(a)timers.push(setTimeout(()=>say(a,"こんにちは〜！"),1200))}else if(/教えて/.test(t)){const a=avs.find(v=>v.data.k[1]>5)||avs[0];if(a){walk(a,me.x+12,me.y);timers.push(setTimeout(()=>say(a,"いいよ！質問ポストにも書いてみて"),1300))}}}
