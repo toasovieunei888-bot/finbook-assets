@@ -4227,7 +4227,7 @@ function otStart(lv){const v=bgFrame("オセロ",lv,{n:"黒（先手）",ic:'<sp
  v.querySelector("#oth").onclick=()=>{OT.hint=!OT.hint;v.querySelector("#oth").textContent="ヒント "+(OT.hint?"ON":"OFF");otDraw()};
  v.querySelector("#otu").onclick=()=>{if(OT.busy||!OT.hist||!OT.hist.length)return;const h=OT.hist.pop();OT.b=h.b;OT.last=h.last;OT.turn=1;otDraw();bgTurn(0,"あなたの番です")};
  OT.hist=[];st.querySelectorAll(".ot-c").forEach(c=>c.onclick=()=>otTap(+c.dataset.i));otDraw(true);bgTurn(0,"あなたの番です（黒）")}
-function otDraw(init){const v=BGV;if(!v||!OT.alive)return;const cells=v.querySelectorAll(".ot-c"),mv=OT.turn==1&&!OT.busy?otMoves(OT.b,1).map(m=>m[0]):[];
+function otDraw(init){const v=BGV;if(!v||!OT.alive)return;const cells=v.querySelectorAll(".ot-c"),mv=(OT.turn==1||OT.two)&&!OT.busy?otMoves(OT.b,OT.two?OT.turn:1).map(m=>m[0]):[];
  cells.forEach((c,i)=>{const p=OT.b[i];let d=c.querySelector(".ot-d");if(p&&!d){d=document.createElement("div");d.className="ot-d"+(init?"":" otpp");d.innerHTML=`<div class="ot-f${p<0?" w":""}"><i></i><i></i></div>`;c.appendChild(d)}
   if(p&&d)d.firstChild.classList.toggle("w",p<0);if(!p&&d)d.remove();
   let h=c.querySelector(".hn");const sh=OT.hint&&mv.includes(i);if(sh&&!h){h=document.createElement("span");h.className="hn";c.appendChild(h)}if(!sh&&h)h.remove();
@@ -4236,12 +4236,12 @@ function otDraw(init){const v=BGV;if(!v||!OT.alive)return;const cells=v.querySel
 function otPlay(i,f,p){OT.b[i]=p;OT.last=i;otDraw();const r0=i>>3,c0=i&7;beep(p>0?520:440,.07,"sine",.06);
  f.sort((a,b)=>Math.max(Math.abs((a>>3)-r0),Math.abs((a&7)-c0))-Math.max(Math.abs((b>>3)-r0),Math.abs((b&7)-c0)));
  return new Promise(res=>{f.forEach((k,n)=>setTimeout(()=>{if(!OT.alive)return;OT.b[k]=p;otDraw();beep(700+n*40,.04,"triangle",.03)},120+n*70));setTimeout(res,180+f.length*70+260)})}
-function otTap(i){if(!OT.alive||OT.busy||OT.turn!=1)return;const f=otFlips(OT.b,i,1);if(!f.length){if(!OT.b[i])beep(160,.08,"square",.03);return}
- OT.hist.push({b:OT.b.slice(),last:OT.last});OT.busy=true;au();if(OT.online)onSend(i);otPlay(i,f,1).then(()=>{OT.busy=false;otNext(-1)})}
+function otTap(i){if(!OT.alive||OT.busy||(OT.turn!=1&&!OT.two))return;const P1=OT.two?OT.turn:1;const f=otFlips(OT.b,i,P1);if(!f.length){if(!OT.b[i])beep(160,.08,"square",.03);return}
+ OT.hist.push({b:OT.b.slice(),last:OT.last});OT.busy=true;au();if(OT.online)onSend(i);otPlay(i,f,P1).then(()=>{OT.busy=false;otNext(-P1)})}
 function otNext(p){if(!OT.alive)return;const mine=otMoves(OT.b,p),theirs=otMoves(OT.b,-p);
  if(!mine.length&&!theirs.length)return otEnd();
- if(!mine.length){bgBan(p==1?"あなたはパス":"相手はパス");setTimeout(()=>otNext(-p),1100);return}
- OT.turn=p;if(p==1){otDraw();bgTurn(0,"あなたの番です");return}
+ if(!mine.length){bgBan(OT.two?(p==1?"黒はパス":"白はパス"):(p==1?"あなたはパス":"相手はパス"));setTimeout(()=>otNext(-p),1100);return}
+ OT.turn=p;if(p==1){otDraw();bgTurn(0,OT.two?"黒の番です":"あなたの番です");return}if(OT.two){otDraw();bgTurn(1,"白の番です");return}
  if(OT.online){otDraw();bgTurn(1,"相手の番です",1);return}
  OT.busy=true;otDraw();bgTurn(1,"考えています",1);setTimeout(()=>{if(!OT.alive)return;const m=otCpuPick(OT.b,OT.lv);otPlay(m[0],m[1],-1).then(()=>{OT.busy=false;otNext(1)})},500+Math.random()*500)}
 function otEnd(){let k=0,w=0;OT.b.forEach(x=>{if(x>0)k++;if(x<0)w++});otDraw();bgTurn(-1,"おわり");setTimeout(()=>bgResult(k>w,k==w,`黒 ${k} − 白 ${w}`,OT.lv,"オセロ",()=>otStart(OT.lv),"ot"),700)}
@@ -4483,7 +4483,7 @@ function c4Count(){const v=BGV,p=C4.b.filter(x=>x==1).length,c=C4.b.filter(x=>x=
 function c4Draw(all){const v=BGV;v.querySelectorAll(".c4-h").forEach((h,i)=>{const p=C4.b[i];let d=h.querySelector(".c4-d");if(!p&&d)d.remove();if(p&&!d){d=document.createElement("div");d.className="c4-d "+(p>0?"p":"c");h.appendChild(d)}});c4Count()}
 function c4Put(c,p){const r=c4Drop(C4.b,c);if(r<0)return Promise.resolve(false);C4.b[r*7+c]=p;const h=BGV.querySelector(`.c4-h[data-i="${r*7+c}"]`),d=document.createElement("div");d.className="c4-d "+(p>0?"p":"c");
  d.style.transition="none";d.style.transform=`translateY(${-(r+1)*112}%)`;h.appendChild(d);void d.offsetWidth;d.style.transition="";d.style.transform="none";beep(300+r*40,.05,"sine",.05);c4Count();return new Promise(res=>setTimeout(()=>{beep(180,.06,"triangle",.06);res(true)},430))}
-function c4Tap(c){if(!C4.alive||C4.busy)return;if(c4Drop(C4.b,c)<0){beep(160,.08,"square",.03);return}au();C4.h.push(C4.b.slice());C4.busy=true;if(C4.online)onSend(c);c4Put(c,1).then(()=>{if(c4Check())return;if(C4.online){bgTurn(1,"相手の番です",1);return}bgTurn(1,"考えています",1);
+function c4Tap(c){if(C4.two){if(!C4.alive||C4.busy)return;if(c4Drop(C4.b,c)<0){beep(160,.08,"square",.03);return}au();C4.busy=true;const p=C4.turn||1;c4Put(c,p).then(()=>{if(c4Check())return;C4.turn=-p;C4.busy=false;bgTurn(p>0?1:0,p>0?"黄の番です":"赤の番です")});return}if(!C4.alive||C4.busy)return;if(c4Drop(C4.b,c)<0){beep(160,.08,"square",.03);return}au();C4.h.push(C4.b.slice());C4.busy=true;if(C4.online)onSend(c);c4Put(c,1).then(()=>{if(c4Check())return;if(C4.online){bgTurn(1,"相手の番です",1);return}bgTurn(1,"考えています",1);
  setTimeout(()=>{if(!C4.alive)return;c4Put(c4Cpu(),-1).then(()=>{if(c4Check())return;C4.busy=false;bgTurn(0,"あなたの番です")})},350+Math.random()*350)})}
 function c4Check(){const wp=c4Win(C4.b,1),wc=c4Win(C4.b,-1),full=C4.b.every(x=>x);if(!wp&&!wc&&!full)return false;C4.busy=true;(wp||wc||[]).forEach(i=>{const d=BGV.querySelector(`.c4-h[data-i="${i}"] .c4-d`);if(d)d.classList.add("win")});bgTurn(-1,"おわり");
  setTimeout(()=>bgResult(!!wp,!wp&&!wc,wp?"4つそろった！":wc?"相手に4つそろえられた":"マスがうまった",C4.lv,"4つならべ",()=>c4Start(C4.lv),"c4"),1100);return true}
@@ -4509,7 +4509,7 @@ function gmDraw(){const v=BGV,box=v.querySelector("#gmin"),N=GM.N,sz=100/(N-1)*.
  v.querySelector("#bgs0").textContent=GM.b.filter(x=>x>0).length;v.querySelector("#bgs1").textContent=GM.b.filter(x=>x<0).length}
 function gmPut(i,p){GM.b[i]=p;GM.last=i;const box=BGV.querySelector("#gmin"),N=GM.N,sz=100/(N-1)*.86;box.querySelectorAll(".gm-s.lm").forEach(e=>e.classList.remove("lm"));const[x,y]=gmXY(i),e=document.createElement("div");e.className="gm-s lm "+(p>0?"k":"w");e.style.cssText=`left:${x}%;top:${y}%;width:${sz}%;height:${sz}%`;e.dataset.i=i;box.appendChild(e);beep(p>0?520:420,.05,"triangle",.06);
  BGV.querySelector("#bgs0").textContent=GM.b.filter(x=>x>0).length;BGV.querySelector("#bgs1").textContent=GM.b.filter(x=>x<0).length}
-function gmTap(i){if(!GM.alive||GM.busy||GM.b[i])return;au();GM.h.push({b:GM.b.slice(),last:GM.last});if(GM.online)onSend(i);gmPut(i,1);if(gmCheck(i,1))return;GM.busy=true;if(GM.online){bgTurn(1,"相手の番です",1);return}bgTurn(1,"考えています",1);
+function gmTap(i){if(GM.two){if(!GM.alive||GM.busy||GM.b[i])return;au();const p=GM.turn||1;gmPut(i,p);if(gmCheck(i,p))return;GM.turn=-p;bgTurn(p>0?1:0,p>0?"白の番です":"黒の番です");return}if(!GM.alive||GM.busy||GM.b[i])return;au();GM.h.push({b:GM.b.slice(),last:GM.last});if(GM.online)onSend(i);gmPut(i,1);if(gmCheck(i,1))return;GM.busy=true;if(GM.online){bgTurn(1,"相手の番です",1);return}bgTurn(1,"考えています",1);
  setTimeout(()=>{if(!GM.alive)return;const j=gmCpu();gmPut(j,-1);if(gmCheck(j,-1))return;GM.busy=false;bgTurn(0,"あなたの番です")},380+Math.random()*350)}
 function gmCheck(i,p){const L=gmLine(GM.b,i,p,GM.N),full=GM.b.every(x=>x);if(!L&&!full)return false;GM.busy=true;(L||[]).forEach(k=>{const e=BGV.querySelector(`.gm-s[data-i="${k}"]`);if(e)e.classList.add("win")});bgTurn(-1,"おわり");
  setTimeout(()=>bgResult(p>0&&!!L,!L,L?(p>0?"5つ並んだ！":"相手に5つ並べられた"):"盤がうまった",GM.lv,"五目ならべ",()=>gmStart(GM.lv),"gm"),1000);return true}
@@ -6868,7 +6868,7 @@ let CPU_SIDE=0;
 try{const _bp5=bgPick;bgPick=function(title,lead,start){_bp5(title,lead,start);const g=Object.keys(ONG).find(k=>ONG[k][0]==title);if(!g)return;const box=BGV.querySelector(".bg-pick");if(!box||box.querySelector(".bg-side"))return;
  const d=document.createElement("div");d.className="bg-side";d.innerHTML=`<span>あなたは</span><button data-s="0" class="${CPU_SIDE?"":"on"}">先手</button><button data-s="1" class="${CPU_SIDE?"on":""}">後手</button>`;const h=box.querySelector("p");(h||box.firstChild).after(d);
  d.querySelectorAll("button").forEach(b=>b.onclick=()=>{au();CPU_SIDE=+b.dataset.s;d.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b))})}}catch(e){}
-function cpuFirst(g){if(!CPU_SIDE)return;setTimeout(()=>{try{
+function cpuFirst(g){if(!CPU_SIDE||(window.TWO&&TWO.on))return;setTimeout(()=>{try{
  if(g=="c4"&&!C4.online){C4.busy=true;bgTurn(1,"考えています",1);setTimeout(()=>{if(!C4.alive)return;c4Put(c4Cpu(),-1).then(()=>{if(!C4.alive)return;C4.busy=false;try{bgTurn(0,"あなたの番です")}catch(e){}})},650)}
  if(g=="gm"&&!GM.online){GM.busy=true;bgTurn(1,"考えています",1);setTimeout(()=>{if(!GM.alive)return;const N=GM.N,c=((N/2)|0)*N+((N/2)|0);gmPut(c,-1);GM.busy=false;try{bgTurn(0,"あなたの番です")}catch(e){}},650)}
  if(g=="ot"&&!OT.online){OT.b=OT.b.map(x=>-x);otDraw(true);const L=BGV.querySelector("#bgp0 .nm b");if(L)L.textContent="白（後手）";otNext(-1)}}catch(e){}},60)}
@@ -8113,6 +8113,34 @@ let started=false;function startPlaza(){if(!started){started=true;
  $("chips").onclick=()=>setTimeout(()=>{$("pop").classList.remove("on");$("n-talk").classList.remove("on")},150);
  setCoin();if(ready)enter("plaza");setTimeout(hideHint,7000)}
 window.__machi={ex:c=>eval(c),get s(){return[me.x,me.y,room]},go:(x,y)=>walk(me,x,y),get j(){return joy},tp:(x,y)=>place(me,x,y),act:()=>act(),get pocket(){return pocket},get coins(){return coins},get trees(){return treesS.map(t=>[(t.position.x*10+150)/3,(t.position.z*10+200)/4])},get digs(){return digs.map(t=>[(t.position.x*10+150)/3,(t.position.z*10+200)/4])},get near(){return near&&near.k},get yaw(){return me.yaw},get drops(){return drops.map(g=>[(g.position.x*10+150)/3,(g.position.z*10+200)/4,g.userData.key])},get tut(){return tut},get lv(){return [lv,xp,coins]},get npc(){return npcs.map(n=>[n.x,n.y,n.name])},get cam(){return [camera3.position.x,camera3.position.y,camera3.position.z,camK,me.holder.position.z]}};
+/* ===== ひとつのスマホでふたり対戦（交代で打つ）：オセロ・4つならべ・五目ならべ ===== */
+var TWO={on:false,g:null,n:["",""]};
+function twoSetup(g,n0,ic0,n1,ic1,restart){TWO.on=true;TWO.g=g;TWO.n=[n0,n1];const v=BGV;if(!v)return;
+ try{v.querySelector("#bgp0 .nm small").textContent="ふたりで";v.querySelector("#bgp0 .nm b").textContent=n0;v.querySelector("#bgp0 .fc").innerHTML=ic0;
+  v.querySelector("#bgp1 .nm small").textContent="ふたりで";v.querySelector("#bgp1 .nm b").textContent=n1;const f1=v.querySelector("#bgp1 .fc");f1.innerHTML=ic1;f1.style.background="#fff";
+  ["#otu","#c4u","#gmu"].forEach(k=>{const e=v.querySelector(k);if(e)e.style.display="none"});
+  v.querySelector("#bgre").onclick=restart;v.classList.add("two")}catch(e){}}
+const TWO_IC={k:'<span class="ot-s k" style="width:26px;height:26px"></span>',w:'<span class="ot-s w" style="width:26px;height:26px"></span>',
+ r:'<span style="width:24px;height:24px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff9a8a,#e8403a 55%,#a81a1a)"></span>',
+ y:'<span style="width:24px;height:24px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3a8,#f0b429 55%,#b07a10)"></span>'};
+try{const _otT=otStart;otStart=function(lv){OT.two=false;if(lv!=9){TWO.on=false;return _otT.apply(this,arguments)}const r=_otT(0);OT.two=true;OT.lv=9;
+ twoSetup("ot","黒（先手）",TWO_IC.k,"白（後手）",TWO_IC.w,()=>otStart(9));OT.turn=1;OT.busy=false;otDraw();bgTurn(0,"黒の番です");return r}}catch(e){}
+try{const _c4T=c4Start;c4Start=function(lv){C4.two=false;if(lv!=9){TWO.on=false;return _c4T.apply(this,arguments)}const r=_c4T(0);C4.two=true;C4.lv=9;C4.turn=1;C4.busy=false;
+ twoSetup("c4","赤（先手）",TWO_IC.r,"黄（後手）",TWO_IC.y,()=>c4Start(9));bgTurn(0,"赤の番です｜列をタップして落とす");return r}}catch(e){}
+try{const _gmT=gmStart;gmStart=function(lv){GM.two=false;if(lv!=9){TWO.on=false;return _gmT.apply(this,arguments)}const r=_gmT(0);GM.two=true;GM.lv=9;GM.turn=1;GM.busy=false;
+ twoSetup("gm","黒（先手）",TWO_IC.k,"白（後手）",TWO_IC.w,()=>gmStart(9));bgTurn(0,"黒の番です｜交点をタップ");return r}}catch(e){}
+/* 勝ち負けの画面：ふたり対戦は「〇〇の勝ち！」（メダルはなし） */
+try{const _brT=bgResult;bgResult=function(win,draw,sub,lv,label,again,key){if(!(TWO.on&&!ON.id))return _brT.apply(this,arguments);const v=BGV;
+ sub=String(sub).replace("相手に4つそろえられた","4つそろった！").replace("相手に5つ並べられた","5つ並んだ！");
+ v.querySelector("#bgrt").textContent=draw?"引き分け":(win?TWO.n[0]:TWO.n[1]).replace(/（.*）/,"")+"の勝ち！";v.querySelector("#bgrt").className="rt win";
+ v.querySelector("#bgrs").textContent=sub;v.querySelector("#bgrm").innerHTML='<span class="rs" style="display:block;margin:-6px 0 14px">ふたり対戦はメダルなし。先手と後手を入れかえて、もう一回！</span>';
+ v.querySelector("#bgres").classList.add("on");v.querySelector("#bgr1").onclick=again;v.querySelector("#bgr2").onclick=bgClose;try{jingle()}catch(e){}}}catch(e){}
+try{const _bcT=bgClose;bgClose=function(){TWO.on=false;try{OT.two=C4.two=GM.two=false;BGV&&BGV.classList.remove("two")}catch(e){}return _bcT.apply(this,arguments)}}catch(e){}
+/* 相手えらびの画面に「ふたりで（1台）」を足す */
+try{const TWO_T={"オセロ":1,"4つならべ":1,"五目ならべ":1};const _bpT=bgPick;bgPick=function(title,lead,start){_bpT.apply(this,arguments);if(!TWO_T[title])return;const box=BGV&&BGV.querySelector(".bg-pick");if(!box||box.querySelector(".bg-two"))return;
+ const b=document.createElement("button");b.className="bg-lv bg-two";b.innerHTML=`<span class="fc frf" style="font-size:30px;display:grid;place-items:center">👫</span><span><b>ふたりで対戦</b><small>このスマホ1台を交代で。目の前の人と遊べる</small></span><em>メダルなし</em>`;
+ b.onclick=()=>{au();try{beep(660,.08,"sine",.05)}catch(e){}start(9)};const lv=box.querySelectorAll(".bg-lv");const last=lv[lv.length-1];if(lv.length>=3)lv[2].after(b);else box.appendChild(b)}}catch(e){}
+
 function hideHint(){if(!hinted){hinted=true;$("hint").style.opacity=0}}
 function speak(t){say(me,t);if(!greeted&&/こんにちは|はじめまして/.test(t)){greeted=true;coins++;setCoin();toast("はじめてのあいさつ +1まちコイン");const a=avs[0];if(a)timers.push(setTimeout(()=>say(a,"こんにちは〜！"),1200))}else if(/教えて/.test(t)){const a=avs.find(v=>v.data.k[1]>5)||avs[0];if(a){walk(a,me.x+12,me.y);timers.push(setTimeout(()=>say(a,"いいよ！質問ポストにも書いてみて"),1300))}}}
 function setCoin(){$("coin").innerHTML=`<i class="cic"></i>${coins.toLocaleString()}`;$("coin").setAttribute("aria-label",coins+"まちコイン")}
