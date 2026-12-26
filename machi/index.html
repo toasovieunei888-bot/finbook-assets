@@ -2118,25 +2118,31 @@ function bjEnd(r,t){if(r>0){const bj=bjV(BJ.me)==21&&BJ.me.length==2;BJ.ch+=BJ.b
 // ばば抜き：4人。となりの人の手札から1枚ひいて、同じ数字の2枚がそろったら捨てる。最後にジョーカーを持っていた人の負け
 let BB=null;
 const bbC=(c,hide)=>hide?`<span class="pkc back"></span>`:c==52?`<span class="pkc jk"><b>J</b><i>★</i></span>`:pkC(c);
-function babaSetup(){open(`<h3>ばば抜き</h3><p class="note" style="margin:0 0 8px">となりの人の手札から1枚ひいて、同じ数字が2枚そろったら捨てる。先に手札がなくなった人から上がり。最後にジョーカーを持っていた人の負け。</p><button class="btn" id="bb-go">4人で遊ぶ</button><p class="note">1位 メダル+2・2位 メダル+1</p>`);$("bb-go").onclick=()=>bbStart()}
-function bbStart(){const d=pkDeck();d.push(52);for(let i=d.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[d[i],d[j]]=[d[j],d[i]]}
- const nm=BOTS.slice().sort(()=>Math.random()-.5).slice(0,3);BB={p:[{n:"あなた",me:1,h:[]},...nm.map(b=>({n:b.n,c:b.c,h:[]}))],rank:[],turn:0,msg:"あなたの番：となりの手札から1枚ひこう"};
- d.forEach((c,i)=>BB.p[i%4].h.push(c));BB.p.forEach(p=>bbPairs(p));BB.p[0].h.sort((a,b)=>(a>>2)-(b>>2));bbDraw()}
+function babaSetup(){open(`<h3>ばば抜き</h3><p class="note" style="margin:0 0 8px">となりの人の手札から1枚ひいて、同じ数字が2枚そろったら捨てる。先に手札がなくなった人から上がり。最後にジョーカーを持っていた人の負け。</p><button class="btn" id="bb-go">4人で遊ぶ</button><p class="note">1位 メダル+2・2位 メダル+1</p><button class="btn sub" id="bb-two" style="margin-top:8px">👫 ふたりで（＋CPU2人・このスマホ1台）</button><p class="note">交代のたびにスマホを渡す画面が出ます・メダルなし</p>`);$("bb-go").onclick=()=>bbStart();$("bb-two").onclick=()=>bbStart(1)}
+function bbStart(two){const d=pkDeck();d.push(52);for(let i=d.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[d[i],d[j]]=[d[j],d[i]]}
+ const nm=BOTS.slice().sort(()=>Math.random()-.5).slice(0,3);BB={p:[{n:two?"1P":"あなた",me:1,h:[]},...nm.map(b=>({n:b.n,c:b.c,h:[]}))],rank:[],turn:0,two:!!two,view:-1,msg:"あなたの番：となりの手札から1枚ひこう"};if(two){BB.p[1]={n:"2P",me:1,c:nm[0].c,h:[]};BB.msg="1Pの番から始めます"}
+ d.forEach((c,i)=>BB.p[i%4].h.push(c));BB.p.forEach(p=>bbPairs(p));BB.p[0].h.sort((a,b)=>(a>>2)-(b>>2));if(BB.two)BB.p[1].h.sort((a,b)=>(a>>2)-(b>>2));bbDraw()}
 function bbPairs(p){const out=[];const by={};p.h.forEach(c=>{const r=c==52?"j":c>>2;(by[r]=by[r]||[]).push(c)});Object.values(by).forEach(a=>{if(a.length%2)out.push(a[0]);if(a.length==3)0});p.h=Object.values(by).flatMap(a=>a.length%2?[a[0]]:[]);return p}
 function bbFrom(i){let k=(i+1)%4;while(!BB.p[k].h.length&&k!=i)k=(k+1)%4;return k}
-function bbDraw(){const me=BB.p[0],tg=BB.p[bbFrom(0)];const my=BB.turn==0&&me.h.length;
+function bbDraw2(){const t=BB.turn,hum=t<=1;if(hum&&BB.view!==t){BB.view=t;BB.hide=1}
+ const seats=(skip)=>`<div class="pkseats">${BB.p.map((p,i)=>i===skip?"":`<div class="pks${p.h.length?"":" fold"}${t==i?" turn":""}">${p.me?`<span class="bbme">${i?"2P":"1P"}</span>`:face(A[p.c])}<b>${esc(p.n)}</b><small>${p.h.length?p.h.length+"枚":(BB.rank.indexOf(p)+1)+"位で上がり"}</small></div>`).join("")}</div>`;
+ if(hum&&BB.hide){open(`<div class="pkt"><div class="pkhd"><b>ばば抜き</b><small>${esc(BB.msg)}</small></div>${seats(-1)}<div class="bbho"><b>次は ${BB.p[t].n} の番</b><p>スマホを ${BB.p[t].n} に渡してね<br>ほかの人に手札が見えないように</p><button class="btn" id="bb-see">${BB.p[t].n}が手札を見る</button></div></div>`);$("bb-see").onclick=()=>{au();BB.hide=0;bbDraw()};return}
+ if(!hum){open(`<div class="pkt"><div class="pkhd"><b>ばば抜き</b><small>${esc(BB.msg)}</small></div>${seats(-1)}<p class="note" style="color:#f2daad;text-align:center">${esc(BB.p[t].n)}の番…</p></div>`);setTimeout(bbBot,750);return}
+ const me=BB.p[t],tg=BB.p[bbFrom(t)];open(`<div class="pkt"><div class="pkhd"><b>ばば抜き</b><small>${esc(BB.msg)}</small></div>${seats(t)}<p class="note" style="color:#f2daad;text-align:center;margin:6px 0 2px">${esc(me.n)}の番：${esc(tg.n)}の手札から1枚えらんでね</p><div class="bbpick">${tg.h.map((c,i)=>`<button data-i="${i}">${bbC(c,1)}</button>`).join("")}</div><div class="pkme turn"><div class="bbmy">${me.h.map(c=>bbC(c)).join("")||"<b>上がり！</b>"}</div><small class="bbmyn">${esc(me.n)}の手札</small></div></div>`);
+ $("sheetin").querySelectorAll(".bbpick button").forEach(b=>b.onclick=()=>{au();bbTake(t,+b.dataset.i)})}
+function bbDraw(){if(BB&&BB.two)return bbDraw2();const me=BB.p[0],tg=BB.p[bbFrom(0)];const my=BB.turn==0&&me.h.length;
  open(`<div class="pkt"><div class="pkhd"><b>ばば抜き</b><small>${esc(BB.msg)}</small></div>
  <div class="pkseats">${BB.p.slice(1).map((p,i)=>`<div class="pks${p.h.length?"":" fold"}${BB.turn==i+1?" turn":""}">${face(A[p.c])}<b>${esc(p.n)}</b><small>${p.h.length?p.h.length+"枚":(BB.rank.indexOf(p)+1)+"位で上がり"}</small></div>`).join("")}</div>
  ${my?`<p class="note" style="color:#f2daad;text-align:center;margin:6px 0 2px">${esc(tg.n)}の手札から1枚えらんでね</p><div class="bbpick">${tg.h.map((c,i)=>`<button data-i="${i}">${bbC(c,1)}</button>`).join("")}</div>`:""}
  <div class="pkme${my?" turn":""}"><div class="bbmy">${me.h.map(c=>bbC(c)).join("")||"<b>上がり！</b>"}</div></div></div>`);
  if(my)$("sheetin").querySelectorAll(".bbpick button").forEach(b=>b.onclick=()=>{au();bbTake(0,+b.dataset.i)});else setTimeout(bbBot,750)}
 function bbTake(i,pick){const p=BB.p[i],t=BB.p[bbFrom(i)];if(!t.h.length)return;const c=t.h.splice(pick,1)[0];p.h.push(c);
- const before=p.h.length;bbPairs(p);const paired=p.h.length<before;if(i==0){p.h.sort((a,b)=>(a>>2)-(b>>2));BB.msg=c==52?"ジョーカーをひいてしまった…":paired?`${c==52?"":PKR[c>>2]}がそろった！ 捨てた`:"そろわなかった"}else BB.msg=`${p.n}が${t.n}から1枚ひいた${paired?"（そろって捨てた）":""}`;
+ const before=p.h.length;bbPairs(p);const paired=p.h.length<before;if(BB.two&&i<=1){p.h.sort((a,b)=>(a>>2)-(b>>2));BB.msg=`${p.n}が${t.n}から1枚ひいた${paired?"（そろって捨てた）":""}`}else if(i==0){p.h.sort((a,b)=>(a>>2)-(b>>2));BB.msg=c==52?"ジョーカーをひいてしまった…":paired?`${c==52?"":PKR[c>>2]}がそろった！ 捨てた`:"そろわなかった"}else BB.msg=`${p.n}が${t.n}から1枚ひいた${paired?"（そろって捨てた）":""}`;
  [p,t].forEach(x=>{if(!x.h.length&&!BB.rank.includes(x))BB.rank.push(x)});
  if(BB.p.filter(x=>x.h.length).length<=1){bbEnd();return}
  do{BB.turn=(BB.turn+1)%4}while(!BB.p[BB.turn].h.length);bbDraw()}
-function bbBot(){if(!BB||BB.turn==0)return;const t=BB.p[bbFrom(BB.turn)];bbTake(BB.turn,Math.floor(Math.random()*t.h.length))}
-function bbEnd(){const loser=BB.p.find(x=>x.h.length);const r=BB.rank.indexOf(BB.p[0]);let rw="";if(r==0){G.med+=2;rw="1位！ メダル+2";ev("win")}else if(r==1){G.med+=1;rw="2位 メダル+1"}else rw=BB.p[0]===loser?"ジョーカーが残った…":"3位";gsave();G.win.bb=(G.win.bb||0)+(r==0?1:0);
+function bbBot(){if(!BB||BB.turn==0||(BB.two&&BB.turn==1))return;const t=BB.p[bbFrom(BB.turn)];bbTake(BB.turn,Math.floor(Math.random()*t.h.length))}
+function bbEnd(){if(BB.two){const loser=BB.p.find(x=>x.h.length);open(`<h3>ばば抜き おしまい</h3><ol class="bbr">${BB.rank.map(p=>`<li>${esc(p.n)}</li>`).join("")}<li class="ls">${esc(loser.n)}（ジョーカー）</li></ol><p style="font-weight:900;font-size:18px">${BB.rank[0]?esc(BB.rank[0].n)+"が1位！":""}</p><p class="note">ふたり対戦はメダルなし</p><button class="btn" id="bb-again">もう一回（ふたりで）</button><button class="btn sub" id="bb-menu">えらび直す</button>`);$("bb-again").onclick=()=>bbStart(1);$("bb-menu").onclick=babaSetup;return}const loser=BB.p.find(x=>x.h.length);const r=BB.rank.indexOf(BB.p[0]);let rw="";if(r==0){G.med+=2;rw="1位！ メダル+2";ev("win")}else if(r==1){G.med+=1;rw="2位 メダル+1"}else rw=BB.p[0]===loser?"ジョーカーが残った…":"3位";gsave();G.win.bb=(G.win.bb||0)+(r==0?1:0);
  open(`<h3>ばば抜き おしまい</h3><ol class="bbr">${BB.rank.map(p=>`<li>${esc(p.n)}</li>`).join("")}<li class="ls">${esc(loser.n)}（ジョーカー）</li></ol><p style="font-weight:900;font-size:18px">${rw}</p><button class="btn" id="bb-again">もう一回</button>`);$("bb-again").onclick=bbStart}
 // 神経衰弱：館長と交代でめくる。同じ数字の2枚をそろえたら自分のものにして、もう一回
 let SJ=null;
@@ -3832,7 +3838,7 @@ body.shon #quest,body.shon #rec{visibility:hidden}
 .thb{position:absolute;left:0;right:0;bottom:0;height:4px;background:rgba(255,255,255,.2)}.thb i{display:block;height:100%;width:0;background:#c9a86a}.thc{position:absolute;left:10px;top:8px;font-size:11px;font-weight:800;color:rgba(255,255,255,.7)}
 .tgt{text-align:left}
 .pkc.jk{background:linear-gradient(#fff3c4,#f2daad);color:#6b1f2c}
-.bbpick{display:flex;justify-content:center;flex-wrap:wrap;gap:2px;margin:4px 0 10px}.bbpick button{background:none;border:0;padding:0;transition:transform .12s}.bbpick button:active{transform:translateY(-8px)}
+.bbho{text-align:center;padding:18px 10px;margin:10px 0;border-radius:16px;background:rgba(0,0,0,.25);color:#f2daad}.bbho b{display:block;font-size:20px;margin-bottom:6px;color:#ffd36b}.bbho p{margin:0 0 14px;font-size:13px;line-height:1.6}.bbme{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#ffd36b;color:#4a141e;font-weight:900;font-size:12px}.bbmyn{display:block;text-align:center;font-size:11px;font-weight:800;color:#f2daad;margin-top:4px}.bbpick{display:flex;justify-content:center;flex-wrap:wrap;gap:2px;margin:4px 0 10px}.bbpick button{background:none;border:0;padding:0;transition:transform .12s}.bbpick button:active{transform:translateY(-8px)}
 .bbmy{display:flex;flex-wrap:wrap;justify-content:center;gap:2px;width:100%}.bbmy>b{color:#ffd36b}
 .bbr{font-weight:800;line-height:1.9}.bbr .ls{color:#6b1f2c}
 .sjm{text-align:center;margin:6px 0 8px;font-weight:800;color:#f2daad;font-size:13px}
@@ -5668,7 +5674,7 @@ try{const _bbT=bbTake;bbTake=function(i,pick){try{const fi=bbFrom(i),t=BB.p[fi],
 try{const _bbD=bbDraw;bbDraw=function(){_bbD();try{const b=document.querySelector(".stg-b");if(!b||!BB)return;const seats=[...b.querySelectorAll(".pks")];
  const putBub=(k,txt,cls,rec)=>{const s=seats[k-1];if(!s)return;s.querySelectorAll(".bbsay").forEach(e=>e.remove());const e=document.createElement("div");e.className="bbsay "+cls;e.innerHTML=esc(txt)+(rec?`<small>${esc(rec)}</small>`:"");s.appendChild(e);s.classList.remove("f-sw","f-sm","f-pf");s.classList.add("f-"+cls)};
  if(BBX.say&&BBX.say.until>Date.now())putBub(BBX.say.k,BBX.say.t,BBX.say.cls,BBX.say.rec);
- const my=BB.turn==0&&BB.p[0].h.length;if(!my)return;const fi=bbFrom(0),tg=BB.p[fi];
+ const my=BB.turn==0&&BB.p[0].h.length&&!BB.two;if(!my)return;const fi=bbFrom(0),tg=BB.p[fi];
  const note=b.querySelector(".pkt>.note");if(note)note.innerHTML=`${esc(tg.n)}のカードに<b>タップで指を置く</b> → 顔を見て、<b>もう1回タップで引く</b>`;
  b.querySelectorAll(".bbpick button").forEach(btn=>{const i=+btn.dataset.i;if(i===BBX.sel)btn.classList.add("bbsel");
   btn.onclick=e=>{e.stopPropagation();au();if(BBX.sel===i){bbTake(0,i);return}BBX.sel=i;b.querySelectorAll(".bbpick button").forEach(x=>x.classList.toggle("bbsel",+x.dataset.i===i));
