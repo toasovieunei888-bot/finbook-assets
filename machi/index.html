@@ -8755,6 +8755,12 @@ try{const _otCP=otCpuPick;otCpuPick=function(b,lv){if(lv!=2)return _otCP.apply(t
   if(empt<=12){const t1=performance.now();for(const D of [7,9]){if(D>empt)break;bm=run(D);if(performance.now()-t1>200)break}}
   else if(dt<100)bm=run(6);return bm}catch(e){return _otCP.apply(this,arguments)}}}catch(e){}
 
+/* ===== 「つよい」（師範のトラ）に勝った時だけの特別な一言＋撃破回数 ===== */
+try{const _bgRTG=bgResult;bgResult=function(win,draw,sub,lv,label,again,winKey){const r=_bgRTG.apply(this,arguments);try{if(!win||draw||lv!==2||!NG_START[winKey]||isOnl(winKey)||(typeof TWO!="undefined"&&TWO.on)||(winKey=="bq"&&BQ&&BQ.two)||!/Start\(/.test(String(again)))return r;
+  const key="machi_tiger_"+winKey,n=(+(localStorage.getItem(key)||0))+1;localStorage.setItem(key,n);const t=BGV.querySelector("#bgrt");if(!t||BGV.querySelector(".tigerw"))return r;
+  t.insertAdjacentHTML("afterend",`<div class="tigerw">🐯 師範のトラに勝った！<small>${n==1?"はじめての撃破。これは自慢していい":`トラ撃破 ${n}回目`}</small></div>`)}catch(e){}return r}}catch(e){}
+(function(){try{const s=document.createElement("style");s.textContent=`.tigerw{margin:2px auto 6px;display:inline-flex;flex-direction:column;align-items:center;padding:6px 14px;border-radius:14px;background:linear-gradient(135deg,#ffcf3a,#ff8a1a);color:#3a1a00;font-weight:900;font-size:15px;box-shadow:0 0 18px rgba(255,170,40,.6);animation:bqCr .7s cubic-bezier(.2,1.6,.4,1)}.tigerw small{font-size:11px;font-weight:800;opacity:.85}`;document.head.appendChild(s)}catch(e){}})();
+
 function hideHint(){if(!hinted){hinted=true;$("hint").style.opacity=0}}
 function speak(t){say(me,t);if(!greeted&&/こんにちは|はじめまして/.test(t)){greeted=true;coins++;setCoin();toast("はじめてのあいさつ +1まちコイン");const a=avs[0];if(a)timers.push(setTimeout(()=>say(a,"こんにちは〜！"),1200))}else if(/教えて/.test(t)){const a=avs.find(v=>v.data.k[1]>5)||avs[0];if(a){walk(a,me.x+12,me.y);timers.push(setTimeout(()=>say(a,"いいよ！質問ポストにも書いてみて"),1300))}}}
 function setCoin(){$("coin").innerHTML=`<i class="cic"></i>${coins.toLocaleString()}`;$("coin").setAttribute("aria-label",coins+"まちコイン")}
