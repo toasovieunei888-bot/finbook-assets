@@ -441,7 +441,18 @@ label.f .small{font-weight:500;margin-left:6px}
 .dact .btn{margin:0;border-radius:999px;padding:15px}
 .dno{display:block;width:100%;background:none;border:none;font-family:inherit;font-size:13.5px;font-weight:700;color:var(--sub);padding:10px 0 2px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .dnt{text-align:center;font-size:11.5px;color:var(--sub);margin-top:4px}
-</style>
+
+.nxc{background:var(--ink);color:#F4EFE6;border-radius:18px;padding:16px 16px 14px;margin:12px 0 4px}
+.nxt{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#BFC6C3}
+.nxchip{background:var(--red);color:#fff;font-weight:700;padding:3px 10px;border-radius:999px}
+.nxc.fin .nxchip{background:#3A4560}
+.nxbar{display:flex;gap:4px;margin:12px 0 10px}.nxbar i{flex:1;height:4px;border-radius:2px;background:#3A4560}.nxbar i.d{background:#E2C27A}.nxbar i.n{background:#fff}
+.nxq{font-family:"Shippori Mincho B1",serif;font-weight:800;font-size:21px;line-height:1.45;display:flex;align-items:baseline;gap:10px}.nxq time{font-family:inherit;font-size:14px;color:#E2C27A}
+.nxs{font-size:13px;color:#C9CED6;margin:4px 0 0}
+.nxb{display:block;width:100%;margin-top:12px;border:none;border-radius:999px;background:#F4EFE6;color:var(--ink);font-weight:800;font-size:15px;padding:13px;font-family:inherit;cursor:pointer}
+.ftr{display:grid;gap:8px;margin-bottom:20px}.ftr button{text-align:left;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-family:inherit;color:var(--ink);cursor:pointer}.ftr b{display:block;font-size:14px;color:var(--red)}.ftr span{font-size:12px;color:var(--sub)}
+.phd .pph>div svg{width:100%;height:100%;transform:scale(1.15);filter:none}
+.gmach{width:200px;margin:14px auto 6px}.gmach svg{width:100%;display:block}.gmach .knob{transform-origin:75px 248px;animation:knb 3.2s ease-in-out infinite}@keyframes knb{0%,70%,100%{transform:rotate(0)}80%{transform:rotate(90deg)}90%{transform:rotate(180deg)}}@media (prefers-reduced-motion:reduce){.gmach .knob{animation:none}}</style>
 </head>
 <body>
 <div id="app"></div>
@@ -979,7 +990,7 @@ V.top=()=>{const c=cd();return `
 
 V.uranai=()=>{const p=S.prof;const bd=p.bd||"";const r=bd?fortune(bd):null;
  const best=r?STAR10[(r.stem+5)%10]:null;const ki=nextKi();
- return bar("運命の人の星")+`<h2>生年月日で、運命の人の星を占う</h2><p class="small">四柱推命・西洋占星術・インド占星術・九星気学・数秘術・干支の6つの占術で計算します。西洋占星術とインド占星術は、生まれた日の太陽・月・金星・火星の位置を天文計算で出しています。登録は不要です。</p>
+ return bar("運命の人の星")+`<h2>あなたの星と、<br>運命の人の星を占う</h2><p class="small">四柱推命・西洋占星術・インド占星術・九星気学・数秘術・干支の6つの占術で計算します。西洋占星術とインド占星術は、生まれた日の太陽・月・金星・火星の位置を天文計算で出しています。登録は不要です。</p>
  <label class="f">生年月日</label>${bdSel(bd,"bd")}
  <label class="f">生まれた時刻（分かれば・任意）</label>${btSel(p.bt)}
  <label class="f">性別</label><div class="chips">${["女性","男性"].map(x=>`<button class="chip ${p.sex===x?"on":""}" data-a="usex" data-v="${x}">${x}</button>`).join("")}</div>
@@ -1062,7 +1073,7 @@ V.shelf=()=>{const ki=nextKi();return bar("手紙の棚")+`
 V.gacha=()=>{const r=fortune(S.prof.bd);return bar("運命のガチャ")+`
 <h2>運命の人を、ガチャが連れてくる</h2>
 <p class="small">1回まわすと、カプセルが3つ出てきます。中身は、相手の星と手紙の書き出しだけ。顔も名前も、まだ分かりません。</p>
-<div class="bigmach"><div class="dome">${[[18,22],[70,30],[40,58],[92,64],[24,84],[66,92],[104,40]].map((q,i)=>`<i style="left:${q[0]}px;top:${q[1]}px;background:${["#C23A22","#F2E6CF","#B38B4D","#1C2840"][i%4]}"></i>`).join("")}</div><div class="base"><span>仮婚</span></div></div>
+<div class="gmach"><svg viewBox="0 0 210 300" role="img" aria-label="仮婚のガチャガチャ"><ellipse cx="105" cy="292" rx="78" ry="6" fill="#1C2840" opacity=".12"/><circle cx="105" cy="92" r="80" fill="#F3F1EC" stroke="#1C2840" stroke-width="3"/><clipPath id="gl"><circle cx="105" cy="92" r="77"/></clipPath><g clip-path="url(#gl)"><g transform="translate(70 62) rotate(0)"><circle r="15" fill="#FBF6EA" stroke="#1C2840" stroke-width="1.5"/><path d="M-15 0a15 15 0 0 1 30 0z" fill="#C23A22" stroke="#1C2840" stroke-width="1.5"/></g><g transform="translate(104 50) rotate(37)"><circle r="15" fill="#FBF6EA" stroke="#1C2840" stroke-width="1.5"/><path d="M-15 0a15 15 0 0 1 30 0z" fill="#B38B4D" stroke="#1C2840" stroke-width="1.5"/></g><g transform="translate(132 70) rotate(74)"><circle r="15" fill="#FBF6EA" stroke="#1C2840" stroke-width="1.5"/><path d="M-15 0a15 15 0 0 1 30 0z" fill="#1C2840" stroke="#1C2840" stroke-width="1.5"/></g><g transform="translate(84 96) rotate(111)"><circle r="15" fill="#FBF6EA" stroke="#1C2840" stroke-width="1.5"/><path d="M-15 0a15 15 0 0 1 30 0z" fill="#B38B4D" stroke="#1C2840" stroke-width="1.5"/></g><g transform="translate(118 98) rotate(148)"><circle r="15" fill="#FBF6EA" stroke="#1C2840" stroke-width="1.5"/><path d="M-15 0a15 15 0 0 1 30 0z" fill="#C23A22" stroke="#1C2840" stroke-width="1.5"/></g><g transform="translate(150 104) rotate(5)"><circle r="15" fill="#FBF6EA" stroke="#1C2840" stroke-width="1.5"/><path d="M-15 0a15 15 0 0 1 30 0z" fill="#B38B4D" stroke="#1C2840" stroke-width="1.5"/></g><g transform="translate(60 112) rotate(42)"><circle r="15" fill="#FBF6EA" stroke="#1C2840" stroke-width="1.5"/><path d="M-15 0a15 15 0 0 1 30 0z" fill="#1C2840" stroke="#1C2840" stroke-width="1.5"/></g><g transform="translate(100 124) rotate(79)"><circle r="15" fill="#FBF6EA" stroke="#1C2840" stroke-width="1.5"/><path d="M-15 0a15 15 0 0 1 30 0z" fill="#C23A22" stroke="#1C2840" stroke-width="1.5"/></g><g transform="translate(138 132) rotate(116)"><circle r="15" fill="#FBF6EA" stroke="#1C2840" stroke-width="1.5"/><path d="M-15 0a15 15 0 0 1 30 0z" fill="#1C2840" stroke="#1C2840" stroke-width="1.5"/></g><g transform="translate(76 138) rotate(153)"><circle r="15" fill="#FBF6EA" stroke="#1C2840" stroke-width="1.5"/><path d="M-15 0a15 15 0 0 1 30 0z" fill="#B38B4D" stroke="#1C2840" stroke-width="1.5"/></g></g><path d="M52 44a66 66 0 0 1 40-22" stroke="#fff" stroke-width="7" stroke-linecap="round" fill="none" opacity=".9"/><rect x="38" y="160" width="134" height="16" rx="3" fill="#1C2840"/><rect x="30" y="172" width="150" height="116" rx="10" fill="#C23A22" stroke="#1C2840" stroke-width="3"/><rect x="58" y="184" width="94" height="30" rx="3" fill="#F7E9C8" stroke="#B38B4D" stroke-width="2"/><text x="105" y="206" text-anchor="middle" font-family="Shippori Mincho B1,serif" font-weight="800" font-size="19" letter-spacing="8" fill="#1C2840">仮婚</text><g class="knob"><circle cx="75" cy="248" r="20" fill="#FBF6EA" stroke="#1C2840" stroke-width="3"/><rect x="72" y="232" width="6" height="32" rx="3" fill="#1C2840"/></g><rect x="118" y="232" width="40" height="34" rx="6" fill="#1C2840"/><rect x="124" y="240" width="28" height="20" rx="4" fill="#0E1322"/><text x="138" y="282" text-anchor="middle" font-size="9" fill="#F7E9C8" letter-spacing="2">取り出し口</text></svg></div>
 <div class="card beige" style="font-size:13.5px;text-align:center">あなたは<b>${r.star[0]}</b>。今日のガチャには、福岡の${S.prof.af||25}〜${S.prof.at||35}歳の手紙が入っています。</div>
 <button class="btn red" data-a="spin">まわす</button>
 <p class="small" style="text-align:center">3つとも気が進まないときは、1回だけ無料で引き直せます。</p>`};
@@ -1156,13 +1167,13 @@ function roomSvg(){const f=S.pick[2];const has=k=>S.done[k];let it="";
 
 V.home=()=>{const pt=partner();if(S.ended)return V.ended();if(S.day===10)return V.verdict();
  const tab=S.tab||"home";let body="";
- if(tab==="home")body=homeTab(pt);else if(tab==="case")body=caseTab(pt);else if(tab==="line")body=lineTab(pt);else body=kakeiTab(pt);
+ if(tab==="home")body=homeTab(pt);else if(tab==="case")body=caseTab(pt);else if(tab==="line")body=lineTab(pt);else if(tab==="futari")body=futariTab(pt);else body=kakeiTab(pt);
  return bar(`${S.kamei}家`,`${S.day}／10日目（${DAYS[S.day].wd}）`)+strip()+body+`
  <div class="demo">デモ用：<button data-a="next" ${S.vow[S.day]&&S.vow[S.day].p?"":"disabled"}>次の日へ進む</button></div>
- <div class="dock"><div class="in">${[["home","わが家","M4 11 12 4l8 7v9H4z M10 20v-5h4v5"],["case","事件","M4 6h16v12H4z M4 6l8 6 8-6"],["line","LINE","M5 5h14v10H9l-4 4z"],["kakei","家計簿","M6 3h12v18H6z M9 8h6 M9 12h6 M9 16h4"]].map(([k,l,d])=>`<button class="${tab===k?"on":""}" data-a="tab" data-v="${k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="${d}"/></svg>${l}${k==="case"&&!S.done[S.day]?'<i class="dot"></i>':""}</button>`).join("")}<button class="sep" data-a="separate"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 4v16 M6 8l-3 4 3 4 M18 8l3 4-3 4"/></svg>別居</button></div></div>`};
+ <div class="dock"><div class="in">${[["home","わが家","M4 11 12 4l8 7v9H4z M10 20v-5h4v5"],["case","事件","M4 6h16v12H4z M4 6l8 6 8-6"],["line","LINE","M5 5h14v10H9l-4 4z"],["kakei","家計簿","M6 3h12v18H6z M9 8h6 M9 12h6 M9 16h4"],["futari","ふたり","M8 10a3 3 0 1 0 0-.1 M16 10a3 3 0 1 0 0-.1 M3 20c0-3 2.5-5 5-5s5 2 5 5 M11 20c0-3 2.5-5 5-5s5 2 5 5"]].map(([k,l,d])=>`<button class="${tab===k?"on":""}" data-a="tab" data-v="${k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="${d}"/></svg>${l}${k==="case"&&!S.done[S.day]?'<i class="dot"></i>':""}</button>`).join("")}</div></div>`};
 
-function timeline(pt){const r=S.rit,d=S.day,v=S.vow[d];
- const rows=[["07:00","おはよう","相手の今日の一言",!!r["am"+d],"ohayo"],["12:00","昼の一コマ",d===7?"今日は手紙の日なので届きません":pt.n+"の昼ごはん",d===7||!!S.extra["seen"+d],"lunch"],["随時","今日のミッション",MIS[d]?MIS[d].t:"",S.mis[d]!=null,"mis"],["19:00","ただいま","帰ったら押す",!!r["home"+d],"tadaima"],["21:00","今夜の事件",DAYS[d].t,!!S.done[d],"case"],["23:00","今夜の誓い","明日も夫婦でいるか",!!(v&&v.p),"vow"]];
+function tlRows(pt){const r=S.rit,d=S.day,v=S.vow[d];return [["07:00","おはよう","相手の今日の一言",!!r["am"+d],"ohayo"],["12:00","昼の一コマ",d===7?"今日は手紙の日なので届きません":pt.n+"の昼ごはん",d===7||!!S.extra["seen"+d],"lunch"],["随時","今日のミッション",MIS[d]?MIS[d].t:"",S.mis[d]!=null,"mis"],["19:00","ただいま","帰ったら押す",!!r["home"+d],"tadaima"],["21:00","今夜の事件",DAYS[d].t,!!S.done[d],"case"],["23:00","今夜の誓い","明日も夫婦でいるか",!!(v&&v.p),"vow"]]}
+function timeline(pt){const d=S.day,rows=tlRows(pt);
  const nx=rows.findIndex(x=>!x[3]);
  return `<div class="tl"><div class="tlh"><span>${d}日目の時間割</span><i class="tlnote">必須は23時の誓いだけ。ほかはやるほど相手に伝わります</i><em>${nx<0?"今日はすべて終わりました":"次は「"+rows[nx][1]+"」"}</em></div>${rows.map((x,i)=>`<button class="r ${x[3]?"ok":""} ${i===nx?"now":""}" data-a="tl" data-v="${x[4]}"><time>${x[0]}</time><i class="dotc"></i><span><b>${x[1]}</b><small>${esc(x[2])}</small></span><em>${x[3]?"済":i===nx?"いま":x[4]==="vow"?"必須":"任意"}</em></button>`).join("")}</div>`}
 const HAP={2:{tm:"15:12",t:p=>`${p}から、知らない犬の写真が届きました。「散歩中に懐かれた。名前つけて」`,ch:["ポチ","係長","あなたが決めて"],re:["王道すぎる（笑）でもポチっぽい顔してる","係長。もう係長にしか見えない","じゃあ「仮」で。俺たちと同じ"]},
@@ -1187,8 +1198,19 @@ V.keep=()=>{const pt=partner(),k=S.keep||{};const og=Object.keys(TYPES).filter(g
  <div class="small" style="margin-top:14px">${fortune(o.bd).star[0]}・${ageBand(o.bd)}・赤い糸 ${compat(S.prof.bd,o.bd).thread}%</div><div class="mincho" style="font-size:24px;font-weight:800">${o.n}</div>
  <div class="letter">${nl(o.letter)}<div class="seal">${esc(o.n[0])}</div></div>
  ${k.st==="read"?`<button class="btn red" data-a="keepend" data-v="back">${pt.n}のところに帰る</button><button class="btn line" data-a="keepend" data-v="think" data-w="${o.n}">次の期で、この人に会いたい</button><p class="small">「会いたい」を選ぶと、10日目の判決のあと、次の期でこの人と優先して引き合わされます。${pt.n}には「次の期の希望を出した」とだけ伝わります。</p>`:`<button class="btn ink" data-a="go" data-v="home">家に戻る</button>`}`}`};
+
+function nextCard(pt){const rows=tlRows(pt),nx=rows.findIndex(x=>!x[3]),done=rows.filter(x=>x[3]).length;
+ if(nx<0)return `<div class="nxc fin"><div class="nxt"><span class="nxchip">今日</span><span>${done} / ${rows.length} 完了</span></div><div class="nxq">今日の夫婦（仮）は、ぜんぶ終わりました</div><p class="nxs">明日の朝7時、${esc(pt.n)}から「おはよう」が届きます。</p></div>`;
+ const x=rows[nx];const lbl={ohayo:"今朝の様子を予想する",lunch:"昼の写真を見る",mis:"ミッションに答える",tadaima:"ただいまを押す",case:"今夜の事件を開く",vow:"今夜の誓いを立てる"}[x[4]];
+ return `<div class="nxc"><div class="nxt"><span class="nxchip">次にやること</span><span>${done} / ${rows.length} 完了</span></div><div class="nxbar">${rows.map((r,i)=>`<i class="${r[3]?"d":i===nx?"n":""}"></i>`).join("")}</div><div class="nxq"><time>${x[0]}</time>${x[1]}</div><p class="nxs">${esc(x[2])}</p><button class="nxb" data-a="tl" data-v="${x[4]}">${lbl}</button></div>`}
+function futariTab(pt){const d=S.day,c=compat(S.prof.bd,pt.bd),goods=c.items.filter(x=>x[2]).slice(0,3);
+ return `<div class="phd" style="margin-top:12px"><div class="pph"><div style="width:100%;height:100%;filter:blur(${Math.max(1.2,(10-d)*2.6)}px)">${faceK(S.grp,sx())}</div><span class="fog">${d>=10?"今夜、霧が晴れます":"霧が晴れるまで あと"+(10-d)+"日"}</span><div class="nm"><b>${esc(pt.n)}</b><span>${ageBand(pt.bd)}・${esc(S.prof.area||"福岡")}</span></div></div><div class="bd"><div class="ey">${S.kamei}家の${S.prof.sex==="男性"?"妻":"夫"}（仮）・${d}日目</div><div class="tg"><i class="r">${fortune(pt.bd).star[0]}の人</i>${pTags(pAttr(S.grp)).map(t=>`<i>${esc(t)}</i>`).join("")}</div></div></div>
+ <div class="dsec">最初の手紙</div><div class="letter dlt">${nl(pt.letter)}<div class="seal">${esc(pt.n[0])}</div></div>
+ <div class="dsec">ふたりの相性</div><div class="dcp"><div class="dct"><div><div class="dcl">赤い糸</div><div class="dcn">${c.thread}<small>%</small></div></div><div class="dcw"><b>6つの占いのうち${c.good}つで良縁</b><span>生年月日から計算しています</span></div></div><div class="dcb"><i style="width:${c.thread}%"></i></div>${goods.length?`<ul class="dgd">${goods.map(([k,v,g,t])=>`<li><b>${k}</b>${t}</li>`).join("")}</ul>`:""}<details class="dmore"><summary>6つの占いの内訳をくわしく見る</summary>${fiveHtml(S.prof.bd,pt.bd,1)}</details></div>
+ <div class="dsec">困ったとき</div>
+ <div class="ftr"><button data-a="separate"><b>別居届を出す</b><span>今夜23時で、この仮婚を終わりにします。相手には理由は伝わりません</span></button><button data-a="report"><b>通報する</b><span>怖いこと・不快なことがあったとき。その場で終了し、運営が確認します</span></button></div>`}
 function homeTab(pt){const r=S.rit,d=S.day;
- return `${hyo()}
+ return `${nextCard(pt)}${hyo()}
  <div class="room">${roomSvg()}</div>
  <div class="small" style="display:flex;justify-content:space-between"><span>夫婦の信頼度</span><span>問い詰め券 ${S.tickets}枚</span></div>
  <div class="meter"><i style="width:${Math.max(5,Math.min(100,S.score))}%"></i></div>
@@ -1209,7 +1231,7 @@ function homeTab(pt){const r=S.rit,d=S.day;
  <h3>ご近所（友達の家・見本）</h3>
  <div class="town"><div class="tname">${S.extra.town||"天神三丁目"}</div>${[["月島",0,"継続派が多い家","喜んで"],["汐見",5,"今日も平和","1泊ならいいよ"]].map(([n,k,st,c])=>`<div class="house">${kamon(28,"#1C2840",k)}<div><b>${n}家</b><span>${st}</span></div><em>5日目「${c}」</em></div>`).join("")}<div class="house me">${kamon(28,"#C23A22")}<div><b>${S.kamei}家</b><span>あなたの家</span></div><em>${S.pick[5]!=null?`5日目「${esc(DAYS[5].ch[S.pick[5]])}」`:"まだ"}</em></div><div class="small" style="margin-top:6px">同じ期に入籍した友達の家です。見えるのは、それぞれの家が公開した答えだけです。</div><button class="btn line sm" data-a="town">みんなの答えを並べて見る</button></div>
  <h3>通信簿（途中）</h3><div class="card" style="font-size:13.5px">選択の一致 ${S.match}回・話した秘密 ${S.told}個・ただいま ${Object.keys(r).filter(k=>k.startsWith("home")).length}回・結び目 ${Object.values(S.vow).filter(x=>x&&x.p).length}つ${S.keep&&S.keep.st&&S.keep.st!=="read"?"・キープデート 1回":""}<br>共通の財布の残り ${yen(balance())}</div>
- <button class="btn ghost2" data-a="report">怖いこと・不快なことがあったら通報する（その場で終了）</button>`}
+ <button class="btn ghost2" data-a="tab" data-v="futari">別居・通報は「ふたり」タブにあります</button>`}
 
 function storyOf(d){return DAYS[d].story}
 function choicesOf(d){return DAYS[d].ch}
