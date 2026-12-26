@@ -2914,8 +2914,8 @@ function plPlay(who,i,col){const p=PL.pl[who],c=p.h.splice(i,1)[0];PL.dis.push(c
  if(p.h.length==1){if(p.me&&PL.two){PL.said=1;PL.log.push(`${p.n}「パレット！」`)}else if(p.me){PL.said=0;PL.wait=setTimeout(()=>{if(PL&&!PL.said&&!PL.end){plTake(p,2);PL.msg="「パレット！」を言い忘れ…2枚ひいた";plDraw()}},2600)}
   else if(Math.random()<.82)PL.log.push(`${p.n}「パレット！」`);else{plTake(p,2);PL.log.push(`${p.n}がパレットを言い忘れて+2`)}}
  plFx(c,who)}
-function plCpu(){if(!PL||PL.end||PL.t==0)return;const w=PL.t,p=PL.pl[w];
- setTimeout(()=>{if(!PL||PL.end||PL.t!=w)return;
+function plCpu(){if(!PL||PL.end||PL.t==0)return;const p=PL.pl[PL.t];
+ setTimeout(()=>{if(!PL||PL.end||PL.pl[PL.t]!==p)return;const w=PL.t;
   const ok=p.h.map((c,i)=>[c,i]).filter(([c])=>plOk(c));
   if(!ok.length){plTake(p,1);const c=p.h[p.h.length-1];if(plOk(c)){plPlay(w,p.h.length-1,plBest(p))}else{PL.msg=`${p.n}は1枚ひいた`;PL.t=plNext()}plDraw();plCpu();return}
   const nx=PL.pl[plNext()];const atk=nx.h.length<=2||nx.me&&nx.h.length<=3;
@@ -8511,6 +8511,24 @@ try{const _pgS10=pgStart;pgStart=function(lv){if(lv!=9&&TWO)TWO.sc&&delete TWO.s
 
 /* 小さい画面（幅380px以下）：結果のボタン・ゲームセンターの見出しが折り返さないように */
 (function(){try{const s=document.createElement("style");s.textContent=`@media (max-width:380px){.bg-rc .rb button{font-size:13px!important;padding-left:6px!important;padding-right:6px!important;white-space:nowrap}.arc-htx b{font-size:21px!important;word-break:keep-all}.bqtb div,.gwtb div{padding:5px 10px}}`;document.head.appendChild(s)}catch(e){}})();
+
+/* ===== トランプ系のふたり（みんな）対戦にも「この対戦の通算」 ===== */
+var TSC2={};
+function scN(key,names,win){const S=TSC2[key]||(TSC2[key]={});names.forEach(n=>S[n]=S[n]||0);if(win&&S[win]!=null)S[win]++;return S}
+function scNHtml(S){const L=Object.entries(S);if(L.length<2)return"";const mx=Math.max(...L.map(x=>x[1])),tops=L.filter(x=>x[1]==mx);
+ return`<div class="tsc"><small>この対戦の通算（勝ち数）</small><div>${L.map(([n,v],i)=>`${i?"<em>－</em>":""}<span class="${v==mx&&tops.length==1&&mx>0?"ld":""}">${esc(n)}<b>${v}</b></span>`).join("")}</div>${mx>0?(tops.length==1?`<p>${esc(tops[0][0])}がリード！</p>`:`<p>同点！ 次で勝ち越し</p>`):""}</div>`}
+function scNPut(btnId,S){try{const b=$(btnId);if(b&&!b.parentNode.querySelector(".tsc"))b.insertAdjacentHTML("beforebegin",scNHtml(S))}catch(e){}}
+const isHum=n=>/^[1-8]P$/.test(n);
+try{const _sjE11=sjEnd;sjEnd=function(){const two=SJ&&SJ.two,[a,b]=SJ.sc||[0,0];const r=_sjE11.apply(this,arguments);if(two)scNPut("sj-again",scN("sj",["1P","2P"],a>b?"1P":a<b?"2P":null));return r}}catch(e){}
+try{const _spE11=spEnd;spEnd=function(){const two=SP2&&SP2.two&&!SP2.end;const won=two?!spLeft(SP2.me):0;if(two)SP2.sc11=scN("sp",["1P","2P"],won?"1P":"2P");return _spE11.apply(this,arguments)}}catch(e){}
+try{const _spD11=spDraw;spDraw=function(res){const r=_spD11.apply(this,arguments);if(res&&SP2&&SP2.two&&SP2.sc11)scNPut("sp-again",SP2.sc11);return r}}catch(e){}
+try{const _bbE11=bbEnd;bbEnd=function(){const two=BB&&BB.two;const r=_bbE11.apply(this,arguments);if(two){const H=BB.p.filter(p=>isHum(p.n)).map(p=>p.n).sort();const w=BB.rank[0]&&isHum(BB.rank[0].n)?BB.rank[0].n:null;scNPut("bb-again",scN("bb",H,w))}return r}}catch(e){}
+try{const _nnE11=nnEnd;nnEnd=function(){const two=NN&&NN.two;const r=_nnE11.apply(this,arguments);if(two){const H=NN.P.filter(p=>isHum(p.n)).map(p=>p.n).sort();const t=NN.rank&&NN.rank.length?NN.P[NN.rank[0]]:null;scNPut("nn-again",scN("nn",H,t&&isHum(t.n)?t.n:null))}return r}}catch(e){}
+try{const _plE11=plEnd;plEnd=function(w){if(PL&&PL.two&&!PL.end){const H=PL.pl.filter(p=>p.me).map(p=>p.n).sort();const n=PL.pl[w]&&PL.pl[w].n;PL.sc11=scN("pl",H,H.includes(n)?n:null)}return _plE11.apply(this,arguments)}}catch(e){}
+try{const _plD11=plDraw;plDraw=function(){const r=_plD11.apply(this,arguments);if(PL&&PL.two&&PL.end&&PL.sc11)scNPut("pl-again",PL.sc11);return r}}catch(e){}
+try{const _pkE11=pkEnd;pkEnd=function(){const two=PK&&PK.two;const r=_pkE11.apply(this,arguments);if(two){const H=PK.p.filter(p=>p.me).map(p=>p.n).sort();const top=PK.p.slice().sort((a,b)=>b.ch-a.ch)[0];scNPut("pk-again",scN("pk",H,top&&top.me?top.n:null))}return r}}catch(e){}
+try{const _dfE11=dfEnd;dfEnd=function(){const two=DF&&DF.two;const r=_dfE11.apply(this,arguments);if(two){const H=DF.P.filter(p=>p.me).map(p=>p.n).sort();const top=DF.P[DF.out[0]];const S=scN("df"+H.length,H,top&&top.me?top.n:null);setTimeout(()=>scNPut("df-again2",S),1300)}return r}}catch(e){}
+(function(){try{const s=document.createElement("style");s.textContent=`.tsc div{flex-wrap:wrap}.tb .tsc{background:rgba(0,0,0,.3);color:#f2daad}.gx .tsc,.spx .tsc{background:rgba(0,0,0,.28);color:#f2daad}`;document.head.appendChild(s)}catch(e){}})();
 
 function hideHint(){if(!hinted){hinted=true;$("hint").style.opacity=0}}
 function speak(t){say(me,t);if(!greeted&&/こんにちは|はじめまして/.test(t)){greeted=true;coins++;setCoin();toast("はじめてのあいさつ +1まちコイン");const a=avs[0];if(a)timers.push(setTimeout(()=>say(a,"こんにちは〜！"),1200))}else if(/教えて/.test(t)){const a=avs.find(v=>v.data.k[1]>5)||avs[0];if(a){walk(a,me.x+12,me.y);timers.push(setTimeout(()=>say(a,"いいよ！質問ポストにも書いてみて"),1300))}}}
