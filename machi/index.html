@@ -8178,6 +8178,42 @@ try{const _pkD2=pkDraw;pkDraw=function(show){try{if(PK&&PK.two&&!show){const p=P
 try{const _pkU2=pokerSetup;pokerSetup=function(){const r=_pkU2.apply(this,arguments);try{const go=$("pk-go");if(go&&!$("pk-two")){go.insertAdjacentHTML("afterend",`<button class="gxgo dftwo" id="pk-two">👫 ふたりで（このスマホ1台）<small>あいての1人が2Pになります・メダルなし</small></button>`);$("pk-two").onclick=()=>{au();const on=[...$("sheetin").querySelectorAll("[data-n]")].find(b=>b.classList.contains("on"));pkStart(on?+on.dataset.n:4,1)}}}catch(e){}return r}}catch(e){}
 (function(){try{const s=document.createElement("style");s.textContent=`.pkcov .pkme .pkhc,.pkcov .pkme .pkyaku{filter:blur(14px) brightness(.6)}.pkcov .pkbtn,.pkcov .pktip{visibility:hidden}#pkho{position:fixed;inset:0;z-index:460;display:grid;place-items:center;background:rgba(10,6,8,.55)}#pkho>div{width:min(86%,330px);text-align:center;padding:20px 14px;border-radius:18px;background:rgba(20,10,14,.95);box-shadow:0 0 0 2px #c9a86a,0 12px 30px rgba(0,0,0,.5);color:#f2daad}#pkho b{display:block;font-size:20px;color:#ffd36b;margin-bottom:6px}#pkho p{margin:0 0 14px;font-size:13px;line-height:1.6}`;document.head.appendChild(s)}catch(e){}})();
 
+/* ===== ブラックジャック：ふたりで（このスマホ1台）。1P→渡す→2P→ディーラー→ふたりの結果 ===== */
+var BJ2=null;
+function bjTwoDeal(bet){try{const o=document.getElementById("bjho");if(o)o.remove()}catch(e){}
+ if(!BJ2||!BJ2.p){const solo=BJ2&&BJ2.solo!==undefined?BJ2.solo:BJ;BJ2={solo,p:[{n:"1P",ch:300},{n:"2P",ch:300}],n:0}}
+ BJ2.bet=bet;BJ2.n++;const d=pkDeck();BJ2.p.forEach(p=>{p.bet=Math.min(bet,p.ch);p.ch-=p.bet;p.h=[d.pop(),d.pop()];p.bust=0});BJ2.dl=[d.pop(),d.pop()];BJ2.d=d;BJ2.cur=0;bjTwoLoad(0)}
+function bjTwoLoad(i){const p=BJ2.p[i];BJ={two:true,ch:p.ch,bet:p.bet,me:p.h,dl:BJ2.dl,d:BJ2.d,n:BJ2.n,w:0,hide:1};bjDraw()}
+function bjTwoSave(){const p=BJ2.p[BJ2.cur];p.h=BJ.me;p.ch=BJ.ch;p.bet=BJ.bet;BJ2.d=BJ.d}
+function bjTwoNext(){bjTwoSave();if(BJ2.cur==0){BJ2.cur=1;bjTwoLoad(1)}else bjTwoRes()}
+function bjTwoRes(){const dl=BJ2.dl,d=BJ2.d;if(BJ2.p.some(p=>!p.bust))while(bjV(dl)<17)dl.push(d.pop());const dv=bjV(dl);
+ const R=BJ2.p.map(p=>{const m=bjV(p.h),nat=m==21&&p.h.length==2;let r,t;if(p.bust){r=-1;t="21をこえた…"}else if(dv>21||m>dv){r=1;t=dv>21?"ディーラーが21をこえた！ 勝ち":"勝ち！"}else if(m==dv){r=0;t="引き分け"}else{r=-1;t="負け…"}
+  const before=p.ch+p.bet;if(r>0){p.ch+=p.bet*(nat?2.5:2);if(nat)t+="（ブラックジャック！）"}else if(r==0)p.ch+=p.bet;p.ch=Math.round(p.ch);return{p,m,r,t,diff:p.ch-before}});
+ if(R.some(x=>x.r>0))try{jingle()}catch(e){}
+ BJ={two:true,res:1,ch:0,bet:BJ2.bet,me:[],dl,d,n:BJ2.n,w:0};
+ const broke=BJ2.p.filter(p=>p.ch<10);
+ open(`<h3>ブラックジャック <span class="mdl">${BJ2.n}回目</span></h3><div class="bjrow"><small>ディーラー ${dv>21?dv+"（21をこえた）":dv}</small><div class="pkhc big">${dl.map(c=>pkC(c)).join("")}</div></div>
+ ${R.map(x=>`<div class="bjrow bj2r ${x.r>0?"w":x.r<0?"l":""}"><small>${esc(x.p.n)} ${x.m}　<b>${x.t}</b></small><div class="pkhc">${x.p.h.map(c=>pkC(c)).join("")}</div><small class="bj2c">チップ ${x.p.ch}（${x.diff>=0?"+":""}${x.diff}）</small></div>`).join("")}
+ ${broke.length?`<p class="pkres">${broke.map(p=>esc(p.n)).join("・")}のチップがなくなりました</p><button class="btn" id="bj2-new">チップを300に戻してもう一回</button>`:`<button class="btn" id="bj2-nx">次の勝負（チップ ${BJ2.bet}）</button>`}
+ <button class="btn sub" id="bj2-set" style="margin-top:8px">かけるチップを変える</button><p class="note">ふたり対戦はメダルなし</p>`);
+ try{const tr=document.querySelector(".tb-rec");if(tr)tr.innerHTML=BJ2.p.map(p=>`${esc(p.n)} <b>${p.ch}</b>`).join("・")}catch(e){}
+ if($("bj2-nx"))$("bj2-nx").onclick=()=>{au();bjTwoDeal(BJ2.bet)};
+ if($("bj2-new"))$("bj2-new").onclick=()=>{au();BJ2.p.forEach(p=>p.ch=300);BJ2.n=0;bjTwoDeal(BJ2.bet)};
+ $("bj2-set").onclick=()=>{au();BJ2.keep=1;bjSetup()}}
+try{const _bjSt2=bjStand;bjStand=function(){if(BJ&&BJ.two&&!BJ.res){bjTwoNext();return}return _bjSt2.apply(this,arguments)}}catch(e){}
+try{const _bjEn2=bjEnd;bjEnd=function(r){if(BJ&&BJ.two&&!BJ.res){BJ2.p[BJ2.cur].bust=r<0?1:0;bjTwoNext();return}return _bjEn2.apply(this,arguments)}}catch(e){}
+try{const _bjDr2=bjDraw;bjDraw=function(end){const r=_bjDr2.apply(this,arguments);try{const old=document.getElementById("bjho");if(old)old.remove();if(!BJ||!BJ.two||BJ.res)return r;
+  const root=$("sheetin"),p=BJ2.p[BJ2.cur];root.classList.toggle("bjcov",!!BJ.hide);
+  const h=root.querySelector("h3 .mdl");if(h)h.textContent=p.n+" のチップ "+BJ.ch;const tr=document.querySelector(".tb-rec");if(tr)tr.innerHTML=`${esc(p.n)} チップ <b>${BJ.ch}</b>`;
+  root.querySelectorAll(".bjrow small,.pktip").forEach(e=>{e.childNodes.forEach(n=>{if(n.nodeType==3&&n.nodeValue.includes("あなた"))n.nodeValue=n.nodeValue.replace(/あなた/g,p.n)})});
+  if(BJ.hide){const o=document.createElement("div");o.id="bjho";o.innerHTML=`<div><b>次は ${esc(p.n)} の番</b><p>スマホを ${esc(p.n)} に渡してね<br>${BJ2.cur?"1Pの手札は終わりました":"ディーラーとそれぞれ勝負します"}</p><button class="btn" id="bj-see">${esc(p.n)}がカードを見る</button></div>`;document.body.appendChild(o);
+   o.querySelector("#bj-see").onclick=()=>{au();BJ.hide=0;o.remove();if(bjV(BJ.me)==21)bjStand();else bjDraw()}}}catch(e){}return r}}catch(e){}
+try{const _bjSu2=bjSetup;bjSetup=function(){try{const o=document.getElementById("bjho");if(o)o.remove()}catch(e){}
+  if(BJ2&&!BJ2.keep){BJ=BJ2.solo||null;BJ2=null}const keep=BJ2&&BJ2.keep;if(keep){BJ2.keep=0;BJ=BJ2.solo||null}
+  const r=_bjSu2.apply(this,arguments);try{const go=$("bj-go");if(go&&!$("bj-two")){go.insertAdjacentHTML("afterend",`<button class="gxgo dftwo" id="bj-two">👫 ふたりで（このスマホ1台）<small>1Pと2Pが、それぞれディーラーと勝負・メダルなし</small></button>`);
+   $("bj-two").onclick=()=>{au();const on=[...$("sheetin").querySelectorAll("[data-b]")].find(b=>b.classList.contains("on"));const bet=on?+on.dataset.b:10;if(!keep)BJ2={solo:BJ};else BJ2.solo=BJ;bjTwoDeal(bet)}}}catch(e){}return r}}catch(e){}
+(function(){try{const s=document.createElement("style");s.textContent=`.bjcov .bjrow:not(:first-of-type) .pkhc,.bjcov .bjbet{filter:blur(14px) brightness(.6)}.bjcov .pkbtn,.bjcov .pktip{visibility:hidden}#bjho{position:fixed;inset:0;z-index:460;display:grid;place-items:center;background:rgba(10,6,8,.55)}#bjho>div{width:min(86%,330px);text-align:center;padding:20px 14px;border-radius:18px;background:rgba(20,10,14,.95);box-shadow:0 0 0 2px #c9a86a,0 12px 30px rgba(0,0,0,.5);color:#f2daad}#bjho b{display:block;font-size:20px;color:#ffd36b;margin-bottom:6px}#bjho p{margin:0 0 14px;font-size:13px;line-height:1.6}.bj2r{border-radius:12px;padding:6px 4px;margin:4px 0}.bj2r.w{background:rgba(255,211,107,.14);box-shadow:0 0 0 1.5px rgba(255,211,107,.5)}.bj2r.l{opacity:.85}.bj2r small b{color:#ffd36b}.bj2c{display:block;margin-top:4px;font-weight:900}`;document.head.appendChild(s)}catch(e){}})();
+
 function hideHint(){if(!hinted){hinted=true;$("hint").style.opacity=0}}
 function speak(t){say(me,t);if(!greeted&&/こんにちは|はじめまして/.test(t)){greeted=true;coins++;setCoin();toast("はじめてのあいさつ +1まちコイン");const a=avs[0];if(a)timers.push(setTimeout(()=>say(a,"こんにちは〜！"),1200))}else if(/教えて/.test(t)){const a=avs.find(v=>v.data.k[1]>5)||avs[0];if(a){walk(a,me.x+12,me.y);timers.push(setTimeout(()=>say(a,"いいよ！質問ポストにも書いてみて"),1300))}}}
 function setCoin(){$("coin").innerHTML=`<i class="cic"></i>${coins.toLocaleString()}`;$("coin").setAttribute("aria-label",coins+"まちコイン")}
