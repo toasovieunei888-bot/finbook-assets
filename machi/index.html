@@ -8263,13 +8263,79 @@ try{const _plD2=plDraw;plDraw=function(){const old=document.getElementById("plho
 function bqTopSync(){try{const v=BGV;if(!v||!BQ)return;if(!BQ.two){const bc=v.querySelector("#bgc");if(bc)bc.style.visibility="";const tp=v.querySelector("#bqtip");if(tp)tp.style.visibility="";return}let t=v.querySelector("#bqtop");const bd=v.querySelector(".bq-b");if(!bd)return;
  if(!t){t=document.createElement("div");t.id="bqtop";t.innerHTML=`<div class="bqt-tip" id="bqtip2"></div><div class="bqt-btns"><button id="bqm2">コマを動かす</button><button id="bqw2">壁を置く</button><button class="sub" id="bqo2">向き：横</button></div>`;bd.parentNode.insertBefore(t,bd);
   t.querySelector("#bqm2").onclick=()=>bqMode("m");t.querySelector("#bqw2").onclick=()=>bqMode("w");t.querySelector("#bqo2").onclick=()=>{const o=v.querySelector("#bqo");if(o)o.click();bqTopSync()}}
- const blue=BQ.turn==1&&BQ.alive;t.classList.toggle("bqon",blue);const bc=v.querySelector("#bgc");if(bc)bc.style.visibility=blue?"hidden":"";
+ const blue=BQ.turn==1&&BQ.alive&&!BQ.busy;t.classList.toggle("bqon",blue);const bc=v.querySelector("#bgc");if(bc)bc.style.visibility=blue?"hidden":"";
  [["bqm","bqm2"],["bqw","bqw2"],["bqo","bqo2"]].forEach(([a,b])=>{const A=v.querySelector("#"+a),B=t.querySelector("#"+b);if(!A||!B)return;B.textContent=A.textContent;B.className=A.className;B.disabled=A.disabled;B.style.display=A.style.display});
  const tp=v.querySelector("#bqtip"),t2=t.querySelector("#bqtip2");if(tp&&t2){t2.textContent="青の番｜"+tp.textContent;tp.style.visibility=blue?"hidden":""}}catch(e){}}
 try{const _bqD3=bqDraw;bqDraw=function(){const r=_bqD3.apply(this,arguments);bqTopSync();return r}}catch(e){}
 try{const _bqT3=bqTip;bqTip=function(){const r=_bqT3.apply(this,arguments);bqTopSync();return r}}catch(e){}
 (function(){try{const s=document.createElement("style");s.textContent=`#bqtop{width:100%;transform:rotate(180deg);visibility:hidden;display:flex;flex-direction:column;gap:6px;margin-bottom:4px}#bqtop.bqon{visibility:visible}#bqtop .bqt-btns{display:flex;gap:8px}#bqtop .bqt-btns button{flex:1;min-height:44px;border-radius:14px;border:0;font-weight:900;font-size:14px;background:linear-gradient(#f2daad,#d9b87c);color:#4a141e;box-shadow:0 3px 0 #8f7340}#bqtop .bqt-btns button.on{background:linear-gradient(#ffe08a,#f0b429);box-shadow:0 0 0 2px #fff,0 3px 0 #8f7340}#bqtop .bqt-btns button.sub{flex:0 0 96px;background:rgba(0,0,0,.3);color:#f2daad;box-shadow:inset 0 0 0 1.5px #c9a86a}#bqtop .bqt-btns button:disabled{opacity:.5}.bqt-tip{text-align:center;font-size:12px;font-weight:900;color:#9ec3ff}`;document.head.appendChild(s)}catch(e){}})();
 (function(){try{const s=document.createElement("style");s.textContent=`.pt-set button[data-n]{padding:6px 9px;min-width:38px}.pt-set:has(button[data-n]){gap:4px}`;document.head.appendChild(s)}catch(e){}})();
+
+/* ===== バリケード：ネオンの盤と、派手な勝利画面（連勝・ベスト・対戦数・勝率） ===== */
+try{const _bgF4=bgFrame;bgFrame=function(){const v=_bgF4.apply(this,arguments);try{v.classList.remove("bqneon");const r=v.querySelector("#bgres");if(r)r.classList.remove("bqwin")}catch(e){}return v}}catch(e){}
+try{const _bqS4=bqStart;bqStart=function(){const r=_bqS4.apply(this,arguments);try{BGV.classList.add("bqneon");const st=BGV.querySelector("#bgst");const col=st&&st.firstElementChild;if(col&&!st.querySelector(".bqcopy")&&!BQ.two)col.insertAdjacentHTML("afterbegin",`<div class="bqcopy"><b>頭脳で<em>相手を封じろ。</em></b><small>壁を置き、道を奪い、先にゴールへ。</small></div>`)}catch(e){}return r}}catch(e){}
+try{const _bqD4=bqDraw;bqDraw=function(){const r=_bqD4.apply(this,arguments);try{const v=BGV;if(v&&BQ)v.querySelectorAll(".bq-p").forEach((e,i)=>e.classList.toggle("cur",i==BQ.turn&&BQ.alive&&!BQ.busy))}catch(e){}return r}}catch(e){}
+function bqStat(){let s={};try{s=JSON.parse(localStorage.getItem("machi_bqst")||"{}")}catch(e){}return Object.assign({p:0,w:0,s:0,b:0},s)}
+const BQCROWN=`<svg viewBox="0 0 120 80"><defs><linearGradient id="bqcg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff4b0"/><stop offset=".45" stop-color="#ffd23a"/><stop offset="1" stop-color="#c98a10"/></linearGradient></defs><path d="M10 66 L16 22 L38 44 L60 10 L82 44 L104 22 L110 66 Z" fill="url(#bqcg)" stroke="#fff2b0" stroke-width="2"/><rect x="10" y="64" width="100" height="12" rx="4" fill="url(#bqcg)"/><circle cx="16" cy="20" r="6" fill="#fff3a0"/><circle cx="60" cy="8" r="7" fill="#fff3a0"/><circle cx="104" cy="20" r="6" fill="#fff3a0"/><circle cx="38" cy="70" r="3.5" fill="#ff4a8a"/><circle cx="60" cy="70" r="3.5" fill="#4ab0ff"/><circle cx="82" cy="70" r="3.5" fill="#ff4a8a"/></svg>`;
+function bqSparks(box){try{let h="";for(let i=0;i<26;i++){const x=Math.random()*100,y=Math.random()*70,d=(Math.random()*1.6).toFixed(2),c=["#ffd23a","#ff4a8a","#4ab0ff","#b46bff","#fff"][i%5];h+=`<i style="left:${x}%;top:${y}%;--c:${c};animation-delay:${d}s"></i>`}box.insertAdjacentHTML("afterbegin",`<div class="bqsp">${h}</div>`)}catch(e){}}
+try{const _bgR4=bgResult;bgResult=function(win,draw){const r=_bgR4.apply(this,arguments);try{const v=BGV;if(!v||!v.classList.contains("bqneon")||!BQ)return r;const res=v.querySelector("#bgres"),rc=res&&res.querySelector(".bg-rc");if(!rc)return r;
+  rc.querySelectorAll(".bqx").forEach(e=>e.remove());[0,50,400].forEach(ms=>setTimeout(()=>{try{v.scrollTop=0}catch(e){}},ms));res.querySelectorAll(".bqsp").forEach(e=>e.remove());
+  const t=v.querySelector("#bgrt"),b1=v.querySelector("#bgr1"),b2=v.querySelector("#bgr2");
+  if(BQ.two){const red=/赤/.test(t.textContent);res.classList.add("bqwin");rc.dataset.c=red?"r":"b";rc.insertAdjacentHTML("afterbegin",`<div class="bqx bqcr">${BQCROWN}</div>`);t.insertAdjacentHTML("afterend",`<div class="bqx bqst2">${red?"赤":"青"}が先にゴール！</div>`);bqSparks(res);if(b1)b1.textContent="もう一度対戦する";if(b2)b2.textContent="もどる";return r}
+  const s=bqStat(),best0=s.b;s.p++;if(win&&!draw){s.w++;s.s++;if(s.s>s.b)s.b=s.s}else s.s=0;try{localStorage.setItem("machi_bqst",JSON.stringify(s))}catch(e){}
+  const nb=win&&s.b>best0,rate=Math.round(s.w/s.p*100);rc.dataset.c=win?"g":"l";res.classList.toggle("bqwin",!!win);
+  if(win){t.textContent="あなたの勝利！";rc.insertAdjacentHTML("afterbegin",`<div class="bqx bqcr">${BQCROWN}</div>`);t.insertAdjacentHTML("afterend",`<div class="bqx bqst2">${s.s>=2?`🔥 ${s.s}連勝達成！`:"ナイス封じ！"}${nb?`<span class="bqnb">NEW BEST</span>`:""}</div>`);bqSparks(res)}
+  else t.insertAdjacentHTML("afterend",`<div class="bqx bqst2 l">連勝はここでリセット。次で取り返そう</div>`);
+  const m=v.querySelector("#bgrm");if(m)m.insertAdjacentHTML("beforebegin",`<div class="bqx bqtb"><div><span>🏆 連勝記録</span><b>${s.s}</b>${win&&s.s>=2?`<em>UP</em>`:""}</div><div><span>👑 最高連勝</span><b>${s.b}</b>${nb?`<em>NEW BEST</em>`:""}</div><div><span>⚔️ 対戦数</span><b>${s.p}</b></div><div><span>🎯 勝率</span><b>${rate}%</b></div></div>`);
+  if(b1)b1.textContent="もう一度対戦する";if(b2)b2.textContent="もどる"}catch(e){}return r}}catch(e){}
+(function(){try{const s=document.createElement("style");s.textContent=`
+.bgv.bqneon{background:radial-gradient(70% 45% at 8% 8%,rgba(40,110,255,.38),transparent 70%),radial-gradient(70% 45% at 95% 92%,rgba(255,40,130,.32),transparent 70%),radial-gradient(60% 40% at 90% 15%,rgba(150,60,255,.22),transparent 70%),#04050d!important}
+.bgv.bqneon::before{background:linear-gradient(rgba(80,120,255,.06) 1px,transparent 1px) 0 0/28px 28px,linear-gradient(90deg,rgba(80,120,255,.06) 1px,transparent 1px) 0 0/28px 28px!important}
+.bgv.bqneon::after{display:none!important}
+.bqneon .bg-top b{color:#fff!important;text-shadow:0 0 10px rgba(90,150,255,.9),0 0 22px rgba(255,60,140,.6)!important;letter-spacing:.16em}
+.bqneon .bg-top button{background:rgba(10,14,34,.7)!important;color:#dfe8ff!important;box-shadow:inset 0 0 0 1.5px rgba(110,150,255,.45)!important}
+.bqneon .bg-pl{background:rgba(8,12,30,.72)!important;box-shadow:inset 0 0 0 1.5px rgba(110,150,255,.25)!important}
+.bqneon #bgp0.turn{box-shadow:inset 0 0 0 2px #ff4a7a,0 0 18px rgba(255,60,120,.55)!important;background:rgba(60,10,30,.6)!important}
+.bqneon #bgp1.turn{box-shadow:inset 0 0 0 2px #4ab0ff,0 0 18px rgba(60,150,255,.55)!important;background:rgba(10,30,70,.6)!important}
+.bqneon .bg-pl .fc{box-shadow:0 0 0 2px rgba(255,255,255,.7),0 0 12px rgba(120,160,255,.6)!important}
+.bqneon .bg-msg{color:#dfe8ff!important;text-shadow:0 0 8px rgba(90,150,255,.6)}
+.bqcopy{text-align:center;margin:2px 0 6px;line-height:1.2}.bqcopy b{display:block;font-size:19px;font-weight:900;color:#fff;letter-spacing:.04em}.bqcopy b em{font-style:normal;background:linear-gradient(90deg,#4ab0ff,#b46bff,#ff4a8a);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 8px rgba(160,90,255,.6))}.bqcopy small{display:block;font-size:11.5px;font-weight:800;color:#9fc2ff;margin-top:3px;letter-spacing:.06em}
+.bqneon .bq-b{border:3px solid transparent!important;background:linear-gradient(160deg,#0a0e22,#05060f) padding-box,linear-gradient(135deg,#3aa0ff,#a44dff 50%,#ff3a8a) border-box!important;box-shadow:0 0 22px rgba(70,120,255,.55),0 0 46px rgba(255,50,140,.3),0 30px 40px -10px rgba(0,0,0,.8)!important}
+.bqneon .bq-c{background:rgba(22,30,64,.55)!important;box-shadow:inset 0 0 0 1px rgba(100,150,255,.22),inset 0 -2px 0 rgba(0,0,0,.4)!important}
+.bqneon .bq-c.gr{background:rgba(255,50,120,.2)!important;box-shadow:inset 0 0 0 1px rgba(255,80,140,.55),0 0 8px rgba(255,50,120,.25)!important}
+.bqneon .bq-c.gb{background:rgba(50,130,255,.22)!important;box-shadow:inset 0 0 0 1px rgba(90,170,255,.6),0 0 8px rgba(60,140,255,.25)!important}
+.bqneon .bq-c.mv::after{inset:32%!important;background:#bfe6ff!important;box-shadow:0 0 6px #7fd0ff,0 0 14px #3a9cff!important}
+.bqneon .bq-p.r::before{background:radial-gradient(circle at 35% 28%,#fff 0 8%,#ff8aa8 18%,#ff2a5a 55%,#8a0a2a)!important;box-shadow:0 0 14px 3px rgba(255,50,110,.85),0 0 30px rgba(255,50,110,.5),0 4px 0 #4a0418!important}
+.bqneon .bq-p.b::before{background:radial-gradient(circle at 35% 28%,#fff 0 8%,#9ad8ff 18%,#2a8aff 55%,#0a2a8a)!important;box-shadow:0 0 14px 3px rgba(60,160,255,.85),0 0 30px rgba(60,160,255,.5),0 4px 0 #061a50!important}
+.bqneon .bq-p.cur::after{content:"";position:absolute;inset:-6%;border-radius:50%;border:2px solid rgba(255,255,255,.8);animation:bqRing 1.3s ease-out infinite}
+.bqneon .bq-p.r.cur::after{border-color:#ff7aa0}.bqneon .bq-p.b.cur::after{border-color:#8ad0ff}
+@keyframes bqRing{0%{transform:scale(.8);opacity:1}100%{transform:scale(1.35);opacity:0}}
+.bqneon .bq-w{border-radius:4px!important;animation:bqNeonIn .45s cubic-bezier(.2,1.5,.4,1)!important}
+.bqneon .bq-w.r{background:linear-gradient(90deg,#ffb0c8,#ff3a7a 30%,#ff2a5a)!important;box-shadow:0 0 4px #fff,0 0 10px #ff3a7a,0 0 22px rgba(255,40,110,.9),0 0 36px rgba(255,40,110,.45)!important}
+.bqneon .bq-w.b{background:linear-gradient(90deg,#c8ecff,#4ab8ff 30%,#2a7aff)!important;box-shadow:0 0 4px #fff,0 0 10px #3aa8ff,0 0 22px rgba(40,140,255,.9),0 0 36px rgba(40,140,255,.45)!important}
+.bqneon .bq-w.gh{animation:none!important;box-shadow:0 0 10px rgba(127,224,122,.8)!important}
+@keyframes bqNeonIn{0%{transform:scale(.2);filter:brightness(3)}60%{transform:scale(1.12);filter:brightness(2)}100%{transform:none;filter:none}}
+.bqneon .bq-tip{color:#9fc2ff!important}
+.bqneon #bgc button,.bqneon #bqtop .bqt-btns button{background:rgba(10,14,34,.88)!important;color:#e6eeff!important;border:0!important;box-shadow:inset 0 0 0 1.5px rgba(110,150,255,.55),0 0 12px rgba(80,120,255,.25)!important;border-radius:16px!important;line-height:1.15}
+.bqneon #bqm::after,.bqneon #bqm2::after{content:"移動先を選ぶ";display:block;font-size:10.5px;font-weight:700;color:#8fb8ff;margin-top:2px}
+.bqneon #bqw::after,.bqneon #bqw2::after{content:"通せんぼで妨害";display:block;font-size:10.5px;font-weight:700;color:#ff9ab8;margin-top:2px}
+.bqneon #bqm.on,.bqneon #bqm2.on{box-shadow:inset 0 0 0 2px #4ab0ff,0 0 18px rgba(60,160,255,.7)!important;background:rgba(14,40,90,.9)!important}
+.bqneon #bqw.on,.bqneon #bqw2.on{box-shadow:inset 0 0 0 2px #ff4a8a,0 0 18px rgba(255,60,140,.7)!important;background:rgba(80,14,44,.9)!important}
+.bqneon .bqt-tip{color:#8ad0ff!important}
+.bqneon .bg-res{background:rgba(2,3,10,.78)!important;position:fixed!important}.bqneon .bg-rc{max-height:calc(100% - 20px);overflow:auto}.bqneon .bg-rc .rs{margin-bottom:4px!important}
+.bqneon .bg-rc{position:relative;background:linear-gradient(170deg,rgba(14,18,44,.96),rgba(6,7,18,.98))!important;border:2px solid transparent!important;background-clip:padding-box!important;box-shadow:0 0 0 2px rgba(110,150,255,.5),0 0 30px rgba(80,120,255,.45)!important;color:#e6eeff!important}
+.bqneon .bg-rc[data-c="g"],.bqneon .bg-rc[data-c="r"],.bqneon .bg-rc[data-c="b"]{box-shadow:0 0 0 2px #ffd23a,0 0 34px rgba(255,200,60,.55),0 0 70px rgba(255,60,140,.3)!important}
+.bqneon .bg-rc .rt{font-size:30px!important;font-weight:900;background:linear-gradient(90deg,#7fd0ff,#b46bff,#ff7aa8);-webkit-background-clip:text;background-clip:text;color:transparent!important;text-shadow:none!important;filter:drop-shadow(0 0 10px rgba(150,110,255,.7))}
+.bqneon .bg-rc[data-c="l"] .rt{background:none;color:#9fb0d8!important;filter:none}
+.bqcr{width:92px;margin:-8px auto 0;filter:drop-shadow(0 0 14px rgba(255,210,60,.9));animation:bqCr .7s cubic-bezier(.2,1.6,.4,1)}@keyframes bqCr{0%{transform:scale(.2) rotate(-20deg);opacity:0}100%{transform:none;opacity:1}}
+.bqst2{font-weight:900;color:#ffd23a;font-size:15px;margin:4px 0 8px;text-shadow:0 0 10px rgba(255,180,40,.6)}.bqst2.l{color:#9fb0d8;text-shadow:none;font-size:13px}
+.bqnb{display:inline-block;margin-left:8px;padding:2px 9px;border-radius:99px;font-size:11px;letter-spacing:.06em;color:#3a1a00;background:linear-gradient(#fff0a0,#f5b800);box-shadow:0 0 10px rgba(255,200,40,.8);vertical-align:2px}
+.bqtb{margin:6px 0 12px;border-radius:14px;background:rgba(0,0,0,.35);box-shadow:inset 0 0 0 1px rgba(110,150,255,.3);text-align:left}.bqtb div{display:flex;align-items:center;gap:8px;padding:6px 12px;border-top:1px solid rgba(110,150,255,.15)}.bqtb div:first-child{border-top:0}.bqtb span{flex:1;font-size:13px;color:#c8d6ff;font-weight:800}.bqtb b{font-size:17px;color:#fff;font-variant-numeric:tabular-nums}.bqtb em{font-style:normal;font-size:10px;font-weight:900;padding:2px 7px;border-radius:99px;color:#3a1a00;background:linear-gradient(#fff0a0,#f5b800)}
+.bqneon #bgr1{background:linear-gradient(90deg,#2a7aff,#a44dff,#ff3a8a)!important;color:#fff!important;border:0!important;box-shadow:0 0 18px rgba(160,80,255,.6)!important}
+.bqneon #bgr2{background:rgba(10,14,34,.9)!important;color:#e6eeff!important;box-shadow:inset 0 0 0 1.5px rgba(110,150,255,.55)!important}
+.bqsp{position:absolute;inset:0;pointer-events:none;overflow:hidden}.bqsp i{position:absolute;width:6px;height:6px;border-radius:50%;background:var(--c);box-shadow:0 0 10px var(--c),0 0 20px var(--c);animation:bqSp 1.8s ease-out infinite}
+@keyframes bqSp{0%{transform:scale(0);opacity:0}20%{opacity:1}100%{transform:translateY(40px) scale(1.4);opacity:0}}
+`;document.head.appendChild(s)}catch(e){}})();
 
 function hideHint(){if(!hinted){hinted=true;$("hint").style.opacity=0}}
 function speak(t){say(me,t);if(!greeted&&/こんにちは|はじめまして/.test(t)){greeted=true;coins++;setCoin();toast("はじめてのあいさつ +1まちコイン");const a=avs[0];if(a)timers.push(setTimeout(()=>say(a,"こんにちは〜！"),1200))}else if(/教えて/.test(t)){const a=avs.find(v=>v.data.k[1]>5)||avs[0];if(a){walk(a,me.x+12,me.y);timers.push(setTimeout(()=>say(a,"いいよ！質問ポストにも書いてみて"),1300))}}}
