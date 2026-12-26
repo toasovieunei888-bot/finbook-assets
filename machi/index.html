@@ -8649,6 +8649,14 @@ var VIB_T=0;try{const _jgV=jingle;jingle=function(){try{const n=Date.now();if(na
 /* 右上の小さいボタン（人数・音・？）と地図ボタンの「押せる範囲」を見た目はそのまま広げる */
 (function(){try{const s=document.createElement("style");s.textContent=`#live,#mute,#help,.twm{position:relative}#mute{overflow:visible}#live::after,#mute::after,#help::after,.twm::after{content:"";position:absolute;inset:-8px -4px;border-radius:12px}`;document.head.appendChild(s)}catch(e){}})();
 
+/* ===== 1分チャレンジの結果にも「次の目標」 ===== */
+try{const _qrNG=qkResult;qkResult=function(k,title,score,unit,again){const prev=(QK.best&&QK.best[k])||0;const r=_qrNG.apply(this,arguments);try{const root=$("sheetin"),bb=root.querySelector(".qr2 .qr2-b");if(bb&&!root.querySelector(".qrng")){let g;
+  if(score>prev){const nx=score+Math.max(1,Math.ceil(score*.15));g=prev?`ベストを ${score-prev}${unit} 更新！ 次は <b>${nx}${unit}</b> をめざそう`:`初記録！ 次は <b>${nx}${unit}</b> をめざそう`}
+  else if(score==prev)g=`ベストと同じ！ <b>あと1${unit}</b>で自己ベスト更新`;
+  else g=`<b>あと${prev-score+1}${unit}</b>で自己ベスト更新（ベスト ${prev}${unit}）`;
+  bb.insertAdjacentHTML("beforebegin",`<div class="ngx ngoal qrng"><span>🎯 次の目標</span><p>${g}<small>あそんだ回数 ${(QK.plays&&QK.plays[k])||1}回</small></p></div>`)}}catch(e){}return r}}catch(e){}
+(function(){try{const s=document.createElement("style");s.textContent=`.qrng{margin:8px 0 12px;width:100%;box-sizing:border-box}.qrng p b{color:#c25a00}`;document.head.appendChild(s)}catch(e){}})();
+
 function hideHint(){if(!hinted){hinted=true;$("hint").style.opacity=0}}
 function speak(t){say(me,t);if(!greeted&&/こんにちは|はじめまして/.test(t)){greeted=true;coins++;setCoin();toast("はじめてのあいさつ +1まちコイン");const a=avs[0];if(a)timers.push(setTimeout(()=>say(a,"こんにちは〜！"),1200))}else if(/教えて/.test(t)){const a=avs.find(v=>v.data.k[1]>5)||avs[0];if(a){walk(a,me.x+12,me.y);timers.push(setTimeout(()=>say(a,"いいよ！質問ポストにも書いてみて"),1300))}}}
 function setCoin(){$("coin").innerHTML=`<i class="cic"></i>${coins.toLocaleString()}`;$("coin").setAttribute("aria-label",coins+"まちコイン")}
