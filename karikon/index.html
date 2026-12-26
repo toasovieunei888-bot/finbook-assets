@@ -543,7 +543,7 @@ textarea.t.lta{border:none;background:#FFFDF7;border-radius:12px;min-height:150p
 .envin{animation:envin .7s cubic-bezier(.2,.8,.3,1) both}@keyframes envin{from{transform:translateY(24px) scale(.96);opacity:0;clip-path:inset(0 0 100% 0)}to{transform:none;opacity:1;clip-path:inset(0)}}
 .hanko.stamp{position:relative}.hanko.stamp:after{content:"";position:absolute;inset:-6px;border-radius:50%;border:2px solid var(--red);opacity:0;animation:ink .6s ease .2s}@keyframes ink{0%{opacity:.6;transform:scale(.8)}100%{opacity:0;transform:scale(1.5)}}
 @media (prefers-reduced-motion:reduce){.trt,.usky i.on,.uthread,.rsr,.flipin,.nml span,.shine,.newb,.envin,.fj,.hanko.stamp:after{animation:none!important;opacity:1;transform:none;clip-path:none}.uthread{transform:none}.shine{color:var(--ink)!important;background:none}}
-</style>
+.qrs{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 0}.qrs button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 12px;font-family:inherit;font-size:13px;color:var(--ink);cursor:pointer}.vface{width:150px;height:150px;border:3px solid var(--gold)}.vface svg{width:100%;height:100%}.vface.blurin{animation:bl 3.2s ease forwards}</style>
 </head>
 <body>
 <div id="app"></div>
@@ -1204,7 +1204,7 @@ ${[["休日の理想は？",["家で完結","外に出たい","その日の気�
 V.shelf=()=>{const ki=nextKi();return bar("手紙の棚")+`
 <h2>あなたの手紙は、手紙の棚に並びました</h2>
 <p class="small">女性がガチャをまわすと、3通のうちの1通としてあなたの手紙が出ます。選ばれたら「あなたの手紙を選んだ人が現れました」と届きます。お金がかかるのは入籍するときだけです。</p>
-<div class="small" style="margin-top:10px">女性のガチャには、このカードで出ます</div><div class="pc self"><div class="pph"><div class="me">${esc((S.prof.name||"?")[0])}</div><span class="st">${fortune(S.prof.bd).star[0]}</span><span class="fog" style="top:20%">顔は入籍後、10日かけて見えていきます</span><div class="nm"><b>？？？</b><span>${ageBand(S.prof.bd)}・${esc(S.prof.area||"福岡")}</span></div></div><div class="bd"><div class="lt">「${esc(S.myLetter.slice(0,60))}${S.myLetter.length>60?"…":""}」</div></div></div>
+<div class="small" style="margin-top:10px">女性のガチャには、このカードで出ます</div><div class="pc self"><div class="pph"><div class="me">${esc((S.prof.name||"?")[0])}</div><span class="st">${fortune(S.prof.bd).star[0]}</span><span class="fog" style="top:14px;left:auto;right:12px;transform:none">顔は入籍後、10日かけて見えていきます</span><div class="nm"><b>？？？</b><span>${ageBand(S.prof.bd)}・${esc(S.prof.area||"福岡")}</span></div></div><div class="bd"><div class="lt">「${esc(S.myLetter.slice(0,60))}${S.myLetter.length>60?"…":""}」</div></div></div>
 <div class="card" style="font-size:13.5px">次の入籍は ${ki.getMonth()+1}月${ki.getDate()}日（金）21時、${moonOf(ki)}の夜です。それまでに選ばれなかったら、次の期で手紙が一番上に並びます。</div>
 <button class="btn ink" data-a="chosen">（デモ）選ばれるところまで進める</button>
 <button class="btn line" data-a="go" data-v="letter1">手紙を書き直す</button>`};
@@ -1426,8 +1426,10 @@ function resultHtml(d){const D=DAYS[d],pt=partner(),u=S.pick[d],p=pt.pref[d],ch=
  if(D.secret)h+=`<div class="small" style="margin-top:8px">相手にも、別の秘密が届いています。</div>`;
  return h+`</div>`}
 
+const LOPEN={1:"入籍おめでとう、でいいのかな？笑　10日間よろしくね",2:"おはよう。昨日の家訓、ちょっと照れた",3:"今日、声を送れる日らしいよ。緊張する",4:"共通の財布、いくらにする？",5:"義母から留守電きてた…どうする？",6:"トイレ掃除だけは譲れない",8:"あと3日って早くない？",9:"誘拐予告状、届いた？",10:"明日、判決だね"};
+const LQR={1:["よろしくね","照れるね笑","今なにしてる？"],4:["5,000円でどう？","多めにしとこ","ケチでいこう笑"],5:["一緒に考えよ","断ろうか","1泊ならいいよ"],8:["ほんと早い","まだ足りない","明日も話そ"],10:["緊張する","ありがとう","また明日"]};
 function lineTab(){const d=S.day,off=d===11;
- return `<div class="card"><div class="chat" id="chat">${(S.chat[d]||[]).map(m=>m.w==="photo"?`<div class="msg p photo"><b>12:00　昼ごはんの一コマ</b>${esc(m.t)}</div>`:`<div class="msg ${m.w}">${esc(m.t)}</div>`).join("")||'<div class="msg sys">今日のLINEはまだありません</div>'}</div>${off?'<div class="small" style="text-align:center;margin-top:8px">今日は手紙の日なので、LINEはお休みです</div>':`<div class="chatin"><input class="t" id="ci" placeholder="メッセージ"><button data-a="send">送信</button></div>${exBox("ci","line")}`}</div>
+ return `<div class="card"><div class="chat" id="chat">${off?"":`<div class="msg p">${esc(LOPEN[d]||"今日もよろしくね")}</div>`}${(S.chat[d]||[]).map(m=>m.w==="photo"?`<div class="msg p photo"><b>12:00　昼ごはんの一コマ</b>${esc(m.t)}</div>`:`<div class="msg ${m.w}">${esc(m.t)}</div>`).join("")}</div>${off?'<div class="small" style="text-align:center;margin-top:8px">今日は手紙の日なので、LINEはお休みです</div>':`${(S.chat[d]||[]).length?"":`<div class="qrs">${(LQR[d]||["よろしくね","今なにしてる？","照れるね笑"]).map(x=>`<button data-a="qr" data-v="${esc(x)}">${esc(x)}</button>`).join("")}</div>`}<div class="chatin"><input class="t" id="ci" placeholder="メッセージ"><button data-a="send">送信</button></div>${exBox("ci","line")}`}</div>
  <p class="small">電話番号・メール・URL・SNSのIDは、判決で継続するまで自動で伏せ字になります。</p>`}
 
 function kakeiTab(){return `<h2>${S.kamei}家の家計簿</h2>
@@ -1449,8 +1451,8 @@ V.verdict=()=>{const pt=partner();
  <button class="vdc" data-a="verdict" data-v="延長"><b>まだ決められない</b><span>婚姻延長届（980円）。2人とも選んだときだけ、あと7日続きます</span></button>`:`<div class="dsec">判決の前に、1つだけ質問できます</div><div class="vask"><input class="t" id="ask" placeholder="例：この10日で、一番迷った夜は？">${exBox("ask","ask")}</div><div class="dact"><button class="btn red" data-a="ask">1回だけ聞く</button><div class="dnt">答えを読んでから、判決を出します</div></div>`}`}
  let res="";
  if(S.verdict==="継続"&&S.pv==="継続")res=`<h2 style="text-align:center">2人とも、継続を選びました</h2>
- <div class="sil blurin"><svg viewBox="0 0 120 120" width="120" height="120"><circle cx="60" cy="46" r="24" fill="#B9A988"/><path d="M18 120c4-28 22-42 42-42s38 14 42 42z" fill="#B9A988"/></svg></div>
- <p class="small" style="text-align:center">${pt.n}の顔写真が公開されました（デモではシルエット）。<br>会う段階に進むには、2人とも独身証明書を提出します。</p>
+ <div class="sil vface blurin">${faceK(S.grp,sx())}</div>
+ <p class="small" style="text-align:center">${pt.n}の顔が届きました（デモではイラスト）。<br>会う段階に進むには、2人とも独身証明書を提出します。</p>
  <div class="card dark"><div class="small">運営から、初デートの誘拐予告状</div><div class="mincho" style="font-size:18px;font-weight:700;margin:6px 0">次の土曜 13:00、天神。<br>白いものを1つ身につけて来ること。<br>行き先は当日まで秘密。</div></div>
  <button class="btn ink" data-a="img" data-v="yokoku">予告状を画像で保存</button>`;
  else if(S.verdict==="離婚"&&S.pv==="離婚")res=`<h2 style="text-align:center">円満離婚が成立しました</h2>
@@ -1491,7 +1493,7 @@ V.koseki=()=>{const n=batsu();return bar("仮戸籍")+`
  <button class="btn ink" data-a="img" data-v="koseki">仮戸籍を画像で保存</button>
  ${n>=1?`<button class="btn ink" data-a="saikon">再婚の期に申し込む（経験者どうし）</button>`:""}
  <button class="btn red" data-a="go" data-v="letter1">再婚する（次の仮婚へ）</button>`};
-V.ended=()=>bar("別居")+`${S.extra.endBy==="sep"?`<h2>別居届を受理しました</h2><p>今夜23時で、この仮婚は終わります。相手には「相手の都合で終わった」とだけ伝わります。1回目の別居届にペナルティはありません。</p>`:S.extra.endBy==="report"?`<h2>通報を受け付けました</h2><p>仮婚はその場で終了しました。運営が内容を確認します。相手に理由は伝わりません。</p>`:S.extra.endBy==="vow"?`<h2>今夜で終わりにしました</h2><p>仮婚はここで終了です。相手には「誓いが揃わなかった」とだけ伝わります。</p>`:`<h2>別居しました</h2><p>仮婚はここで終了です。相手には「事件の都合で終了した」とだけ伝わります。</p>`}<div class="card beige" style="font-size:14px">途中で終えた場合、預かり金の1,000円は返金されません。次の仮婚は無料で始められます。</div><button class="btn red" data-a="reset2">新しい仮婚をはじめる</button>`;
+V.ended=()=>bar("別居")+`${S.extra.endBy==="sep"?`<h2>別居届を受理しました</h2><p>今夜23時で、この仮婚は終わります。相手には「相手の都合で終わった」とだけ伝わります。1回目の別居届にペナルティはありません。</p>`:S.extra.endBy==="report"?`<h2>通報を受け付けました</h2><p>仮婚はその場で終了しました。運営が内容を確認します。相手に理由は伝わりません。</p>`:S.extra.endBy==="vow"?`<h2>今夜で終わりにしました</h2><p>仮婚はここで終了です。相手には「誓いが揃わなかった」とだけ伝わります。</p>`:`<h2>別居しました</h2><p>仮婚はここで終了です。相手には「事件の都合で終了した」とだけ伝わります。</p>`}<div class="card beige" style="font-size:14px">会員のまま、次の期にまた申し込めます。次の入籍は ${nextKi().getMonth()+1}月${nextKi().getDate()}日（金）21時です。</div><button class="btn red" data-a="reset2">新しい仮婚をはじめる</button>`;
 
 /* ===================== 描画とイベント ===================== */
 function render(){document.getElementById("app").innerHTML=(V[S.scr]||V.top)();after()}
@@ -1599,6 +1601,7 @@ function act(a,v,b){const pt=partner();
  case"defend":{const t=val("df").trim();if(t.length<5)return toast("弁護を書いてください");S.extra.df=t;S.extra.mysin=val("mysin").trim();S.score+=6;S.done[8]=true;save();render();break}
  case"letter2":{const t=val("lt2").trim();if(t.length<20)return toast("20字以上で書いてください");S.extra.l2=t;S.score+=6;S.done[7]=true;save();render();break}
  case"ask":{const t=val("ask").trim();if(!t)return toast("質問を入れてください");S.extra.ask=t;S.score+=3;save();render();break}
+ case"qr":{const i=document.getElementById("ci");if(i){i.value=v;i.focus()}break}
  case"send":{const t=val("ci").trim();if(!t)return;const masked=t.replace(MASK,"＊＊＊");pushChat("m",masked);if(masked!==t)pushChat("sys","連絡先らしき部分を伏せ字にしました");save();render();partnerReply(masked);break}
  case"dinner":S.ledger.push({d:S.day,label:"夕飯",amt:+v});save();render();toast("家計簿に記録しました");break;
  case"next":if(!(S.vow[S.day]&&S.vow[S.day].p))return toast("今夜の誓いを押すと、次の日に進めます");if(S.day<10){S.day++;S.tab="home";save();render();window.scrollTo(0,0)}break;
