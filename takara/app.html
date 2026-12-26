@@ -345,7 +345,7 @@ function fortune(day){const p=S.prof,k=KOY[day]||["",[]];const hasB=!!(p&&p.b);c
  // 1) 生年月日（年も入れる＝その人だけ）
  let pdn=0;if(hasB){pdn=dsum(p.b+day);const P=PDAY[pdn];sc+=P[2];
   const born=Math.round((new Date(day+"T12:00")-new Date(p.b.replace(/-(\d)(?!\d)/g,"-0$1")+"T12:00"))/864e5);
-  why.push(["🎂","生まれた日から見た今日",`${p.y}年${p.m}月${p.d}日生まれのあなたは、今日が<b>${born.toLocaleString()}日目</b>。今日はあなたにとって<b>「${P[0].replace("の数","の日")}」</b>。${P[1].replace(/日$/,"")}`,P[2]])}
+  why.push(["🎂","生まれた日から見た今日",`${p.b.split("-").map(Number)[0]}年${p.b.split("-").map(Number)[1]}月${p.b.split("-").map(Number)[2]}日生まれのあなたは、今日が<b>${born.toLocaleString()}日目</b>。今日はあなたにとって<b>「${P[0].replace("の数","の日")}」</b>。${P[1].replace(/日$/,"")}`,P[2]])}
  // 2) あなたの行動
  const opened=!!S.log[day],streak=opened?S.streak:pend(),yd=S.log[addDay(day,-1)],ydo=!!(yd&&yd.todo);
  let act=(streak>=7?2:streak>=3?1:0)+(ydo?1:0);sc+=act;
