@@ -8706,6 +8706,12 @@ try{const _bgRTP=bgResult;bgResult=function(win,draw,sub,lv,label,again,winKey){
   if(!win&&!draw&&ls>=3){const p=BGV.querySelector("#bgres .ngoal");if(p&&!p.querySelector(".cgtip")){const h=`<p class="cgtip bgtip">💡 ${ls}連敗中。${BG_TIP[winKey]}</p>`,nb=p.querySelector(".ngb");if(nb)nb.insertAdjacentHTML("beforebegin",h);else p.insertAdjacentHTML("beforeend",h)}}}catch(e){}return r}}catch(e){}
 (function(){try{const s=document.createElement("style");s.textContent=`.bgtip{color:#a35a00!important}.bqneon .bgtip{color:#ffe9a8!important}`;document.head.appendChild(s)}catch(e){}})();
 
+/* ===== 友だち待ちの画面：このまま待てば始まることを伝える＋30秒たったら案内 ===== */
+try{const _onWH=onWait;onWait=function(m){const r=_onWH.apply(this,arguments);try{const box=$("sheetin").querySelector(".frw");if(box){const p=box.querySelector("p");if(p&&!box.querySelector(".frkeep"))p.insertAdjacentHTML("afterend",`<p class="frkeep">この画面のまま待つと、相手が入った瞬間に始まります</p>`);
+  const code=m.code;setTimeout(()=>{try{const b=$("sheetin").querySelector(".frw");if(!b||!sheet.classList.contains("on")||!b.querySelector(".frc")||b.querySelector(".frc").textContent!=String(code)||b.querySelector(".frhint"))return;
+   b.querySelector(".frkeep").insertAdjacentHTML("afterend",`<div class="frhint"><b>まだ来ないときは</b><span>① LINEのリンクが届いているか、相手に聞いてみよう</span><span>② リンクが開けないときは、相手が「友だちと${esc((ONG[m.game]||["ゲーム"])[0])}」の「呼ばれた人」に <b>${code}</b> を入れて「入る」</span></div>`)}catch(e){}},30000)}}catch(e){}return r}}catch(e){}
+(function(){try{const s=document.createElement("style");s.textContent=`.frkeep{font-size:11px;opacity:.75;margin:4px 0 8px}.frhint{margin:6px 0 10px;padding:8px 10px;border-radius:12px;background:rgba(255,210,60,.14);box-shadow:inset 0 0 0 1px rgba(255,210,60,.45);text-align:left;font-size:12px;line-height:1.55;display:flex;flex-direction:column;gap:2px}.frhint b{color:#c25a00}`;document.head.appendChild(s)}catch(e){}})();
+
 function hideHint(){if(!hinted){hinted=true;$("hint").style.opacity=0}}
 function speak(t){say(me,t);if(!greeted&&/こんにちは|はじめまして/.test(t)){greeted=true;coins++;setCoin();toast("はじめてのあいさつ +1まちコイン");const a=avs[0];if(a)timers.push(setTimeout(()=>say(a,"こんにちは〜！"),1200))}else if(/教えて/.test(t)){const a=avs.find(v=>v.data.k[1]>5)||avs[0];if(a){walk(a,me.x+12,me.y);timers.push(setTimeout(()=>say(a,"いいよ！質問ポストにも書いてみて"),1300))}}}
 function setCoin(){$("coin").innerHTML=`<i class="cic"></i>${coins.toLocaleString()}`;$("coin").setAttribute("aria-label",coins+"まちコイン")}
