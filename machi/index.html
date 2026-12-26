@@ -8682,6 +8682,11 @@ try{const _ptLNM=ptLose;ptLose=function(){try{const v=$("pt");if(v){v.classList.
 /* バリケード（ネオン）の結果画面：「結果をみんなに報告」ボタンだけ白く浮いていたのを、ほかのボタンに合わせる */
 (function(){try{const s=document.createElement("style");s.textContent=`.bqneon #bgrep{background:rgba(10,14,34,.7)!important;color:#dfe8ff!important;box-shadow:inset 0 0 0 1.5px rgba(110,150,255,.55)!important;border:0!important}.bqneon .vsx{background:rgba(0,0,0,.35);color:#f2daad}`;document.head.appendChild(s)}catch(e){}})();
 
+/* ===== ゲームセンターに「パレット」が入っていなかったのを追加＋各カードに「1台で2人」などのバッジ ===== */
+try{const cpu=QKG.find(g=>/CPUと対戦/.test(g[0]));if(cpu&&!cpu[1].some(i=>i[0]=="p:pl")){const at=cpu[1].findIndex(i=>i[0]=="p:nn");cpu[1].splice(at>=0?at+1:cpu[1].length,0,["p:pl","パレット","色と数字を合わせる",null,"#e0503a"])}}catch(e){}
+try{const _arcTG=arcOpen;arcOpen=function(){const r=_arcTG.apply(this,arguments);try{document.querySelectorAll("#arc .arc-cd[data-g]").forEach(b=>{if(b.querySelector(".arc-tg"))return;const it=QKG[+b.dataset.g]&&QKG[+b.dataset.g][1][+b.dataset.i];if(!it)return;if(/^[fl]:/.test(it[0]))return;const k=it[0].replace(/^p:/,"");const t=(typeof GAME_TAG!="undefined"&&GAME_TAG[k])||null;if(!t)return;const art=b.querySelector(".arc-art");if(art)art.insertAdjacentHTML("beforeend",`<i class="arc-tg">👫${t[0]}</i>`)})}catch(e){}return r}}catch(e){}
+(function(){try{const s=document.createElement("style");s.textContent=`.arc-art{position:relative}.arc-tg{position:absolute;left:5px;bottom:5px;font-style:normal;font-size:10px;font-weight:900;color:#fff;background:rgba(20,10,20,.62);padding:2px 6px;border-radius:99px;line-height:1.3;white-space:nowrap}`;document.head.appendChild(s)}catch(e){}})();
+
 function hideHint(){if(!hinted){hinted=true;$("hint").style.opacity=0}}
 function speak(t){say(me,t);if(!greeted&&/こんにちは|はじめまして/.test(t)){greeted=true;coins++;setCoin();toast("はじめてのあいさつ +1まちコイン");const a=avs[0];if(a)timers.push(setTimeout(()=>say(a,"こんにちは〜！"),1200))}else if(/教えて/.test(t)){const a=avs.find(v=>v.data.k[1]>5)||avs[0];if(a){walk(a,me.x+12,me.y);timers.push(setTimeout(()=>say(a,"いいよ！質問ポストにも書いてみて"),1300))}}}
 function setCoin(){$("coin").innerHTML=`<i class="cic"></i>${coins.toLocaleString()}`;$("coin").setAttribute("aria-label",coins+"まちコイン")}
