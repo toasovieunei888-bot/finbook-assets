@@ -1043,7 +1043,7 @@ V.top=()=>{const c=cd();return `
  </div>
  <div class="tapme">${LP.open?"10日間だけ、<br>知らない人の妻（夫）になる。":"祝儀袋をタップして開封"}</div>
  ${LP.open?`<div class="lptarget">マッチングアプリに疲れた人へ。<br>条件ではなく性格で、写真ではなく手紙で選ぶ。<br>運命の人は、星とガチャが連れてくる。</div>`:""}
- ${LP.open?(S.grp&&S.signed?`<button class="btn gold" data-a="start">わが家に帰る</button>`:`<button class="btn gold" data-a="go" data-v="uranai">まず、運命の人を占う</button><div class="lpsub">無料・10秒。占いのあとに、赤い糸の強い人が見られます</div>`)+trailer():""}
+ ${LP.open?(S.grp&&S.signed?`<button class="btn gold" data-a="start">わが家に帰る</button>`:`<button class="btn gold" data-a="uopen">まず、運命の人を占う</button><div class="lpsub">無料・10秒。占いのあとに、赤い糸の強い人が見られます</div>`)+trailer():""}
 </section>
 
 <section class="lp2">
@@ -1536,7 +1536,7 @@ function act(a,v,b){const pt=partner();
  case"go":go(v);break;
  case"openEnv":if(!LP.open){LP.open=true;render()}break;
  case"back":if(history.length>1)history.back();else go("top");break;
- case"start":if(S.grp&&S.signed)go("home");else if(!(S.prof.bd&&S.prof.sex&&S.extra.us==="res"))go("uranai");else{S.extra.rs=0;S.extra.fromU=1;go("reg")}break;
+ case"start":if(S.grp&&S.signed)go("home");else if(!(S.prof.bd&&S.prof.sex&&S.extra.us==="res")){S.extra.us="in";go("uranai")}else{S.extra.rs=0;S.extra.fromU=1;go("reg")}break;
  case"invite":{const u=location.href.split("#")[0];const t="一緒に仮婚しよう。同じ期に申し込むと、毎晩同じ事件が届くから答え合わせできる "+u;if(navigator.share)navigator.share({text:t}).catch(()=>{});else{try{navigator.clipboard.writeText(t);toast("招待文をコピーしました")}catch(e){toast(t)}}break}
  case"reset":if(confirm("データを消して最初からやり直しますか？")){S=fresh();save();go("top")}break;
  case"reset2":{const kos=(S.koseki||[]).slice();if(S.grp&&S.signed){const res=S.ended?"別居":(S.verdict&&S.verdict===S.pv)?({"継続":"継続","離婚":"円満離婚","延長":"延長"})[S.verdict]:"ご縁なし";kos.push({kamei:S.kamei,pn:partner().n,res,day:S.day})}const k={prof:S.prof,verified:S.verified,want:S.want,member:S.member};S=fresh();S.prof=k.prof;S.verified=k.verified;S.want=k.want;S.member=k.member;S.koseki=kos;save();go(kos.length?"koseki":"letter1");break}
@@ -1570,6 +1570,7 @@ function act(a,v,b){const pt=partner();
  case"aiRead":{const box=document.getElementById("airead");if(box)box.innerHTML='<div class="exload"><i></i><i></i><i></i>星を読んでいます</div>';(async()=>{const sm=await getSample();let t=null;const hasT=!!S.prof.bt;const H=["あなたの本質","恋をしたときのあなた",...(hasT?["第一印象（生まれた時刻から）"]:[]),"10日間の夫婦（仮）の姿","気をつけたいこと","運命の人に出会ったら"];if(sm){try{const r=await sm.json(`あなたは経験豊富な占い師です。次の鑑定データをもとに、この人を読み解いてください。\n見出しは次の順で、この${H.length}つだけ：${H.join("、")}\n条件：各見出しの本文は50〜80字。やさしい話し言葉。断定しすぎない。不安をあおらない。鑑定データの星座や数字を最低1つ本文に入れる。${hasT?"「第一印象」はアセンダントと時柱を必ず使う。":""}「運命の人に出会ったら」は最初にしたいことを1つ提案。\n出力：[{"h":"見出し","t":"本文"}] のJSON配列だけ\n鑑定データ：\n${chartText()}`,{modelTier:"default",cache:false});if(Array.isArray(r))t=r.filter(x=>x&&x.h&&x.t).slice(0,H.length)}catch(e){}}if(!t||!t.length){const f=fortune(S.prof.bd),a=ascOf(S.prof.bd,S.prof.bt,S.prof.bp),hp=hourPillar(f.stem,S.prof.bt);t=[{h:"あなたの本質",t:`${f.star[0]}のあなたは、${f.star[1]}人。太陽は${f.sign}、九星は${f.kyuName}です。`},{h:"恋をしたときのあなた",t:f.pl?`恋をすると金星（${f.pl.venus.sign}）の顔が出て、好きな人には火星（${f.pl.mars.sign}）らしく近づきます。`:`数秘${f.num}らしく、好きになると一途です。`},...(a?[{h:"第一印象（生まれた時刻から）",t:`アセンダントは${a.sign}。初めて会った人には「${ASCTX[a.sign]}」に見えます。時柱は${hp.name}です。`}]:[]),{h:"10日間の夫婦（仮）の姿",t:"最初の3日で相手の本音を引き出すと、残りの日がぐっと楽しくなります。"},{h:"気をつけたいこと",t:"気持ちを内にためやすいので、小さな本音を1つ言葉にしてみてください。"},{h:"運命の人に出会ったら",t:"まず「今日いちばん笑ったこと」を聞いてみてください。"}]}S.extra.aiRead=t;save();if(S.scr==="uranai")render()})();break}
  case"divine":{const bd=readBd("bd");if(!S.prof.sex)return toast("あなたの性別を選んでください");if(!bd)return toast("生まれた年・月・日を選んでください");if(bd==="bad")return toast("ない日付です。生年月日を見直してください");if(ageOf(bd)<18)return toast("18歳以上の方が占えます");S.prof.bd=bd;S.extra.aiRead=null;for(const k in _FC)delete _FC[k];S.extra.us="res";save();stageFx(`<div class="fxstar"><i></i><i></i><i></i><i></i><i></i><span>星を読んでいます</span></div>`,1100,()=>{render();window.scrollTo(0,0)});break}
  case"divbt":{S.prof.bt=readBt();S.prof.bp=val("bp");if(!S.prof.bt)return toast("生まれた時刻を選んでください");S.extra.aiRead=null;S.extra.umo=true;for(const k in _FC)delete _FC[k];save();render();setTimeout(()=>{const d=document.querySelector(".umore");if(d){const c=document.querySelector(".btc");if(c)c.scrollIntoView({behavior:"smooth",block:"center"})}},60);break}
+ case"uopen":S.extra.us="in";save();go("uranai");window.scrollTo(0,0);break;
  case"uredo":S.extra.us="in";save();render();window.scrollTo(0,0);break;
  case"shareStar":{const r=fortune(S.prof.bd);const t=`私は「${r.star[0]}」。${r.star[1]}${S.prof.sex==="男性"?"夫":"妻"}になるタイプらしい。6つの占術で出る、運命の人の星はこちら`;if(navigator.share)navigator.share({title:"仮婚",text:t,url:location.href}).catch(()=>{});else{try{navigator.clipboard.writeText(t+" "+location.href);toast("結果をコピーしました")}catch(e){toast(t)}}break}
  case"report":if(confirm("通報すると、仮婚はその場で終了します。内容は運営が確認し、相手には理由を伝えません。通報しますか？")){S.ended=true;S.extra.endBy="report";save();render()}break;
