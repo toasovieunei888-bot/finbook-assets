@@ -8555,6 +8555,25 @@ try{const _bgR12=bgResult;bgResult=function(win,draw,sub,lv,label,again,winKey){
 .bqneon .ngoal span{background:rgba(255,210,60,.18);color:#ffd23a}.bqneon .ngoal p{color:#fff}
 .bqneon .ngoal .ngb{background:linear-gradient(180deg,#ffcf3a,#ff8a1a);color:#2a1400;box-shadow:0 0 14px rgba(255,190,60,.5)}.bqneon .ngoal .ngb.sub{background:transparent;color:#dfe8ff;box-shadow:inset 0 0 0 1.5px rgba(120,160,255,.5)}`;document.head.appendChild(s)}catch(e){}})();
 
+/* ===== トランプ系のCPU戦にも「次の目標」（連勝・通算を記録） ===== */
+function cgRes(k,res){return()=>{const s=(typeof gsOf=="function"?gsOf(k):null)||{w:0,p:0,st:0,bs:0};let g;
+ if(res===1)g=s.st>=2?`🔥 ${s.st}連勝中！ あと1勝で ${s.st+1}連勝${s.st>=s.bs?"（自己最高を更新中）":""}`:`あと1勝で 2連勝${s.bs>=2?`（最高は ${s.bs}連勝）`:""}`;
+ else if(res===0)g=s.w?`連勝はリセット。最高 ${s.bs}連勝 をめざして次で取り返そう`:"初勝利をめざそう！ 勝てばメダルがもらえます";
+ else g=s.st?`連勝 ${s.st} はキープ。次は1位をねらおう`:"あと一歩！ 次は1位をねらおう";
+ return`<div class="ngx ngoal cgoal"><span>🎯 次の目標</span><p>${g}${s.p?`<small>通算 ${s.w}勝 ／ ${s.p}戦</small>`:""}</p></div>`}}
+function cgPut(mk,ids){const go=()=>{try{const root=$("sheetin");if(!root||root.querySelector(".cgoal"))return;for(const id of ids){const b=document.getElementById(id);if(b&&root.contains(b)){(b.closest(".row2")||b).insertAdjacentHTML("beforebegin",mk());return}}}catch(e){}};[150,500,1500].forEach(ms=>setTimeout(go,ms))}
+try{const _sjE12=sjEnd;sjEnd=function(){const solo=SJ&&!SJ.two,[a,b]=SJ.sc||[0,0];const r=_sjE12.apply(this,arguments);if(solo)cgPut(cgRes("sj",a>b?1:a<b?0:null),["sj-again"]);return r}}catch(e){}
+try{const _spE12=spEnd;spEnd=function(){if(SP2&&!SP2.two&&!SP2.end)SP2.cg12=cgRes("sp",!spLeft(SP2.me)?1:0);return _spE12.apply(this,arguments)}}catch(e){}
+try{const _spD12=spDraw;spDraw=function(res){const r=_spD12.apply(this,arguments);if(res&&SP2&&!SP2.two&&SP2.cg12)cgPut(SP2.cg12,["sp-again"]);return r}}catch(e){}
+try{const _bbE12=bbEnd;bbEnd=function(){const solo=BB&&!BB.two;const r=_bbE12.apply(this,arguments);if(solo){const me=BB.p[0],loser=BB.p.find(x=>x.h.length);cgPut(cgRes("bb",BB.rank[0]===me?1:me===loser?0:null),["bb-again"])}return r}}catch(e){}
+try{const _nnE12=nnEnd;nnEnd=function(){const solo=NN&&!NN.two&&!NN.fin;const r=_nnE12.apply(this,arguments);if(solo){const k=NN.rank.indexOf(0);NN.cg12=cgRes("nn",k==0?1:(k<0||NN.P[0].out)?0:null);cgPut(NN.cg12,["nn-again"])}return r}}catch(e){}
+try{const _nnD12=nnDraw;nnDraw=function(res){const r=_nnD12.apply(this,arguments);if(res&&NN&&!NN.two&&NN.cg12)cgPut(NN.cg12,["nn-again"]);return r}}catch(e){}
+try{const _plE12=plEnd;plEnd=function(w){if(PL&&!PL.two&&!PL.end)PL.cg12=cgRes("pl",w==0?1:0);return _plE12.apply(this,arguments)}}catch(e){}
+try{const _plD12=plDraw;plDraw=function(){const r=_plD12.apply(this,arguments);if(PL&&!PL.two&&PL.end&&PL.cg12)cgPut(PL.cg12,["pl-again"]);return r}}catch(e){}
+try{const _pkE12=pkEnd;pkEnd=function(){const solo=PK&&!PK.two;let res=null;if(solo){const me=PK.p[0],al=PK.p.filter(p=>p.ch>0);res=me.ch>0&&al.length==1?1:me.ch<=0?0:null}const r=_pkE12.apply(this,arguments);if(solo)cgPut(cgRes("pk",res),["pk-again"]);return r}}catch(e){}
+try{const _dfE12=dfEnd;dfEnd=function(){const go=DF&&DF.alive&&!DF.two;const r=_dfE12.apply(this,arguments);if(go){const pl=DF.out.indexOf(0);cgPut(cgRes("df",pl==0?1:pl==DF.N-1?0:null),["df-again2","df-again"])}return r}}catch(e){}
+(function(){try{const s=document.createElement("style");s.textContent=`.cgoal{margin:10px 0}.cgoal p small{margin-top:2px}.gx .cgoal,.tb .cgoal,.stg-w .cgoal{background:rgba(0,0,0,.28);box-shadow:inset 0 0 0 1.5px rgba(255,205,90,.55)}.gx .cgoal span,.tb .cgoal span,.stg-w .cgoal span{background:rgba(255,210,60,.18);color:#ffd23a}.gx .cgoal p,.tb .cgoal p,.stg-w .cgoal p{color:#fff6e0}`;document.head.appendChild(s)}catch(e){}})();
+
 function hideHint(){if(!hinted){hinted=true;$("hint").style.opacity=0}}
 function speak(t){say(me,t);if(!greeted&&/こんにちは|はじめまして/.test(t)){greeted=true;coins++;setCoin();toast("はじめてのあいさつ +1まちコイン");const a=avs[0];if(a)timers.push(setTimeout(()=>say(a,"こんにちは〜！"),1200))}else if(/教えて/.test(t)){const a=avs.find(v=>v.data.k[1]>5)||avs[0];if(a){walk(a,me.x+12,me.y);timers.push(setTimeout(()=>say(a,"いいよ！質問ポストにも書いてみて"),1300))}}}
 function setCoin(){$("coin").innerHTML=`<i class="cic"></i>${coins.toLocaleString()}`;$("coin").setAttribute("aria-label",coins+"まちコイン")}
