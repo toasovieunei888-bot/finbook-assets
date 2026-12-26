@@ -8726,6 +8726,9 @@ try{const _jrWNG=jrWin;jrWin=function(){const before=JR&&JR.phase;const r=_jrWNG
   const ag=$("jr-again");if(ag&&!$("sheetin").querySelector(".jrng"))ag.insertAdjacentHTML("beforebegin",`<div class="ngx ngoal cgoal jrng"><span>🎯 次の目標</span><p>${g}<small>村人で ${s.vw}勝／${s.vp}戦 ・ 人狼で ${s.ww}勝／${s.wp}戦</small></p></div>`)}catch(e){}return r}}catch(e){}
 /* 「+6 参加ボーナス」などの表示が、ゲームの見出しや名前にかぶっていたので下側に移す（押す邪魔もしない） */
 (function(){try{const s=document.createElement("style");s.textContent=`.gcpop{top:auto!important;bottom:calc(150px + env(safe-area-inset-bottom,0px))!important;pointer-events:none}`;document.head.appendChild(s)}catch(e){}})();
+/* 人狼は「村の勝利／人狼の勝利」の大きな帯が出るので、トランプ共通の勝ちカードは重ねない（二重に出ていた） */
+try{const i=CARD_G.indexOf("jr");if(i>=0)CARD_G.splice(i,1)}catch(e){}
+try{const _gsBJR=gsBanner;gsBanner=function(a,b,win){try{if(CUR_G=="jr"&&typeof JR!="undefined"&&JR&&JR.phase=="end")return}catch(e){}return _gsBJR.apply(this,arguments)}}catch(e){}
 
 function hideHint(){if(!hinted){hinted=true;$("hint").style.opacity=0}}
 function speak(t){say(me,t);if(!greeted&&/こんにちは|はじめまして/.test(t)){greeted=true;coins++;setCoin();toast("はじめてのあいさつ +1まちコイン");const a=avs[0];if(a)timers.push(setTimeout(()=>say(a,"こんにちは〜！"),1200))}else if(/教えて/.test(t)){const a=avs.find(v=>v.data.k[1]>5)||avs[0];if(a){walk(a,me.x+12,me.y);timers.push(setTimeout(()=>say(a,"いいよ！質問ポストにも書いてみて"),1300))}}}
