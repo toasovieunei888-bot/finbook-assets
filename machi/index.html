@@ -8281,6 +8281,7 @@ function bqSparks(box){try{let h="";for(let i=0;i<26;i++){const x=Math.random()*
 try{const _bgR4=bgResult;bgResult=function(win,draw){const r=_bgR4.apply(this,arguments);try{const v=BGV;if(!v||!v.classList.contains("bqneon")||!BQ)return r;const res=v.querySelector("#bgres"),rc=res&&res.querySelector(".bg-rc");if(!rc)return r;
   rc.querySelectorAll(".bqx").forEach(e=>e.remove());[0,50,400].forEach(ms=>setTimeout(()=>{try{v.scrollTop=0}catch(e){}},ms));res.querySelectorAll(".bqsp").forEach(e=>e.remove());
   const t=v.querySelector("#bgrt"),b1=v.querySelector("#bgr1"),b2=v.querySelector("#bgr2");
+  if(isOnl("bq")){if(win&&!draw){res.classList.add("bqwin");rc.insertAdjacentHTML("afterbegin",`<div class="bqx bqcr">${BQCROWN}</div>`);bqSparks(res)}return r}
   if(BQ.two){const red=/赤/.test(t.textContent);res.classList.add("bqwin");rc.dataset.c=red?"r":"b";rc.insertAdjacentHTML("afterbegin",`<div class="bqx bqcr">${BQCROWN}</div>`);t.insertAdjacentHTML("afterend",`<div class="bqx bqst2">${red?"赤":"青"}が先にゴール！</div>`);bqSparks(res);if(b1)b1.textContent="もう一度対戦する";if(b2)b2.textContent="もどる";return r}
   const s=bqStat(),best0=s.b;s.p++;if(win&&!draw){s.w++;s.s++;if(s.s>s.b)s.b=s.s}else s.s=0;try{localStorage.setItem("machi_bqst",JSON.stringify(s))}catch(e){}
   const nb=win&&s.b>best0,rate=Math.round(s.w/s.p*100);rc.dataset.c=win?"g":"l";res.classList.toggle("bqwin",!!win);
@@ -8342,7 +8343,7 @@ function gwStat(k){let s={};try{s=JSON.parse(localStorage.getItem("machi_st_"+k)
 try{const _bgR5=bgResult;bgResult=function(win,draw,sub,lv,label,again,winKey){const r=_bgR5.apply(this,arguments);try{const v=BGV;if(!v||v.classList.contains("bqneon")||!["ot","c4","gm","pg"].includes(winKey))return r;
   const res=v.querySelector("#bgres"),rc=res&&res.querySelector(".bg-rc");if(!rc)return r;rc.querySelectorAll(".gwx").forEach(e=>e.remove());res.querySelectorAll(".bqsp").forEach(e=>e.remove());[0,50,400].forEach(ms=>setTimeout(()=>{try{v.scrollTop=0}catch(e){}},ms));
   const t=v.querySelector("#bgrt"),b1=v.querySelector("#bgr1");rc.classList.remove("gwin");
-  if(typeof TWO!="undefined"&&TWO.on){if(!draw){rc.classList.add("gwin");rc.insertAdjacentHTML("afterbegin",`<div class="gwx gwcr">${BQCROWN}</div>`);bqSparks(res)}return r}
+  if((typeof TWO!="undefined"&&TWO.on)||isOnl(winKey)){if(!draw&&win!==false){rc.classList.add("gwin");rc.insertAdjacentHTML("afterbegin",`<div class="gwx gwcr">${BQCROWN}</div>`);bqSparks(res)}return r}
   const s=gwStat(winKey),best0=s.b;s.p++;if(win&&!draw){s.w++;s.s++;if(s.s>s.b)s.b=s.s}else if(!draw)s.s=0;try{localStorage.setItem("machi_st_"+winKey,JSON.stringify(s))}catch(e){}
   const nb=win&&!draw&&s.b>best0,rate=Math.round(s.w/s.p*100);
   if(win&&!draw){rc.classList.add("gwin");t.textContent="あなたの勝利！";rc.insertAdjacentHTML("afterbegin",`<div class="gwx gwcr">${BQCROWN}</div>`);t.insertAdjacentHTML("afterend",`<div class="gwx gwst">${s.s>=2?`🔥 ${s.s}連勝達成！`:"お見事！"}${nb?`<span class="bqnb">NEW BEST</span>`:""}</div>`);bqSparks(res)}
@@ -8530,11 +8531,12 @@ try{const _pkE11=pkEnd;pkEnd=function(){const two=PK&&PK.two;const r=_pkE11.appl
 try{const _dfE11=dfEnd;dfEnd=function(){const two=DF&&DF.two;const r=_dfE11.apply(this,arguments);if(two){const H=DF.P.filter(p=>p.me).map(p=>p.n).sort();const top=DF.P[DF.out[0]];const S=scN("df"+H.length,H,top&&top.me?top.n:null);setTimeout(()=>scNPut("df-again2",S),1300)}return r}}catch(e){}
 (function(){try{const s=document.createElement("style");s.textContent=`.tsc div{flex-wrap:wrap}.tb .tsc{background:rgba(0,0,0,.3);color:#f2daad}.gx .tsc,.spx .tsc{background:rgba(0,0,0,.28);color:#f2daad}`;document.head.appendChild(s)}catch(e){}})();
 
+function isOnl(k){try{const S={ot:OT,c4:C4,gm:GM,bq:BQ,pg:PG}[k];return !!(S&&S.online)}catch(e){return false}}
 /* ===== CPU戦の結果に「次の目標」：もう一回を押したくなる一言とワンタップ挑戦 ===== */
 const NG_START={ot:l=>otStart(l),c4:l=>c4Start(l),gm:l=>gmStart(l),bq:l=>bqStart(l),pg:l=>pgStart(l)};
 try{const _bgR12=bgResult;bgResult=function(win,draw,sub,lv,label,again,winKey){const r=_bgR12.apply(this,arguments);try{
   const v=BGV;if(!v||!NG_START[winKey]||typeof lv!="number"||!BGLV[lv])return r;
-  if(typeof TWO!="undefined"&&TWO.on)return r;if(winKey=="bq"&&BQ&&BQ.two)return r;if(!/Start\(/.test(String(again)))return r;
+  if(typeof TWO!="undefined"&&TWO.on)return r;if(isOnl(winKey))return r;if(winKey=="bq"&&BQ&&BQ.two)return r;if(!/Start\(/.test(String(again)))return r;
   const res=v.querySelector("#bgres"),rc=res&&res.querySelector(".bg-rc");if(!rc)return r;rc.querySelectorAll(".ngx").forEach(e=>e.remove());
   const s=winKey=="bq"?bqStat():gwStat(winKey),L=BGLV[lv];let goal="",btn=null;
   if(draw)goal="あと一歩！ 次は勝ち切って連勝をはじめよう";
@@ -8663,6 +8665,8 @@ try{const _qrNG=qkResult;qkResult=function(k,title,score,unit,again){const prev=
 /* ペンギンかさね：小さいスマホで盤が小さすぎ（約140px）たのを、空いている所まで大きく */
 (function(){try{const s=document.createElement("style");s.textContent=`.pg-b{width:min(80vw,300px,max(150px,calc(100vh - 468px)))!important}`;document.head.appendChild(s)}catch(e){}})();
 (function(){try{const s=document.createElement("style");s.textContent=`.tb-lv{font-size:10.5px!important}.rvc small{font-size:10px}`;document.head.appendChild(s)}catch(e){}})();
+/* オンラインのペンギンのあと、CPU戦でも「オンライン扱い」が残る不具合を直す（始めるたびに戻す。オンライン開始時はこの後で true になる） */
+try{const _pgSOF=pgStart;pgStart=function(){try{if(typeof PG!="undefined"&&PG)PG.online=false}catch(e){}return _pgSOF.apply(this,arguments)}}catch(e){}
 
 function hideHint(){if(!hinted){hinted=true;$("hint").style.opacity=0}}
 function speak(t){say(me,t);if(!greeted&&/こんにちは|はじめまして/.test(t)){greeted=true;coins++;setCoin();toast("はじめてのあいさつ +1まちコイン");const a=avs[0];if(a)timers.push(setTimeout(()=>say(a,"こんにちは〜！"),1200))}else if(/教えて/.test(t)){const a=avs.find(v=>v.data.k[1]>5)||avs[0];if(a){walk(a,me.x+12,me.y);timers.push(setTimeout(()=>say(a,"いいよ！質問ポストにも書いてみて"),1300))}}}
