@@ -1322,12 +1322,12 @@ let JR=null;
 let JRN=LS("machi_jrn",5);
 function jrSetup(){open(`<h3>人狼 むらの大きさ</h3><div class="trl"><button class="tr" data-n="5"><b>5人村（はじめて向け）</b><small>人狼1・占い師1・村人3。10分くらい</small></button><button class="tr" data-n="7"><b>7人村（本格）</b><small>人狼2・占い師1・騎士1・霊媒師1・村人2</small></button></div><p class="note">騎士：夜に1人を人狼から守れる。霊媒師：処刑された人が人狼だったか分かる。</p>`);$("sheetin").querySelectorAll("[data-n]").forEach(b=>b.onclick=()=>{JRN=+b.dataset.n;SS("machi_jrn",JRN);jrStart()})}
 function jrStart(){const N=JRN==7?7:5;const names=[MYN,"さくら","ゆうと","あや","しょう","みき","りょう"].slice(0,N);const roles=(N==7?["人狼","人狼","占い師","騎士","霊媒師","村人","村人"]:["人狼","占い師","村人","村人","村人"]).sort(()=>Math.random()-.5);
- JR={P:names.map((n,i)=>({n,role:roles[i],alive:true,me:i==0})),day:1,log:[],claims:[],checks:{},myClaim:false,phase:"day",N,med:[]};
+ JR={two:!!JR2ON,hv:new Map(),P:names.map((n,i)=>({n:JR2ON&&i<2?(i?"2P":"1P"):n,role:roles[i],alive:true,me:i==0||(!!JR2ON&&i==1)})),day:1,log:[],claims:[],checks:{},myClaim:false,phase:"day",N,med:[]};
  const sr=JR.P.findIndex(p=>p.role=="占い師");seerCheck(sr);
- JR.log.push(`夜が明けた。この村に人狼が${N==7?2:1}人まぎれている…`);if(JR.P[0].role=="人狼"&&N==7)JR.log.push(`（仲間の人狼は ${JR.P.find((p,i)=>i&&p.role=="人狼").n}）`);jrDiscuss();jrDraw()}
+ JR.log.push(`夜が明けた。この村に人狼が${N==7?2:1}人まぎれている…`);JR.P.forEach((q,k)=>{if(q.me&&q.role=="人狼"&&N==7)JR.log.push(jrPv(q,`（仲間の人狼は ${JR.P.find((p,i)=>i!=k&&p.role=="人狼").n}）`))});jrDiscuss();jrDraw()}
 const jrAlive=()=>JR.P.map((p,i)=>i).filter(i=>JR.P[i].alive);
 const wolfI=()=>JR.P.findIndex(p=>p.role=="人狼");const isW=i=>JR.P[i].role=="人狼";const wolvesAlive=()=>jrAlive().filter(isW);
-function seerCheck(si,t){if(si<0||!JR.P[si].alive)return;const ck=JR.checks;const cand=jrAlive().filter(i=>i!=si&&ck[i]===undefined);if(t==null&&!cand.length)return;const tg=t??cand[Math.floor(Math.random()*cand.length)];ck[tg]=JR.P[tg].role=="人狼";JR.lastCheck=tg;if(JR.P[si].me)JR.log.push(`（占い結果：${JR.P[tg].n} は ${ck[tg]?"● 人狼":"○ 人間"}）`)}
+function seerCheck(si,t){if(si<0||!JR.P[si].alive)return;const ck=JR.checks;const cand=jrAlive().filter(i=>i!=si&&ck[i]===undefined);if(t==null&&!cand.length)return;const tg=t??cand[Math.floor(Math.random()*cand.length)];ck[tg]=JR.P[tg].role=="人狼";JR.lastCheck=tg;if(JR.P[si].me)JR.log.push(jrPv(JR.P[si],`（占い結果：${JR.P[tg].n} は ${ck[tg]?"● 人狼":"○ 人間"}）`))}
 function jrDiscuss(){const w=wolfI(),si=JR.P.findIndex(p=>p.role=="占い師");
  jrAlive().forEach(i=>{const p=JR.P[i];if(p.me)return;
   if(p.role=="占い師"&&JR.lastCheck!=null&&JR.P[JR.lastCheck].alive!==undefined){const t=JR.lastCheck;JR.claims.push({by:i,t,black:JR.checks[t]});JR.log.push(`${p.n}「占い師です。${JR.P[t].n}は${JR.checks[t]?"人狼":"人間"}でした」`);return}
@@ -1367,10 +1367,10 @@ function botVote(i){const p=JR.P[i],al=jrAlive().filter(x=>x!=i);
  const cl=JR.claims.filter(c=>c.black&&JR.P[c.t].alive&&JR.P[c.by].alive&&c.t!=i);const cos=[...new Set(JR.claims.filter(c=>JR.P[c.by].alive).map(c=>c.by))];
  if(cos.length>=2){const pool=[...cos,...cl.map(c=>c.t)].filter(x=>x!=i&&JR.P[x].alive);return pool[Math.floor(Math.random()*pool.length)]}
  if(cl.length)return cl[0].t;return al[Math.floor(Math.random()*al.length)]}
-function jrVote(v){const cnt={};jrAlive().forEach(i=>{const t=JR.P[i].me?v:botVote(i);if(t==null)return;cnt[t]=(cnt[t]||0)+1});
+function jrVote(v){const cnt={};jrAlive().forEach(i=>{const t=JR.P[i].me?(JR.two?jrHV(i):v):botVote(i);if(t==null)return;cnt[t]=(cnt[t]||0)+1});
  const mx=Math.max(...Object.values(cnt)),top=Object.keys(cnt).filter(k=>cnt[k]==mx);const x=+top[Math.floor(Math.random()*top.length)];
- JR.log.push(`投票の結果、${JR.P[x].n} が処刑された（${Object.entries(cnt).map(([k,n])=>JR.P[k].n+n+"票").join("・")}）`);JR.P[x].alive=false;beep(200,.3,"sawtooth",.03);JR.med.push([x,isW(x)]);if(JR.P[0].role=="霊媒師"&&JR.P[0].alive)JR.log.push(`（霊媒結果：${JR.P[x].n} は ${isW(x)?"● 人狼":"○ 人間"}）`);
- if(jrWin())return;JR.phase="night";const me1=JR.P[0];if(!(me1.alive&&["人狼","占い師","騎士"].includes(me1.role)))jrNight(null);else jrDraw()}
+ JR.log.push(`投票の結果、${JR.P[x].n} が処刑された（${Object.entries(cnt).map(([k,n])=>JR.P[k].n+n+"票").join("・")}）`);JR.P[x].alive=false;beep(200,.3,"sawtooth",.03);JR.med.push([x,isW(x)]);if(JR.two)JR.P.forEach(q=>{if(q.me&&q.alive&&q.role=="霊媒師")JR.log.push(jrPv(q,`（霊媒結果：${JR.P[x].n} は ${isW(x)?"● 人狼":"○ 人間"}）`))});else if(JR.P[0].role=="霊媒師"&&JR.P[0].alive)JR.log.push(`（霊媒結果：${JR.P[x].n} は ${isW(x)?"● 人狼":"○ 人間"}）`);
+ if(jrWin())return;JR.phase="night";if(JR.two){jrTwoNightBegin();return}const me1=JR.P[0];if(!(me1.alive&&["人狼","占い師","騎士"].includes(me1.role)))jrNight(null);else jrDraw()}
 function jrNight(t){const si=JR.P.findIndex(p=>p.role=="占い師"),me1=JR.P[0];let guard=null;
  if(me1.alive&&me1.role=="占い師"&&t!=null){seerCheck(0,t);t=null}
  if(me1.alive&&me1.role=="騎士"&&t!=null){guard=t;t=null}
@@ -2254,7 +2254,7 @@ function ux_jrDraw(){const me1=JR.P[0],al=jrAlive();if(JR.subDay!==JR.day+JR.pha
  open(`<div id="jrg" class="jr gx gx-jr ${ph=="night"?"nt":""}"><div class="jtop"><div class="jday">${JR.day}日目<small>${ph=="night"?"夜":ph=="end"?"おわり":"昼"}</small></div><div class="jstep">${steps.map((s,i)=>`<i class="${i<si?"ok":i==si?"on":""}">${s[1]}</i>`).join("")}</div></div>
  <div class="jrole"><em>${JRI[me1.role]||""}</em><div><b>あなたは ${me1.role}</b><small>${{人狼:"村人のふりをして、最後まで残れば勝ち",占い師:"夜に1人を占える。人狼を見つけて処刑へ",村人:"発言から人狼を見つけて、投票で処刑",騎士:"夜に1人を人狼から守れる",霊媒師:"処刑された人が人狼だったか、朝に分かる"}[me1.role]}</small></div></div>
  <div class="jtodo">${todo}</div>
- <div class="jrp2" style="grid-template-columns:repeat(${JR.N<=5?5:4},1fr)">${JR.P.map((p,i)=>`<button class="jp${p.alive?"":" dead"}${okT(i)?" can":""}" data-i="${i}" ${okT(i)?"":"disabled"}><span>${jrFace(p)}</span><b>${p.n}</b><small>${!p.alive?"死亡":p.me?"あなた":JR.claims.some(c=>c.by==i)?"占いCO":me1.role=="人狼"&&isW(i)?"仲間":""}${me1.role=="占い師"&&JR.checks[i]!==undefined?(JR.checks[i]?" ●黒":" ○白"):""}</small></button>`).join("")}</div>
+ <div class="jrp2" style="grid-template-columns:repeat(${JR.N<=5?5:4},1fr)">${JR.P.map((p,i)=>`<button class="jp${p.alive?"":" dead"}${okT(i)?" can":""}" data-i="${i}" ${okT(i)?"":"disabled"}><span>${jrFace(p)}</span><b>${p.n}</b><small>${!p.alive?"死亡":p.me?(i==0?"あなた":"プレイヤー"):JR.claims.some(c=>c.by==i)?"占いCO":me1.role=="人狼"&&isW(i)?"仲間":""}${me1.role=="占い師"&&JR.checks[i]!==undefined?(JR.checks[i]?" ●黒":" ○白"):""}</small></button>`).join("")}</div>
  <div class="jlog">${lines}</div>
  ${ph=="day"&&me1.alive&&sub=="talk"?`<div class="jsay">${(me1.role=="人狼"||me1.role=="占い師")&&!JR.myClaim?`<button id="j-co" class="${JR.coPick?"on":""}">${JR.coPick?"やめる":"占い師だと名乗る"}</button>`:""}${JR.said?"":`<button data-say="村人です。投票先をよく考えよう">村人です</button><button data-say="まだ決めきれない。もう少し話を聞きたい">様子を見る</button>`}</div><button class="gxgo" id="j-vote">投票へすすむ</button>`:""}
  ${ph=="night"&&pick!="n"&&ph!="end"?`<button class="gxgo" id="jr-go">朝へ</button>`:ph=="night"?`<button class="gxsub" id="jr-go">えらばずに朝へ</button>`:""}
@@ -2263,11 +2263,11 @@ function ux_jrDraw(){const me1=JR.P[0],al=jrAlive();if(JR.subDay!==JR.day+JR.pha
  const lg=$("sheetin").querySelector(".jlog");if(lg)lg.scrollTop=lg.scrollHeight;
  const q=s=>$("sheetin").querySelectorAll(s);
  q(".jp.can").forEach(b=>b.onclick=()=>{au();const i=+b.dataset.i;
-  if(pick=="co"){const bl=me1.role=="人狼"?true:(JR.checks[i]!==undefined?JR.checks[i]:true);JR.claims.push({by:0,t:i,black:bl,fake:me1.role=="人狼"});JR.myClaim=true;JR.coPick=0;JR.said=1;JR.log.push(`${MYN}「占い師です。${JR.P[i].n}は${bl?"人狼":"人間"}でした」`);
+  if(pick=="co"){const bl=me1.role=="人狼"?true:(JR.checks[i]!==undefined?JR.checks[i]:true);JR.claims.push({by:0,t:i,black:bl,fake:me1.role=="人狼"});JR.myClaim=true;JR.coPick=0;JR.said=1;JR.log.push(`${JR.P[0].n}「占い師です。${JR.P[i].n}は${bl?"人狼":"人間"}でした」`);
    jrAlive().forEach(k=>{const p=JR.P[k];if(p.me||Math.random()<.5)return;JR.log.push(k==i?`${p.n}「えっ、ちがう！人間だよ」`:`${p.n}「なるほど…${JR.P[i].n}が気になるね」`)});ux_jrDraw();return}
   if(pick=="v"){JR.said=0;jrVote(i);return}if(pick=="n")jrNight(i)});
  const co=$("j-co");if(co)co.onclick=()=>{JR.coPick=JR.coPick?0:1;ux_jrDraw()};
- q("[data-say]").forEach(b=>b.onclick=()=>{JR.log.push(MYN+"「"+b.dataset.say+"」");JR.said=1;ux_jrDraw()});
+ q("[data-say]").forEach(b=>b.onclick=()=>{JR.log.push(JR.P[0].n+"「"+b.dataset.say+"」");JR.said=1;ux_jrDraw()});
  const jv=$("j-vote");if(jv)jv.onclick=()=>{JR.sub="vote";JR.coPick=0;ux_jrDraw()};
  const g=$("jr-go");if(g)g.onclick=()=>{if(JR.phase=="day")jrVote(null);else if(JR.phase=="night")jrNight(null)}}
 jrDraw=ux_jrDraw;
@@ -8213,6 +8213,41 @@ try{const _bjSu2=bjSetup;bjSetup=function(){try{const o=document.getElementById(
   const r=_bjSu2.apply(this,arguments);try{const go=$("bj-go");if(go&&!$("bj-two")){go.insertAdjacentHTML("afterend",`<button class="gxgo dftwo" id="bj-two">👫 ふたりで（このスマホ1台）<small>1Pと2Pが、それぞれディーラーと勝負・メダルなし</small></button>`);
    $("bj-two").onclick=()=>{au();const on=[...$("sheetin").querySelectorAll("[data-b]")].find(b=>b.classList.contains("on"));const bet=on?+on.dataset.b:10;if(!keep)BJ2={solo:BJ};else BJ2.solo=BJ;bjTwoDeal(bet)}}}catch(e){}return r}}catch(e){}
 (function(){try{const s=document.createElement("style");s.textContent=`.bjcov .bjrow:not(:first-of-type) .pkhc,.bjcov .bjbet{filter:blur(14px) brightness(.6)}.bjcov .pkbtn,.bjcov .pktip{visibility:hidden}#bjho{position:fixed;inset:0;z-index:460;display:grid;place-items:center;background:rgba(10,6,8,.55)}#bjho>div{width:min(86%,330px);text-align:center;padding:20px 14px;border-radius:18px;background:rgba(20,10,14,.95);box-shadow:0 0 0 2px #c9a86a,0 12px 30px rgba(0,0,0,.5);color:#f2daad}#bjho b{display:block;font-size:20px;color:#ffd36b;margin-bottom:6px}#bjho p{margin:0 0 14px;font-size:13px;line-height:1.6}.bj2r{border-radius:12px;padding:6px 4px;margin:4px 0}.bj2r.w{background:rgba(255,211,107,.14);box-shadow:0 0 0 1.5px rgba(255,211,107,.5)}.bj2r.l{opacity:.85}.bj2r small b{color:#ffd36b}.bj2c{display:block;margin-top:4px;font-weight:900}`;document.head.appendChild(s)}catch(e){}})();
+
+/* ===== 人狼：ふたりで（このスマホ1台）。人間2人＋CPU。昼の発言と投票・夜の行動は、ひとりずつ渡す画面をはさむ ===== */
+var JR2ON=0;
+function jrPv(p,t){return JR&&JR.two?"\u0001"+p.n+"\u0001"+t:t}
+function jrHV(i){const o=JR.hv.get(JR.P[i]);return o?JR.P.indexOf(o):null}
+function jrRot(o){const k=JR.P.indexOf(o);const v=JR.P[0];v._mc=JR.myClaim;v._sd=JR.said;
+ if(k>0){const N=JR.P.length,m=i=>(i-k+N)%N;JR.P=JR.P.slice(k).concat(JR.P.slice(0,k));JR.claims.forEach(c=>{c.by=m(c.by);c.t=m(c.t)});const ck={};Object.keys(JR.checks).forEach(x=>ck[m(+x)]=JR.checks[x]);JR.checks=ck;if(JR.lastCheck!=null)JR.lastCheck=m(JR.lastCheck);JR.med=JR.med.map(([x,b])=>[m(x),b])}
+ JR.myClaim=!!JR.P[0]._mc;JR.said=JR.P[0]._sd||0;JR.coPick=0}
+const jrHum=()=>JR.P.filter(p=>p.me).sort((a,b)=>a.n<b.n?-1:1);
+function jrTwoNext(){const o=JR.q.shift();jrRot(o);JR.sub="talk";JR.hide=1;JR.act=JR.phase;jrDraw()}
+function jrTwoDayBegin(){JR.hv=new Map();JR.q=jrHum().filter(p=>p.alive);if(JR.q.length)jrTwoNext();else{JR.hide=0;jrRot(jrHum()[0]);jrDraw()}}
+function jrTwoNightBegin(){JR.na=new Map();JR.q=jrHum().filter(p=>p.alive&&["人狼","占い師","騎士"].includes(p.role));if(JR.q.length)jrTwoNext();else jrTwoResolve()}
+function jrTwoResolve(){const I=o=>o?JR.P.indexOf(o):null;let guard=null,vic=null;
+ for(const[p,t]of JR.na){if(!p.alive||!t)continue;if(p.role=="占い師")seerCheck(I(p),I(t));else if(p.role=="騎士")guard=I(t);else if(p.role=="人狼"&&t.alive&&!isW(I(t)))vic=I(t)}
+ const ki=JR.P.findIndex(p=>p.role=="騎士");if(ki>=0&&!JR.P[ki].me&&JR.P[ki].alive){const co=jrAlive().filter(i=>i!=ki&&JR.claims.some(c=>c.by==i));const pool=co.length?co:jrAlive().filter(i=>i!=ki);guard=pool[Math.floor(Math.random()*pool.length)]}
+ if(vic==null){const al=jrAlive().filter(i=>!isW(i));const co=al.filter(i=>JR.claims.some(c=>c.by==i&&!c.fake));vic=co.length&&Math.random()<.6?co[0]:al[Math.floor(Math.random()*al.length)]}
+ const si=JR.P.findIndex(p=>p.role=="占い師");if(si>=0&&!JR.P[si].me)seerCheck(si);JR.day++;
+ if(vic==guard)JR.log.push(`${JR.day}日目の朝。だれもおそわれなかった（騎士が守った！）`);else{JR.P[vic].alive=false;JR.log.push(`${JR.day}日目の朝。${JR.P[vic].n} が人狼におそわれた…`)}
+ if(jrWin())return;JR.phase="day";jrDiscuss();jrTwoDayBegin()}
+try{const _jrV2=jrVote;jrVote=function(v){if(JR&&JR.two&&JR.phase=="day"){if(v!=null)JR.hv.set(JR.P[0],JR.P[v]);if(JR.q&&JR.q.length){jrTwoNext();return}}return _jrV2.apply(this,arguments)}}catch(e){}
+try{const _jrN2=jrNight;jrNight=function(t){if(JR&&JR.two){if(JR.P[0].me&&JR.P[0].alive)JR.na.set(JR.P[0],t!=null?JR.P[t]:null);if(JR.q&&JR.q.length){jrTwoNext();return}jrTwoResolve();return}return _jrN2.apply(this,arguments)}}catch(e){}
+try{const _jrW2=jrWin;jrWin=function(){if(!JR||!JR.two)return _jrW2.apply(this,arguments);const wa=wolvesAlive().length,others=jrAlive().length-wa;let res=null;if(!wa)res="村人";else if(others<=wa)res="人狼";if(!res)return false;
+  JR.phase="end";JR.hide=0;JR.q=[];JR.log.push(`ゲーム終了：${res}チームの勝ち！ 人狼は ${JR.P.filter(p=>p.role=="人狼").map(p=>p.n).join("と")} でした`);jrRot(jrHum()[0]);jrDraw();
+  const H=jrHum();const r=$("sheetin").querySelector(".jr");if(r)r.insertAdjacentHTML("beforeend",`<div class="jre2">${H.map(p=>{const w=(res=="人狼")==(p.role=="人狼");return`<div class="${w?"w":"l"}"><b>${esc(p.n)}</b><small>${p.role}</small><em>${w?"勝ち！":"負け…"}</em></div>`}).join("")}</div><p class="jrroles">${JR.P.map(p=>`${esc(p.n)}：${p.role}`).join("　")}</p><p class="note">ふたり対戦はメダルなし</p><button class="btn" id="jr-again">もう一回</button>`);
+  const a=$("jr-again");if(a)a.onclick=jrSetup;try{ev("play")}catch(e){}return true}}catch(e){}
+try{const _jrF2=jrFace;jrFace=function(p){if(p&&p.n=="2P"&&p.me){const b=BOTS.find(b=>b.n=="さくら");if(b)return face(A[b.c])}return _jrF2(p)}}catch(e){}
+try{const _jrU2=ux_jrDraw;const W=function(){const old=document.getElementById("jrho");if(old)old.remove();if(!JR||!JR.two)return _jrU2.apply(this,arguments);
+  const full=JR.log,me=JR.P[0].n,end=JR.phase=="end";JR.log=full.filter(l=>l[0]!="\u0001"||end||l.startsWith("\u0001"+me+"\u0001")).map(l=>l[0]=="\u0001"?l.slice(l.indexOf("\u0001",1)+1):l);
+  let r;try{r=_jrU2.apply(this,arguments)}finally{JR.log=full}
+  try{const root=$("sheetin");const t=root.querySelector(".jrole b");if(t)t.textContent=`${me} は ${JR.P[0].role}`;
+   if(JR.hide&&!end){const o=document.createElement("div");o.id="jrho";const nt=JR.phase=="night";o.innerHTML=`<div><b>次は ${esc(me)} の番</b><p>スマホを ${esc(me)} に渡してね<br>${nt?"夜の行動をえらびます。ほかの人は見ないでね":"昼の話し合いと投票です。役はほかの人に見せないでね"}</p><button class="btn" id="jr-see">${esc(me)}が見る</button></div>`;document.body.appendChild(o);o.querySelector("#jr-see").onclick=()=>{au();JR.hide=0;o.remove();jrDraw()}}}catch(e){}return r};
+ ux_jrDraw=W;jrDraw=W}catch(e){}
+function jrTwoStart(n){JRN=n;JR2ON=1;try{jrStart()}finally{JR2ON=0}jrTwoDayBegin()}
+try{const _jrS2=jrSetup;jrSetup=function(){const o=document.getElementById("jrho");if(o)o.remove();const r=_jrS2.apply(this,arguments);try{const m=$("sheetin").querySelector(".gx-jr");if(m&&!$("jr-two5")){m.insertAdjacentHTML("beforeend",`<div class="jrtwo"><button class="gxgo dftwo" id="jr-two5">👫 ふたりで 5人村<small>このスマホ1台・人間2人＋CPU3人・メダルなし</small></button><button class="gxgo dftwo" id="jr-two7">👫 ふたりで 7人村<small>人間2人＋CPU5人</small></button></div>`);$("jr-two5").onclick=()=>{au();jrTwoStart(5)};$("jr-two7").onclick=()=>{au();jrTwoStart(7)}}}catch(e){}return r}}catch(e){}
+(function(){try{const s=document.createElement("style");s.textContent=`#jrho{position:fixed;inset:0;z-index:460;display:grid;place-items:center;background:#120a14}#jrho>div{width:min(86%,330px);text-align:center;padding:20px 14px;border-radius:18px;background:#1e1222;box-shadow:0 0 0 2px #c9a86a,0 12px 30px rgba(0,0,0,.5);color:#f2daad}#jrho b{display:block;font-size:20px;color:#ffd36b;margin-bottom:6px}#jrho p{margin:0 0 14px;font-size:13px;line-height:1.6}.jrtwo{display:grid;gap:8px;margin-top:10px}.jre2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 6px}.jre2>div{border-radius:14px;padding:10px 6px;text-align:center;background:rgba(0,0,0,.35);box-shadow:0 0 0 1.5px rgba(201,168,106,.5)}.jre2>div.w{background:rgba(255,211,107,.18);box-shadow:0 0 0 2px #ffd36b}.jre2 b{display:block;font-size:16px}.jre2 small{display:block;font-size:11px;opacity:.85}.jre2 em{display:block;font-style:normal;font-weight:900;font-size:18px;color:#ffd36b;margin-top:2px}.jre2 .l em{color:#cdbfa6}.jrroles{font-size:11.5px;line-height:1.7;color:#cdbfa6;margin:4px 0;text-align:center}`;document.head.appendChild(s)}catch(e){}})();
 
 function hideHint(){if(!hinted){hinted=true;$("hint").style.opacity=0}}
 function speak(t){say(me,t);if(!greeted&&/こんにちは|はじめまして/.test(t)){greeted=true;coins++;setCoin();toast("はじめてのあいさつ +1まちコイン");const a=avs[0];if(a)timers.push(setTimeout(()=>say(a,"こんにちは〜！"),1200))}else if(/教えて/.test(t)){const a=avs.find(v=>v.data.k[1]>5)||avs[0];if(a){walk(a,me.x+12,me.y);timers.push(setTimeout(()=>say(a,"いいよ！質問ポストにも書いてみて"),1300))}}}
