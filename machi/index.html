@@ -8660,6 +8660,9 @@ try{const _qrNG=qkResult;qkResult=function(k,title,score,unit,again){const prev=
 (function(){try{const s=document.createElement("style");s.textContent=`.qk-pond{margin:30px 22px 28px!important}`;document.head.appendChild(s)}catch(e){}})();
 /* クイズの見出し「クイズ」が2行に折れるのを直す・選択肢を押しやすく広く */
 (function(){try{const s=document.createElement("style");s.textContent=`.qk-hd b{white-space:nowrap;flex:none}.qk-hd span{white-space:nowrap}.qk-hd button{white-space:nowrap;flex:none}@media (max-width:380px){.qk-hd{gap:6px!important}.qk-hd span{padding-left:8px!important;padding-right:8px!important;font-size:14px!important}}`;document.head.appendChild(s)}catch(e){}})();
+/* ペンギンかさね：小さいスマホで盤が小さすぎ（約140px）たのを、空いている所まで大きく */
+(function(){try{const s=document.createElement("style");s.textContent=`.pg-b{width:min(80vw,300px,max(150px,calc(100vh - 468px)))!important}`;document.head.appendChild(s)}catch(e){}})();
+(function(){try{const s=document.createElement("style");s.textContent=`.tb-lv{font-size:10.5px!important}.rvc small{font-size:10px}`;document.head.appendChild(s)}catch(e){}})();
 
 function hideHint(){if(!hinted){hinted=true;$("hint").style.opacity=0}}
 function speak(t){say(me,t);if(!greeted&&/こんにちは|はじめまして/.test(t)){greeted=true;coins++;setCoin();toast("はじめてのあいさつ +1まちコイン");const a=avs[0];if(a)timers.push(setTimeout(()=>say(a,"こんにちは〜！"),1200))}else if(/教えて/.test(t)){const a=avs.find(v=>v.data.k[1]>5)||avs[0];if(a){walk(a,me.x+12,me.y);timers.push(setTimeout(()=>say(a,"いいよ！質問ポストにも書いてみて"),1300))}}}
