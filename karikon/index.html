@@ -543,7 +543,11 @@ textarea.t.lta{border:none;background:#FFFDF7;border-radius:12px;min-height:150p
 .envin{animation:envin .7s cubic-bezier(.2,.8,.3,1) both}@keyframes envin{from{transform:translateY(24px) scale(.96);opacity:0;clip-path:inset(0 0 100% 0)}to{transform:none;opacity:1;clip-path:inset(0)}}
 .hanko.stamp{position:relative}.hanko.stamp:after{content:"";position:absolute;inset:-6px;border-radius:50%;border:2px solid var(--red);opacity:0;animation:ink .6s ease .2s}@keyframes ink{0%{opacity:.6;transform:scale(.8)}100%{opacity:0;transform:scale(1.5)}}
 @media (prefers-reduced-motion:reduce){.trt,.usky i.on,.uthread,.rsr,.flipin,.nml span,.shine,.newb,.envin,.fj,.hanko.stamp:after{animation:none!important;opacity:1;transform:none;clip-path:none}.uthread{transform:none}.shine{color:var(--ink)!important;background:none}}
-.qrs{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 0}.qrs button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 12px;font-family:inherit;font-size:13px;color:var(--ink);cursor:pointer}.vface{width:150px;height:150px;border:3px solid var(--gold)}.vface svg{width:100%;height:100%}.vface.blurin{animation:bl 3.2s ease forwards}</style>
+.qrs{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 0}.qrs button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 12px;font-family:inherit;font-size:13px;color:var(--ink);cursor:pointer}.vface{width:150px;height:150px;border:3px solid var(--gold)}.vface svg{width:100%;height:100%}.vface.blurin{animation:bl 3.2s ease forwards}.pwrow{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px dashed var(--line);font-size:14px}.pwrow span{color:var(--sub);font-size:12.5px}.pwrow b{font-family:"Shippori Mincho B1",serif}.pwt{display:flex;align-items:center;gap:8px;color:var(--sub)}.pwt .akwait{display:inline-flex;margin:0}
+.revealin{animation:rvin .6s cubic-bezier(.2,.8,.3,1) both}@keyframes rvin{from{opacity:0;transform:perspective(600px) rotateX(-25deg)}to{opacity:1;transform:none}}
+.tlwrap{margin:10px 0}.tlwrap summary{list-style:none;cursor:pointer;background:#fff;border:1px solid #E3DED2;border-radius:14px;padding:12px 14px;font-size:13.5px;font-weight:700}.tlwrap summary::-webkit-details-marker{display:none}.tlwrap summary:after{content:" ＋";color:var(--red)}.tlwrap[open] summary:after{content:" －"}
+.offr{background:#fff;border:1px solid #E3DED2;border-radius:16px;overflow:hidden}.offr button{display:grid;grid-template-columns:1fr auto;gap:0 10px;width:100%;text-align:left;background:none;border:none;border-bottom:1px solid var(--line);padding:14px 16px;font-family:inherit;color:var(--ink);cursor:pointer}.offr b{font-family:"Shippori Mincho B1",serif;font-size:15px}.offr span{grid-column:1;font-size:12px;color:var(--sub)}.offr em{grid-row:1/3;grid-column:2;align-self:center;font-style:normal;font-weight:700;font-size:14px;color:var(--red)}
+</style>
 </head>
 <body>
 <div id="app"></div>
@@ -1367,7 +1371,7 @@ function homeTab(pt){const r=S.rit,d=S.day;
  <div class="meter"><i style="width:${Math.max(5,Math.min(100,S.score))}%"></i></div>
  <button class="fogmini" data-a="tab" data-v="futari"><span class="fm" style="filter:blur(${Math.max(4,(10-d)*1.8)}px)">${faceSvg(pt)}</span><span class="fmt"><b>${d>=10?"今夜、霧が晴れます":"霧が晴れるまで あと"+(10-d)+"日"}</b><small>${d>=8?"後ろ姿まで見えています":d>=3?"手が見えてきました":"毎朝7時に少しずつ晴れます"}</small><span class="fmb"><i style="width:${d*10}%"></i></span></span><em>ふたり</em></button>
  ${(()=>{const f=dayFortune(pt);return `<div class="dayf"><div class="dfh"><span>${f.date.getMonth()+1}月${f.date.getDate()}日・${f.name}の日</span><b>2人の運勢 ${f.top[1]}</b></div><p>${f.top[2]}。</p><div class="dfr"><span>あなた ${f.me[1]}</span><span>${pt.n} ${f.you[1]}</span></div></div>`})()}
- ${timeline(pt)}
+ <details class="tlwrap"><summary>今日の時間割を見る</summary>${timeline(pt)}</details>
  <div class="rituals">
   ${r["am"+d]?`<div class="rit done"><b>おはよう</b><span>相手の今日：「${esc(r["am"+d])}」</span>${r["ag"+d]?`<em class="gs ${r["ag"+d]==="hit"?"hit":""}">${r["ag"+d]==="hit"?"予想的中":"予想はずれ"}</em>`:""}</div>`:`<div class="rit"><b>おはよう</b><span>${pt.n}の今朝を予想して押す</span><div class="gch">${["のんびり","忙しい","バタバタ"].map(x=>`<button data-a="ohayo" data-v="${x}">${x}</button>`).join("")}</div></div>`}
   <button class="rit ${r["home"+d]?"done":""}" data-a="tadaima"><b>ただいま</b><span>${r["home"+d]?(r["okaeri"+d]?`おかえりまで ${r["okaeri"+d]}秒`:"返事を待っています…"):"帰ったら押す"}</span></button>
@@ -1399,7 +1403,7 @@ function caseTab(pt){const d=S.day,D=DAYS[d],picked=S.pick[d];
  if(["choice","auction","judge","call"].includes(D.kind)){
   if(D.secret)b+=`<div class="card secret"><b style="font-size:13px;color:var(--red)">あなただけに届いた秘密</b><div style="font-size:14px;margin:4px 0">${D.me}</div>${S.extra["told"+d]==null?`<div class="row"><button class="btn line sm" data-a="tell" data-v="1">相手に話す</button><button class="btn line sm" data-a="tell" data-v="0">黙っておく</button></div>`:`<div class="small">→ ${S.extra["told"+d]?"相手に話しました":"黙っておくことにしました"}</div>`}</div>`;
   b+=choicesOf(d).map((c,i)=>`<button class="opt ${picked===i?"on":""} ${picked!=null&&picked!==i?"dim":""}" data-a="pick" data-v="${i}" ${picked!=null?"disabled":""}>${esc(c)}</button>`).join("");
-  if(picked!=null)b+=S.extra["wait"+d]?`<div class="card pwait"><div class="small">${pt.n}の選択</div><div class="mincho" style="font-size:16px;font-weight:700">${pt.n}が、いま選んでいます</div><div class="akwait inkd"><span></span><span></span><span></span></div></div>`:resultHtml(d);
+  if(picked!=null)b+=(S.extra["wait"+d]||0)>Date.now()?`<div class="card pwait"><div class="pwrow"><span>あなた</span><b>${esc(choicesOf(d)[picked]||"")}</b></div><div class="pwrow"><span>${pt.n}</span><b class="pwt">選んでいます<i class="akwait inkd"><span></span><span></span><span></span></i></b></div><div class="small" style="margin-top:6px">2人がそろったら、同時に開きます</div></div>`:`<div class="${S.extra["rv"+d]?"revealin":""}">${resultHtml(d)}</div>`;
  }else if(D.kind==="defend"){
   b+=`<div class="card"><div class="small">${pt.n}の罪</div><div class="mincho" style="font-size:17px;font-weight:700">${esc(pt.sin)}</div></div>`;
   if(!S.done[d])b+=`<label class="f">あなたの弁護</label><div class="chips" style="margin-bottom:6px">${[["開き直る","その罪、むしろ才能です。"],["褒める","そこまでした理由を、私は知っています。"],["もっと悪い罪で返す","私なんて、それより上の罪を3つ持っています。"]].map(x=>`<button class="chip" data-a="dhint" data-v="${x[1]}">${x[0]}</button>`).join("")}</div><textarea class="t" id="df" placeholder="この人を、うまく弁護してください"></textarea>${exBox("df","defend")}<label class="f">あなたの罪（相手が弁護します）</label><input class="t" id="mysin" placeholder="例：既読をつけないために通知だけで読んでいる">${exBox("mysin","mysin")}<button class="btn red" data-a="defend">弁護を送る</button>`;
@@ -1411,7 +1415,7 @@ function caseTab(pt){const d=S.day,D=DAYS[d],picked=S.pick[d];
   if(!S.done[d])b+=`<input class="t" id="ask" placeholder="例：この10日で、一番迷った夜は？">${exBox("ask","ask")}<button class="btn red" data-a="ask">1回だけ聞く</button>`;
   else b+=`<div class="card beige"><div class="small">あなたの質問</div>${esc(S.extra.ask)}</div><div class="card"><div class="small">${pt.n}の答え</div>${esc(pt.ask)}</div>`;
  }
- if(S.done[d]&&!S.extra["wait"+d])b+=`<div class="card beige" style="font-size:14px">今夜の事件は終わりました。${d===13?"明日はいよいよ判決です。":"明日の21時に、次の事件が届きます。"}</div>`;
+ if(S.done[d]&&!((S.extra["wait"+d]||0)>Date.now()))b+=`<div class="card beige" style="font-size:14px">今夜の事件は終わりました。${d===13?"明日はいよいよ判決です。":"明日の21時に、次の事件が届きます。"}</div>`;
  if(D.secret)b+=`<button class="btn line sm" data-a="accuse">問い詰め券を使う（残り${S.tickets}枚）</button>`;
  return b}
 function resultHtml(d){const D=DAYS[d],pt=partner(),u=S.pick[d],p=pt.pref[d],ch=choicesOf(d);
@@ -1461,11 +1465,12 @@ V.verdict=()=>{const pt=partner();
  else if(S.verdict==="延長"&&S.pv==="延長")res=`<h2 style="text-align:center">婚姻延長届が受理されました</h2><p style="text-align:center">${S.kamei}家は、あと7日間続きます。延長期間は、事件が少し重くなります。</p>`;
  else res=`<h2 style="text-align:center">今回は、ご縁がありませんでした</h2><p style="text-align:center" class="small">どちらがどれを選んだかは、お互いに伝わりません。</p>`;
  return bar("判決","結果")+res+`
- <h3>このあと</h3>
- ${S.paid.kotae?answerTable():`<div class="card paywall"><b>判決の答え合わせ</b><div class="small">相手が10日間で何を選んでいたか、全部見られます</div><div class="price">480円</div><button class="btn red sm" data-a="buy" data-v="kotae">見る（デモでは無料）</button></div>`}
- ${S.paid.album?albumHtml():`<div class="card paywall"><b>${S.kamei}家のアルバム</b><div class="small">仮婚届・家訓・2人の手紙・家計簿・通信簿を1冊のデジタル本に</div><div class="price">980円</div><button class="btn red sm" data-a="buy" data-v="album">作る（デモでは無料）</button></div>`}
  <div class="card beige" style="font-size:14px">${S.member?"会員なので、次の期にそのまま申し込めます。次の入籍は来週金曜21時です。":"会員になると、月に最大3回まで仮婚できます。"}</div>
- <button class="btn red" data-a="reset2">再婚する（次の仮婚へ）</button>`};
+ <button class="btn red" data-a="reset2">次の仮婚を申し込む</button>
+ <div class="dsec">10日間をふり返る</div>
+ ${S.paid.kotae?answerTable():""}${S.paid.album?albumHtml():""}
+ ${S.paid.kotae&&S.paid.album?"":`<div class="offr">${S.paid.kotae?"":`<button data-a="buy" data-v="kotae"><b>判決の答え合わせ</b><span>相手が10日間で何を選んでいたか</span><em>480円</em></button>`}${S.paid.album?"":`<button data-a="buy" data-v="album"><b>${S.kamei}家のアルバム</b><span>仮婚届・家訓・手紙・家計簿を1冊に</span><em>980円</em></button>`}<div class="small" style="text-align:center;padding:8px 0 2px">デモでは無料で見られます</div></div>`}
+`};
 
 function reportCard(){const n=Object.keys(S.pick).filter(k=>k!=="g").length;const t=Object.keys(S.rit).filter(k=>k.startsWith("okaeri")).map(k=>S.rit[k]);const avg=t.length?Math.round(t.reduce((a,b)=>a+b,0)/t.length)+"秒":"―";
  return `<div class="card"><b class="mincho" style="font-size:16px">${S.kamei}家の通信簿</b><table class="ledger" style="margin-top:6px"><tr><td>選択が一致した事件</td><td>${S.match}／${n}</td></tr><tr><td>話した秘密</td><td>${S.told}個</td></tr><tr><td>ただいま</td><td>${Object.keys(S.rit).filter(k=>k.startsWith("home")).length}回</td></tr><tr><td>おかえりまでの平均</td><td>${avg}</td></tr><tr><td>共通の財布の残り</td><td>${yen(balance())}</td></tr><tr><td>信頼度</td><td>${Math.round(S.score)}点</td></tr></table></div>`}
@@ -1595,7 +1600,7 @@ function act(a,v,b){const pt=partner();
   if(D.sc)S.score+=D.sc[i];else if(D.kind==="auction"){const bid=[10,30,50,100];S.score+=bid[i]<=bid[p]?4:-1}else S.score+=i===p?8:-2;
   if(d===2&&D.cost[i])S.ledger.push({d,label:D.ch[i].replace(/（.*）/,""),amt:D.cost[i]});
   if(d===4)S.wallet=D.amt[i];
-  S.done[d]=true;S.extra["wait"+d]=1;save();render();setTimeout(()=>{delete S.extra["wait"+d];pushChat("p",i===p?"同じだ。ちょっとうれしい":"そっちを選ぶんだ。理由、聞いてもいい？");save();if(S.scr==="home")render()},1900);break}
+  const wms=RM()?600:Math.round(1500+Math.random()*1800+(i===p?0:600));S.done[d]=true;S.extra["wait"+d]=Date.now()+wms;save();render();setTimeout(()=>{delete S.extra["wait"+d];S.extra["rv"+d]=1;setTimeout(()=>{delete S.extra["rv"+d];save()},1500);pushChat("p",i===p?"同じだ。ちょっとうれしい":"そっちを選ぶんだ。理由、聞いてもいい？");save();if(S.scr==="home")render()},wms);break}
  case"call":callOverlay();break;
  case"dhint":{const t=document.getElementById("df");t.value=(t.value?t.value+" ":"")+v;t.focus();break}
  case"defend":{const t=val("df").trim();if(t.length<5)return toast("弁護を書いてください");S.extra.df=t;S.extra.mysin=val("mysin").trim();S.score+=6;S.done[8]=true;save();render();break}
