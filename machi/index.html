@@ -704,7 +704,7 @@ function world3(dt,t){if(!me)return;const mp=me.holder.position;
   avs.forEach(a=>{const d=Math.hypot(a.holder.position.x-mp.x,a.holder.position.z-mp.z);if(d<2.6&&!a.metMe){a.metMe=true;a.tx=a.x;a.ty=a.y;lookAt(a,me);say(a,["こんにちは、"+nmClean(MYN)+"！","あ、"+nmClean(MYN)+"だ！","やっほー！"][Math.random()*3|0])}});
   near=null;let best=3;
   [...npcs,...avs].forEach(a=>{const d=Math.hypot(a.holder.position.x-mp.x,a.holder.position.z-mp.z);if(d<best){best=d;near={k:"talk",a}}});
-  {let sp=null;spots.forEach(o=>{const d=Math.hypot(o.p.x-mp.x,o.p.z-mp.z);if(d<o.r&&(!sp||d<sp.d))sp={k:"spot",o,d}});if(sp&&(!near||best>1.3))near=sp}
+  {let sp=null;spots.forEach(o=>{const d=Math.hypot(o.p.x-mp.x,o.p.z-mp.z);if(d<o.r&&(!sp||d<sp.d))sp={k:"spot",o,d}});if(sp&&(!near||best>1.3||sp.o.prio))near=sp}
   if(!near){const p=nearPlay(mp,best);if(p)near=p}
   if(!near)(ROOMS[room].hot||[]).forEach(o=>{const p=W3(o.x,o.y+o.h/2+3);const d=Math.hypot(p.x-mp.x,p.z-mp.z);if(d<3.2&&d<best&&!/ひろばへ/.test(o.lbl[0])){best=d;near={k:"hot",o}}});
   const txt=fish?(fish.hit?"ひく！":"まつ…"):!near?"ジャンプ":near.k=="spot"?near.o.verb:near.k=="talk"?"はなす":near.k=="fly"?"つかまえる":near.k=="dig"?"ほる":near.k=="tree"?"ゆらす":/図書館/.test(near.o.lbl[0])?"はいる":"みる";if(actBtn&&actBtn.dataset.t!==txt){actBtn.dataset.t=txt;actBtn.textContent=txt;actBtn.classList.toggle("on",!!near)}}
@@ -1421,7 +1421,7 @@ function buildGame(g){scene.background=new THREE.Color(0x2b2140);scene.fog=null;
  spots.push({p:new THREE.Vector3(-5,0,-1),r:4.3,verb:"あそぶ",tag:"大富豪で あそぶ",fn:()=>{dfSetup()}});
  spots.push({p:new THREE.Vector3(5,0,-1),r:4.3,verb:"あそぶ",tag:"人狼で あそぶ",fn:()=>jrSetup()});
  spots.push({p:new THREE.Vector3(0,0,12.2),r:2.4,verb:"しょうぶ",fn:()=>battleMenu()});
- spots.push({p:new THREE.Vector3(-11,0,9),r:2.2,verb:"こうかん",fn:()=>medalShop()});try{(()=>{const B=new THREE.Group();const PX=11,PZ=10.2;B.position.set(PX,0,PZ);
+ spots.push({p:new THREE.Vector3(-11,0,9),r:2.2,verb:"こうかん",fn:()=>medalShop()});try{(()=>{const B=new THREE.Group();const PX=10.8,PZ=16;B.position.set(PX,0,PZ);
  const M=(c,r=.6)=>{const col=new THREE.Color(c);return new THREE.MeshStandardMaterial({color:col,roughness:r,emissive:col.clone().multiplyScalar(.28)})};
  const ice=new THREE.Mesh(new THREE.CylinderGeometry(1.9,2.1,.35,28),M(0xd9f2ff,.35));ice.position.y=.17;ice.receiveShadow=true;B.add(ice);
  const rim=new THREE.Mesh(new THREE.CylinderGeometry(2.12,2.12,.12,28),M(0x8fd0f0,.4));rim.position.y=.06;B.add(rim);
@@ -1437,7 +1437,7 @@ function buildGame(g){scene.background=new THREE.Color(0x2b2140);scene.fog=null;
  const P1=peng(.6,-1.05,.5,0xe04040),P2=peng(.85,0,-.2,0x3a7ae0),P3=peng(1.1,1.05,.45,0xe04040);
  try{const sg=sign(B,0,-2.2,"ペンギンかさね");sg.scale.setScalar(1.15)}catch(e){}
  g.add(B);let t0=0;const bob=()=>{t0+=.05;[P1,P2,P3].forEach((q,i)=>{q.position.y=.35+Math.abs(Math.sin(t0+i*1.1))*.12});requestAnimationFrame(bob)};bob();
- spots.push({p:new THREE.Vector3(PX,0,PZ),r:3.8,verb:"あそぶ",tag:"ペンギンかさね",fn:()=>{try{howSeen.pg=howSeen.pg||0;const P=PLAY.find(p=>p.k=="pg");if(P)playGo(P)}catch(e){}}});
+ spots.push({p:new THREE.Vector3(PX,0,PZ),r:3.8,prio:1,verb:"あそぶ",tag:"ペンギンかさね",fn:()=>{try{howSeen.pg=howSeen.pg||0;const P=PLAY.find(p=>p.k=="pg");if(P)playGo(P)}catch(e){}}});
  try{OBS.game.push([PX*10+150,PZ*10+200,17])}catch(e){}
 })()}catch(e){console.warn("pgbooth",e)}
  const tr=mkAv("owl","館長ライバル",50,70,"npc");tr.tap=()=>battleMenu();npcs.push(tr);timers.push(setTimeout(()=>say(tr,G.mons.length?"しょうぶするかね？":"マネトモを1匹あげよう"),800));
