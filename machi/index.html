@@ -6488,7 +6488,7 @@ function bragDraw(o,cb){const W=720,H=960,c=document.createElement("canvas");c.w
  x.fillStyle="#fff";x.font="900 30px 'M PLUS Rounded 1c',sans-serif";x.fillText(o.label||"",W/2,150);
  const fin=()=>{x.font="900 "+(o.big.length>7?84:110)+"px 'M PLUS Rounded 1c',sans-serif";const gg=x.createLinearGradient(0,430,0,560);gg.addColorStop(0,"#fff6d0");gg.addColorStop(.6,"#f0c050");gg.addColorStop(1,"#b8862a");
   x.lineWidth=12;x.strokeStyle="#3a0a14";x.strokeText(o.big,W/2,560);x.fillStyle=gg;x.fillText(o.big,W/2,560);
-  x.fillStyle="#fff";x.font="900 44px 'M PLUS Rounded 1c',sans-serif";x.fillText(o.title,W/2,640);
+  x.fillStyle="#fff";{let fs=44;x.font=`900 ${fs}px 'M PLUS Rounded 1c',sans-serif`;while(fs>24&&x.measureText(o.title).width>W-110){fs-=2;x.font=`900 ${fs}px 'M PLUS Rounded 1c',sans-serif`}}x.fillText(o.title,W/2,640);
   x.fillStyle="#e9cf9a";x.font="700 28px 'M PLUS Rounded 1c',sans-serif";x.fillText(`${bragName()}　${new Date().toLocaleDateString("ja-JP")}`,W/2,700);
   x.fillStyle="rgba(240,192,74,.15)";x.fillRect(80,760,W-160,120);x.strokeStyle="#f0c04a";x.lineWidth=3;x.strokeRect(80,760,W-160,120);
   x.fillStyle="#ffe7a8";x.font="900 38px 'M PLUS Rounded 1c',sans-serif";x.fillText(o.kind=="home"?"マイホーム":"この記録、抜ける？",W/2,815);x.fillStyle="#fff";x.font="700 24px 'M PLUS Rounded 1c',sans-serif";x.fillText(o.kind=="home"?"みんなのまちの住宅街にあります":"リンクから すぐ挑戦できる",W/2,855);
@@ -8350,6 +8350,29 @@ try{const _bgR5=bgResult;bgResult=function(win,draw,sub,lv,label,again,winKey){c
   const m=v.querySelector("#bgrm");if(m)m.insertAdjacentHTML("beforebegin",`<div class="gwx gwtb"><div><span>🏆 連勝記録</span><b>${s.s}</b>${win&&!draw&&s.s>=2?`<em>UP</em>`:""}</div><div><span>👑 最高連勝</span><b>${s.b}</b>${nb?`<em>NEW BEST</em>`:""}</div><div><span>⚔️ 対戦数</span><b>${s.p}</b></div><div><span>🎯 勝率</span><b>${rate}%</b></div></div>`);
   if(b1)b1.textContent="もう一度対戦する"}catch(e){}return r}}catch(e){}
 (function(){try{const s=document.createElement("style");s.textContent=`.bg-res{position:fixed}.bg-rc{max-height:calc(100% - 20px);overflow:auto}.bg-rc{position:relative}.bg-rc.gwin{box-shadow:0 0 0 2px #ffd23a,0 0 30px rgba(255,200,60,.55)!important}.gwcr{width:88px;margin:-8px auto 0;filter:drop-shadow(0 0 12px rgba(255,210,60,.85));animation:bqCr .7s cubic-bezier(.2,1.6,.4,1)}.gwst{font-weight:900;color:#c26a00;font-size:15px;margin:2px 0 6px}.gwst.l{color:#8a6a4a;text-shadow:none;font-size:13px}.gwtb{margin:4px 0 10px;border-radius:14px;background:rgba(201,168,106,.16);box-shadow:inset 0 0 0 1px rgba(201,168,106,.4);text-align:left}.gwtb div{display:flex;align-items:center;gap:8px;padding:6px 12px;border-top:1px solid rgba(201,168,106,.2)}.gwtb div:first-child{border-top:0}.gwtb span{flex:1;font-size:13px;font-weight:800;opacity:.9}.gwtb b{font-size:17px;font-variant-numeric:tabular-nums}.gwtb em{font-style:normal;font-size:10px;font-weight:900;padding:2px 7px;border-radius:99px;color:#3a1a00;background:linear-gradient(#fff0a0,#f5b800)}`;document.head.appendChild(s)}catch(e){}})();
+
+/* ===== バリケード「つよい」：3手先まで読む（自分→相手→自分）。相手の最短ルートを壁で断つ／壁の残り数も評価 ===== */
+function bqAiEval(W,P,wl,i){const dm=bqDist(W,P[i],BQGOAL[i]),dop=bqDist(W,P[1-i],BQGOAL[1-i]);if(dm==0)return 1000;if(dop==0)return -1000;return (dop-dm)+(wl[i]-wl[1-i])*0.13+(dop<=2&&wl[i]==0?-0.5:0)}
+function bqAiCands(W,P,wl,i){const A=[];bqMoves(W,P,i).forEach(([r,c])=>A.push({t:"m",r,c}));
+ if(wl[i]>0){const op=P[1-i],path=bqPath(W,op,BQGOAL[1-i]),S=new Set();for(let k=0;k+1<path.length&&k<6;k++){const a=path[k],b=path[k+1],r1=(a/9)|0,c1=a%9,r2=(b/9)|0,c2=b%9;
+   if(c1==c2){const r=Math.min(r1,r2);[c1-2,c1-1,c1,c1+1].forEach(c=>S.add(`h${r},${c}`));S.add(`v${r},${c1-1}`);S.add(`v${r},${c1}`)}else{const c=Math.min(c1,c2);[r1-2,r1-1,r1,r1+1].forEach(r=>S.add(`v${r},${c}`));S.add(`h${r1-1},${c}`);S.add(`h${r1},${c}`)}}
+  S.forEach(k=>{const o=k[0],[r,c]=k.slice(1).split(",").map(Number);if(bqWallOk(W,P,o,r,c))A.push({t:"w",o,r,c})})}return A}
+function bqAiApply(W,P,wl,i,a){const[W2,P2]=bqApply(W,P,i,a);const wl2=wl.slice();if(a.t=="w")wl2[i]--;return[W2,P2,wl2]}
+function bqAiNeg(W,P,wl,i,d,al,be){if(P[1-i].r==BQGOAL[1-i])return -1000-d;if(d==0)return bqAiEval(W,P,wl,i);
+ let C=bqAiCands(W,P,wl,i).map(a=>{const[W2,P2,wl2]=bqAiApply(W,P,wl,i,a);return{a,W2,P2,wl2,q:P2[i].r==BQGOAL[i]?2000:-bqAiEval(W2,P2,wl2,1-i)}}).sort((x,y)=>y.q-x.q).slice(0,d>=2?10:8);
+ let best=-1e9;for(const c of C){if(c.q>=2000)return 1000+d;const v=-bqAiNeg(c.W2,c.P2,c.wl2,1-i,d-1,-be,-al);if(v>best)best=v;if(v>al)al=v;if(al>=be)break}return best}
+function bqAiBest(W,P,wl,i,depth){let C=bqAiCands(W,P,wl,i).map(a=>{const[W2,P2,wl2]=bqAiApply(W,P,wl,i,a);return{a,W2,P2,wl2,q:P2[i].r==BQGOAL[i]?2000:-bqAiEval(W2,P2,wl2,1-i)}}).sort((x,y)=>y.q-x.q).slice(0,12);
+ if(C.length&&C[0].q>=2000)return C[0].a;let best=null,bv=-1e9;for(const c of C){const v=-bqAiNeg(c.W2,c.P2,c.wl2,1-i,depth-1,-1e9,1e9)+(c.a.t=="w"?-0.05:0)+Math.random()*0.02;if(v>bv){bv=v;best=c.a}}return best}
+try{const _bqC6=bqCpu;bqCpu=function(){if(BQ&&BQ.lv==2){try{const a=bqAiBest(BQ.W,BQ.P,BQ.wl.slice(),1,3);if(a)return a}catch(e){}}return _bqC6.apply(this,arguments)}}catch(e){}
+
+/* ===== 五目ならべ「つよい」：相手の次の一手（いちばん怖い手）まで読んで選ぶ ===== */
+function gmNear(b,N){const L=[];for(let i=0;i<N*N;i++){if(b[i])continue;const r=(i/N)|0,c=i%N;let near=false;for(let dr=-2;dr<=2&&!near;dr++)for(let dc=-2;dc<=2;dc++){const rr=r+dr,cc=c+dc;if(rr>=0&&rr<N&&cc>=0&&cc<N&&b[rr*N+cc]){near=true;break}}if(near)L.push(i)}return L}
+function gmBest2(b,N){const L=gmNear(b,N);if(!L.length)return((N/2)|0)*N+((N/2)|0);
+ const C=L.map(i=>{const a=gmEval(b,i,-1,N),d=gmEval(b,i,1,N);return[i,a,d,a*1.15+d]}).sort((x,y)=>y[3]-x[3]);
+ const win=C.find(x=>x[1]>=1e6);if(win)return win[0];const blk=C.find(x=>x[2]>=1e6);if(blk)return blk[0];
+ const four=C.find(x=>x[1]>=5e4);if(four)return four[0];
+ let best=C[0][0],bv=-1e18;for(const[i,a,d,s]of C.slice(0,12)){b[i]=-1;let opp=0;for(const j of gmNear(b,N)){const t=gmEval(b,j,1,N)+gmEval(b,j,-1,N)*.5;if(t>opp)opp=t}b[i]=0;const v=s-opp*.8+Math.random()*3;if(v>bv){bv=v;best=i}}return best}
+try{const _gmC6=gmCpu;gmCpu=function(){if(GM&&GM.lv==2){try{return gmBest2(GM.b,GM.N)}catch(e){}}return _gmC6.apply(this,arguments)}}catch(e){}
 
 function hideHint(){if(!hinted){hinted=true;$("hint").style.opacity=0}}
 function speak(t){say(me,t);if(!greeted&&/こんにちは|はじめまして/.test(t)){greeted=true;coins++;setCoin();toast("はじめてのあいさつ +1まちコイン");const a=avs[0];if(a)timers.push(setTimeout(()=>say(a,"こんにちは〜！"),1200))}else if(/教えて/.test(t)){const a=avs.find(v=>v.data.k[1]>5)||avs[0];if(a){walk(a,me.x+12,me.y);timers.push(setTimeout(()=>say(a,"いいよ！質問ポストにも書いてみて"),1300))}}}
