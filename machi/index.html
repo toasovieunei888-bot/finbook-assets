@@ -8748,6 +8748,13 @@ try{const _pgCS=pgCpu;pgCpu=function(st,p,lv){if(lv!=2)return _pgCS.apply(this,a
 try{const _phGC=playHub;playHub=function(){const r=_phGC.apply(this,arguments);try{const root=$("sheetin"),h=root.querySelector(".hubh");if(h&&!root.querySelector(".hubgc")){h.insertAdjacentHTML("afterend",`<button class="hubgc"><span class="hgi">🎮</span><span class="hgt"><b>ゲームセンターで遊ぶ</b><small>トランプ8種・ボード5種・パーティー12種・友だちと対戦</small></span><i>›</i></button>`);root.querySelector(".hubgc").onclick=()=>{try{au()}catch(e){}sheet.classList.remove("on");setTimeout(()=>arcOpen(),120)}}}catch(e){}return r}}catch(e){}
 (function(){try{const s=document.createElement("style");s.textContent=`.hubgc{display:flex;align-items:center;gap:12px;width:100%;margin:4px 0 12px;padding:12px 14px;border:0;border-radius:16px;text-align:left;color:#fff;background:linear-gradient(120deg,#6B1F2C,#a8324a);box-shadow:0 4px 0 #4a1420,0 8px 18px rgba(107,31,44,.35)}.hubgc .hgi{font-size:30px}.hubgc .hgt{flex:1;display:flex;flex-direction:column}.hubgc b{font-size:16px;font-weight:900}.hubgc small{font-size:11px;opacity:.85;margin-top:2px}.hubgc i{font-style:normal;font-size:24px;opacity:.8}`;document.head.appendChild(s)}catch(e){}})();
 
+/* ===== オセロ「つよい」：5手読み＋時間に余裕があれば6手、終盤（空き12以下）はもっと深く読む ===== */
+try{const _otCP=otCpuPick;otCpuPick=function(b,lv){if(lv!=2)return _otCP.apply(this,arguments);try{const ms=otMoves(b,-1);if(!ms.length)return null;const empt=b.filter(x=>!x).length;
+  const run=D=>{let best=null,bv=-1e9;for(const m of ms){const nb=b.slice();nb[m[0]]=-1;m[1].forEach(k=>nb[k]=-1);const v=-otAB(nb,1,D-1,-1e9,1e9)+Math.random()*.3;if(v>bv){bv=v;best=m}}return best};
+  const t0=performance.now();let bm=run(5);const dt=performance.now()-t0;
+  if(empt<=12){const t1=performance.now();for(const D of [7,9]){if(D>empt)break;bm=run(D);if(performance.now()-t1>200)break}}
+  else if(dt<100)bm=run(6);return bm}catch(e){return _otCP.apply(this,arguments)}}}catch(e){}
+
 function hideHint(){if(!hinted){hinted=true;$("hint").style.opacity=0}}
 function speak(t){say(me,t);if(!greeted&&/こんにちは|はじめまして/.test(t)){greeted=true;coins++;setCoin();toast("はじめてのあいさつ +1まちコイン");const a=avs[0];if(a)timers.push(setTimeout(()=>say(a,"こんにちは〜！"),1200))}else if(/教えて/.test(t)){const a=avs.find(v=>v.data.k[1]>5)||avs[0];if(a){walk(a,me.x+12,me.y);timers.push(setTimeout(()=>say(a,"いいよ！質問ポストにも書いてみて"),1300))}}}
 function setCoin(){$("coin").innerHTML=`<i class="cic"></i>${coins.toLocaleString()}`;$("coin").setAttribute("aria-label",coins+"まちコイン")}
