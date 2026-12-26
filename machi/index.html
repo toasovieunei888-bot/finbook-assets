@@ -8740,6 +8740,10 @@ try{const _ptLKG=ptLose;ptLose=function(){const r=_ptLKG.apply(this,arguments);t
   const kings=PT.P.filter((q,i)=>vals[i]==mx).map(q=>esc(q.n)).join("・");st.insertAdjacentHTML("afterend",`<p class="ptkg">いまの負け王：<b>${kings}</b>（${mx}敗）</p>`)}catch(e){}return r}}catch(e){}
 (function(){try{const s=document.createElement("style");s.textContent=`.ptking{box-shadow:0 0 0 2px #ffd23a!important;background:rgba(255,210,60,.18)!important}.ptkg{margin:8px 0 0;font-size:13px;font-weight:800;color:#ffe9a8;text-align:center}.ptkg b{color:#ffd23a}`;document.head.appendChild(s)}catch(e){}})();
 
+/* ===== ペンギンかさね「つよい」：3手読み→時間が許すかぎり5手まで深く読む（5手は3手に13勝7敗） ===== */
+try{const _pgCS=pgCpu;pgCpu=function(st,p,lv){if(lv!=2)return _pgCS.apply(this,arguments);try{const ms=pgMoves(st,p).sort(()=>Math.random()-.5);for(const m of ms){if(pgJudge(pgApply(st,p,m),p)==p)return m}
+  const t0=performance.now();let bm=null;for(const d of [3,4,5]){if(d>3&&performance.now()-t0>(d==5?120:60))break;let best=-1e9,b=ms[0];for(const m of ms){const n=pgApply(st,p,m),w=pgJudge(n,p);const v=w==-p?-2000:-pgNeg(n,-p,d-1,-1e9,1e9)+Math.random()*.3;if(v>best){best=v;b=m}}bm=b}return bm||ms[0]}catch(e){return _pgCS.apply(this,arguments)}}}catch(e){}
+
 function hideHint(){if(!hinted){hinted=true;$("hint").style.opacity=0}}
 function speak(t){say(me,t);if(!greeted&&/こんにちは|はじめまして/.test(t)){greeted=true;coins++;setCoin();toast("はじめてのあいさつ +1まちコイン");const a=avs[0];if(a)timers.push(setTimeout(()=>say(a,"こんにちは〜！"),1200))}else if(/教えて/.test(t)){const a=avs.find(v=>v.data.k[1]>5)||avs[0];if(a){walk(a,me.x+12,me.y);timers.push(setTimeout(()=>say(a,"いいよ！質問ポストにも書いてみて"),1300))}}}
 function setCoin(){$("coin").innerHTML=`<i class="cic"></i>${coins.toLocaleString()}`;$("coin").setAttribute("aria-label",coins+"まちコイン")}
