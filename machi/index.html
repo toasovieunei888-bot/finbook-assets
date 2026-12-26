@@ -8656,6 +8656,10 @@ try{const _qrNG=qkResult;qkResult=function(k,title,score,unit,again){const prev=
   else g=`<b>あと${prev-score+1}${unit}</b>で自己ベスト更新（ベスト ${prev}${unit}）`;
   bb.insertAdjacentHTML("beforebegin",`<div class="ngx ngoal qrng"><span>🎯 次の目標</span><p>${g}<small>あそんだ回数 ${(QK.plays&&QK.plays[k])||1}回</small></p></div>`)}}catch(e){}return r}}catch(e){}
 (function(){try{const s=document.createElement("style");s.textContent=`.qrng{margin:8px 0 12px;width:100%;box-sizing:border-box}.qrng p b{color:#c25a00}`;document.head.appendChild(s)}catch(e){}})();
+/* 1分つり：池のふちの緑が画面の左右で切れていたのを直す */
+(function(){try{const s=document.createElement("style");s.textContent=`.qk-pond{margin:30px 22px 28px!important}`;document.head.appendChild(s)}catch(e){}})();
+/* クイズの見出し「クイズ」が2行に折れるのを直す・選択肢を押しやすく広く */
+(function(){try{const s=document.createElement("style");s.textContent=`.qk-hd b{white-space:nowrap;flex:none}.qk-hd span{white-space:nowrap}.qk-hd button{white-space:nowrap;flex:none}@media (max-width:380px){.qk-hd{gap:6px!important}.qk-hd span{padding-left:8px!important;padding-right:8px!important;font-size:14px!important}}`;document.head.appendChild(s)}catch(e){}})();
 
 function hideHint(){if(!hinted){hinted=true;$("hint").style.opacity=0}}
 function speak(t){say(me,t);if(!greeted&&/こんにちは|はじめまして/.test(t)){greeted=true;coins++;setCoin();toast("はじめてのあいさつ +1まちコイン");const a=avs[0];if(a)timers.push(setTimeout(()=>say(a,"こんにちは〜！"),1200))}else if(/教えて/.test(t)){const a=avs.find(v=>v.data.k[1]>5)||avs[0];if(a){walk(a,me.x+12,me.y);timers.push(setTimeout(()=>say(a,"いいよ！質問ポストにも書いてみて"),1300))}}}
