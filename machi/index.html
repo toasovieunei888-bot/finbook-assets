@@ -8719,6 +8719,12 @@ try{const _qkSEL=qkStart;qkStart=function(g){const r=_qkSEL.apply(this,arguments
      el.textContent=`さがし中 ${Math.floor((Date.now()-t0)/1000)}秒（最大2分）`},1000)}}catch(e){}return r}}catch(e){}
 (function(){try{const s=document.createElement("style");s.textContent=`.qkel{font-size:12px;opacity:.7;margin:2px 0 10px;font-variant-numeric:tabular-nums}#qk-cpu{margin-top:8px;width:100%}`;document.head.appendChild(s)}catch(e){}})();
 
+/* ===== 人狼（CPU戦）の結果にも「次の目標」：役ごとの勝ち数 ===== */
+try{const _jrWNG=jrWin;jrWin=function(){const before=JR&&JR.phase;const r=_jrWNG.apply(this,arguments);try{if(!r||before=="end"||!JR||JR.two)return r;const me=JR.P[0],wolf=me.role=="人狼";const wa=wolvesAlive().length;const won=wolf?wa>0:wa==0;
+  let s={vw:0,vp:0,ww:0,wp:0};try{s=Object.assign(s,JSON.parse(localStorage.getItem("machi_jrst")||"{}"))}catch(e){}if(wolf){s.wp++;if(won)s.ww++}else{s.vp++;if(won)s.vw++}try{localStorage.setItem("machi_jrst",JSON.stringify(s))}catch(e){}
+  let g;if(won)g=wolf?`人狼で${s.ww}勝目！ 次は村人で人狼を見つけよう`:`村人チームで${s.vw}勝目！ 次は人狼になっても勝ち切ろう`;else g=wolf?"人狼はばれないことが大事。占い師を名乗る人を疑わせよう":"占い師の結果と、投票の流れを見比べよう。うそは発言のズレに出る";
+  const ag=$("jr-again");if(ag&&!$("sheetin").querySelector(".jrng"))ag.insertAdjacentHTML("beforebegin",`<div class="ngx ngoal cgoal jrng"><span>🎯 次の目標</span><p>${g}<small>村人で ${s.vw}勝／${s.vp}戦 ・ 人狼で ${s.ww}勝／${s.wp}戦</small></p></div>`)}catch(e){}return r}}catch(e){}
+
 function hideHint(){if(!hinted){hinted=true;$("hint").style.opacity=0}}
 function speak(t){say(me,t);if(!greeted&&/こんにちは|はじめまして/.test(t)){greeted=true;coins++;setCoin();toast("はじめてのあいさつ +1まちコイン");const a=avs[0];if(a)timers.push(setTimeout(()=>say(a,"こんにちは〜！"),1200))}else if(/教えて/.test(t)){const a=avs.find(v=>v.data.k[1]>5)||avs[0];if(a){walk(a,me.x+12,me.y);timers.push(setTimeout(()=>say(a,"いいよ！質問ポストにも書いてみて"),1300))}}}
 function setCoin(){$("coin").innerHTML=`<i class="cic"></i>${coins.toLocaleString()}`;$("coin").setAttribute("aria-label",coins+"まちコイン")}
