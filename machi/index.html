@@ -8388,6 +8388,23 @@ try{const _onA7=onApply;onApply=function(x){if(ON.game!="pg")return _onA7.apply(
 try{const _pgO7=pgOpen;pgOpen=function(){const r=_pgO7.apply(this,arguments);try{const box=BGV.querySelector(".pg-pick");if(box&&!box.querySelector(".pg-fr")){const b=document.createElement("button");b.className="bg-lv bg-fr pg-fr";b.innerHTML=`<span class="fc frf">👥</span><span><b>友だちと対戦</b><small>合言葉で呼ぶ・会員とランダムで対戦</small></span><em>オンライン</em>`;b.onclick=()=>{au();try{friendSheet("pg")}catch(e){toast("いまは使えません")}};box.appendChild(b)}}catch(e){}return r}}catch(e){}
 try{const fr=QKG.find(g=>g[0]=="友だちと対戦");if(fr&&!fr[1].some(x=>x[0]=="f:pg"))fr[1].push(["f:pg","ペンギンかさね","LINEで呼んで対戦",null,"#2a8fd0"])}catch(e){}
 
+/* ===== あそびの街：トランプのテーブルの上に「遊べるトランプ8種」の看板（押さなくても分かるように） ===== */
+function cardBoardTex(){const W=640,H=380,c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");
+ const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,"#23407a");g.addColorStop(1,"#142650");x.fillStyle=g;x.beginPath();x.roundRect?x.roundRect(6,6,W-12,H-12,28):x.rect(6,6,W-12,H-12);x.fill();
+ x.strokeStyle="#ffd36b";x.lineWidth=8;x.stroke();x.textAlign="center";x.textBaseline="middle";
+ x.fillStyle="#ffd36b";x.font='900 52px "M PLUS Rounded 1c",sans-serif';x.fillText("トランプ　8種",W/2,56);
+ x.fillStyle="rgba(255,211,107,.35)";x.fillRect(60,92,W-120,3);
+ const L=[["♠","ポーカー"],["♥","ブラックジャック"],["♦","大富豪"],["♣","ばば抜き"],["♠","七並べ"],["♥","スピード"],["♦","神経衰弱"],["♣","パレット"]];
+ L.forEach(([s,n],i)=>{const col=i%2,row=(i/2)|0,cx=col?W*.73:W*.27,cy=134+row*60;x.font='900 34px sans-serif';x.fillStyle=(s=="♥"||s=="♦")?"#ff6a6a":"#ffffff";x.fillText(s,cx-118,cy);
+  x.fillStyle="#fff";x.font=`800 ${n.length>6?28:32}px "M PLUS Rounded 1c",sans-serif`;x.textAlign="left";x.fillText(n,cx-96,cy+2);x.textAlign="center"});
+ x.fillStyle="#ffd36b";x.font='800 24px "M PLUS Rounded 1c",sans-serif';x.fillText("近づいて「あそぶ」で えらべる",W/2,H-30);
+ const t=new THREE.CanvasTexture(c);try{t.encoding=THREE.sRGBEncoding}catch(e){}t.anisotropy=4;return t}
+try{const _bgm8=buildGame;buildGame=function(g){_bgm8(g);try{
+  g.children.filter(m=>m.isMesh&&m.geometry&&m.geometry.type=="PlaneGeometry"&&Math.abs(m.position.x-11)<.01&&Math.abs(m.position.y-3.2)<.01&&Math.abs(m.position.z-4)<.01).forEach(m=>g.remove(m));
+  const mat=new THREE.MeshBasicMaterial({map:cardBoardTex(),transparent:true,toneMapped:false});const ry=.4,cx=10.2,cz=4.3;add(g,new THREE.PlaneGeometry(4.2,2.5),mat,cx,4,cz,ry);
+  [-1.9,1.9].forEach(dx=>add(g,new THREE.CylinderGeometry(.06,.06,2.8,8),M(0x5b3a1e),cx+dx*Math.cos(ry),1.4,cz-dx*Math.sin(ry)-.02));
+  const sp=spots.find(s=>s.tag=="トランプで あそぶ");if(sp){sp.tag="トランプ8種から えらぶ"}}catch(e){}}}catch(e){}
+
 function hideHint(){if(!hinted){hinted=true;$("hint").style.opacity=0}}
 function speak(t){say(me,t);if(!greeted&&/こんにちは|はじめまして/.test(t)){greeted=true;coins++;setCoin();toast("はじめてのあいさつ +1まちコイン");const a=avs[0];if(a)timers.push(setTimeout(()=>say(a,"こんにちは〜！"),1200))}else if(/教えて/.test(t)){const a=avs.find(v=>v.data.k[1]>5)||avs[0];if(a){walk(a,me.x+12,me.y);timers.push(setTimeout(()=>say(a,"いいよ！質問ポストにも書いてみて"),1300))}}}
 function setCoin(){$("coin").innerHTML=`<i class="cic"></i>${coins.toLocaleString()}`;$("coin").setAttribute("aria-label",coins+"まちコイン")}
