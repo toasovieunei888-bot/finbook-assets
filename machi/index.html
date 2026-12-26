@@ -8668,6 +8668,14 @@ try{const _qrNG=qkResult;qkResult=function(k,title,score,unit,again){const prev=
 /* オンラインのペンギンのあと、CPU戦でも「オンライン扱い」が残る不具合を直す（始めるたびに戻す。オンライン開始時はこの後で true になる） */
 try{const _pgSOF=pgStart;pgStart=function(){try{if(typeof PG!="undefined"&&PG)PG.online=false}catch(e){}return _pgSOF.apply(this,arguments)}}catch(e){}
 
+/* ===== 友だちとのオンライン対戦：相手の名前で勝ち負け＋「〇〇との通算」 ===== */
+try{const _bgRVS=bgResult;bgResult=function(win,draw,sub,lv,label,again,winKey){const r=_bgRVS.apply(this,arguments);try{if(!isOnl(winKey))return r;const v=BGV,t=v&&v.querySelector("#bgrt");if(!t)return r;const opp=(ON&&ON.opp)||"友だち";
+  const key="machi_vs_"+opp;let s={w:0,l:0,d:0};try{s=Object.assign(s,JSON.parse(localStorage.getItem(key)||"{}"))}catch(e){}
+  if(!ON._vsDone||ON._vsDone!==ON.id+":"+ON.applied){if(draw)s.d++;else if(win)s.w++;else s.l++;ON._vsDone=ON.id+":"+ON.applied;try{localStorage.setItem(key,JSON.stringify(s))}catch(e){}}
+  t.textContent=draw?`${opp}と引き分け`:win?`${opp}に勝った！`:`${opp}に負けた…`;
+  const rc=v.querySelector("#bgres .bg-rc");if(rc){rc.querySelectorAll(".vsx").forEach(e=>e.remove());const lead=s.w>s.l?"あなたがリード！":s.w<s.l?`${opp}がリード。次で追いつこう`:"同点！ 次で勝ち越し";
+   const m=v.querySelector("#bgrm");const html=`<div class="vsx tsc"><small>${esc(opp)}との通算</small><div><span class="${s.w>s.l?"ld":""}">あなた<b>${s.w}</b></span><em>－</em><span class="${s.l>s.w?"ld":""}">${esc(opp)}<b>${s.l}</b></span></div><p>${lead}${s.d?`（引き分け ${s.d}）`:""}</p></div>`;if(m)m.insertAdjacentHTML("beforebegin",html)}}catch(e){}return r}}catch(e){}
+
 function hideHint(){if(!hinted){hinted=true;$("hint").style.opacity=0}}
 function speak(t){say(me,t);if(!greeted&&/こんにちは|はじめまして/.test(t)){greeted=true;coins++;setCoin();toast("はじめてのあいさつ +1まちコイン");const a=avs[0];if(a)timers.push(setTimeout(()=>say(a,"こんにちは〜！"),1200))}else if(/教えて/.test(t)){const a=avs.find(v=>v.data.k[1]>5)||avs[0];if(a){walk(a,me.x+12,me.y);timers.push(setTimeout(()=>say(a,"いいよ！質問ポストにも書いてみて"),1300))}}}
 function setCoin(){$("coin").innerHTML=`<i class="cic"></i>${coins.toLocaleString()}`;$("coin").setAttribute("aria-label",coins+"まちコイン")}
