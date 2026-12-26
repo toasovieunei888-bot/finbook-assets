@@ -8619,6 +8619,9 @@ try{const _sjSRV=sjSetup;sjSetup=function(){const r=_sjSRV.apply(this,arguments)
 try{const _bbSRV=babaSetup;babaSetup=function(){const r=_bbSRV.apply(this,arguments);rvPut2("bb");return r}}catch(e){}
 try{const _bjSRV=bjSetup;bjSetup=function(){const r=_bjSRV.apply(this,arguments);if(!(typeof BJ2!="undefined"&&BJ2&&BJ2.on))rvPut2("bj");return r}}catch(e){}
 (function(){try{const s=document.createElement("style");s.textContent=`.rvsc{font:900 18px/1 sans-serif;color:#ffd23a}.rvsc small{font-size:10px;margin-left:1px}.rvsc em{font-style:normal;font-size:10px;opacity:.7;margin:0 3px}.rvsc.bust{color:#ff6a6a;text-decoration:line-through}.stg-b .rulev{margin:8px 0 12px}`;document.head.appendChild(s)}catch(e){}})();
+/* パーティーの画面：小さいスマホで上がはみ出して見えない（スクロールできない）のを直す */
+(function(){try{const s=document.createElement("style");s.textContent=`#pt-bd{justify-content:flex-start!important}#pt-bd>*{margin-top:auto;margin-bottom:auto}`;document.head.appendChild(s)}catch(e){}})();
+(function(){try{const s=document.createElement("style");s.textContent=`@media (max-width:380px){.pt-set{gap:4px!important}.pt-set button[data-n]{padding-left:7px!important;padding-right:7px!important;min-width:0!important;font-size:13px!important}.pt-set span{font-size:11px}}`;document.head.appendChild(s)}catch(e){}})();
 
 function hideHint(){if(!hinted){hinted=true;$("hint").style.opacity=0}}
 function speak(t){say(me,t);if(!greeted&&/こんにちは|はじめまして/.test(t)){greeted=true;coins++;setCoin();toast("はじめてのあいさつ +1まちコイン");const a=avs[0];if(a)timers.push(setTimeout(()=>say(a,"こんにちは〜！"),1200))}else if(/教えて/.test(t)){const a=avs.find(v=>v.data.k[1]>5)||avs[0];if(a){walk(a,me.x+12,me.y);timers.push(setTimeout(()=>say(a,"いいよ！質問ポストにも書いてみて"),1300))}}}
