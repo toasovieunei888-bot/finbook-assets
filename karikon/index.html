@@ -416,6 +416,31 @@ label.f .small{font-weight:500;margin-left:6px}
 .phd .pph .nm{position:absolute;left:0;right:0;bottom:0;padding:34px 16px 12px;background:linear-gradient(rgba(28,40,64,0),rgba(28,40,64,.82));color:#fff}.phd .pph .nm b{font-family:"Shippori Mincho B1",serif;font-size:26px;font-weight:800}.phd .pph .nm span{font-size:13px;margin-left:8px}
 .phd .bd{padding:12px 16px}.phd .tg{display:flex;flex-wrap:wrap;gap:6px}.phd .tg i{font-style:normal;font-size:12px;background:#F3EEE4;color:#5A4A33;border-radius:999px;padding:3px 10px}.phd .tg i.r{background:var(--red);color:#fff}
 .phd .ey{font-size:11.5px;color:var(--sub);margin-bottom:6px}
+
+.dl{padding-bottom:10px}
+.dhd{text-align:center;margin:4px 0 16px}
+.dey{display:inline-block;background:#F6E3DA;color:#9E3520;font-size:12px;font-weight:700;padding:4px 12px;border-radius:999px}
+.dq{font-family:"Shippori Mincho B1",serif;font-weight:800;font-size:25px;line-height:1.45;margin:10px 0 6px}
+.dsub{font-size:13.5px;color:var(--sub);margin:0}
+.dstep{display:flex;align-items:center;justify-content:center;gap:6px;margin:16px 0 0}
+.dstep div{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;color:var(--sub);min-width:64px}
+.dstep i{font-style:normal;width:24px;height:24px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-size:12px;font-weight:700;background:#fff}
+.dstep .on i{background:var(--ink);border-color:var(--ink);color:#fff}
+.dstep .now i{background:var(--red);border-color:var(--red);color:#fff;box-shadow:0 0 0 4px #F6E3DA}.dstep .now span{color:var(--red);font-weight:700}
+.dstep b{flex:0 0 22px;height:1.5px;background:var(--line);margin-top:-18px}
+.dsec{font-family:"Shippori Mincho B1",serif;font-weight:800;font-size:15px;margin:22px 0 8px;display:flex;align-items:center;gap:8px}.dsec:before{content:"";width:4px;height:16px;background:var(--red);border-radius:2px}
+.dlt{border-radius:14px;padding-bottom:30px}
+.dcp{background:#fff;border:1px solid #E3DED2;border-radius:18px;padding:16px}
+.dct{display:flex;align-items:center;gap:16px}
+.dcl{font-size:11.5px;color:var(--sub)}.dcn{font-family:"Shippori Mincho B1",serif;font-size:40px;font-weight:800;color:var(--red);line-height:1}.dcn small{font-size:18px;margin-left:2px}
+.dcw b{display:block;font-family:"Shippori Mincho B1",serif;font-size:18px}.dcw span{font-size:12.5px;color:var(--sub)}
+.dcb{height:6px;background:#EEE8DC;border-radius:3px;overflow:hidden;margin:12px 0 4px}.dcb i{display:block;height:100%;background:var(--red);border-radius:3px}
+.dgd{list-style:none;padding:0;margin:10px 0 0}.dgd li{font-size:13.5px;line-height:1.7;padding:8px 0 8px 22px;border-top:1px dashed var(--line);position:relative}.dgd li:before{content:"";position:absolute;left:4px;top:15px;width:8px;height:8px;border-radius:50%;background:var(--red)}.dgd b{display:block;font-size:12px;color:var(--sub);font-weight:700}
+.dmore{margin-top:8px;border-top:1px solid var(--line)}.dmore summary{cursor:pointer;list-style:none;font-size:13px;font-weight:700;color:var(--ink);padding:12px 0 2px;text-align:center}.dmore summary::-webkit-details-marker{display:none}.dmore summary:after{content:"＋";margin-left:6px;color:var(--red)}.dmore[open] summary:after{content:"－"}.dmore .five{border-top:none;margin-top:4px}
+.dact{position:sticky;bottom:0;z-index:10;margin:18px -18px 0;padding:12px 18px calc(12px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line)}
+.dact .btn{margin:0;border-radius:999px;padding:15px}
+.dno{display:block;width:100%;background:none;border:none;font-family:inherit;font-size:13.5px;font-weight:700;color:var(--sub);padding:10px 0 2px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.dnt{text-align:center;font-size:11.5px;color:var(--sub);margin-top:4px}
 </style>
 </head>
 <body>
@@ -791,7 +816,7 @@ function compat(a,b){const A=fortune(a),B=fortune(b);const goodEl=A.el===B.el||[
  const good=items.filter(x=>x[2]).length;const h=[...(a+b)].reduce((s,c)=>s+c.charCodeAt(0),0)%5;
  return{items,good,thread:Math.min(98,54+good*7+h),A,B}}
 function chartText(){const p=S.prof,f=fortune(p.bd);const o={生年月日:p.bd,生まれた時刻:p.bt||"不明",性別:p.sex||"",夫婦の星:f.star[0]+"（"+f.star[1]+"）",四柱推命:{日干:f.stemName,五行:ELEM[f.stemE]},西洋占星術:f.pl?{太陽:f.pl.sun.sign,月:f.pl.moon.sign,金星:f.pl.venus.sign,火星:f.pl.mars.sign}:{太陽:f.sign},インド占星術:f.jy?{月:f.jy.moonSid,ナクシャトラ:f.jy.nakName}:null,九星気学:f.kyuName,数秘術:f.num,干支:f.ybName};return JSON.stringify(o,null,1)}
-function fiveHtml(a,b){const c=compat(a,b);return `<div class="five"><div class="fvh"><span>${c.items.length}つの占術のうち</span><b>${c.good}つ</b><span>で良縁</span><em>赤い糸 ${c.thread}%</em></div>${c.items.map(([k,v,g,t])=>`<div class="fvr ${g?"ok":""}"><i>${g?"良縁":"課題"}</i><div><b>${k}</b><span>${v}</span><small>${t}</small></div></div>`).join("")}<div class="fvn">生年月日から計算しています。占いはエンタメとしてお楽しみください。</div></div>`}
+function fiveHtml(a,b,nohead){const c=compat(a,b);return `<div class="five">${nohead?"":`<div class="fvh"><span>${c.items.length}つの占術のうち</span><b>${c.good}つ</b><span>で良縁</span><em>赤い糸 ${c.thread}%</em></div>`}${c.items.map(([k,v,g,t])=>`<div class="fvr ${g?"ok":""}"><i>${g?"良縁":"育つ縁"}</i><div><b>${k}</b><span>${v}</span><small>${t}</small></div></div>`).join("")}<div class="fvn">生年月日から計算しています。占いはエンタメとしてお楽しみください。</div></div>`}
 function ageOf(bd){const {y,m,d}=parseBD(bd);const n=new Date();let a=n.getFullYear()-y;if(n.getMonth()+1<m||(n.getMonth()+1===m&&n.getDate()<d))a--;return a}
 function ageBand(bd){const a=ageOf(bd);return (Math.floor(a/10)*10)+"代"+(a%10<5?"前半":"後半")}
 function moonOf(dt){const age=(((dt-new Date(2000,0,6,18,14))/86400000)%29.530588+29.530588)%29.530588;return age<1.8?"新月":age<5.5?"三日月":age<9.2?"上弦の月":age<13.3?"十三夜":age<16.3?"満月":age<20.3?"十六夜":age<24?"下弦の月":"有明の月"}
@@ -829,6 +854,20 @@ function readBd(pre){const y=val(pre+"y"),m=val(pre+"m"),d=val(pre+"d");if(!y)re
 function btSel(bt){const [h,mi]=(bt||"").split(":");return `<div class="dsel"><label><select id="bth" aria-label="時"><option value="">分からない</option>${Array.from({length:24},(_,i)=>i).map(v=>`<option value="${v}" ${bt&&+h===v?"selected":""}>${v}</option>`).join("")}</select><span>時</span></label><label><select id="btm" aria-label="分">${Array.from({length:12},(_,i)=>i*5).map(v=>`<option value="${v}" ${bt&&+mi===v?"selected":""}>${String(v).padStart(2,"0")}</option>`).join("")}</select><span>分</span></label></div>`}
 function readBt(){const h=val("bth");if(h==="")return "";return `${String(h).padStart(2,"0")}:${String(val("btm")||0).padStart(2,"0")}`}
 function faceK(k,sxx){const keys=Object.keys(P[sxx]||{});const hair=["#2B2320","#4A3326","#1D1B22","#5C3F2E"][Math.max(0,keys.indexOf(k))]||"#2B2320";const f=sxx==="f";return `<svg viewBox="0 0 120 120" aria-hidden="true"><rect width="120" height="120" fill="#E8DFD2"/><path d="M20 120 q6-34 40-34 q34 0 40 34z" fill="${["#8C8F98","#A7846A","#6F7D8C","#9A6B6B"][Math.max(0,keys.indexOf(k))]}"/><ellipse cx="60" cy="56" rx="24" ry="28" fill="#EBC9A9"/>${f?`<path d="M34 58 q-4-34 26-36 q30 2 26 36 q0 26-8 34 q4-22-2-34 q-16 6-32 0 q-6 12-2 34 q-8-8-8-34z" fill="${hair}"/>`:`<path d="M36 50 q2-26 24-26 q24 0 24 26 q-6-10-24-10 q-18 0-24 10z" fill="${hair}"/>`}<circle cx="51" cy="58" r="2.4" fill="#3A2A22"/><circle cx="69" cy="58" r="2.4" fill="#3A2A22"/><path d="M53 70 q7 5 14 0" stroke="#B0705A" stroke-width="2" fill="none"/></svg>`}
+
+function destinyHtml(pt,man){const ki=nextKi(),c=compat(S.prof.bd,pt.bd),mine=fortune(pt.bd).star[0];const word=c.thread>=85?"とても強い縁":c.thread>=70?"強い縁":"10日間で育てる縁";const goods=c.items.filter(x=>x[2]).slice(0,3);const dt=`${ki.getMonth()+1}月${ki.getDate()}日（金）21時`;
+ return `<div class="dl">
+ <div class="dhd"><span class="dey">${man?"あなたの手紙が選ばれました":(S.saikon?"再婚の期・":"")+"あなたが選んだ人"}</span><h2 class="dq">${man?`${esc(pt.n)}さんが、<br>あなたを選びました`:`${esc(pt.n)}さんの手紙を<br>開きました`}</h2><p class="dsub">${man?"あとは、あなたが合鍵を渡すかどうかだけです。":"相手もあなたの手紙を読んで、合鍵を受け取るか決めます。"}</p>
+ <div class="dstep"><div class="on"><i>1</i><span>${man?"選ばれる":"選ぶ"}</span></div><b></b><div class="now"><i>2</i><span>合鍵を渡す</span></div><b></b><div><i>3</i><span>${ki.getMonth()+1}/${ki.getDate()} 入籍</span></div></div></div>
+ <div class="phd"><div class="pph">${faceK(S.grp,sx())}<span class="fog">入籍すると、1日ずつ晴れていきます</span><div class="nm"><b>${esc(pt.n)}</b><span>${ageBand(pt.bd)}・${esc(S.prof.area||"福岡")}</span></div></div><div class="bd"><div class="ey">本人確認・独身の確認済み</div><div class="tg"><i class="r">${mine}の人</i>${pTags(pAttr(S.grp)).map(t=>`<i>${esc(t)}</i>`).join("")}</div></div></div>
+ <div class="dsec">${esc(pt.n)}さんからの最初の手紙</div>
+ <div class="letter dlt">${nl(pt.letter)}<div class="seal">${esc(pt.n[0])}</div></div>
+ <div class="dsec">ふたりの相性</div>
+ <div class="dcp"><div class="dct"><div><div class="dcl">赤い糸</div><div class="dcn">${c.thread}<small>%</small></div></div><div class="dcw"><b>${word}</b><span>6つの占いのうち、${c.good}つで良縁</span></div></div><div class="dcb"><i style="width:${c.thread}%"></i></div>
+ ${goods.length?`<ul class="dgd">${goods.map(([k,v,g,t])=>`<li><b>${k}</b>${t}</li>`).join("")}</ul>`:""}
+ <details class="dmore"><summary>6つの占いの内訳をくわしく見る</summary>${fiveHtml(S.prof.bd,pt.bd,1)}</details></div>
+ <div class="dact"><button class="btn red" data-a="accept">${esc(pt.n)}さんに合鍵を渡す</button>${man?`<button class="dno" data-a="declineOnce">${S.extra.declined?"今回はもう見送れません":"今回は見送る（1回だけ）"}</button>`:`<button class="dno" data-a="envback">ほかの2人に戻る</button>`}<div class="dnt">渡すと、${dt}から10日間の仮婚が始まります${man?"。見送っても、理由は相手に伝わりません":""}</div></div>
+ </div>`}
 function okKeys(){const ks=Object.keys(TYPES);if(S.prof.smoke!=="吸う人は無理")return ks;const f=ks.filter(k=>{const t=pAttr(k).tabaco;return !t||t==="吸わない"});return f.length?f:ks}
 function pAttr(k){const s0=sx();return Object.assign({},(ATTR[s0]||{})[k]||{},P[s0][k])}
 function pTags(q){return [q.type&&q.type!=="わからない"?q.type:"",q.job,q.height,q.tabaco==="吸わない"?"タバコ吸わない":q.tabaco?"タバコ "+q.tabaco:"",q.sake?"お酒 "+q.sake:""].filter(Boolean).slice(0,5)}
@@ -1034,12 +1073,7 @@ V.spin=()=>{const pt=partner(),g=TYPES[S.grp],man=S.prof.sex==="男性";return b
  ${!S.envPick?`<div class="pchd"><div class="mincho">今日の3人が届きました</div><p>横にスワイプ。名前と顔は、まだ霧の中です。</p></div>
  <div class="pcs" id="pcs">${(S.cands||[S.grp]).map(pcard).join("")}</div><div class="pcdots" id="pcdots">${(S.cands||[S.grp]).map((_,i)=>`<i class="${i?"":"on"}"></i>`).join("")}</div>
  <button class="btn line" data-a="reroll">${S.rerolls>0?"3つとも引き直す（あと1回無料）":"引き直す（300円・デモでは無料）"}</button>`:`
- <div class="small" style="text-align:center">${man?"あなたの手紙を選んだ人が現れました":(S.saikon?"再婚の期・経験者どうし　":"")+"あなたが選んだ手紙の人"}</div>
- <div class="phd"><div class="pph">${faceK(S.grp,sx())}<span class="fog">1日目から少しずつ晴れていきます</span><div class="nm"><b>${pt.n}</b><span>${ageBand(pt.bd)}・${esc(S.prof.area||"福岡")}</span></div></div><div class="bd"><div class="ey">本人確認・独身の確認済み</div><div class="tg"><i class="r">${fortune(pt.bd).star[0]}</i>${pTags(pAttr(S.grp)).map(t=>`<i>${esc(t)}</i>`).join("")}</div></div></div>
- <div class="letter">${nl(pt.letter)}<div class="seal">${esc(pt.n[0])}</div></div>
- ${fiveHtml(S.prof.bd,pt.bd)}
- <button class="btn red" data-a="accept">この人と仮婚する</button>
- ${man?`<button class="btn line" data-a="declineOnce">${S.extra.declined?"今回はもう断れません":"今回は合鍵を受け取らない（1回だけ）"}</button>`:`<button class="btn line" data-a="envback">ほかの2通に戻る</button>`}`}
+ ${destinyHtml(pt,man)}`}
 </div>`};
 
 function doorSvg(st){const open=st==="got";return `<svg viewBox="0 0 260 210" class="door ${st||""}" aria-hidden="true">
