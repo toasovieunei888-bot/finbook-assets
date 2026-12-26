@@ -1289,7 +1289,7 @@ function dfPassAct(pi){DF.pass.add(pi);const p=DF.P[pi];let msg=`${p.n}：パス
 function dfNext(){if(!DF||!DF.alive)return;if(!$("dfg")&&!DF.mode){DF.alive=false;return}if(dfActive().length<=1){dfEnd();return}
  if(DF.out.includes(DF.turn))DF.turn=nextP(DF.turn);const p=DF.P[DF.turn];dfDraw();if(p.me)return;
  setTimeout(()=>{if(!DF.alive||!$("dfg"))return;const op=dfOptions(p.h);let ch=null;
-  if(op.length){op.sort((a,b)=>dfStr(a[0].j?16:a[0].r)-dfStr(b[0].j?16:b[0].r)||(DF.field?0:b.length-a.length));ch=op[0];const r=ch[0].j?16:ch[0].r;if(DF.field&&(r==16||dfStr(r)>=dfStr(15))&&p.h.length>4&&Math.random()<.6)ch=null}
+  if(op.length){op.sort((a,b)=>dfStr(a[0].j?16:a[0].r)-dfStr(b[0].j?16:b[0].r)||(DF.field?0:b.length-a.length));ch=op.find(o=>o.length==p.h.length)||op[0];const r=ch[0].j?16:ch[0].r;if(DF.field&&(r==16||dfStr(r)>=dfStr(15))&&p.h.length>4&&Math.random()<.6)ch=null}
   if(ch){const pi=DF.turn,fx=dfPlay(pi,ch);dfAfter(pi,fx)}else dfPassAct(DF.turn)},650)}
 function dfDraw(){if(!DF)return;const me1=DF.P[0],f=DF.field,md=DF.mode,myTurn=!md&&DF.turn==0&&!DF.out.includes(0);
  DF.can=new Set(myTurn?dfOptions(me1.h).flat():md&&md.t!="bomb"?me1.h:[]);
@@ -5344,7 +5344,7 @@ function dfNext(){if(!DF||!DF.alive)return;if(!$("dfg")&&!DF.mode){DF.alive=fals
  if(DF.out.includes(DF.turn))DF.turn=nextP(DF.turn);const p=DF.P[DF.turn];dfDraw();if(p.me)return;
  const wait=900+Math.random()*500+(TB.busy>Date.now()?TB.busy-Date.now():0);
  setTimeout(()=>{if(!DF.alive||!$("dfg"))return;const op=dfOptions(p.h);let ch=null;
-  if(op.length){op.sort((a,b)=>dfStr(a[0].j?16:a[0].r)-dfStr(b[0].j?16:b[0].r)||(DF.field?0:b.length-a.length));ch=op[0];const r=ch[0].j?16:ch[0].r;if(DF.field&&(r==16||dfStr(r)>=dfStr(15))&&p.h.length>4&&Math.random()<.6)ch=null}
+  if(op.length){op.sort((a,b)=>dfStr(a[0].j?16:a[0].r)-dfStr(b[0].j?16:b[0].r)||(DF.field?0:b.length-a.length));ch=op.find(o=>o.length==p.h.length)||op[0];const r=ch[0].j?16:ch[0].r;if(DF.field&&(r==16||dfStr(r)>=dfStr(15))&&p.h.length>4&&Math.random()<.6)ch=null}
   if(ch){const pi=DF.turn,fx=dfPlay(pi,ch);dfAfter(pi,fx)}else dfPassAct(DF.turn)},wait)}
 const TB_POS={2:[[50,4]],3:[[22,5],[78,5]],4:[[12,30],[50,3],[88,30]]};
 function dfDraw(){if(!DF)return;const me1=DF.P[0],f=DF.field,md=DF.mode,myTurn=!md&&DF.turn==0&&!DF.out.includes(0);
