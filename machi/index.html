@@ -8699,6 +8699,13 @@ const CG_TIP={sj:"むずかしければ「やさしい 16枚」で練習しよ�
 try{const _cgRL=cgRes;cgRes=function(k,res){let ls=0;try{const key="machi_cgl_"+k;ls=+(localStorage.getItem(key)||0);ls=res===0?ls+1:res===1?0:ls;localStorage.setItem(key,ls)}catch(e){}const mk=_cgRL.apply(this,arguments);return()=>{let h=mk();try{if(res===0&&ls>=3&&CG_TIP[k])h=h.replace("</p></div>",`</p><p class="cgtip">💡 ${ls}連敗中。${CG_TIP[k]}</p></div>`)}catch(e){}return h}}}catch(e){}
 (function(){try{const s=document.createElement("style");s.textContent=`.cgtip{margin:6px 0 0!important;font-size:12px!important;font-weight:800!important;color:#ffe9a8!important;line-height:1.5}`;document.head.appendChild(s)}catch(e){}})();
 
+/* ===== ボード5種のCPU戦：3連敗したら「次の目標」にコツを1行 ===== */
+const BG_TIP={ot:"角のとなり（角の1つ内側）に置くと、角を取られやすい",c4:"真ん中の列が強い。相手の3つは先にふさごう",gm:"両はしが空いた相手の3つは、すぐ止めよう",bq:"壁は、相手がゴールに近づいてから置くと効く",pg:"大きいペンギンは最後まで残すと、逆転に使える"};
+try{const _bgRTP=bgResult;bgResult=function(win,draw,sub,lv,label,again,winKey){const r=_bgRTP.apply(this,arguments);try{if(!BG_TIP[winKey]||isOnl(winKey)||(typeof TWO!="undefined"&&TWO.on)||(winKey=="bq"&&BQ&&BQ.two)||!/Start\(/.test(String(again)))return r;
+  const key="machi_bgl_"+winKey;let ls=+(localStorage.getItem(key)||0);ls=draw?ls:win?0:ls+1;localStorage.setItem(key,ls);
+  if(!win&&!draw&&ls>=3){const p=BGV.querySelector("#bgres .ngoal");if(p&&!p.querySelector(".cgtip")){const h=`<p class="cgtip bgtip">💡 ${ls}連敗中。${BG_TIP[winKey]}</p>`,nb=p.querySelector(".ngb");if(nb)nb.insertAdjacentHTML("beforebegin",h);else p.insertAdjacentHTML("beforeend",h)}}}catch(e){}return r}}catch(e){}
+(function(){try{const s=document.createElement("style");s.textContent=`.bgtip{color:#a35a00!important}.bqneon .bgtip{color:#ffe9a8!important}`;document.head.appendChild(s)}catch(e){}})();
+
 function hideHint(){if(!hinted){hinted=true;$("hint").style.opacity=0}}
 function speak(t){say(me,t);if(!greeted&&/こんにちは|はじめまして/.test(t)){greeted=true;coins++;setCoin();toast("はじめてのあいさつ +1まちコイン");const a=avs[0];if(a)timers.push(setTimeout(()=>say(a,"こんにちは〜！"),1200))}else if(/教えて/.test(t)){const a=avs.find(v=>v.data.k[1]>5)||avs[0];if(a){walk(a,me.x+12,me.y);timers.push(setTimeout(()=>say(a,"いいよ！質問ポストにも書いてみて"),1300))}}}
 function setCoin(){$("coin").innerHTML=`<i class="cic"></i>${coins.toLocaleString()}`;$("coin").setAttribute("aria-label",coins+"まちコイン")}
