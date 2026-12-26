@@ -8734,6 +8734,12 @@ var CWIN_T=0;
 try{const _gsBCW=gsBanner;gsBanner=function(a,b,win){const r=_gsBCW.apply(this,arguments);try{if(document.querySelector(".cwin")){CWIN_T=Date.now();document.querySelectorAll(".tb-cut").forEach(e=>{if(/WIN!/.test(e.textContent))e.remove()});if(TB&&TB.q)TB.q=TB.q.filter(x=>x[0]!="WIN!")}}catch(e){}return r}}catch(e){}
 try{const _tbCW=tbCut;tbCut=function(a,b,k){try{if(a=="WIN!"&&(Date.now()-CWIN_T<4000||document.querySelector(".cwin")))return}catch(e){}return _tbCW.apply(this,arguments)}}catch(e){}
 
+/* ===== ドキドキパーティー：負けがいちばん多い人に「負け王」マーク（2回以上・同点はみんな） ===== */
+try{const _ptLKG=ptLose;ptLose=function(){const r=_ptLKG.apply(this,arguments);try{const st=$("pt-bd").querySelector(".pt-st");if(!st||!PT.stats)return r;const vals=PT.P.map(q=>PT.stats[q.n]||0),mx=Math.max(...vals);if(mx<2)return r;
+  const spans=[...st.querySelectorAll("span")];spans.forEach((sp,i)=>{if(vals[i]==mx){sp.classList.add("ptking");sp.insertAdjacentHTML("afterbegin","👑")}});
+  const kings=PT.P.filter((q,i)=>vals[i]==mx).map(q=>esc(q.n)).join("・");st.insertAdjacentHTML("afterend",`<p class="ptkg">いまの負け王：<b>${kings}</b>（${mx}敗）</p>`)}catch(e){}return r}}catch(e){}
+(function(){try{const s=document.createElement("style");s.textContent=`.ptking{box-shadow:0 0 0 2px #ffd23a!important;background:rgba(255,210,60,.18)!important}.ptkg{margin:8px 0 0;font-size:13px;font-weight:800;color:#ffe9a8;text-align:center}.ptkg b{color:#ffd23a}`;document.head.appendChild(s)}catch(e){}})();
+
 function hideHint(){if(!hinted){hinted=true;$("hint").style.opacity=0}}
 function speak(t){say(me,t);if(!greeted&&/こんにちは|はじめまして/.test(t)){greeted=true;coins++;setCoin();toast("はじめてのあいさつ +1まちコイン");const a=avs[0];if(a)timers.push(setTimeout(()=>say(a,"こんにちは〜！"),1200))}else if(/教えて/.test(t)){const a=avs.find(v=>v.data.k[1]>5)||avs[0];if(a){walk(a,me.x+12,me.y);timers.push(setTimeout(()=>say(a,"いいよ！質問ポストにも書いてみて"),1300))}}}
 function setCoin(){$("coin").innerHTML=`<i class="cic"></i>${coins.toLocaleString()}`;$("coin").setAttribute("aria-label",coins+"まちコイン")}
