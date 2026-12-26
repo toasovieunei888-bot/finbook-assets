@@ -8801,6 +8801,9 @@ try{let ARCSND_T=0;const _ag=arcGo;arcGo=function(it){try{const n=Date.now();if(
 const P=[[8,12,0],[22,6,.7],[35,20,1.4],[55,10,.3],[67,24,1.9],[80,14,1.1],[90,30,.5],[15,34,2.2],[44,32,.9],[73,40,1.6]];
 const put=()=>{try{const w=document.querySelector(".stg-w.th-night .stg-amb");if(w&&!w.querySelector(".jrsky")){const d=document.createElement("div");d.className="jrsky";d.innerHTML=P.map(p=>`<i style="left:${p[0]}%;top:${p[1]}%;animation-delay:${p[2]}s"></i>`).join("")+"<b></b>";w.appendChild(d)}}catch(e){}};
 try{new MutationObserver(put).observe(document.body,{childList:true,subtree:true})}catch(e){}})();
+/* ボードゲーム：番が自分（人）に回ってきた瞬間だけ、案内文と名札を軽く弾ませて光らせる */
+try{let BGT_L=null;const _bt=bgTurn;bgTurn=function(i,msg,think){const r=_bt.apply(this,arguments);try{const k=i+"|"+(think?1:0);if(!think&&k!==BGT_L){const v=BGV,m=v.querySelector("#bgm"),p=v.querySelector("#bgp"+i);[m,p].forEach(e=>{if(!e)return;e.classList.remove("bgpop");void e.offsetWidth;e.classList.add("bgpop")})}BGT_L=k}catch(e){}return r}}catch(e){}
+(function(){try{const s=document.createElement("style");s.textContent=`#bgm.bgpop{animation:bgmPop .45s cubic-bezier(.2,1.6,.4,1)}#bgp0.bgpop,#bgp1.bgpop{animation:bgpGlow .7s ease-out}@keyframes bgmPop{0%{transform:scale(1.25);filter:brightness(1.6)}100%{transform:none;filter:none}}@keyframes bgpGlow{0%{filter:brightness(1.8);transform:scale(1.06)}100%{filter:none;transform:none}}`;document.head.appendChild(s)}catch(e){}})();
 
 function hideHint(){if(!hinted){hinted=true;$("hint").style.opacity=0}}
 function speak(t){say(me,t);if(!greeted&&/こんにちは|はじめまして/.test(t)){greeted=true;coins++;setCoin();toast("はじめてのあいさつ +1まちコイン");const a=avs[0];if(a)timers.push(setTimeout(()=>say(a,"こんにちは〜！"),1200))}else if(/教えて/.test(t)){const a=avs.find(v=>v.data.k[1]>5)||avs[0];if(a){walk(a,me.x+12,me.y);timers.push(setTimeout(()=>say(a,"いいよ！質問ポストにも書いてみて"),1300))}}}
