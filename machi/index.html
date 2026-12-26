@@ -8729,6 +8729,10 @@ try{const _jrWNG=jrWin;jrWin=function(){const before=JR&&JR.phase;const r=_jrWNG
 /* 人狼は「村の勝利／人狼の勝利」の大きな帯が出るので、トランプ共通の勝ちカードは重ねない（二重に出ていた） */
 try{const i=CARD_G.indexOf("jr");if(i>=0)CARD_G.splice(i,1)}catch(e){}
 try{const _gsBJR=gsBanner;gsBanner=function(a,b,win){try{if(CUR_G=="jr"&&typeof JR!="undefined"&&JR&&JR.phase=="end")return}catch(e){}return _gsBJR.apply(this,arguments)}}catch(e){}
+/* トランプの勝ち：「勝ちカード」と「WIN!の帯」が重なって出ていた（神経衰弱・ポーカーなど）→ 勝ちカードを出す時は帯を出さない */
+var CWIN_T=0;
+try{const _gsBCW=gsBanner;gsBanner=function(a,b,win){const r=_gsBCW.apply(this,arguments);try{if(document.querySelector(".cwin")){CWIN_T=Date.now();document.querySelectorAll(".tb-cut").forEach(e=>{if(/WIN!/.test(e.textContent))e.remove()});if(TB&&TB.q)TB.q=TB.q.filter(x=>x[0]!="WIN!")}}catch(e){}return r}}catch(e){}
+try{const _tbCW=tbCut;tbCut=function(a,b,k){try{if(a=="WIN!"&&(Date.now()-CWIN_T<4000||document.querySelector(".cwin")))return}catch(e){}return _tbCW.apply(this,arguments)}}catch(e){}
 
 function hideHint(){if(!hinted){hinted=true;$("hint").style.opacity=0}}
 function speak(t){say(me,t);if(!greeted&&/こんにちは|はじめまして/.test(t)){greeted=true;coins++;setCoin();toast("はじめてのあいさつ +1まちコイン");const a=avs[0];if(a)timers.push(setTimeout(()=>say(a,"こんにちは〜！"),1200))}else if(/教えて/.test(t)){const a=avs.find(v=>v.data.k[1]>5)||avs[0];if(a){walk(a,me.x+12,me.y);timers.push(setTimeout(()=>say(a,"いいよ！質問ポストにも書いてみて"),1300))}}}
