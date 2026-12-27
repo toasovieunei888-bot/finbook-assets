@@ -9023,6 +9023,41 @@ new MutationObserver(enh).observe(document.getElementById("sheetin"),{childList:
 function mark(){try{const tl=document.getElementById("tl");if(!tl)return;tl.querySelectorAll(".pq").forEach(a=>{const nm=a.querySelector(".pqn b");if(nm&&nm.textContent==MYN)a.classList.add("pqme")});
  const p=POSTS[0];if(!p||p.n!==MYN||p._cel||!(p.l>0))return;p._cel=1;const a=tl.querySelector(".pq.pqme");if(!a)return;a.classList.add("pqhit");a.insertAdjacentHTML("beforeend",`<b class="pqfl">💬 反応がきた！ +${p.l}</b>`);try{sfxTone(880,.07,"triangle",.05,0,1320)}catch(e){}setTimeout(()=>{a.classList.remove("pqhit");const f=a.querySelector(".pqfl");if(f)f.remove()},2300)}catch(e){}}
 new MutationObserver(mark).observe(document.getElementById("sheetin"),{childList:true,subtree:true})}catch(e){}})();
+/* ===== ユーザー指示（12/27 19:39）：SNS「みんな」の投稿を、本当にやりたくなるくらい強く =====
+   調べて分かったこと（Strava：記録が自動で投稿になり、仲間の「いいね」で続けたくなる／BeReal：みんなが同じ時に参加する）をもとに、
+   ① 本物の会員に届く：これまで自分の投稿はこのスマホの中だけ（ほかの会員には見えなかった）→ サーバーに送り、ほかの会員の投稿も読み込む（「会員」マーク）
+   ② 反応の中身：住人が投稿の中身に合った返事を2人ぶん（勝ち→「何で勝ったの？」、質問→答えのヒント など）
+   ③ 書かなくていい投稿：ボードゲームで勝ったら結果画面に「📣 みんなに報告」→ 1タップで記録カードつきの投稿になる */
+(function(){try{
+const s=document.createElement("style");s.textContent=`.mbb{display:inline-block;margin-left:4px;font-size:10px;font-weight:900;color:#fff;background:#3a8fd8;border-radius:6px;padding:1px 6px;vertical-align:1px}.bgrep2{display:block;margin:8px auto 0;border:0;border-radius:99px;padding:9px 18px;font-weight:900;font-size:14px;color:#5a2a00;background:linear-gradient(#ffd75a,#f0a820);box-shadow:0 3px 0 #b97a10}.bgrep2:disabled{opacity:.6;box-shadow:none}.bgrep2:active{transform:translateY(2px);box-shadow:0 1px 0 #b97a10}`;document.head.appendChild(s);
+const CATS2=["実績","質問","学び","趣味","雑談"];
+const hashC=n=>{let h=0;for(const ch of String(n))h=(h*31+ch.charCodeAt(0))>>>0;return h%Math.max(1,Math.min(A.length,16))};
+const agoOf=t=>{const m=Math.max(0,Math.round((Date.now()-new Date(t).getTime())/6e4));return m<1?"いま":m<60?m+"分前":m<1440?Math.floor(m/60)+"時間前":Math.floor(m/1440)+"日前"};
+function parseBody(b){const m=String(b||"").match(/^\[(実績|質問|学び|趣味|雑談)\]\s*/);return m?{cat:m[1],t:String(b).slice(m[0].length)}:{cat:/勝ち|勝った|🏆|売れ/.test(b)?"実績":/\?|？|教えて/.test(b)?"質問":"雑談",t:String(b||"")}}
+self.MBR=self.MBR||new Set();
+async function pull(){if(!netLive())return false;try{const j=await netCall("/posts?town=plaza");const arr=(j&&j.posts)||[];let add=0;
+ arr.slice().reverse().forEach(sp=>{if(!sp||POSTS.some(p=>p.srv==sp.id))return;const nm=(sp.players&&sp.players.name)||"会員";if(nm==MYN&&POSTS.some(p=>p.n==MYN&&!p.srv&&p.t==parseBody(sp.body).t)){const mine=POSTS.find(p=>p.n==MYN&&!p.srv&&p.t==parseBody(sp.body).t);mine.srv=sp.id;return}
+  const pb=parseBody(sp.body);MBR.add(nm);try{self.REAL_MEMBERS=self.REAL_MEMBERS||{};REAL_MEMBERS[nm]=1}catch(e){}const post={n:nm,c:hashC(nm),cat:pb.cat,t:pb.t,l:0,s:0,o:0,r:{},cm:[],ago:agoOf(sp.created_at),srv:sp.id,mb:1,at:new Date(sp.created_at).getTime()};
+  let k=POSTS.findIndex(p=>p.at&&p.at<post.at);if(k<0)k=Math.min(POSTS.length,POSTS.findIndex(p=>!p.live&&p.ago!="いま")<0?0:POSTS.findIndex(p=>!p.live&&p.ago!="いま"));POSTS.splice(Math.max(0,k),0,post);add++});return add>0}catch(e){return false}}
+self.mbPush=async function(p){try{if(!netLive()||!p||p.srv||p.sent)return;p.sent=1;const j=await netCall("/posts",{town:"plaza",body:`[${p.cat}] ${p.t}`.slice(0,280)});if(j&&j.post&&j.post.id)p.srv=j.post.id}catch(e){p.sent=0}};
+/* 住人の返事（中身に合わせる） */
+const RP={実績:[["すごい！何で勝ったの？","コツ教えて〜"],["おめでとう🎉","次はわたしと勝負しよ！"]],質問:[["それ私も気になってた！","まなびの街の本棚に近い話があったよ"],["わかる人いるかな？","わたしは前にこうしたよ。小さく試すのがおすすめ"]],学び:[["知らなかった！ありがとう","メモした📝"],["それ役に立つね","1分シアターにも似た話あったよ"]],趣味:[["応援してる！","続いてるのすごい"],["わたしもやってみたい","今度見せて！"]],雑談:[["いいね〜！","わかる😊"],["それ楽しそう","今日もおつかれさま！"]]};
+function react(p){try{if(!p||p.rx)return;p.rx=1;const pool=BOTS.filter(b=>b.n!="まゆ"&&b.n!=p.n);const pick=()=>pool[Math.floor(Math.random()*pool.length)]||{n:"けんた"};let cat=p.cat;if(/遊ぼう|あそぼ|人狼|対戦|暇な人/.test(p.t))cat="遊び";
+ const lines=cat=="遊び"?[["行く！どこに集合？","いまなら入れるよ"],["わたしも入れて〜","人狼なら呼んで！"]]:(RP[cat]||RP.雑談);
+ [[4200,0],[7600,1]].forEach(([ms,k])=>setTimeout(()=>{try{const b=pick();const L=lines[k];p.cm.push([b.n,L[Math.floor(Math.random()*L.length)]]);p.l=(p.l||0)+1+Math.floor(Math.random()*2);p.o=(p.o||0)+(k?1:0);
+  if(typeof sheet!="undefined"&&sheet.classList.contains("on")&&document.getElementById("tl")){const sc=document.getElementById("sheetin").scrollTop;ux_timeline();document.getElementById("sheetin").scrollTop=sc}else{toast(`${b.n}さんが返信しました`)}}catch(e){}},ms))}catch(e){}}
+/* 投稿ボタン：自分の投稿をサーバーへ＋住人の返事 */
+document.addEventListener("submit",e=>{try{if(e.target&&e.target.id=="tl-f")setTimeout(()=>{const p=POSTS[0];if(p&&p.n==MYN&&p.ago=="いま"){mbPush(p);react(p)}},0)}catch(_){}},true);
+/* タイムラインを開いたら会員の投稿を読み込む（開いている間は30秒ごと） */
+let tm=null;new MutationObserver(()=>{try{const tl=document.getElementById("tl");document.querySelectorAll("#tl .pqn>b").forEach(b=>{if(b.dataset.mb)return;b.dataset.mb=1;if(MBR.has(b.textContent.trim())&&b.textContent.trim()!=MYN)b.insertAdjacentHTML("afterend",'<span class="mbb">会員</span>')});
+ if(tl&&!tm){const go=async()=>{if(!document.getElementById("tl")){clearInterval(tm);tm=null;return}if(await pull()&&document.getElementById("tl")){const sc=document.getElementById("sheetin").scrollTop;ux_timeline();document.getElementById("sheetin").scrollTop=sc}};go();tm=setInterval(go,30000)}}catch(e){}}).observe(document.getElementById("sheetin"),{childList:true,subtree:true});
+/* ボードゲームで勝ったら「📣 みんなに報告」 */
+const GN={ot:["オセロ","ot"],c4:["4つならべ","c4"],gm:["五目ならべ","gm"],bq:["バリケード","bq"],pg:["ペンギン3つならべ","pg"]};
+Object.keys(GN).forEach(k=>{if(!GGO[k])GGO[k]=[`${GN[k][0]}で勝負`,()=>{try{NG_START[k](1)}catch(e){}}]});
+const _r=bgResult;bgResult=function(win,draw,sub,lv,label,again,winKey){const r=_r.apply(this,arguments);try{if(!win||draw||(typeof ON!="undefined"&&ON.id&&!ON.over&&ON.game)||!winKey||!GN[winKey])return r;const v=BGV,L=BGLV[lv]||{n:"",who:"相手"};if(!v||v.querySelector(".bgrep2"))return r;
+ const at=v.querySelector(".bgpeek")||v.querySelector("#bgrs");if(!at)return r;at.insertAdjacentHTML("afterend",`<button class="bgrep2">📣 みんなに報告する</button>`);const bt=v.querySelector(".bgrep2");
+ bt.onclick=()=>{try{au()}catch(e){}const p={n:MYN,c:st.ch,cat:"実績",t:`${label}で「${L.n}」の${L.who}に勝ちました！`,g:winKey,card:[`${L.who}に勝利`,`${label}・${L.n}`],l:0,s:0,o:0,r:{},cm:[],ago:"いま"};POSTS.unshift(p);mbPush(p);react(p);bt.disabled=true;bt.textContent="報告しました ✓";toast("みんなのタイムラインに出しました");try{sfxTone(880,.07,"triangle",.05,0,1320)}catch(e){}}}catch(e){}return r};
+}catch(e){}})();
 
 function hideHint(){if(!hinted){hinted=true;$("hint").style.opacity=0}}
 function speak(t){say(me,t);if(!greeted&&/こんにちは|はじめまして/.test(t)){greeted=true;coins++;setCoin();toast("はじめてのあいさつ +1まちコイン");const a=avs[0];if(a)timers.push(setTimeout(()=>say(a,"こんにちは〜！"),1200))}else if(/教えて/.test(t)){const a=avs.find(v=>v.data.k[1]>5)||avs[0];if(a){walk(a,me.x+12,me.y);timers.push(setTimeout(()=>say(a,"いいよ！質問ポストにも書いてみて"),1300))}}}
