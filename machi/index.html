@@ -9260,6 +9260,9 @@ const _w=jrWin;jrWin=function(){const before=JR&&JR.phase;const r=_w.apply(this,
  const h=`<div class="jrans"><b>🔍 みんなの役（答え合わせ）</b><div>${JR.P.map(p=>`<span class="${p.role=="人狼"||p.role=="狂人"?"w":""} ${p.alive?"":"d"}"><i>${IC[p.role]||"🙂"}</i>${esc(p.me?"あなた":p.n)}<em>${p.role}${p.alive?"":"・死亡"}</em></span>`).join("")}</div></div>`;
  const a=$("jr-again");if(a)a.insertAdjacentHTML("beforebegin",h);else root.insertAdjacentHTML("beforeend",h)}}catch(e){}return r}}catch(e){}})();
 
+/* ===== 人狼の決着の瞬間は「処刑」と「WIN!」を出さず、チームの勝利の演出だけにする（重なって読めない・負けたのに「WIN! おめでとう」が出ていた） ===== */
+try{const _sc=stgCuts;stgCuts=function(){try{const root=document.querySelector(".stg-b");if(root){const t=root.innerText.replace(/\s+/g," "),o=STGE.txt||"";if(stgCnt(t,"チームの勝ち")>stgCnt(o,"チームの勝ち")){const bak=STG_CUT.slice();for(let k=STG_CUT.length-1;k>=0;k--){if(STG_CUT[k][1]=="処刑"||STG_CUT[k][1]=="WIN!")STG_CUT.splice(k,1)}try{return _sc.apply(this,arguments)}finally{STG_CUT.length=0;bak.forEach(x=>STG_CUT.push(x))}}}}catch(e){}return _sc.apply(this,arguments)}}catch(e){}
+
 function hideHint(){if(!hinted){hinted=true;$("hint").style.opacity=0}}
 function speak(t){say(me,t);if(!greeted&&/こんにちは|はじめまして/.test(t)){greeted=true;coins++;setCoin();toast("はじめてのあいさつ +1まちコイン");const a=avs[0];if(a)timers.push(setTimeout(()=>say(a,"こんにちは〜！"),1200))}else if(/教えて/.test(t)){const a=avs.find(v=>v.data.k[1]>5)||avs[0];if(a){walk(a,me.x+12,me.y);timers.push(setTimeout(()=>say(a,"いいよ！質問ポストにも書いてみて"),1300))}}}
 function setCoin(){$("coin").innerHTML=`<i class="cic"></i>${coins.toLocaleString()}`;$("coin").setAttribute("aria-label",coins+"まちコイン")}
