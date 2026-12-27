@@ -9016,6 +9016,8 @@ function enh(){try{const f=document.getElementById("tl-f");if(!f||f.dataset.x)re
   f.querySelectorAll(".tlxo button").forEach(x=>x.classList.toggle("on",x===bt));ta.value=o[2];if(sel&&[...sel.options].some(op=>op.value==o[3]||op.text==o[3]))sel.value=o[3];ta.focus();try{ta.setSelectionRange(ta.value.length,ta.value.length)}catch(e){}upd();try{beep(900,.04,"sine",.03)}catch(e){}});
 }catch(e){}}
 new MutationObserver(enh).observe(document.getElementById("sheetin"),{childList:true,subtree:true})}catch(e){}})();
+/* 【バグ修正】ポーカーで相手が同じ顔のキャラ（フラミンゴ2人など）になることがあった → 相手は顔（キャラ）が重ならない住人から選ぶ（自分のキャラとも重ねない） */
+(function(){try{const _s=pkStart;pkStart=function(){const keep=BOTS.slice();try{const seen=new Set([typeof st!="undefined"?st.ch:-1]),u=[];keep.slice().sort(()=>Math.random()-.5).forEach(b=>{if(!seen.has(b.c)){seen.add(b.c);u.push(b)}});if(u.length>=4){BOTS.length=0;u.forEach(b=>BOTS.push(b))}}catch(e){}let r;try{r=_s.apply(this,arguments)}finally{BOTS.length=0;keep.forEach(b=>BOTS.push(b))}return r}}catch(e){}})();
 
 function hideHint(){if(!hinted){hinted=true;$("hint").style.opacity=0}}
 function speak(t){say(me,t);if(!greeted&&/こんにちは|はじめまして/.test(t)){greeted=true;coins++;setCoin();toast("はじめてのあいさつ +1まちコイン");const a=avs[0];if(a)timers.push(setTimeout(()=>say(a,"こんにちは〜！"),1200))}else if(/教えて/.test(t)){const a=avs.find(v=>v.data.k[1]>5)||avs[0];if(a){walk(a,me.x+12,me.y);timers.push(setTimeout(()=>say(a,"いいよ！質問ポストにも書いてみて"),1300))}}}
