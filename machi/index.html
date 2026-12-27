@@ -8947,6 +8947,8 @@ function mark(){try{const v=BGV,box=v&&v.querySelector("#gmin");if(!box)return;b
 for(let i=0;i<b.length;i++){if(b[i])continue;for(const p of[1,-1]){b[i]=p;const L=gmLine(b,i,p,N);b[i]=0;if(L){const[x,y]=gmXY(i),e=document.createElement("i");const mine=GM.lv==9?p==(GM.turn||1):p==1;e.className="gmt "+(mine?"p":"c");e.style.cssText=`left:${x}%;top:${y}%;width:${sz}%;height:${sz}%`;box.appendChild(e);break}}}}catch(e){}}
 const _p=gmPut;gmPut=function(){const r=_p.apply(this,arguments);setTimeout(mark,0);return r};const _d=gmDraw;gmDraw=function(){const r=_d.apply(this,arguments);setTimeout(mark,0);return r};
 const _t=gmTap;gmTap=function(){const r=_t.apply(this,arguments);setTimeout(mark,0);return r}}catch(e){}})();
+/* 【バグ修正】ペンギンかさねを遊んだ後に、オセロ・4つならべ・五目・バリケードを「さっきの続き」などから始めると、画面の見た目がペンギンのまま（data-g="pg" が残る）だった → 各ゲームの開始時に自分の種類を必ず入れ直す */
+(function(){try{[["ot","otStart"],["c4","c4Start"],["gm","gmStart"],["bq","bqStart"]].forEach(([k,f])=>{try{const o=eval(f);if(typeof o!="function")return;const w=function(){try{CUR_G=k}catch(e){}const r=o.apply(this,arguments);try{if(BGV)BGV.dataset.g=k}catch(e){}return r};eval(f+"=w");try{if(NG_START&&NG_START[k]===o)NG_START[k]=w}catch(e){}}catch(e){}})}catch(e){}})();
 
 function hideHint(){if(!hinted){hinted=true;$("hint").style.opacity=0}}
 function speak(t){say(me,t);if(!greeted&&/こんにちは|はじめまして/.test(t)){greeted=true;coins++;setCoin();toast("はじめてのあいさつ +1まちコイン");const a=avs[0];if(a)timers.push(setTimeout(()=>say(a,"こんにちは〜！"),1200))}else if(/教えて/.test(t)){const a=avs.find(v=>v.data.k[1]>5)||avs[0];if(a){walk(a,me.x+12,me.y);timers.push(setTimeout(()=>say(a,"いいよ！質問ポストにも書いてみて"),1300))}}}
