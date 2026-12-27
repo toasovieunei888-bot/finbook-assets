@@ -9308,6 +9308,20 @@ function bqB2(W,P,wl,i,depth,ms){const dl=performance.now()+(ms||1500);let C=bqC
  if(C.length&&C[0].q>=2000)return C[0].a;let best=C[0]&&C[0].a,bv=-1e9;for(const c of C){const v=-bqN2(c.W2,c.P2,c.wl2,1-i,depth-1,-1e9,1e9,dl)+(c.a.t=="w"?-0.08:0)+Math.random()*0.02;if(v>bv){bv=v;best=c.a}}return best}
 try{const _bqC7=bqCpu;bqCpu=function(){if(BQ&&BQ.lv==2&&!BQ.two){try{const a=bqB2(BQ.W,BQ.P,BQ.wl.slice(),1,3,1300);if(a)return a}catch(e){}}return _bqC7.apply(this,arguments)}}catch(e){}
 
+/* ===== 4つならべ「つよい」：勝ち・負けの判定を置いた所のまわりだけにして速くし、時間いっぱい（約0.9秒）先まで読む（6手→最大14手）。前の「つよい」に5勝1敗4分け ===== */
+function c4W2(b,r,c,p){for(const[dr,dc]of[[0,1],[1,0],[1,1],[1,-1]]){let n=1;for(const s of[1,-1]){let rr=r+dr*s,cc=c+dc*s;while(rr>=0&&rr<6&&cc>=0&&cc<7&&b[rr*7+cc]==p){n++;rr+=dr*s;cc+=dc*s}}if(n>=4)return true}return false}
+function c4N2(b,d,a,be,p,dl,ply){/* negamax from p's view; score from CPU(-1) view converted */
+ if(performance.now()>dl)throw 0;const cols=[3,2,4,1,5,0,6].filter(c=>!b[c]);if(!cols.length)return 0;
+ for(const c of cols){const r=c4Drop(b,c);if(c4W2(b,r,c,p))return 1e6-ply}
+ if(d==0){const s=c4Score(b);return p==-1?s:-s}
+ let best=-1e9;for(const c of cols){const r=c4Drop(b,c);b[r*7+c]=p;const v=-c4N2(b,d-1,-be,-a,-p,dl,ply+1);b[r*7+c]=0;if(v>best)best=v;if(v>a)a=v;if(a>=be)break}return best}
+function c4Best2(b0,ms){const b=b0.slice(),dl=performance.now()+(ms||450);const cols=[3,2,4,1,5,0,6].filter(c=>!b[c]);
+ for(const c of cols){const r=c4Drop(b,c);if(c4W2(b,r,c,-1))return c}
+ for(const c of cols){const r=c4Drop(b,c);if(c4W2(b,r,c,1))return c}
+ let bestC=cols[0];try{for(let D=5;D<=14;D++){let bv=-1e9,bc=cols[0];for(const c of cols){const r=c4Drop(b,c);b[r*7+c]=-1;const v=-c4N2(b,D-1,-1e9,1e9,1,dl,1)+Math.random()*.5;b[r*7+c]=0;if(v>bv){bv=v;bc=c}}bestC=bc;if(bv>5e5)break}}catch(e){for(let i=0;i<42;i++)if(b[i]!==b0[i])b[i]=b0[i]}
+ return bestC}
+try{const _c4C8=c4Cpu;c4Cpu=function(){if(C4&&C4.lv==2&&!C4.two&&!C4.online){try{const c=c4Best2(C4.b,900);if(c!=null&&c4Drop(C4.b,c)>=0)return c}catch(e){}}return _c4C8.apply(this,arguments)}}catch(e){}
+
 function hideHint(){if(!hinted){hinted=true;$("hint").style.opacity=0}}
 function speak(t){say(me,t);if(!greeted&&/こんにちは|はじめまして/.test(t)){greeted=true;coins++;setCoin();toast("はじめてのあいさつ +1まちコイン");const a=avs[0];if(a)timers.push(setTimeout(()=>say(a,"こんにちは〜！"),1200))}else if(/教えて/.test(t)){const a=avs.find(v=>v.data.k[1]>5)||avs[0];if(a){walk(a,me.x+12,me.y);timers.push(setTimeout(()=>say(a,"いいよ！質問ポストにも書いてみて"),1300))}}}
 function setCoin(){$("coin").innerHTML=`<i class="cic"></i>${coins.toLocaleString()}`;$("coin").setAttribute("aria-label",coins+"まちコイン")}
