@@ -9369,6 +9369,8 @@ const st=document.createElement("style");st.textContent=`.lv2first{display:inlin
 const _r=bgResult;bgResult=function(win,draw,sub,lv){let first=false;try{if(win&&!draw&&lv==2){const k=(BGV&&BGV.dataset.g)||"";const x=(get()[k]||{})[2];const o={ot:typeof OT!="undefined"?OT:null,c4:typeof C4!="undefined"?C4:null,gm:typeof GM!="undefined"?GM:null,bq:typeof BQ!="undefined"?BQ:null,pg:typeof PG!="undefined"?PG:null}[k];if(o&&!o.two&&!o.online&&!(x&&x[0]>0))first=true}}catch(e){}
  const r=_r.apply(this,arguments);try{if(first){const t=BGV.querySelector("#bgrt");if(t&&!BGV.querySelector(".lv2first"))t.insertAdjacentHTML("afterend",`<div class="lv2first">🏅 つよい初撃破！</div>`)}}catch(e){}return r};
 }catch(e){}})();
+/* バリケード：上の名前札で「赤（下から）」「師範のトラ」が「…」で切れていた → 壁の数の横でも収まる大きさに */
+(function(){try{const st=document.createElement("style");st.textContent=`.bgv[data-g="bq"] .bg-pl .nm{min-width:0;flex:1}.bgv[data-g="bq"] .bg-pl .nm b{font-size:10.5px;letter-spacing:-.04em;white-space:nowrap;overflow:visible;text-overflow:clip}.bgv[data-g="bq"] .bg-pl .nm small{font-size:9.5px;white-space:nowrap}.bgv[data-g="bq"] .bg-pl .fc{flex:0 0 auto}.bgv[data-g="bq"] .bg-pl .sc{font-size:17px;margin-left:2px}.bgv[data-g="bq"] .bg-pl{gap:5px!important}`;document.head.appendChild(st)}catch(e){}})();
 
 function hideHint(){if(!hinted){hinted=true;$("hint").style.opacity=0}}
 function speak(t){say(me,t);if(!greeted&&/こんにちは|はじめまして/.test(t)){greeted=true;coins++;setCoin();toast("はじめてのあいさつ +1まちコイン");const a=avs[0];if(a)timers.push(setTimeout(()=>say(a,"こんにちは〜！"),1200))}else if(/教えて/.test(t)){const a=avs.find(v=>v.data.k[1]>5)||avs[0];if(a){walk(a,me.x+12,me.y);timers.push(setTimeout(()=>say(a,"いいよ！質問ポストにも書いてみて"),1300))}}}
