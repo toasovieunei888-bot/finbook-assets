@@ -9380,6 +9380,8 @@ addEventListener("resize",()=>setTimeout(fit,100))}catch(e){}})();
 (function(){try{const st=document.createElement("style");st.textContent=`#sheetin .qr2{overflow:clip!important}#sheetin .qr2 .qr2-b{position:sticky;bottom:0;z-index:3;padding:14px 0 calc(env(safe-area-inset-bottom,0px) + 6px);margin-top:4px;background:linear-gradient(rgba(255,250,240,0),#fffaf0 36%)}`;document.head.appendChild(st)}catch(e){}})();
 /* 勝ち負けの画面が出ている間は、上の「+◯GP」のお知らせを1行に小さくして、結果の題名（あなたの勝利！）を隠さない */
 (function(){try{const st=document.createElement("style");st.textContent=`body:has(.bg-res.on) .gpx{top:calc(env(safe-area-inset-top,0px) + 4px);padding:5px 10px;width:min(80vw,300px);border-width:1.5px}body:has(.bg-res.on) .gpx .bar,body:has(.bg-res.on) .gpx small{display:none}body:has(.bg-res.on) .gpx .r1 b{font-size:12px!important}`;document.head.appendChild(st)}catch(e){}})();
+/* カジノ（ポーカー等）の「おしまい」画面：文字が楕円のテーブルの左のふちにはみ出していた → 内側に寄せて真ん中そろえ */
+(function(){try{const st=document.createElement("style");st.textContent=`.stg-w .stg-b>p,.stg-w .stg-b>ol,.stg-w .stg-b>.ngx,.stg-w .stg-b>.btn,.stg-w .stg-b>.bgrep2,.stg-w .stg-b>.jrng{margin-left:34px!important;margin-right:34px!important}.stg-w .stg-b>p{text-align:center}.stg-w .stg-b>.btn{width:calc(100% - 68px)!important;box-sizing:border-box}`;document.head.appendChild(st)}catch(e){}})();
 
 function hideHint(){if(!hinted){hinted=true;$("hint").style.opacity=0}}
 function speak(t){say(me,t);if(!greeted&&/こんにちは|はじめまして/.test(t)){greeted=true;coins++;setCoin();toast("はじめてのあいさつ +1まちコイン");const a=avs[0];if(a)timers.push(setTimeout(()=>say(a,"こんにちは〜！"),1200))}else if(/教えて/.test(t)){const a=avs.find(v=>v.data.k[1]>5)||avs[0];if(a){walk(a,me.x+12,me.y);timers.push(setTimeout(()=>say(a,"いいよ！質問ポストにも書いてみて"),1300))}}}
