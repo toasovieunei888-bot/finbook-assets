@@ -1321,7 +1321,7 @@ function dfEnd(){if(!DF.alive)return;DF.alive=false;dfActive().forEach(i=>DF.out
 let JR=null;
 let JRN=LS("machi_jrn",5);
 function jrSetup(){open(`<h3>人狼 むらの大きさ</h3><div class="trl"><button class="tr" data-n="5"><b>5人村（はじめて向け）</b><small>人狼1・占い師1・村人3。10分くらい</small></button><button class="tr" data-n="7"><b>7人村（本格）</b><small>人狼2・占い師1・騎士1・霊媒師1・村人2</small></button></div><p class="note">騎士：夜に1人を人狼から守れる。霊媒師：処刑された人が人狼だったか分かる。</p>`);$("sheetin").querySelectorAll("[data-n]").forEach(b=>b.onclick=()=>{JRN=+b.dataset.n;SS("machi_jrn",JRN);jrStart()})}
-function jrStart(){const N=JRN==7?7:5;const names=[MYN,"さくら","ゆうと","あや","しょう","みき","りょう"].slice(0,N);const roles=(N==7?["人狼","人狼","占い師","騎士","霊媒師","村人","村人"]:["人狼","占い師","村人","村人","村人"]).sort(()=>Math.random()-.5);
+function jrStart(){const N=JRN==7?7:5;const names=[MYN,"さくら","ゆうと","あや","しょう","みき","りょう"].slice(0,N);const roles=((a)=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a})(N==7?["人狼","人狼","占い師","騎士","霊媒師","村人","村人"]:["人狼","占い師","村人","村人","村人"]);
  JR={two:!!JR2ON,hv:new Map(),P:names.map((n,i)=>({n:JR2ON&&i<JR2ON?(i+1)+"P":n,role:roles[i],alive:true,me:i==0||(!!JR2ON&&i<JR2ON)})),day:1,log:[],claims:[],checks:{},myClaim:false,phase:"day",N,med:[]};
  const sr=JR.P.findIndex(p=>p.role=="占い師");seerCheck(sr);
  JR.log.push(`夜が明けた。この村に人狼が${N==7?2:1}人まぎれている…`);JR.P.forEach((q,k)=>{if(q.me&&q.role=="人狼"&&N==7)JR.log.push(jrPv(q,`（仲間の人狼は ${JR.P.find((p,i)=>i!=k&&p.role=="人狼").n}）`))});jrDiscuss();jrDraw()}
@@ -9200,7 +9200,7 @@ const NM9=()=>[MYN,"さくら","ゆうと","あや","しょう","みき","りょ
 const partner=i=>JR.P.findIndex((p,k)=>k!=i&&p.role=="共有者");
 /* 始め方 */
 const _st=jrStart;jrStart=function(){if(JRN!=9)return _st.apply(this,arguments);
- const N=9,names=NM9();const roles=["人狼","人狼","狂人","占い師","霊媒師","騎士","共有者","共有者","村人"].sort(()=>Math.random()-.5);
+ const N=9,names=NM9();const roles=((a)=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a})(["人狼","人狼","狂人","占い師","霊媒師","騎士","共有者","共有者","村人"]);
  JR={two:!!JR2ON,hv:new Map(),P:names.map((n,i)=>({n:JR2ON&&i<JR2ON?(i+1)+"P":n,role:roles[i],alive:true,me:i==0||(!!JR2ON&&i<JR2ON)})),day:1,log:[],claims:[],checks:{},myClaim:false,phase:"day",N,med:[],masonSafe:[],mCO:false};
  seerCheck(JR.P.findIndex(p=>p.role=="占い師"));
  JR.log.push("夜が明けた。この村に人狼が2人、人狼の味方の狂人が1人まぎれている…");
