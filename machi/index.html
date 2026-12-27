@@ -9189,6 +9189,61 @@ const mark=()=>{try{document.body.classList.toggle("mynA",typeof MYN!=="undefine
 const _t=timeline;timeline=function(){mark();return _t.apply(this,arguments)};mark();
 document.addEventListener("click",e=>{try{const im=e.target.closest&&e.target.closest("#tl .pqi");if(!im)return;e.stopPropagation();const q=im.closest(".pq");const tx=q&&q.querySelector(".pqt");const d=document.createElement("div");d.className="pqlb";d.innerHTML=`<img src="${im.getAttribute("src")}" alt="写真">${tx?`<p>${tx.innerHTML}</p>`:""}<small>どこかを押すと閉じます</small>`;document.body.appendChild(d);requestAnimationFrame(()=>d.classList.add("on"));d.onclick=()=>{d.classList.remove("on");setTimeout(()=>d.remove(),200)}}catch(_){}},true)}catch(e){}})();
 
+/* ===== 人狼：9人村（狂人・共有者を追加）＋ 投票・夜の行動・名乗りは「えらぶ→決定」の2段階に ===== */
+(function(){try{
+JRROLE.push(["🤡","狂人","人狼チーム・9人村","人間だけど人狼の味方。占い師のふりをして村をまどわせる。占われても「人間」と出る","#d07a2a"],["🤝","共有者","村人チーム・9人村","2人いて、おたがいが人間だと最初から分かっている","#5aa860"]);
+JRI.狂人="狂";JRI.共有者="共";
+const RD={狂人:"人間だけど人狼の味方。占い師のふりをして村をまどわせよう（人狼チームが勝てば勝ち）",共有者:"相方の共有者は人間と分かっている。名乗り出て、村をまとめよう"};
+const NM9=()=>[MYN,"さくら","ゆうと","あや","しょう","みき","りょう","まゆ","かい"];
+const partner=i=>JR.P.findIndex((p,k)=>k!=i&&p.role=="共有者");
+/* 始め方 */
+const _st=jrStart;jrStart=function(){if(JRN!=9)return _st.apply(this,arguments);
+ const N=9,names=NM9();const roles=["人狼","人狼","狂人","占い師","霊媒師","騎士","共有者","共有者","村人"].sort(()=>Math.random()-.5);
+ JR={two:!!JR2ON,hv:new Map(),P:names.map((n,i)=>({n:JR2ON&&i<JR2ON?(i+1)+"P":n,role:roles[i],alive:true,me:i==0||(!!JR2ON&&i<JR2ON)})),day:1,log:[],claims:[],checks:{},myClaim:false,phase:"day",N,med:[],masonSafe:[],mCO:false};
+ seerCheck(JR.P.findIndex(p=>p.role=="占い師"));
+ JR.log.push("夜が明けた。この村に人狼が2人、人狼の味方の狂人が1人まぎれている…");
+ JR.P.forEach((q,k)=>{if(!q.me)return;if(q.role=="人狼")JR.log.push(jrPv(q,`（仲間の人狼は ${JR.P.find((p,i)=>i!=k&&p.role=="人狼").n}）`));if(q.role=="共有者")JR.log.push(jrPv(q,`（相方の共有者は ${JR.P[partner(k)].n}。2人とも人間）`))});
+ jrDiscuss();jrDraw();try{ev("jr")}catch(e){}};
+/* 昼の発言：狂人は占い師を名乗る／共有者は名乗り出る */
+const _di=jrDiscuss;jrDiscuss=function(){const r=_di.apply(this,arguments);try{if(!JR||JR.N!=9)return r;const pick=a=>a[Math.floor(Math.random()*a.length)];
+ jrAlive().forEach(i=>{const p=JR.P[i];if(p.me)return;
+  if(p.role=="狂人"){const did=JR.claims.some(c=>c.by==i);if(JR.day==1?Math.random()<.6:did){const cand=jrAlive().filter(x=>x!=i&&!JR.claims.some(c=>c.by==i&&c.t==x));if(cand.length){const t=pick(cand),bl=Math.random()<.6;JR.claims.push({by:i,t,black:bl,fake:1});JR.log.push(`${p.n}「${did?"占い師です。":"わたしが本物の占い師！"}${JR.P[t].n}は${bl?"人狼":"人間"}でした」`)}}}
+  if(p.role=="共有者"&&!JR.mCO&&Math.random()<.7){const q=partner(i);if(q>=0){JR.mCO=true;JR.masonSafe=[i,q];JR.log.push(`${p.n}「共有者です。わたしと${JR.P[q].n}は2人とも人間。信じてほしい」`)}}});
+ }catch(e){}return r};
+/* CPUの投票：名乗り出た共有者には入れない（人狼以外） */
+const _bv=botVote;botVote=function(i){let t=_bv.apply(this,arguments);try{if(JR&&JR.N==9&&JR.masonSafe.length&&JR.P[i].role!="人狼"&&JR.masonSafe.includes(t)){const al=jrAlive().filter(x=>x!=i&&!JR.masonSafe.includes(x));const bl=JR.claims.filter(c=>c.black&&al.includes(c.t)).map(c=>c.t);const pool=bl.length?bl:al;if(pool.length)t=pool[Math.floor(Math.random()*pool.length)]}
+ if(JR&&JR.N==9&&JR.P[i].role=="共有者"){const q=partner(i);if(t==q){const al=jrAlive().filter(x=>x!=i&&x!=q);if(al.length)t=al[Math.floor(Math.random()*al.length)]}}}catch(e){}return t};
+/* 勝ち負け：狂人は人狼チーム */
+const _w=jrWin;jrWin=function(){try{if(JR&&!JR.two&&JR.phase!="end"&&JR.P[0].role=="狂人"){const wa=wolvesAlive().length,others=jrAlive().length-wa;let res=null;if(!wa)res="村人";else if(others<=wa)res="人狼";if(!res)return false;const won=res=="人狼";
+ JR.phase="end";JR.log.push(`ゲーム終了：${res}チームの勝ち！ 人狼は ${JR.P.filter(p=>p.role=="人狼").map(p=>p.n).join("と")} でした`);jrDraw();
+ const root=$("sheetin").querySelector(".jr");root.insertAdjacentHTML("beforeend",`<div class="jre ${won?"w":"l"}">${won?"勝ち！ メダル +3":"負け…"}</div><p class="jrroles">${JR.P.map(p=>`${esc(p.n)}：${p.role}`).join("　")}</p><button class="btn" id="jr-again">もう一回</button>`);$("jr-again").onclick=jrSetup;
+ if(won){G.win.jr++;gsave();medal(3,"人狼で勝利");ev("win")}else ev("play");return true}}catch(e){}
+ const r=_w.apply(this,arguments);
+ try{if(r&&JR&&JR.N==9){const root=$("sheetin").querySelector(".jr");if(JR.two){root.querySelectorAll(".jre2>div").forEach(d=>{const s=d.querySelector("small");if(s&&s.textContent=="狂人"){const wolfWon=/人狼チームの勝ち/.test(JR.log[JR.log.length-1]||JR.log.join(""));d.className=wolfWon?"w":"l";d.querySelector("em").textContent=wolfWon?"勝ち！":"負け…"}})}else if(root&&!root.querySelector(".jrroles")){const a=$("jr-again");if(a)a.insertAdjacentHTML("beforebegin",`<p class="jrroles">${JR.P.map(p=>`${esc(p.n)}：${p.role}`).join("　")}</p>`)}}}catch(e){}return r};
+/* 村の選び方に9人村 */
+const _su=jrSetup;jrSetup=function(){const r=_su.apply(this,arguments);try{const root=$("sheetin"),m=root.querySelector(".gxm");if(m&&!m.querySelector('[data-n="9"]')){m.insertAdjacentHTML("beforeend",`<button class="gxr" data-n="9"><b>9人村</b><small>もっと本格・25分</small><span>人狼2・狂人・占い師・霊媒師・騎士・共有者2・村人</span></button>`);m.querySelector('[data-n="9"]').onclick=()=>{au();JRN=9;SS("machi_jrn",JRN);jrStart()}}
+ const tw=root.querySelector(".jrtwo");if(tw&&!tw.querySelector('[data-jn="9"]')){tw.insertAdjacentHTML("beforeend",`<div class="jrtr"><span>9人村</span>${[2,3,4].map(h=>`<button class="gxgo dftwo" data-jn="9" data-jh="${h}">${h}人<small>＋CPU${9-h}人</small></button>`).join("")}</div>`);tw.querySelectorAll('[data-jn="9"]').forEach(b=>b.onclick=()=>{au();jrTwoStart(9,+b.dataset.jh)})}}catch(e){}return r};
+/* 画面：役の説明・名乗りボタン・共有者の札・2段階の決定 */
+const st=document.createElement("style");st.textContent=`.jr .jp.sel{box-shadow:0 0 0 3px #ffd36b,0 0 16px rgba(255,211,107,.7)!important;transform:translateY(-2px)}.jcf{display:flex;align-items:center;gap:8px;margin:8px 0;padding:10px 12px;border-radius:14px;background:rgba(255,211,107,.14);box-shadow:inset 0 0 0 1.5px #ffd36b;animation:jcfIn .18s ease-out}.jcf div{flex:1;min-width:0}.jcf b{display:block;font-size:14px;color:#ffd36b}.jcf small{display:block;font-size:11px;color:#e8d8b8;margin-top:1px}.jcf button{border:0;border-radius:11px;padding:9px 12px;font-weight:900;font-size:13.5px;white-space:nowrap}.jcf .ok{background:linear-gradient(#ffd36b,#e0a020);color:#3a1a00;box-shadow:0 3px 0 #9a6a10}.jcf .ng{background:rgba(255,255,255,.12);color:#f2daad}@keyframes jcfIn{from{opacity:0;transform:translateY(4px)}}`;document.head.appendChild(st);
+const _dr=jrDraw;const D=function(){const r=_dr.apply(this,arguments);try{if(!JR)return r;const root=$("sheetin"),me1=JR.P[0];
+ if(RD[me1.role]){const s=root.querySelector(".jrole small");if(s)s.textContent=RD[me1.role]}
+ if(JR.N==9){JR.masonSafe.forEach(i=>{const b=root.querySelector(`.jp[data-i="${i}"] small`);if(b&&JR.P[i].alive&&!JR.P[i].me)b.textContent="共有者"})}
+ const say=root.querySelector(".jsay");
+ if(say&&me1.alive&&JR.phase=="day"&&JR.sub!="vote"){
+  if(me1.role=="狂人"&&!JR.myClaim&&!$("j-co")){say.insertAdjacentHTML("afterbegin",`<button id="j-co" class="${JR.coPick?"on":""}">${JR.coPick?"やめる":"占い師だと名乗る"}</button>`);$("j-co").onclick=()=>{JR.coPick=JR.coPick?0:1;jrDraw()}}
+  if(me1.role=="共有者"&&!JR.mCO){const q=partner(0);if(q>=0){say.insertAdjacentHTML("afterbegin",`<button id="j-mco">共有者だと名乗る</button>`);$("j-mco").onclick=()=>{au();JR.mCO=true;JR.masonSafe=[0,q];JR.said=1;JR.log.push(`${me1.n}「共有者です。わたしと${JR.P[q].n}は2人とも人間です」`);if(!JR.P[q].me&&JR.P[q].alive)JR.log.push(`${JR.P[q].n}「そう、わたしも共有者。2人で村をまとめよう」`);jrDraw()}}}}
+ /* 2段階の決定 */
+ const kind=JR.phase=="day"&&JR.sub=="vote"?"v":JR.phase=="day"&&JR.coPick?"co":JR.phase=="night"?"n":"";
+ root.querySelectorAll(".jp.can").forEach(b=>b.addEventListener("click",ev2=>{if(b.dataset.ok=="1")return;ev2.stopImmediatePropagation();ev2.preventDefault();try{au()}catch(e){}
+  root.querySelectorAll(".jp.sel").forEach(x=>x.classList.remove("sel"));b.classList.add("sel");const i=+b.dataset.i,n=JR.P[i].n;
+  const t=kind=="v"?[`${n} に投票する`,"いちばん票が多かった人が処刑されます"]:kind=="co"?[`${n} を人狼だと名指しする`,"「占い師です」と名乗り出ます"]:kind=="n"?[{人狼:`${n} をおそう`,占い師:`${n} を占う`,騎士:`${n} を守る`}[me1.role]||`${n} をえらぶ`,"決めると夜が明けます"]:[`${n} をえらぶ`,""];
+  let c=root.querySelector(".jcf");if(!c){c=document.createElement("div");c.className="jcf";(root.querySelector(".jrp2")||b.parentNode).insertAdjacentElement("afterend",c)}
+  c.innerHTML=`<div><b>${esc(t[0])}</b><small>${t[1]}</small></div><button class="ng">やめる</button><button class="ok">決定</button>`;
+  c.querySelector(".ng").onclick=()=>{b.classList.remove("sel");c.remove()};c.querySelector(".ok").onclick=()=>{b.dataset.ok="1";c.remove();b.click()}},true));
+ }catch(e){}return r};
+jrDraw=D;ux_jrDraw=D;
+}catch(e){console.error(e)}})();
+
 function hideHint(){if(!hinted){hinted=true;$("hint").style.opacity=0}}
 function speak(t){say(me,t);if(!greeted&&/こんにちは|はじめまして/.test(t)){greeted=true;coins++;setCoin();toast("はじめてのあいさつ +1まちコイン");const a=avs[0];if(a)timers.push(setTimeout(()=>say(a,"こんにちは〜！"),1200))}else if(/教えて/.test(t)){const a=avs.find(v=>v.data.k[1]>5)||avs[0];if(a){walk(a,me.x+12,me.y);timers.push(setTimeout(()=>say(a,"いいよ！質問ポストにも書いてみて"),1300))}}}
 function setCoin(){$("coin").innerHTML=`<i class="cic"></i>${coins.toLocaleString()}`;$("coin").setAttribute("aria-label",coins+"まちコイン")}
