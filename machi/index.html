@@ -8903,6 +8903,8 @@ try{const _ac=arcCard;arcCard=function(it,gi,ii,big){let h=_ac.apply(this,argume
 /* ゲームセンター：ペンギンかさねの「NEW」が遊んだ後もずっと出ていた → 1回でも遊んだら（GS.pg.p>0）カードと上の大きな案内の「NEW」を消す */
 try{const _acN=arcCard;arcCard=function(it){let h=_acN.apply(this,arguments);try{const k=it[0].replace(/^[pfl]:/,"");const s=(typeof GS!="undefined"&&GS[k])||null;if(s&&s.p>0)h=h.replace('<i class="arc-new">NEW</i>',"")}catch(e){}return h}}catch(e){}
 try{const _aoN=arcOpen;arcOpen=function(){const r=_aoN.apply(this,arguments);try{const s=(typeof GS!="undefined"&&GS.pg)||null;if(s&&s.p>0)document.querySelectorAll("#arc .arc-hero .arc-new").forEach(e=>e.remove())}catch(e){}return r}}catch(e){}
+/* 広場の「▶ すぐ遊ぶ」ボタン：押した時の手ごたえが無かった → 押すとキュッと縮んで小さく「ポン」 */
+(function(){try{const s=document.createElement("style");s.textContent=`#qk-btn{transition:transform .12s,box-shadow .12s}#qk-btn:active{transform:translateX(-50%) scale(.93)!important;filter:brightness(.96)}`;document.head.appendChild(s);document.addEventListener("pointerdown",e=>{try{if(e.target.closest&&e.target.closest("#qk-btn")){sfxTone(620,.06,"triangle",.05,0,880)}}catch(_){}},true)}catch(e){}})();
 
 function hideHint(){if(!hinted){hinted=true;$("hint").style.opacity=0}}
 function speak(t){say(me,t);if(!greeted&&/こんにちは|はじめまして/.test(t)){greeted=true;coins++;setCoin();toast("はじめてのあいさつ +1まちコイン");const a=avs[0];if(a)timers.push(setTimeout(()=>say(a,"こんにちは〜！"),1200))}else if(/教えて/.test(t)){const a=avs.find(v=>v.data.k[1]>5)||avs[0];if(a){walk(a,me.x+12,me.y);timers.push(setTimeout(()=>say(a,"いいよ！質問ポストにも書いてみて"),1300))}}}
