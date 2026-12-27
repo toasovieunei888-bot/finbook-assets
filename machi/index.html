@@ -8949,6 +8949,8 @@ const _p=gmPut;gmPut=function(){const r=_p.apply(this,arguments);setTimeout(mark
 const _t=gmTap;gmTap=function(){const r=_t.apply(this,arguments);setTimeout(mark,0);return r}}catch(e){}})();
 /* 【バグ修正】ペンギンかさねを遊んだ後に、オセロ・4つならべ・五目・バリケードを「さっきの続き」などから始めると、画面の見た目がペンギンのまま（data-g="pg" が残る）だった → 各ゲームの開始時に自分の種類を必ず入れ直す */
 (function(){try{[["ot","otStart"],["c4","c4Start"],["gm","gmStart"],["bq","bqStart"]].forEach(([k,f])=>{try{const o=eval(f);if(typeof o!="function")return;const w=function(){try{CUR_G=k}catch(e){}const r=o.apply(this,arguments);try{if(BGV)BGV.dataset.g=k}catch(e){}return r};eval(f+"=w");try{if(NG_START&&NG_START[k]===o)NG_START[k]=w}catch(e){}}catch(e){}})}catch(e){}})();
+/* オセロ・五目ならべの道場（明るい畳の背景）で、下の「ヒント ON」「1手もどす」が薄い文字＋ほぼ透明のボタンで読みにくかった → こげ茶の板にして文字をはっきり */
+(function(){try{const s=document.createElement("style");s.textContent=`.bgv[data-g=ot] #oth,.bgv[data-g=ot] #otu,.bgv[data-g=gm] #gmu{background:linear-gradient(#5a3420,#3e2214)!important;color:#ffe9c2!important;border:1.5px solid #c9a15a!important;box-shadow:0 3px 0 #24130a,0 4px 10px rgba(0,0,0,.25)!important;text-shadow:0 1px 0 rgba(0,0,0,.4)}.bgv[data-g=ot] #oth:active,.bgv[data-g=ot] #otu:active,.bgv[data-g=gm] #gmu:active{transform:translateY(2px);box-shadow:0 1px 0 #24130a!important}`;document.head.appendChild(s)}catch(e){}})();
 
 function hideHint(){if(!hinted){hinted=true;$("hint").style.opacity=0}}
 function speak(t){say(me,t);if(!greeted&&/こんにちは|はじめまして/.test(t)){greeted=true;coins++;setCoin();toast("はじめてのあいさつ +1まちコイン");const a=avs[0];if(a)timers.push(setTimeout(()=>say(a,"こんにちは〜！"),1200))}else if(/教えて/.test(t)){const a=avs.find(v=>v.data.k[1]>5)||avs[0];if(a){walk(a,me.x+12,me.y);timers.push(setTimeout(()=>say(a,"いいよ！質問ポストにも書いてみて"),1300))}}}
