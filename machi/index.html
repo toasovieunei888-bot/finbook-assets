@@ -9322,6 +9322,19 @@ function c4Best2(b0,ms){const b=b0.slice(),dl=performance.now()+(ms||450);const 
  return bestC}
 try{const _c4C8=c4Cpu;c4Cpu=function(){if(C4&&C4.lv==2&&!C4.two&&!C4.online){try{const c=c4Best2(C4.b,900);if(c!=null&&c4Drop(C4.b,c)>=0)return c}catch(e){}}return _c4C8.apply(this,arguments)}}catch(e){}
 
+/* ===== ペンギン3つならべ「つよい」：同じ局面を覚えて読み直さない・よさそうな手から読む・約0.7秒で最大9手先まで。前の「つよい」に7勝3敗 ===== */
+function pgKey(st,p){return p+"|"+st.b.map(s=>s.map(x=>(x.p>0?"r":"b")+x.s).join("")).join("/")+"|"+st.h[1][1]+st.h[1][2]+st.h[1][3]+st.h[-1][1]+st.h[-1][2]+st.h[-1][3]}
+function pgN3(st,p,d,a,be,dl,T){if(performance.now()>dl)throw 0;const ms=pgMoves(st,p);if(!ms.length)return 0;if(d==0)return pgEval(st,p);
+ const k=pgKey(st,p)+"#"+d;const hit=T.get(k);if(hit!==undefined)return hit;
+ const sc=ms.map(m=>{const n=pgApply(st,p,m),w=pgJudge(n,p);return{m,n,w,o:w==p?1e4:w==-p?-1e4:-pgEval(n,-p)}}).sort((x,y)=>y.o-x.o);
+ let best=-1e9;for(const c of sc){const v=c.w==p?1000+d:c.w==-p?-1000-d:-pgN3(c.n,-p,d-1,-be,-a,dl,T);if(v>best)best=v;if(v>a)a=v;if(a>=be)break}
+ if(T.size<200000)T.set(k,best);return best}
+function pgBest2(st,p,ms_){const dl=performance.now()+(ms_||700);const ms=pgMoves(st,p).sort(()=>Math.random()-.5);
+ for(const m of ms){if(pgJudge(pgApply(st,p,m),p)==p)return m}
+ let bm=null;try{for(let d=3;d<=9;d++){const T=new Map();let best=-1e9,b=ms[0];for(const m of ms){const n=pgApply(st,p,m),w=pgJudge(n,p);const v=w==-p?-2000:-pgN3(n,-p,d-1,-1e9,1e9,dl,T)+Math.random()*.3;if(v>best){best=v;b=m}}bm=b;if(best>900)break}}catch(e){}
+ return bm||ms[0]}
+try{const _pgC8=pgCpu;pgCpu=function(st,p,lv){if(lv==2){try{const m=pgBest2(st,p,700);if(m)return m}catch(e){}}return _pgC8.apply(this,arguments)}}catch(e){}
+
 function hideHint(){if(!hinted){hinted=true;$("hint").style.opacity=0}}
 function speak(t){say(me,t);if(!greeted&&/こんにちは|はじめまして/.test(t)){greeted=true;coins++;setCoin();toast("はじめてのあいさつ +1まちコイン");const a=avs[0];if(a)timers.push(setTimeout(()=>say(a,"こんにちは〜！"),1200))}else if(/教えて/.test(t)){const a=avs.find(v=>v.data.k[1]>5)||avs[0];if(a){walk(a,me.x+12,me.y);timers.push(setTimeout(()=>say(a,"いいよ！質問ポストにも書いてみて"),1300))}}}
 function setCoin(){$("coin").innerHTML=`<i class="cic"></i>${coins.toLocaleString()}`;$("coin").setAttribute("aria-label",coins+"まちコイン")}
