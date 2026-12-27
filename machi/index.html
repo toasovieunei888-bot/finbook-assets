@@ -9335,6 +9335,25 @@ function pgBest2(st,p,ms_){const dl=performance.now()+(ms_||700);const ms=pgMove
  return bm||ms[0]}
 try{const _pgC8=pgCpu;pgCpu=function(st,p,lv){if(lv==2){try{const m=pgBest2(st,p,700);if(m)return m}catch(e){}}return _pgC8.apply(this,arguments)}}catch(e){}
 
+/* ===== オセロ「つよい」：角を取った後は隣のマスを悪く見ない・打てる場所の数の差を割合で見る・外側に出ている石（相手に手を与える石）を減らす・約0.6秒で読めるだけ読み、残り16マス以下は最後まで読み切る。前の「つよい」に10戦10勝 ===== */
+function otE2(b,p){let n=0,s=0;for(let i=0;i<64;i++)if(b[i])n++;
+ if(n>=56){let d=0;for(let i=0;i<64;i++)d+=b[i];return p*d*100}
+ const W=OTW.slice();/* 角が取られていれば、その近く(X・C)の悪さを消す */
+ [[0,1,8,9],[7,6,15,14],[56,57,48,49],[63,62,55,54]].forEach(([c,a,bb,x])=>{if(b[c]){W[a]=W[bb]=20;W[x]=10}});
+ for(let i=0;i<64;i++)s+=b[i]*W[i];
+ const m1=otMoves(b,1).length,m2=otMoves(b,-1).length;const mob=(m1+m2)?100*(m1-m2)/(m1+m2+2):0;
+ let fr=0;for(let i=0;i<64;i++){if(!b[i])continue;const r=i>>3,c=i&7;for(const[dr,dc]of OTD){const rr=r+dr,cc=c+dc;if(rr>=0&&rr<8&&cc>=0&&cc<8&&!b[rr*8+cc]){fr-=b[i];break}}}
+ const cor=[0,7,56,63].reduce((a,i)=>a+b[i],0);
+ const early=n<20?1.4:1;
+ return p*(s+mob*0.9*early+fr*6+cor*60)}
+function otN2(b,p,d,a,be,dl){if(performance.now()>dl)throw 0;const ms=otMoves(b,p);if(!d)return otE2(b,p);
+ if(!ms.length){if(!otMoves(b,-p).length){let x=0;for(const v of b)x+=v;return p*x*1000}return -otN2(b,-p,d-1,-be,-a,dl)}
+ ms.sort((x,y)=>OTW[y[0]]-OTW[x[0]]);let best=-1e9;for(const[i,f]of ms){const nb=b.slice();nb[i]=p;f.forEach(k=>nb[k]=p);const v=-otN2(nb,-p,d-1,-be,-a,dl);if(v>best)best=v;if(v>a)a=v;if(a>=be)break}return best}
+function otBest2(b,p,ms_){const ms=otMoves(b,p);if(!ms.length)return null;const dl=performance.now()+(ms_||600);const empt=b.filter(x=>!x).length;let bm=ms[0];
+ try{for(let D=4;D<=Math.max(6,Math.min(16,empt));D++){let best=null,bv=-1e9;for(const m of ms){const nb=b.slice();nb[m[0]]=p;m[1].forEach(k=>nb[k]=p);const v=-otN2(nb,-p,D-1,-1e9,1e9,dl)+Math.random()*.3;if(v>bv){bv=v;best=m}}bm=best;if(D>=empt)break}}catch(e){}
+ return bm}
+try{const _otP9=otCpuPick;otCpuPick=function(b,lv){if(lv==2){try{const m=otBest2(b,-1,650);if(m)return m}catch(e){}}return _otP9.apply(this,arguments)}}catch(e){}
+
 function hideHint(){if(!hinted){hinted=true;$("hint").style.opacity=0}}
 function speak(t){say(me,t);if(!greeted&&/こんにちは|はじめまして/.test(t)){greeted=true;coins++;setCoin();toast("はじめてのあいさつ +1まちコイン");const a=avs[0];if(a)timers.push(setTimeout(()=>say(a,"こんにちは〜！"),1200))}else if(/教えて/.test(t)){const a=avs.find(v=>v.data.k[1]>5)||avs[0];if(a){walk(a,me.x+12,me.y);timers.push(setTimeout(()=>say(a,"いいよ！質問ポストにも書いてみて"),1300))}}}
 function setCoin(){$("coin").innerHTML=`<i class="cic"></i>${coins.toLocaleString()}`;$("coin").setAttribute("aria-label",coins+"まちコイン")}
