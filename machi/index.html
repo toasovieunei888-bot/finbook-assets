@@ -8895,6 +8895,8 @@ const _qr=qkResult;qkResult=function(k){const r=_qr.apply(this,arguments);try{if
 (function(){try{const s=document.createElement("style");s.textContent=`body:has(.bg-res.on,.tb-res,.cwin.on) #bpeek{padding:6px!important;border-radius:50%!important;right:8px!important}body:has(.bg-res.on,.tb-res,.cwin.on) #bpeek span{display:none!important}body:has(.bg-res.on,.tb-res,.cwin.on) #bpeek i{font-size:20px!important}`;document.head.appendChild(s)}catch(e){}})();
 /* 【バグ修正】ポーカーなどで自分が負けた（「みきの勝ち！」と出た）時にも「WIN! おめでとう」のカットインが出ていた → 「○○の勝ち！」の○○に「あなた」が入っていない時は出さない（ふたり対戦の「1Pの勝ち！」などは今まで通り出す） */
 try{const _tcW=tbCut;tbCut=function(a,b,k){try{if(a==="WIN!"){const t=(document.querySelector(".stg-b")||document.body).textContent||"";const m=[...t.matchAll(/([^\s。！!、]{1,24})の勝ち[！!]/g)].map(x=>x[1]);if(m.length&&!m.some(n=>/あなた|\dP/.test(n))&&!/全員に勝った|1位！/.test(t))return}}catch(e){}return _tcW.apply(this,arguments)}}catch(e){}
+/* ばば抜き：ほかの人が上がった時（席の「2位で上がり」）にも「あがり FINISH」の大きなカットインが出て、自分が上がったように見えた → 自分の手札が「上がり！」の時だけ出す */
+try{const _tcA=tbCut;tbCut=function(a,b,k){try{if(a==="あがり"){const my=document.querySelector(".stg-b .bbmy");if(my&&!/上がり！/.test(my.textContent))return}}catch(e){}return _tcA.apply(this,arguments)}}catch(e){}
 
 function hideHint(){if(!hinted){hinted=true;$("hint").style.opacity=0}}
 function speak(t){say(me,t);if(!greeted&&/こんにちは|はじめまして/.test(t)){greeted=true;coins++;setCoin();toast("はじめてのあいさつ +1まちコイン");const a=avs[0];if(a)timers.push(setTimeout(()=>say(a,"こんにちは〜！"),1200))}else if(/教えて/.test(t)){const a=avs.find(v=>v.data.k[1]>5)||avs[0];if(a){walk(a,me.x+12,me.y);timers.push(setTimeout(()=>say(a,"いいよ！質問ポストにも書いてみて"),1300))}}}
