@@ -8847,6 +8847,10 @@ try{const _to=toast;toast=function(t){const r=_to.apply(this,arguments);try{cons
 (function(){try{const s=document.createElement("style");s.textContent=`.jstep{position:relative;z-index:3}.jstep i{backdrop-filter:blur(2px);background-color:rgba(20,22,50,.55)}`;document.head.appendChild(s)}catch(e){}})();
 /* ブラックジャック：小さめの画面（高さ700px以下）で「もう1枚／これでいい」のボタンが画面の下にはみ出して半分しか見えなかったのを直す（カードと賭けの所を少しだけ詰める） */
 (function(){try{const s=document.createElement("style");s.textContent=`@media (max-height:720px){.sheet.stg .stg-b:has(.bjrow) .pkhc.big .pkc{width:52px!important;height:74px!important}.sheet.stg .stg-b:has(.bjrow) .pkhc.big .pkc i{font-size:28px!important}.sheet.stg .stg-b:has(.bjrow) .bjrow{margin:4px 0!important}.sheet.stg .stg-b:has(.bjrow) .bjbet{margin-top:2px!important;margin-bottom:2px!important;transform:scale(.88)}.sheet.stg .stg-b:has(.bjrow) .bjdl{margin-bottom:-8px}}`;document.head.appendChild(s)}catch(e){}})();
+/* 七並べ：小さめの画面で手札が3段になると「パス」ボタンが画面の下にはみ出していたので、高さ720px以下では場のカードを少し低くする */
+(function(){try{const s=document.createElement("style");s.textContent=`@media (max-height:720px){.sheet.stg .nnrow .pkc{height:44px!important}.sheet.stg .nnrow{margin:2px 0!important}.sheet.stg .nnb{margin:6px 0!important}}`;document.head.appendChild(s)}catch(e){}})();
+/* 神経衰弱：26枚の時だけ横4列のままになり、縦に長くなって下の2段が画面の外にはみ出していた（24枚用の6列の指定が26枚に効いていなかった）→ 26枚も6列に */
+(function(){try{const s=document.createElement("style");s.textContent=`.sjg.c26,.sjg.c28,.sjg.c30{grid-template-columns:repeat(6,1fr)!important}`;document.head.appendChild(s)}catch(e){}})();
 
 function hideHint(){if(!hinted){hinted=true;$("hint").style.opacity=0}}
 function speak(t){say(me,t);if(!greeted&&/こんにちは|はじめまして/.test(t)){greeted=true;coins++;setCoin();toast("はじめてのあいさつ +1まちコイン");const a=avs[0];if(a)timers.push(setTimeout(()=>say(a,"こんにちは〜！"),1200))}else if(/教えて/.test(t)){const a=avs.find(v=>v.data.k[1]>5)||avs[0];if(a){walk(a,me.x+12,me.y);timers.push(setTimeout(()=>say(a,"いいよ！質問ポストにも書いてみて"),1300))}}}
