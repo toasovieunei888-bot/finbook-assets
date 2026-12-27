@@ -9176,7 +9176,7 @@ document.addEventListener("click",e=>{try{const r=e.target.closest&&e.target.clo
 function wk(){const G=self.GPR;if(!G)return null;const w=gsWeek();if(G.wkid!==w){G.lw=(G.wkid===w-1&&G.wkStart!=null)?Math.max(0,G.gp-G.wkStart):0;G.wkid=w;G.wkStart=G.gp;try{SS("machi_gp",G)}catch(e){}}return{tw:Math.max(0,G.gp-G.wkStart),lw:G.lw||0}}
 try{wk()}catch(e){}
 const _ev=ev;ev=function(k){try{if(k=="win"||k=="play"||k=="quick")wk()}catch(e){}return _ev.apply(this,arguments)};
-const _ao=arcOpen;arcOpen=function(){const r=_ao.apply(this,arguments);try{const A=document.getElementById("arc"),g=A&&A.querySelector(".arc-gp");const w=wk();if(g&&w&&!A.querySelector(".arc-gpw")){g.insertAdjacentHTML("afterend",`<div class="arc-gpw"><span>今週 <b>+${w.tw}GP</b></span><span>先週 ${w.lw}GP</span>${w.lw>0&&w.tw>w.lw?"<em>🔥 先週超え！</em>":w.lw>0?`<em>あと${w.lw-w.tw+1}GPで先週超え</em>`:""}</div>`)}}catch(e){}return r}}catch(e){}})();
+const _ao=arcOpen;arcOpen=function(){const r=_ao.apply(this,arguments);try{const A=document.getElementById("arc"),g=A&&A.querySelector(".arc-gp");const w=wk();if(g&&w&&!A.querySelector(".arc-gpw")){g.insertAdjacentHTML("afterend",`<div class="arc-gpw">${w.tw==0?`<span>今週はまだ <b>0GP</b>。1回遊ぶと <b>+6GP</b>${(self.GPR&&self.GPR.dn<3)?"（今日はあと"+(3-self.GPR.dn)+"回 ×2）":""}</span>`:`<span>今週 <b>+${w.tw}GP</b></span><span>先週 ${w.lw}GP</span>`}${w.tw==0?"":w.lw>0&&w.tw>w.lw?"<em>🔥 先週超え！</em>":w.lw>0?`<em>あと${w.lw-w.tw+1}GPで先週超え</em>`:""}</div>`)}}catch(e){}return r}}catch(e){}})();
 
 /* ===== 「あそぶ」タブにもランク・今週GP・トロフィー数を小さく（押すとトロフィー一覧） ===== */
 (function(){try{const st=document.createElement("style");st.textContent=`.hubrk{display:flex;align-items:center;gap:8px;width:100%;margin:-4px 0 12px;padding:8px 12px;border:1.5px solid #e6d3a8;border-radius:12px;background:#fffaf0;color:#4a3020;font-size:12px;font-weight:800;text-align:left}.hubrk .rb{background:#6B1F2C;color:#fff;border-radius:99px;padding:2px 9px;font-size:11px;white-space:nowrap}.hubrk .bar{flex:1;min-width:40px;height:6px;border-radius:99px;background:#efe2c8;overflow:hidden}.hubrk .bar u{display:block;height:100%;background:linear-gradient(90deg,#d9a032,#ffd36a)}.hubrk em{font-style:normal;white-space:nowrap}.hubrk i{font-style:normal;opacity:.6}`;document.head.appendChild(st);
@@ -9290,6 +9290,23 @@ const free=()=>{try{if(!me||!_bk(me.x,me.y))return;for(let rad=2;rad<40;rad+=2){
 const _en=enter;enter=function(){const r=_en.apply(this,arguments);try{setTimeout(free,60);setTimeout(free,800)}catch(e){}return r};
 self.__unstuck=free;
 }catch(e){}})();
+
+/* ===== バリケード「つよい」をさらに強く：壁を大事に使う（壁1枚＝0.6マス分の価値）・手番の有利も数える・相手のルート上の壁を広く読む・相手が壁を使い切ったら走り切る判断。古い「つよい」に5勝3敗、人の打ち方をまねた相手に全勝 ===== */
+function bqE2(W,P,wl,i){const dm=bqDist(W,P[i],BQGOAL[i]),dop=bqDist(W,P[1-i],BQGOAL[1-i]);if(dm==0)return 1000;if(dop==0)return -1000;
+ const ww=0.6;let s=(dop-dm)+0.5+(wl[i]-wl[1-i])*ww;
+ if(wl[1-i]==0&&dm<dop+1)s+=50; if(wl[i]==0&&dop<dm)s-=50;
+ return s}
+function bqC2(W,P,wl,i){const A=[];bqMoves(W,P,i).forEach(([r,c])=>A.push({t:"m",r,c}));
+ if(wl[i]>0){const S=new Set();const add=(pp,lim)=>{for(let k=0;k+1<pp.length&&k<lim;k++){const a=pp[k],b=pp[k+1],r1=(a/9)|0,c1=a%9,r2=(b/9)|0,c2=b%9;
+   if(c1==c2){const r=Math.min(r1,r2);[c1-1,c1].forEach(c=>S.add(`h${r},${c}`))}else{const c=Math.min(c1,c2);[r1-1,r1].forEach(r=>S.add(`v${r},${c}`))}}};
+  add(bqPath(W,P[1-i],BQGOAL[1-i]),9);
+  S.forEach(k=>{const o=k[0],[r,c]=k.slice(1).split(",").map(Number);if(bqWallOk(W,P,o,r,c))A.push({t:"w",o,r,c})})}return A}
+function bqN2(W,P,wl,i,d,al,be,dl){if(P[1-i].r==BQGOAL[1-i])return -1000-d;if(d==0||performance.now()>dl)return bqE2(W,P,wl,i);
+ let C=bqC2(W,P,wl,i).map(a=>{const[W2,P2,wl2]=bqAiApply(W,P,wl,i,a);return{a,W2,P2,wl2,q:P2[i].r==BQGOAL[i]?2000:-bqE2(W2,P2,wl2,1-i)}}).sort((x,y)=>y.q-x.q).slice(0,d>=3?12:d>=2?9:7);
+ let best=-1e9;for(const c of C){if(c.q>=2000)return 1000+d;const v=-bqN2(c.W2,c.P2,c.wl2,1-i,d-1,-be,-al,dl);if(v>best)best=v;if(v>al)al=v;if(al>=be)break}return best}
+function bqB2(W,P,wl,i,depth,ms){const dl=performance.now()+(ms||1500);let C=bqC2(W,P,wl,i).map(a=>{const[W2,P2,wl2]=bqAiApply(W,P,wl,i,a);return{a,W2,P2,wl2,q:P2[i].r==BQGOAL[i]?2000:-bqE2(W2,P2,wl2,1-i)}}).sort((x,y)=>y.q-x.q).slice(0,16);
+ if(C.length&&C[0].q>=2000)return C[0].a;let best=C[0]&&C[0].a,bv=-1e9;for(const c of C){const v=-bqN2(c.W2,c.P2,c.wl2,1-i,depth-1,-1e9,1e9,dl)+(c.a.t=="w"?-0.08:0)+Math.random()*0.02;if(v>bv){bv=v;best=c.a}}return best}
+try{const _bqC7=bqCpu;bqCpu=function(){if(BQ&&BQ.lv==2&&!BQ.two){try{const a=bqB2(BQ.W,BQ.P,BQ.wl.slice(),1,3,1300);if(a)return a}catch(e){}}return _bqC7.apply(this,arguments)}}catch(e){}
 
 function hideHint(){if(!hinted){hinted=true;$("hint").style.opacity=0}}
 function speak(t){say(me,t);if(!greeted&&/こんにちは|はじめまして/.test(t)){greeted=true;coins++;setCoin();toast("はじめてのあいさつ +1まちコイン");const a=avs[0];if(a)timers.push(setTimeout(()=>say(a,"こんにちは〜！"),1200))}else if(/教えて/.test(t)){const a=avs.find(v=>v.data.k[1]>5)||avs[0];if(a){walk(a,me.x+12,me.y);timers.push(setTimeout(()=>say(a,"いいよ！質問ポストにも書いてみて"),1300))}}}
