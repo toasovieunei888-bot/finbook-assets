@@ -9183,6 +9183,12 @@ g.insertAdjacentHTML("afterend",`<button class="hubrk"><span class="rb">🎮 ${f
 
 (function(){try{const st=document.createElement("style");st.textContent=`.arc-tro.cmp{color:#3a1a00;background:linear-gradient(110deg,#ffe58a 0%,#fff8d8 40%,#f0b020 60%,#ffe58a 100%);background-size:220% 100%;animation:trcmp 2.4s linear infinite;border:1.5px solid #fff3b0;box-shadow:0 0 10px rgba(255,210,80,.8),0 2px 6px rgba(0,0,0,.3)}@keyframes trcmp{to{background-position:-220% 0}}`;document.head.appendChild(st)}catch(e){}})();
 
+/* ===== 名前が「あなた」の時、自分の投稿の札「あなた」が名前と重なるので札を出さない／投稿の写真を押すと大きく見られる ===== */
+(function(){try{const st=document.createElement("style");st.textContent=`body.mynA #tl .pq.pqme header:after{display:none}.pqlb{position:fixed;inset:0;z-index:3300;background:rgba(10,6,16,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;opacity:0;transition:opacity .2s}.pqlb.on{opacity:1}.pqlb img{max-width:100%;max-height:72vh;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.5)}.pqlb p{color:#fff;font-size:14px;font-weight:800;margin:0;text-align:center}.pqlb small{color:#cbbfd8;font-size:12px}#tl .pqi{cursor:zoom-in}`;document.head.appendChild(st);
+const mark=()=>{try{document.body.classList.toggle("mynA",typeof MYN!=="undefined"&&MYN==="あなた")}catch(e){}};
+const _t=timeline;timeline=function(){mark();return _t.apply(this,arguments)};mark();
+document.addEventListener("click",e=>{try{const im=e.target.closest&&e.target.closest("#tl .pqi");if(!im)return;e.stopPropagation();const q=im.closest(".pq");const tx=q&&q.querySelector(".pqt");const d=document.createElement("div");d.className="pqlb";d.innerHTML=`<img src="${im.getAttribute("src")}" alt="写真">${tx?`<p>${tx.innerHTML}</p>`:""}<small>どこかを押すと閉じます</small>`;document.body.appendChild(d);requestAnimationFrame(()=>d.classList.add("on"));d.onclick=()=>{d.classList.remove("on");setTimeout(()=>d.remove(),200)}}catch(_){}},true)}catch(e){}})();
+
 function hideHint(){if(!hinted){hinted=true;$("hint").style.opacity=0}}
 function speak(t){say(me,t);if(!greeted&&/こんにちは|はじめまして/.test(t)){greeted=true;coins++;setCoin();toast("はじめてのあいさつ +1まちコイン");const a=avs[0];if(a)timers.push(setTimeout(()=>say(a,"こんにちは〜！"),1200))}else if(/教えて/.test(t)){const a=avs.find(v=>v.data.k[1]>5)||avs[0];if(a){walk(a,me.x+12,me.y);timers.push(setTimeout(()=>say(a,"いいよ！質問ポストにも書いてみて"),1300))}}}
 function setCoin(){$("coin").innerHTML=`<i class="cic"></i>${coins.toLocaleString()}`;$("coin").setAttribute("aria-label",coins+"まちコイン")}
