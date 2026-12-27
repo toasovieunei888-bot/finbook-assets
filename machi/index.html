@@ -9129,6 +9129,23 @@ try{[["gpB","ブロンズゲーマー",40,"#c07a3a"],["gpS","シルバーゲー�
 /* ゲームセンターの上にいまのランク */
 const _ao=arcOpen;arcOpen=function(){const r=_ao.apply(this,arguments);try{const A=document.getElementById("arc");const top=A&&A.querySelector(".arc-top");if(top&&!A.querySelector(".arc-gp")){const b=info(GPR.gp);const d=today();const left=GPR.d!=d?3:Math.max(0,3-GPR.dn);top.insertAdjacentHTML("afterend",`<div class="arc-gp" style="--rc:${RC(b.name)}"><span class="rb">🎮 ${b.name}</span><span class="bar"><u style="width:${b.pct*100}%"></u></span><small>${b.nx?`あと${b.need}GP`:"MAX"}${left?` ・今日の×2 あと${left}回`:""}</small></div>`)}}catch(e){}return r};
 }catch(e){}})();
+/* ===== 積み上げ（続き）：ゲームごとのトロフィー =====
+   対戦ゲーム：はじめの1戦／初勝利／5勝／10勝／3連勝／30勝。1分チャレンジ：1回・5回・20回・50回あそぶ。
+   取った瞬間に画面上（ランクのお知らせの下）に「🏆 トロフィー獲得」。ゲームセンターのカードの絵の右上に「🏆 2/6」 */
+(function(){try{
+let TRO=LS("machi_tro",{});const sv=()=>SS("machi_tro",TRO);self.TRO=TRO;
+const DEF_G=[["p1","🎟","はじめの1戦",s=>s.p>=1],["w1","🥉","初勝利",s=>s.w>=1],["w5","🥈","5勝",s=>s.w>=5],["w10","🥇","10勝",s=>s.w>=10],["st3","🔥","3連勝",s=>(s.bs||0)>=3],["w30","👑","30勝",s=>s.w>=30]];
+const DEF_Q=[["q1","🎟","はじめての挑戦",n=>n>=1],["q5","🥉","5回あそぶ",n=>n>=5],["q20","🥈","20回あそぶ",n=>n>=20],["q50","🥇","50回あそぶ",n=>n>=50]];
+const NMQ={fish:"1分つり",bug:"1分虫とり",quiz:"1分お金クイズ"};
+const nmOf=k=>NMQ[k]||(typeof BGNM!="undefined"&&BGNM[k])||({df:"大富豪",jr:"人狼",pk:"ポーカー",bj:"ブラックジャック",bb:"ばば抜き",nn:"七並べ",sp:"スピード",sj:"神経衰弱",pl:"パレット"})[k]||k;
+const s=document.createElement("style");s.textContent=`.trox{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 96px);transform:translate(-50%,-20px) scale(.9);opacity:0;z-index:3190;background:linear-gradient(#fff8e0,#ffe7a8);border:2px solid #e0a820;border-radius:16px;padding:8px 14px;display:flex;align-items:center;gap:10px;box-shadow:0 8px 22px rgba(120,70,0,.35);transition:all .35s cubic-bezier(.3,1.5,.5,1);pointer-events:auto;white-space:nowrap}.trox.on{opacity:1;transform:translate(-50%,0) scale(1)}.trox i{font-style:normal;font-size:30px;animation:troI .8s ease-out}.trox b{display:block;font-size:11px;color:#a06a00;font-weight:900}.trox span{font-size:15px;font-weight:900;color:#5a3000}@keyframes troI{0%{transform:scale(.2) rotate(-40deg)}60%{transform:scale(1.3) rotate(10deg)}100%{transform:none}}.arc-tro{position:absolute;right:8px;top:8px;z-index:3;font-size:11px;font-weight:900;color:#5a3000;background:linear-gradient(#fff3c0,#f0c04a);border-radius:99px;padding:2px 8px;box-shadow:0 2px 6px rgba(0,0,0,.3)}`;document.head.appendChild(s);
+let qT=[],busy=false;function pop(){if(busy||!qT.length)return;busy=true;const t=qT.shift();let d=document.createElement("div");d.className="trox";d.innerHTML=`<i>${t[1]}</i><div><b>🏆 トロフィー獲得</b><span>${t[0]}・${t[2]}</span></div>`;document.body.appendChild(d);setTimeout(()=>{d.classList.add("on");try{sfxTone(990,.08,"triangle",.05,0,1480)}catch(e){}},30);d.onclick=()=>d.classList.remove("on");setTimeout(()=>{d.classList.remove("on");setTimeout(()=>{d.remove();busy=false;pop()},400)},3000)}
+function check(k,isQ){try{const defs=isQ?DEF_Q:DEF_G;const v=isQ?((QK.plays||{})[k]||0):gsOf(k);TRO[k]=TRO[k]||{};let nw=0;defs.forEach(d=>{if(!TRO[k][d[0]]&&d[3](v)){TRO[k][d[0]]=Date.now();nw=1;qT.push([nmOf(k),d[1],d[2]])}});if(nw){sv();setTimeout(pop,1700)}}catch(e){}}
+self.troCount=k=>{const isQ=!!NMQ[k];const defs=isQ?DEF_Q:DEF_G;const g=TRO[k]||{};return[defs.filter(d=>g[d[0]]).length,defs.length]};
+const _g=gsRecord;gsRecord=function(win){const k=CUR_G;const r=_g.apply(this,arguments);try{if(k)check(k,false)}catch(e){}return r};
+const _q=qkReward;qkReward=function(k){const r=_q.apply(this,arguments);try{check(k,true)}catch(e){}return r};
+const _c=arcCard;arcCard=function(it){let h=_c.apply(this,arguments);try{const k=it[0].replace(/^[pfl]:/,"");const[a,n]=troCount(k);if(a>0)h=h.replace('<span class="arc-shine"></span>',`<span class="arc-shine"></span><span class="arc-tro">🏆 ${a}/${n}</span>`)}catch(e){}return h};
+}catch(e){}})();
 
 function hideHint(){if(!hinted){hinted=true;$("hint").style.opacity=0}}
 function speak(t){say(me,t);if(!greeted&&/こんにちは|はじめまして/.test(t)){greeted=true;coins++;setCoin();toast("はじめてのあいさつ +1まちコイン");const a=avs[0];if(a)timers.push(setTimeout(()=>say(a,"こんにちは〜！"),1200))}else if(/教えて/.test(t)){const a=avs.find(v=>v.data.k[1]>5)||avs[0];if(a){walk(a,me.x+12,me.y);timers.push(setTimeout(()=>say(a,"いいよ！質問ポストにも書いてみて"),1300))}}}
