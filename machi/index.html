@@ -9244,6 +9244,15 @@ const _dr=jrDraw;const D=function(){const r=_dr.apply(this,arguments);try{if(!JR
 jrDraw=D;ux_jrDraw=D;
 }catch(e){console.error(e)}})();
 
+/* ===== 人狼：夜の「えらばずに朝へ」は2回押しで確定／投票の画面から話し合いに戻れる ===== */
+(function(){try{const st=document.createElement("style");st.textContent=`.jr #jr-go.cf2{background:rgba(255,120,90,.25)!important;box-shadow:inset 0 0 0 1.5px #ff9a7a!important;color:#ffd9cc!important}.jr .jback{display:block;margin:8px auto 0;border:0;background:none;color:#cdbfa6;font-size:12.5px;font-weight:800;text-decoration:underline;padding:6px 10px}`;document.head.appendChild(st);
+const _d=jrDraw;const D=function(){const r=_d.apply(this,arguments);try{if(!JR)return r;const root=$("sheetin"),me1=JR.P[0];
+ const g=$("jr-go");if(g&&JR.phase=="night"&&me1.alive&&root.querySelector(".jp.can")){g.addEventListener("click",e=>{if(g.dataset.ok=="1")return;e.stopImmediatePropagation();e.preventDefault();g.dataset.ok="1";g.classList.add("cf2");g.textContent="本当にえらばない？ もう一度押すと朝へ";setTimeout(()=>{if(g.isConnected&&g.classList.contains("cf2")){g.dataset.ok="";g.classList.remove("cf2");g.textContent="えらばずに朝へ"}},4000)},true)}
+ if(JR.phase=="day"&&JR.sub=="vote"&&me1.alive&&!root.querySelector(".jback")){const at=root.querySelector(".jlog");if(at){at.insertAdjacentHTML("afterend",`<button class="jback">← 話し合いにもどる</button>`);root.querySelector(".jback").onclick=()=>{try{au()}catch(e){}JR.sub="talk";jrDraw()}}}
+ }catch(e){}return r};jrDraw=D;ux_jrDraw=D}catch(e){}})();
+/* 人狼 9人村：顔を5列×2段にして、スマホでも下のボタンまで近くする */
+(function(){try{const _d=jrDraw;const D=function(){const r=_d.apply(this,arguments);try{if(JR&&JR.N==9){const g=$("sheetin").querySelector(".jrp2");if(g)g.style.gridTemplateColumns="repeat(5,1fr)"}}catch(e){}return r};jrDraw=D;ux_jrDraw=D}catch(e){}})();
+
 function hideHint(){if(!hinted){hinted=true;$("hint").style.opacity=0}}
 function speak(t){say(me,t);if(!greeted&&/こんにちは|はじめまして/.test(t)){greeted=true;coins++;setCoin();toast("はじめてのあいさつ +1まちコイン");const a=avs[0];if(a)timers.push(setTimeout(()=>say(a,"こんにちは〜！"),1200))}else if(/教えて/.test(t)){const a=avs.find(v=>v.data.k[1]>5)||avs[0];if(a){walk(a,me.x+12,me.y);timers.push(setTimeout(()=>say(a,"いいよ！質問ポストにも書いてみて"),1300))}}}
 function setCoin(){$("coin").innerHTML=`<i class="cic"></i>${coins.toLocaleString()}`;$("coin").setAttribute("aria-label",coins+"まちコイン")}
