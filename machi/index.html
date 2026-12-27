@@ -9280,6 +9280,17 @@ const _o=self.__troList;if(!_o)return;self.__troList=function(){const r=_o.apply
  b.onclick=e=>{try{au()}catch(_){}const p={n:MYN,c:st.ch,cat:"実績",t:`人狼（${N}人村）で${role}として勝ちました！ ${days}日目に決着`,card:[`${role}で勝利`,`人狼・${N}人村`],l:0,s:0,o:0,r:{},cm:[],ago:"いま"};POSTS.unshift(p);try{mbPush(p)}catch(_){}try{self.__react(p)}catch(_){}b.disabled=true;b.textContent="報告しました ✓";try{toast("みんなのタイムラインに出しました")}catch(_){}}}catch(e){}return r}}catch(e){}})();
 (function(){try{const st=document.createElement("style");st.textContent=`.trox{max-width:94vw}.trox b{white-space:nowrap;font-size:12px}.trox b u{font-size:10.5px}`;document.head.appendChild(st)}catch(e){}})();
 
+/* ===== 【バグ修正】家具の中に入りこむと、どの方向にも動けなくなっていた（部屋づくりで自分の立っている所に家具を置いた時・入った場所に家具がある時）
+   → 今いる場所がすでに家具の中なら、外へ出る1歩は通す／部屋に入った時に家具の中なら、近くの空いている所へずらす ===== */
+(function(){try{
+const _bk=blocked;
+const wall=(x,y)=>{try{const X=x*3,Y=y*4,R=ROOMS[room];if(room=="plaza"&&y>99)return X<-118||X>418||Y>632;return Y<R.walk[0]*4||Y>R.walk[1]*4||X<8||X>292}catch(e){return false}};
+blocked=function(x,y){const r=_bk.apply(this,arguments);if(!r)return r;try{if(me&&Math.abs(x-me.x)<3&&Math.abs(y-me.y)<3&&!wall(x,y)&&_bk(me.x,me.y))return false}catch(e){}return r};
+const free=()=>{try{if(!me||!_bk(me.x,me.y))return;for(let rad=2;rad<40;rad+=2){for(let a=0;a<16;a++){const t=a/16*Math.PI*2,x=me.x+Math.cos(t)*rad,y=me.y+Math.sin(t)*rad;if(!_bk(x,y)){place(me,x,y);return}}}}catch(e){}};
+const _en=enter;enter=function(){const r=_en.apply(this,arguments);try{setTimeout(free,60);setTimeout(free,800)}catch(e){}return r};
+self.__unstuck=free;
+}catch(e){}})();
+
 function hideHint(){if(!hinted){hinted=true;$("hint").style.opacity=0}}
 function speak(t){say(me,t);if(!greeted&&/こんにちは|はじめまして/.test(t)){greeted=true;coins++;setCoin();toast("はじめてのあいさつ +1まちコイン");const a=avs[0];if(a)timers.push(setTimeout(()=>say(a,"こんにちは〜！"),1200))}else if(/教えて/.test(t)){const a=avs.find(v=>v.data.k[1]>5)||avs[0];if(a){walk(a,me.x+12,me.y);timers.push(setTimeout(()=>say(a,"いいよ！質問ポストにも書いてみて"),1300))}}}
 function setCoin(){$("coin").innerHTML=`<i class="cic"></i>${coins.toLocaleString()}`;$("coin").setAttribute("aria-label",coins+"まちコイン")}
