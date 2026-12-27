@@ -1427,17 +1427,17 @@ function buildGame(g){scene.background=new THREE.Color(0x2b2140);scene.fog=null;
  const rim=new THREE.Mesh(new THREE.CylinderGeometry(2.12,2.12,.12,28),M(0x8fd0f0,.4));rim.position.y=.06;B.add(rim);
  const peng=(s,x,z,col)=>{const q=new THREE.Group();const bd=new THREE.Mesh(new THREE.SphereGeometry(.42,18,14),M(0x0f1018,.45));bd.scale.set(1,1.25,.95);bd.position.y=.52;bd.castShadow=true;q.add(bd);
   const bl=new THREE.Mesh(new THREE.SphereGeometry(.33,16,12),M(0xffffff,.5));bl.scale.set(.9,1.1,.7);bl.position.set(0,.46,.2);q.add(bl);
-  const hd=new THREE.Mesh(new THREE.SphereGeometry(.3,16,12),M(0x0f1018,.45));hd.position.y=1.06;hd.castShadow=true;q.add(hd);
-  const fc=new THREE.Mesh(new THREE.SphereGeometry(.22,14,10),M(0x161822,.45));fc.scale.set(1.05,.85,.7);fc.position.set(0,1.02,.17);q.add(fc);
-  [-1,1].forEach(k=>{const e=new THREE.Mesh(new THREE.SphereGeometry(.035,8,6),M(0x050505,.3));e.position.set(k*.095,1.08,.33);q.add(e)});
-  const bk=new THREE.Mesh(new THREE.ConeGeometry(.055,.26,10),M(0x1a1c24,.4));bk.rotation.x=Math.PI/2+.35;bk.position.set(0,.97,.4);q.add(bk);const bk2=new THREE.Mesh(new THREE.ConeGeometry(.045,.13,10),M(0xff8a2a,.45));bk2.rotation.x=Math.PI/2+.35;bk2.position.set(0,.945,.42);q.add(bk2);[-1,1].forEach(k=>{const ep=new THREE.Mesh(new THREE.SphereGeometry(.09,10,8),M(0xffaa1a,.45));ep.scale.set(.6,1.3,.5);ep.position.set(k*.24,.96,.12);ep.rotation.z=k*.3;q.add(ep);const ew=new THREE.Mesh(new THREE.SphereGeometry(.06,8,6),M(0xffffff,.4));ew.position.set(k*.09,1.08,.28);q.add(ew)});const ch=new THREE.Mesh(new THREE.SphereGeometry(.25,14,10),M(0xffd04a,.5));ch.scale.set(.95,.55,.6);ch.position.set(0,.74,.26);q.add(ch);
+  const hd=new THREE.Mesh(new THREE.SphereGeometry(.36,18,14),M(0x1a1e2a,.45));hd.position.y=1.08;hd.castShadow=true;q.add(hd);
+  const fc=new THREE.Mesh(new THREE.SphereGeometry(.27,16,12),M(0xffffff,.5));fc.scale.set(1.08,.86,.7);fc.position.set(0,1.04,.18);q.add(fc);
+  [-1,1].forEach(k=>{const e=new THREE.Mesh(new THREE.SphereGeometry(.065,10,8),M(0x0a0a0e,.25));e.scale.set(1,1.2,.6);e.position.set(k*.1,1.09,.37);q.add(e);const hl=new THREE.Mesh(new THREE.SphereGeometry(.022,6,5),new THREE.MeshBasicMaterial({color:0xffffff}));hl.position.set(k*.1+.02,1.12,.41);q.add(hl);const bl=new THREE.Mesh(new THREE.SphereGeometry(.05,8,6),M(0xff9fb2,.6));bl.scale.set(1.2,.6,.4);bl.position.set(k*.2,.98,.33);q.add(bl)});
+  const bk=new THREE.Mesh(new THREE.ConeGeometry(.06,.12,10),M(0xff9a2a,.45));bk.rotation.x=Math.PI/2+.25;bk.position.set(0,.99,.42);q.add(bk);[-1,1].forEach(k=>{const ep=new THREE.Mesh(new THREE.SphereGeometry(.09,10,8),M(0xffaa1a,.45));ep.scale.set(.6,1.3,.5);ep.position.set(k*.24,.96,.12);ep.rotation.z=k*.3;q.add(ep);0});const ch=new THREE.Mesh(new THREE.SphereGeometry(.25,14,10),M(0xffd04a,.5));ch.scale.set(.95,.55,.6);ch.position.set(0,.74,.26);q.add(ch);
   const sc=new THREE.Mesh(new THREE.TorusGeometry(.27,.075,8,20),M(col,.6));sc.rotation.x=Math.PI/2;sc.position.y=.86;q.add(sc);
   [-1,1].forEach(k=>{const f=new THREE.Mesh(new THREE.SphereGeometry(.12,10,8),M(0xffa23a,.5));f.scale.set(1,.4,1.4);f.position.set(k*.16,.06,.12);q.add(f)});
   q.scale.setScalar(s*1.25);q.position.set(x,.35,z);q.rotation.y=-.25;B.add(q);return q};
  const P1=peng(.6,-1.05,.5,0xe04040),P2=peng(.85,0,-.2,0x3a7ae0),P3=peng(1.1,1.05,.45,0xe04040);
- try{const sg=sign(B,0,-2.2,"ペンギンかさね");sg.scale.setScalar(1.15)}catch(e){}
+ try{const sg=sign(B,0,-2.2,"ペンギン3つならべ");sg.scale.setScalar(1.15)}catch(e){}
  g.add(B);let t0=0;const bob=()=>{t0+=.05;[P1,P2,P3].forEach((q,i)=>{q.position.y=.35+Math.abs(Math.sin(t0+i*1.1))*.12});requestAnimationFrame(bob)};bob();
- spots.push({p:new THREE.Vector3(PX,0,PZ),r:3.8,prio:1,verb:"あそぶ",tag:"ペンギンかさね",fn:()=>{try{howSeen.pg=howSeen.pg||0;const P=PLAY.find(p=>p.k=="pg");if(P)playGo(P)}catch(e){}}});
+ spots.push({p:new THREE.Vector3(PX,0,PZ),r:3.8,prio:1,verb:"あそぶ",tag:"ペンギン3つならべ",fn:()=>{try{howSeen.pg=howSeen.pg||0;const P=PLAY.find(p=>p.k=="pg");if(P)playGo(P)}catch(e){}}});
  try{OBS.game.push([PX*10+150,PZ*10+200,17])}catch(e){}
 })()}catch(e){console.warn("pgbooth",e)}
  const tr=mkAv("owl","館長ライバル",50,70,"npc");tr.tap=()=>battleMenu();npcs.push(tr);timers.push(setTimeout(()=>say(tr,G.mons.length?"しょうぶするかね？":"マネトモを1匹あげよう"),800));
@@ -6304,7 +6304,7 @@ body.tplon #quest,body.tplon #rec,body.tplon #rv-fab,body.tplon #rf3-brag,body.t
 window.__tplN=()=>TPL.length;
 })();
 
-/* ================= ペンギンかさね：小・中・大のペンギンを重ねて取り合う3目ならべ（CPU 3段階／1台でふたり） ================= */
+/* ================= ペンギン3つならべ：小・中・大のペンギンを重ねて取り合う3目ならべ（CPU 3段階／1台でふたり） ================= */
 const PG={alive:false};
 function pgSvg(p,s,dim){const sc=p>0?"#e8403a":"#3a7fe0",sc2=p>0?"#ff8a7a":"#8cc4ff",bd=p>0?"#2a2a3a":"#20283a";
  return`<svg viewBox="0 0 100 110" class="pgv"><ellipse cx="50" cy="104" rx="30" ry="6" fill="rgba(0,40,80,.25)"/>
@@ -6330,12 +6330,12 @@ function pgCpu(st,p,lv){const ms=pgMoves(st,p).sort(()=>Math.random()-.5);
  for(const m of ms){const n=pgApply(st,p,m);if(pgJudge(n,p)==p)return m}
  if(lv==0&&Math.random()<.45){const safe=ms.filter(m=>pgJudge(pgApply(st,p,m),p)!=-p);return(safe.length?safe:ms)[0]}
  const d=[1,2,3][lv];let best=-1e9,bm=ms[0];for(const m of ms){const n=pgApply(st,p,m),w=pgJudge(n,p);const v=w==-p?-2000:-pgNeg(n,-p,d-1,-1e9,1e9)+Math.random()*.5;if(v>best){best=v;bm=m}}return bm}
-function pgOpen(){const v=bgShell();v.dataset.g="pg";v.innerHTML=`<div class="bg-top"><button id="bgx">‹ もどる</button><b>ペンギンかさね</b><span style="width:70px"></span></div>
- <div class="bg-pick pg-pick"><div class="pg-hero">${pgSvg(1,1)}${pgSvg(1,2)}${pgSvg(-1,3)}</div><h2>ペンギンかさね</h2><p>小・中・大のペンギンを置いて、3つ並べたら勝ち。<br><b>大きいペンギンは、小さいペンギンの上にかぶせられる！</b></p>
+function pgOpen(){const v=bgShell();v.dataset.g="pg";v.innerHTML=`<div class="bg-top"><button id="bgx">‹ もどる</button><b>ペンギン3つならべ</b><span style="width:70px"></span></div>
+ <div class="bg-pick pg-pick"><div class="pg-hero">${pgSvg(1,1)}${pgSvg(1,2)}${pgSvg(-1,3)}</div><h2>ペンギン3つならべ</h2><p>小・中・大のペンギンを置いて、3つ並べたら勝ち。<br><b>大きいペンギンは、小さいペンギンの上にかぶせられる！</b></p>
  ${BGLV.map(l=>`<button class="bg-lv" data-k="${l.k}"><span class="fc">${bgFace(l.fa)}</span><span><b>${l.n} <span class="bg-st">${l.st}</span></b><small>${l.who}｜${l.d}</small></span><em>勝つと メダル+${l.m}</em></button>`).join("")}
  <button class="bg-lv pg-2p" data-k="9"><span class="fc pg-2pi">${pgSvg(1,2)}</span><span><b>ふたりで対戦</b><small>1台のスマホを交代で。となりの人と今すぐ勝負</small></span><em>メダルなし</em></button></div>`;
  v.querySelector("#bgx").onclick=bgClose;v.querySelectorAll(".bg-lv").forEach(b=>b.onclick=()=>{au();beep(660,.08,"sine",.05);pgStart(+b.dataset.k)})}
-function pgStart(lv){const two=lv==9,v=bgFrame("ペンギンかさね",two?0:lv,{n:"赤ペンギン",ic:`<span class="pg-fi">${pgSvg(1,2)}</span>`});BGV.dataset.g="pg";
+function pgStart(lv){const two=lv==9,v=bgFrame("ペンギン3つならべ",two?0:lv,{n:"赤ペンギン",ic:`<span class="pg-fi">${pgSvg(1,2)}</span>`});BGV.dataset.g="pg";
  if(two){const r=v.querySelector("#bgp1");r.querySelector(".fc").innerHTML=`<span class="pg-fi">${pgSvg(-1,2)}</span>`;r.querySelector(".nm").innerHTML=`<small>ふたりで</small><b>青ペンギン</b>`;v.querySelector("#bgp0 .nm small").textContent="ふたりで"}
  Object.assign(PG,{alive:true,lv,two,st:{b:Array.from({length:9},()=>[]),h:{1:{1:2,2:2,3:2},"-1":{1:2,2:2,3:2}}},turn:1,sel:null,busy:false,n:0,last:-1});v.querySelector("#bgre").onclick=()=>pgStart(lv);
  v.querySelector("#bgst").innerHTML=`<div class="pg-wrap"><div class="pg-hand pgop" id="pgh-1"></div><div class="pg-ice"><div class="pg-b" id="pgb">${Array.from({length:9},(_,i)=>`<button class="pg-c" data-i="${i}"></button>`).join("")}</div></div><div class="pg-hand pgme" id="pgh1"></div></div>`;
@@ -6361,12 +6361,12 @@ function pgDo(m){const p=PG.turn,st=PG.st,cov=pgTop(st.b,m.to);PG.st=pgApply(st,
 function pgEnd(w,reveal){PG.busy=true;const L=w?pgLine(PG.st.b,w):null;(L||[]).forEach(k=>{const e=BGV.querySelector(`.pg-c[data-i="${k}"]`);if(e)e.classList.add("win")});bgTurn(-1,"おわり");
  const sub=w==0?"60手で決着つかず":reveal?"持ち上げたら、下のペンギンで3つそろった！":"ペンギンが3つ並んだ";
  setTimeout(()=>{if(PG.two){const v=BGV;v.querySelector("#bgrt").textContent=w>0?"赤の勝ち！":w<0?"青の勝ち！":"引き分け";v.querySelector("#bgrt").className="rt win";v.querySelector("#bgrs").textContent=sub;v.querySelector("#bgrm").innerHTML="";v.querySelector("#bgres").classList.add("on");v.querySelector("#bgr1").onclick=()=>pgStart(9);v.querySelector("#bgr2").onclick=bgClose;try{jingle()}catch(e){}return}
-  bgResult(w==1,w==0,sub,PG.lv,"ペンギンかさね",()=>pgStart(PG.lv),"pg")},1100)}
+  bgResult(w==1,w==0,sub,PG.lv,"ペンギン3つならべ",()=>pgStart(PG.lv),"pg")},1100)}
 try{const _bc=bgClose;bgClose=function(){PG.alive=false;_bc()}}catch(e){}
-try{PLAY.splice(Math.max(0,PLAY.findIndex(p=>p.k=="ot")),0,{k:"pg",t:"ペンギンかさね",d:"大きいペンギンで、小さいのにかぶせて逆転。3つ並べたら勝ち",rw:"メダル +1〜3・家の飾りに",ic:()=>`<svg viewBox="0 0 64 64"><g transform="translate(2 14) scale(.3)">${pgSvg(1,1).replace(/<\/?svg[^>]*>/g,"")}</g><g transform="translate(30 2) scale(.32)">${pgSvg(-1,3).replace(/<\/?svg[^>]*>/g,"")}</g></svg>`,c:"#2a8fd0",st:()=>`勝ち ${G.win.pg||0}回`,go:()=>pgOpen()});
+try{PLAY.splice(Math.max(0,PLAY.findIndex(p=>p.k=="ot")),0,{k:"pg",t:"ペンギン3つならべ",d:"大きいペンギンで、小さいのにかぶせて逆転。3つ並べたら勝ち",rw:"メダル +1〜3・家の飾りに",ic:()=>`<svg viewBox="0 0 64 64"><g transform="translate(2 14) scale(.3)">${pgSvg(1,1).replace(/<\/?svg[^>]*>/g,"")}</g><g transform="translate(30 2) scale(.32)">${pgSvg(-1,3).replace(/<\/?svg[^>]*>/g,"")}</g></svg>`,c:"#2a8fd0",st:()=>`勝ち ${G.win.pg||0}回`,go:()=>pgOpen()});
 }catch(e){}
 try{HGRP[1][1].unshift("pg")}catch(e){}try{HOW.pg=["小・中・大のペンギンが2匹ずつ。下から選んでマスに置く","大きいペンギンは、小さいペンギンの上にかぶせられる（相手のでも自分のでも）","盤の上の自分のペンギンを動かしてもいい。でも持ち上げた下から相手のが出て3つそろうと負け","上から見て3つ並んだら勝ち"]}catch(e){}try{PLAY_HOOK.pg=["小が中に、中が大にパクッ。重ねて逆転する3目ならべ","ふたりで1台でも遊べる"]}catch(e){}try{GTHEME.pg=["ペンギンの氷の島","#0a3050","#2a8fd0","#e8f8ff"]}catch(e){}try{GC_WIN.pg=20}catch(e){}
-try{QKG[1][1].unshift(["p:pg","ペンギンかさね","重ねてパクッと逆転",null,"#2a8fd0"]);QKG[2][1].unshift(["l:pg","ペンギンかさね","1台でふたり対戦",()=>{const v=bgShell();v.dataset.g="pg";pgStart(9)},"#2a8fd0"])}catch(e){}
+try{QKG[1][1].unshift(["p:pg","ペンギン3つならべ","重ねてパクッと逆転",null,"#2a8fd0"]);QKG[2][1].unshift(["l:pg","ペンギン3つならべ","1台でふたり対戦",()=>{const v=bgShell();v.dataset.g="pg";pgStart(9)},"#2a8fd0"])}catch(e){}
 (function(){const s=document.createElement("style");s.textContent=`
 .bgv[data-g=pg]{background:linear-gradient(180deg,#7fd0ff 0,#bfe9ff 34%,#e8f8ff 34.5%,#d4f0ff 60%,#a8dcf5 100%)!important}
 .bgv[data-g=pg]:before{content:"";position:absolute;left:0;right:0;top:20%;height:15%;background:radial-gradient(ellipse 18% 60% at 12% 100%,#fff 60%,transparent 62%),radial-gradient(ellipse 24% 80% at 80% 100%,#f4fbff 60%,transparent 62%),radial-gradient(ellipse 14% 50% at 45% 100%,#fff 60%,transparent 62%);pointer-events:none}
@@ -6400,7 +6400,7 @@ function arcOpen(){try{sheet.classList.remove("on")}catch(e){}let A=$("arc");if(
  const nx=(()=>{try{return exNext()}catch(e){return null}})();
  A.innerHTML=`<div class="arc-bg"><i></i><i></i><i></i></div><div class="arc-top"><button id="arcx">✕</button><div><small>あそびの街</small><b>ゲームセンター</b></div><span class="arc-wal"><i>¥</i>${coins}<i class="m">M</i>${G.med}</span></div>
  <div class="arc-sc">
- <button class="arc-hero" id="arch"><span class="arc-hbg"></span><span class="arc-hp">${pgSvg(1,1)}${pgSvg(-1,2)}${pgSvg(1,3)}</span><span class="arc-htx"><i class="arc-new">NEW</i><b>ペンギンかさね</b><small>小が中に、中が大にパクッ。重ねて逆転する3目ならべ。<br>ふたりで1台でも遊べる</small><em>▶ 今すぐ入る</em></span></button>
+ <button class="arc-hero" id="arch"><span class="arc-hbg"></span><span class="arc-hp">${pgSvg(1,1)}${pgSvg(-1,2)}${pgSvg(1,3)}</span><span class="arc-htx"><i class="arc-new">NEW</i><b>ペンギン3つならべ</b><small>小が中に、中が大にパクッ。重ねて逆転する3目ならべ。<br>ふたりで1台でも遊べる</small><em>▶ 今すぐ入る</em></span></button>
  ${nx?`<div class="arc-goal">勝つとメダル。<b>${nx.p>G.med?`あと${nx.p-G.med}枚で、家に「${nx.n}」`:`家に「${nx.n}」をつけられる！`}</b></div>`:""}
  ${QKG.map((g,gi)=>`<h4>${g[0]}</h4><div class="arc-row">${g[1].map((it,ii)=>arcCard(it,gi,ii)).join("")}</div>`).join("")}
  <h4>もうすぐ登場 <span class="arc-soonl">COMING SOON</span></h4><div class="arc-row">${ARC_SOON.map(([n,d,c],i)=>`<div class="arc-cd soon" style="--c:${c}"><span class="arc-art"><span class="arc-lock">？</span><i class="arc-new soonb">近日</i></span><b>${n}</b><small>${d}</small><button class="arc-bell${ARCW[n]?" on":""}" data-n="${n}">${ARCW[n]?"✓ 出たら知らせる":"🔔 出たら知らせて"}</button></div>`).join("")}</div>
@@ -6470,7 +6470,7 @@ let BRAG=LS("machi_brag",{d:0,n:0,seen:{},list:[],sent:0,beat:0});
 const bragSave=()=>SS("machi_brag",BRAG);
 function bragDay(){const d=today();if(BRAG.d!=d){BRAG.d=d;BRAG.n=0;BRAG.seen={};bragSave()}}
 function bragName(){try{return(me&&me.name)||"わたし"}catch(e){return"わたし"}}
-const BGNM={fish:"1分つり",bug:"1分虫とり",quiz:"1分お金クイズ",pg:"ペンギンかさね",ot:"オセロ",c4:"4つならべ",gm:"五目ならべ",bq:"バリケード",df:"大富豪",pk:"ポーカー",bj:"ブラックジャック",bb:"ばば抜き",sj:"神経衰弱",nn:"七並べ",sp:"スピード",jr:"人狼",pl:"パレット"};
+const BGNM={fish:"1分つり",bug:"1分虫とり",quiz:"1分お金クイズ",pg:"ペンギン3つならべ",ot:"オセロ",c4:"4つならべ",gm:"五目ならべ",bq:"バリケード",df:"大富豪",pk:"ポーカー",bj:"ブラックジャック",bb:"ばば抜き",sj:"神経衰弱",nn:"七並べ",sp:"スピード",jr:"人狼",pl:"パレット"};
 function bragLink(o){let base="https://finbook888moneyplan.webflow.io/finbook-standard-member";try{const L=parent.location;if(/finbook/.test(L.hostname))base=L.origin+L.pathname}catch(e){}
  return base+"?ch="+encodeURIComponent([o.k,o.sc,bragName().slice(0,10)].join("."))}
 function bragText(o){const g=BGNM[o.k]||"";const L=bragLink(o);
@@ -8375,8 +8375,8 @@ function gmBest2(b,N){const L=gmNear(b,N);if(!L.length)return((N/2)|0)*N+((N/2)|
  let best=C[0][0],bv=-1e18;for(const[i,a,d,s]of C.slice(0,12)){b[i]=-1;let opp=0;for(const j of gmNear(b,N)){const t=gmEval(b,j,1,N)+gmEval(b,j,-1,N)*.5;if(t>opp)opp=t}b[i]=0;const v=s-opp*.8+Math.random()*3;if(v>bv){bv=v;best=i}}return best}
 try{const _gmC6=gmCpu;gmCpu=function(){if(GM&&GM.lv==2){try{return gmBest2(GM.b,GM.N)}catch(e){}}return _gmC6.apply(this,arguments)}}catch(e){}
 
-/* ===== ペンギンかさね：オンライン対戦（友だちと・合言葉／ランダム）。部屋を作った人が赤（先手）。どちらも自分を赤として見る ===== */
-try{ONG.pg=["ペンギンかさね",()=>PG]}catch(e){}
+/* ===== ペンギン3つならべ：オンライン対戦（友だちと・合言葉／ランダム）。部屋を作った人が赤（先手）。どちらも自分を赤として見る ===== */
+try{ONG.pg=["ペンギン3つならべ",()=>PG]}catch(e){}
 try{const _onS7=onStart;onStart=function(m){if(m&&m.game=="pg"){const first=m.me=="a";pgStart(1);PG.online=true;if(!first){PG.turn=-1;PG.busy=true;pgDraw()}}return _onS7.apply(this,arguments)}}catch(e){}
 try{const _pgDo7=pgDo;pgDo=function(m){if(!PG.online||PG.turn!=1)return _pgDo7.apply(this,arguments);
   onSend(m);const p=1,st=PG.st,cov=pgTop(st.b,m.to);PG.st=pgApply(st,p,m);PG.sel=null;PG.n++;pgDraw(m.to);beep(m.s==3?330:m.s==2?440:560,.12,"triangle",.05);
@@ -8387,7 +8387,7 @@ try{const _onA7=onApply;onApply=function(x){if(ON.game!="pg")return _onA7.apply(
   PG.st=pgApply(PG.st,-1,x);PG.n++;pgDraw(x.to);beep(x.s==3?300:x.s==2?400:520,.12,"triangle",.05);if(c2&&c2.p==1)setTimeout(()=>bgBan(`パクッ！ あなたの${["","小","中","大"][c2.s]}がかくされた`,1000),180);
   const w=pgJudge(PG.st,-1);if(w){pgEnd(w,x.f!="h"&&w==1);return res()}if(PG.n>=60){pgEnd(0);return res()}PG.turn=1;PG.busy=false;pgDraw();bgTurn(0,"あなたの番です")}catch(e){}res()})}}catch(e){}
 try{const _pgO7=pgOpen;pgOpen=function(){const r=_pgO7.apply(this,arguments);try{const box=BGV.querySelector(".pg-pick");if(box&&!box.querySelector(".pg-fr")){const b=document.createElement("button");b.className="bg-lv bg-fr pg-fr";b.innerHTML=`<span class="fc frf">👥</span><span><b>友だちと対戦</b><small>合言葉で呼ぶ・会員とランダムで対戦</small></span><em>オンライン</em>`;b.onclick=()=>{au();try{friendSheet("pg")}catch(e){toast("いまは使えません")}};box.appendChild(b)}}catch(e){}return r}}catch(e){}
-try{const fr=QKG.find(g=>g[0]=="友だちと対戦");if(fr&&!fr[1].some(x=>x[0]=="f:pg"))fr[1].push(["f:pg","ペンギンかさね","LINEで呼んで対戦",null,"#2a8fd0"])}catch(e){}
+try{const fr=QKG.find(g=>g[0]=="友だちと対戦");if(fr&&!fr[1].some(x=>x[0]=="f:pg"))fr[1].push(["f:pg","ペンギン3つならべ","LINEで呼んで対戦",null,"#2a8fd0"])}catch(e){}
 
 /* ===== あそびの街：トランプのテーブルの上に「遊べるトランプ8種」の看板（押さなくても分かるように） ===== */
 function cardBoardTex(){const W=640,H=380,c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");
@@ -8464,7 +8464,7 @@ try{const _ptO9=ptOpen;ptOpen=function(){if(PTO)ptoLeave();PT.rng=null;const r=_
 /* ===== あそびの街：入ったらすぐ「ここで遊べるもの」が分かる帯／トランプ館メニューに人数・オンラインの印 ===== */
 const GAME_TAG={ot:["1台で2人","オンライン"],c4:["1台で2人","オンライン"],gm:["1台で2人","オンライン"],bq:["1台で2人","オンライン"],pg:["1台で2人","オンライン"],df:["1台で2〜4人"],jr:["1台で2〜4人"],pk:["1台で2人"],bj:["1台で2人"],bb:["1台で2人"],nn:["1台で2人"],sp:["1台で2人"],sj:["1台で2人"],pl:["1台で2人"],party:["1台で8人","オンライン"]};
 try{const _pv9=pv_poiTalk;pv_poiTalk=function(){const r=_pv9.apply(this,arguments);try{const t=$("sheetin").querySelector(".cdt");if(!t)return r;
-  if(!t.querySelector('[data-k="pg"]')){[["pg","ペンギンかさね","1対1・3段階",()=>pgOpen()],["party","ドキドキパーティー","罰ゲームつき12種",()=>ptOpen()]].forEach(x=>{const b=document.createElement("button");b.className="cdb";b.dataset.k=x[0];b.innerHTML=`<b>${x[1]}</b><small>${x[2]}</small><em>NEW</em>`;b.onclick=()=>{au();try{sheet.classList.remove("on")}catch(e){}x[3]()};t.appendChild(b)})}
+  if(!t.querySelector('[data-k="pg"]')){[["pg","ペンギン3つならべ","1対1・3段階",()=>pgOpen()],["party","ドキドキパーティー","罰ゲームつき12種",()=>ptOpen()]].forEach(x=>{const b=document.createElement("button");b.className="cdb";b.dataset.k=x[0];b.innerHTML=`<b>${x[1]}</b><small>${x[2]}</small><em>NEW</em>`;b.onclick=()=>{au();try{sheet.classList.remove("on")}catch(e){}x[3]()};t.appendChild(b)})}
   t.querySelectorAll(".cdb").forEach(b=>{if(b.querySelector(".cdtg"))return;const T=GAME_TAG[b.dataset.k];if(!T)return;b.insertAdjacentHTML("beforeend",`<span class="cdtg">${T.map(x=>`<i class="${x=="オンライン"?"on":""}">${x}</i>`).join("")}</span>`)})}catch(e){}return r}}catch(e){}
 function gmBand(show){let b=$("gband");if(room!="game"){if(b)b.remove();return}if(!b){b=document.createElement("div");b.id="gband";document.body.appendChild(b)}
  const L=[["🃏","トランプ8種",()=>pv_poiTalk()],["♟️","ボードゲーム5種",()=>pv_poiTalk()],["🎉","パーティー12種",()=>ptOpen()],["🐺","人狼",()=>{const p=PLAY.find(q=>q.k=="jr");if(p)playGo(p)}],["🐧","ペンギン",()=>pgOpen()]];
@@ -8589,7 +8589,7 @@ const RULEV=(()=>{const B="#1b1b1b",W="#f6f3ea",Y="#ffcf3a",R="#e8453c";return{
 try{const _bpRV=bgPick;bgPick=function(title,lead,start){const r=_bpRV.apply(this,arguments);try{const L=RULEV[title];const p=BGV&&BGV.querySelector(".bg-pick > p");if(L&&p&&!BGV.querySelector(".rulev"))p.insertAdjacentHTML("afterend",`<div class="rulev">${L.map(([svg,t],i)=>`<div><i>${i+1}</i>${svg}<span>${t}</span></div>`).join("")}</div>`)}catch(e){}return r}}catch(e){}
 (function(){try{const s=document.createElement("style");s.textContent=`.rulev{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:2px 0 14px}.rulev>div{position:relative;background:rgba(255,255,255,.08);border-radius:12px;padding:8px 6px 7px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);text-align:center}.rulev svg{display:block;width:100%;max-width:74px;margin:0 auto 5px}.rulev span{display:block;font-size:11px;line-height:1.4;font-weight:700;opacity:.92}.rulev span b{color:#ffd23a}.rulev i{position:absolute;left:5px;top:4px;width:16px;height:16px;border-radius:50%;background:#ffd23a;color:#3a2200;font:900 10px/16px sans-serif;font-style:normal}`;document.head.appendChild(s)}catch(e){}})();
 
-/* ===== ペンギンかさね・スピード・パレット・七並べにも「絵で見るルール」 ===== */
+/* ===== ペンギン3つならべ・スピード・パレット・七並べにも「絵で見るルール」 ===== */
 function rvMc(v,col,cls=""){return`<b class="mc ${cls}" style="--mc:${col}">${v}</b>`}
 function rvPg(cells,hl){return`<div class="rvb">${Array.from({length:9},(_,i)=>{const c=cells[i];return`<div class="${hl&&hl.includes(i)?"hl":""}">${c?`<span style="--s:${[0,.45,.68,.92][c[1]]}">${pgSvg(c[0],c[1])}</span>`:""}</div>`}).join("")}</div>`}
 function rvHtml(L){return`<div class="rulev rvh">${L.map(([h,t],i)=>`<div><i>${i+1}</i><div class="rvp">${h}</div><span>${t}</span></div>`).join("")}</div>`}
@@ -8662,7 +8662,7 @@ try{const _qrNG=qkResult;qkResult=function(k,title,score,unit,again){const prev=
 (function(){try{const s=document.createElement("style");s.textContent=`.qk-pond{margin:30px 22px 28px!important}`;document.head.appendChild(s)}catch(e){}})();
 /* クイズの見出し「クイズ」が2行に折れるのを直す・選択肢を押しやすく広く */
 (function(){try{const s=document.createElement("style");s.textContent=`.qk-hd b{white-space:nowrap;flex:none}.qk-hd span{white-space:nowrap}.qk-hd button{white-space:nowrap;flex:none}@media (max-width:380px){.qk-hd{gap:6px!important}.qk-hd span{padding-left:8px!important;padding-right:8px!important;font-size:14px!important}}`;document.head.appendChild(s)}catch(e){}})();
-/* ペンギンかさね：小さいスマホで盤が小さすぎ（約140px）たのを、空いている所まで大きく */
+/* ペンギン3つならべ：小さいスマホで盤が小さすぎ（約140px）たのを、空いている所まで大きく */
 (function(){try{const s=document.createElement("style");s.textContent=`.pg-b{width:min(80vw,300px,max(150px,calc(100vh - 468px)))!important}`;document.head.appendChild(s)}catch(e){}})();
 (function(){try{const s=document.createElement("style");s.textContent=`.tb-lv{font-size:10.5px!important}.rvc small{font-size:10px}`;document.head.appendChild(s)}catch(e){}})();
 /* オンラインのペンギンのあと、CPU戦でも「オンライン扱い」が残る不具合を直す（始めるたびに戻す。オンライン開始時はこの後で true になる） */
@@ -8740,7 +8740,7 @@ try{const _ptLKG=ptLose;ptLose=function(){const r=_ptLKG.apply(this,arguments);t
   const kings=PT.P.filter((q,i)=>vals[i]==mx).map(q=>esc(q.n)).join("・");st.insertAdjacentHTML("afterend",`<p class="ptkg">いまの負け王：<b>${kings}</b>（${mx}敗）</p>`)}catch(e){}return r}}catch(e){}
 (function(){try{const s=document.createElement("style");s.textContent=`.ptking{box-shadow:0 0 0 2px #ffd23a!important;background:rgba(255,210,60,.18)!important}.ptkg{margin:8px 0 0;font-size:13px;font-weight:800;color:#ffe9a8;text-align:center}.ptkg b{color:#ffd23a}`;document.head.appendChild(s)}catch(e){}})();
 
-/* ===== ペンギンかさね「つよい」：3手読み→時間が許すかぎり5手まで深く読む（5手は3手に13勝7敗） ===== */
+/* ===== ペンギン3つならべ「つよい」：3手読み→時間が許すかぎり5手まで深く読む（5手は3手に13勝7敗） ===== */
 try{const _pgCS=pgCpu;pgCpu=function(st,p,lv){if(lv!=2)return _pgCS.apply(this,arguments);try{const ms=pgMoves(st,p).sort(()=>Math.random()-.5);for(const m of ms){if(pgJudge(pgApply(st,p,m),p)==p)return m}
   const t0=performance.now();let bm=null;for(const d of [3,4,5]){if(d>3&&performance.now()-t0>(d==5?120:60))break;let best=-1e9,b=ms[0];for(const m of ms){const n=pgApply(st,p,m),w=pgJudge(n,p);const v=w==-p?-2000:-pgNeg(n,-p,d-1,-1e9,1e9)+Math.random()*.3;if(v>best){best=v;b=m}}bm=b}return bm||ms[0]}catch(e){return _pgCS.apply(this,arguments)}}}catch(e){}
 
@@ -8766,7 +8766,7 @@ try{const _bgRTG=bgResult;bgResult=function(win,draw,sub,lv,label,again,winKey){
 try{new MutationObserver(ms=>{ms.forEach(m=>m.addedNodes.forEach(nd=>{if(nd.id!=="bpeek")return;try{const gameOpen=(typeof BGV!="undefined"&&BGV&&BGV.classList.contains("on"))||sheet.classList.contains("on")||document.getElementById("arc")||document.getElementById("pt");if(gameOpen)return;let bt=0;const q=document.getElementById("quest");if(q&&q.getClientRects().length){bt=q.getBoundingClientRect().bottom;document.querySelectorAll("body *").forEach(e=>{if(e===nd||nd.contains(e))return;const r=e.getBoundingClientRect();if(r.height<8||r.height>80||r.top<bt-2||r.top>bt+40||r.right<innerWidth-150)return;const cs=getComputedStyle(e);if(cs.visibility=="hidden"||+cs.opacity<.2)return;if(r.bottom>bt)bt=r.bottom});bt+=8}if(bt>0)nd.style.setProperty("top",Math.round(bt)+"px","important")}catch(e){}}))}).observe(document.body,{childList:true})}catch(e){}
 
 /* ===== ゲームセンターの一番上に「さっきの続き」（最後に遊んだゲームへ1タップ） ===== */
-const LAST_NM={ot:"オセロ",c4:"4つならべ",gm:"五目ならべ",bq:"バリケード",pg:"ペンギンかさね"};
+const LAST_NM={ot:"オセロ",c4:"4つならべ",gm:"五目ならべ",bq:"バリケード",pg:"ペンギン3つならべ"};
 function lastSave(o){try{localStorage.setItem("machi_last",JSON.stringify(Object.assign({t:Date.now()},o)))}catch(e){}}
 [["ot","otStart"],["c4","c4Start"],["gm","gmStart"],["bq","bqStart"],["pg","pgStart"]].forEach(([k,fn])=>{try{const o=eval(fn);const w=function(lv){try{if(typeof lv=="number"&&lv>=0&&lv<=2&&!isOnl(k))lastSave({k,lv})}catch(e){}return o.apply(this,arguments)};eval(fn+"=w")}catch(e){}});
 try{const _pgLS=playGo;playGo=function(p){try{if(p&&p.k&&p.t)lastSave({k:"p:"+p.k,n:p.t})}catch(e){}return _pgLS.apply(this,arguments)}}catch(e){}
@@ -8900,14 +8900,14 @@ try{const _tcA=tbCut;tbCut=function(a,b,k){try{if(a==="あがり"){const my=docu
 /* 【バグ修正】ゲームセンターのカード：遊んだけれどまだ1回も勝っていないゲームが「未プレイ」と出ていた → 遊んだ回数があれば「○戦・初勝利まであと1勝」と出す */
 try{const _ac=arcCard;arcCard=function(it,gi,ii,big){let h=_ac.apply(this,arguments);try{const k=it[0].replace(/^[pfl]:/,""),s=(typeof GS!="undefined"&&GS[k])||null;if(s&&!s.w&&s.p>0&&/class="nw">未プレイ/.test(h))h=h.replace(/<em class="nw">未プレイ<\/em>/,`<em class="tried">${s.p}戦・初勝利まであと1勝</em>`)}catch(e){}return h}}catch(e){}
 (function(){try{const s=document.createElement("style");s.textContent=`.arc-cd em.tried{background:rgba(255,255,255,.14);color:#ffd9a0}`;document.head.appendChild(s)}catch(e){}})();
-/* ゲームセンター：ペンギンかさねの「NEW」が遊んだ後もずっと出ていた → 1回でも遊んだら（GS.pg.p>0）カードと上の大きな案内の「NEW」を消す */
+/* ゲームセンター：ペンギン3つならべの「NEW」が遊んだ後もずっと出ていた → 1回でも遊んだら（GS.pg.p>0）カードと上の大きな案内の「NEW」を消す */
 try{const _acN=arcCard;arcCard=function(it){let h=_acN.apply(this,arguments);try{const k=it[0].replace(/^[pfl]:/,"");const s=(typeof GS!="undefined"&&GS[k])||null;if(s&&s.p>0)h=h.replace('<i class="arc-new">NEW</i>',"")}catch(e){}return h}}catch(e){}
 try{const _aoN=arcOpen;arcOpen=function(){const r=_aoN.apply(this,arguments);try{const s=(typeof GS!="undefined"&&GS.pg)||null;if(s&&s.p>0)document.querySelectorAll("#arc .arc-hero .arc-new").forEach(e=>e.remove())}catch(e){}return r}}catch(e){}
 /* 広場の「▶ すぐ遊ぶ」ボタン：押した時の手ごたえが無かった → 押すとキュッと縮んで小さく「ポン」 */
 (function(){try{const s=document.createElement("style");s.textContent=`#qk-btn{transition:transform .12s,box-shadow .12s}#qk-btn:active{transform:translateX(-50%) scale(.93)!important;filter:brightness(.96)}`;document.head.appendChild(s);document.addEventListener("pointerdown",e=>{try{if(e.target.closest&&e.target.closest("#qk-btn")){sfxTone(620,.06,"triangle",.05,0,880)}}catch(_){}},true)}catch(e){}})();
 /* バリケード：小さい画面で「頭脳で相手を封じろ。」が「あなたの番です」に重なっていた → 下にずらし小さい説明は省く。勝負後（盤を見る時も）はこの見出しを消して盤だけ見せる */
 (function(){try{const s=document.createElement("style");s.textContent=`@media (max-height:720px){.bqcopy{margin-top:14px!important;margin-bottom:4px!important}.bqcopy small{display:none!important}}body:has(.bg-res.on) .bqcopy{visibility:hidden}`;document.head.appendChild(s)}catch(e){}})();
-/* ペンギンかさね：コマをもっと本物のペンギンらしく（洋なし形の体・黒い背中と白いおなか・首の黄色・細長いくちばし・体に沿ったひれ・水かきの足）。チームの色は首のマフラー、大きさの目印（王冠・ぼうし）はそのまま */
+/* ペンギン3つならべ：コマをもっと本物のペンギンらしく（洋なし形の体・黒い背中と白いおなか・首の黄色・細長いくちばし・体に沿ったひれ・水かきの足）。チームの色は首のマフラー、大きさの目印（王冠・ぼうし）はそのまま */
 (function(){try{let _pgN=0;pgSvg=function(p,s,dim){const sc=p>0?"#e8403a":"#3a7fe0",sc2=p>0?"#ffb0a4":"#a8d4ff",sd=p>0?"#a8221c":"#1f4f9a",u="pq"+(++_pgN);
 return`<svg viewBox="0 -4 100 114" class="pgv"><defs>
 <linearGradient id="${u}b" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4a5468"/><stop offset=".35" stop-color="#232a38"/><stop offset="1" stop-color="#0e121a"/></linearGradient>
@@ -8930,7 +8930,7 @@ ${s==3?`<path d="M36 13 L39 1 L45 8 L50 -1 L55 8 L61 1 L64 13Z" fill="#f0c04a" s
 /* 下のタブ（まち・みんな・あそぶ・もちもの・きがえ）：押した時に絵がキュッと縮み、離すとポンと弾む＋小さな音 */
 (function(){try{const s=document.createElement("style");s.textContent=`.tabbar button svg{transition:transform .12s}.tabbar button:active svg{transform:scale(.82)}.tabbar button.tbBo svg{animation:tbBo .38s cubic-bezier(.3,1.6,.5,1)}@keyframes tbBo{0%{transform:scale(.82)}60%{transform:scale(1.16) translateY(-2px)}100%{transform:none}}.tabbar .mid:active{transform:translateY(3px);box-shadow:0 1px 0 #43121b!important}`;document.head.appendChild(s);
 document.addEventListener("click",e=>{try{const b=e.target.closest&&e.target.closest(".tabbar button");if(!b)return;b.classList.remove("tbBo");void b.offsetWidth;b.classList.add("tbBo");setTimeout(()=>b.classList.remove("tbBo"),420);sfxTone(b.classList.contains("mid")?560:700,.05,"triangle",.045,0,b.classList.contains("mid")?840:980)}catch(_){}},true)}catch(e){}})();
-/* 【バグ修正】ペンギンかさね：置いた直後に盤をもう一度描き直していたため、「ポンと乗る」動きが一瞬で消えていた → 置いてから0.5秒は同じマスに動きを残す。
+/* 【バグ修正】ペンギン3つならべ：置いた直後に盤をもう一度描き直していたため、「ポンと乗る」動きが一瞬で消えていた → 置いてから0.5秒は同じマスに動きを残す。
    かぶせた時（下にペンギンがいるマス）は、ドスンと強めに乗って氷のしぶきの輪が広がる */
 (function(){try{const s=document.createElement("style");s.textContent=`.pg-c{position:relative}.pg-c.drop.cov .pg-pc{animation:pgCov .55s cubic-bezier(.3,1.7,.5,1)}@keyframes pgCov{0%{transform:translateY(-46px) scale(1.12)}55%{transform:translateY(0) scale(1.18,.82)}75%{transform:scale(.94,1.08)}100%{transform:none}}.pgsp{position:absolute;left:50%;top:62%;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;border:3px solid rgba(255,255,255,.95);box-shadow:0 0 10px rgba(120,200,255,.9);pointer-events:none;animation:pgSp .5s ease-out .22s both}@keyframes pgSp{0%{transform:scale(.3);opacity:1}100%{transform:scale(3.6);opacity:0}}`;document.head.appendChild(s);
 const _d=pgDraw;let ld=-1,lt=0;pgDraw=function(drop){const now=Date.now();if(drop!=null&&drop!==false){ld=drop;lt=now}else if(now-lt<500&&ld>=0){drop=ld}const r=_d.call(this,drop);try{if(drop!=null&&drop!==false&&BGV&&PG.st&&PG.st.b[drop]&&PG.st.b[drop].length>1){const c=BGV.querySelector(`.pg-c[data-i="${drop}"]`);if(c){c.classList.add("cov");if(now-lt<60)c.insertAdjacentHTML("beforeend",'<i class="pgsp"></i>')}}}catch(e){}return r}}catch(e){}})();
@@ -8947,17 +8947,75 @@ function mark(){try{const v=BGV,box=v&&v.querySelector("#gmin");if(!box)return;b
 for(let i=0;i<b.length;i++){if(b[i])continue;for(const p of[1,-1]){b[i]=p;const L=gmLine(b,i,p,N);b[i]=0;if(L){const[x,y]=gmXY(i),e=document.createElement("i");const mine=GM.lv==9?p==(GM.turn||1):p==1;e.className="gmt "+(mine?"p":"c");e.style.cssText=`left:${x}%;top:${y}%;width:${sz}%;height:${sz}%`;box.appendChild(e);break}}}}catch(e){}}
 const _p=gmPut;gmPut=function(){const r=_p.apply(this,arguments);setTimeout(mark,0);return r};const _d=gmDraw;gmDraw=function(){const r=_d.apply(this,arguments);setTimeout(mark,0);return r};
 const _t=gmTap;gmTap=function(){const r=_t.apply(this,arguments);setTimeout(mark,0);return r}}catch(e){}})();
-/* 【バグ修正】ペンギンかさねを遊んだ後に、オセロ・4つならべ・五目・バリケードを「さっきの続き」などから始めると、画面の見た目がペンギンのまま（data-g="pg" が残る）だった → 各ゲームの開始時に自分の種類を必ず入れ直す */
+/* 【バグ修正】ペンギン3つならべを遊んだ後に、オセロ・4つならべ・五目・バリケードを「さっきの続き」などから始めると、画面の見た目がペンギンのまま（data-g="pg" が残る）だった → 各ゲームの開始時に自分の種類を必ず入れ直す */
 (function(){try{[["ot","otStart"],["c4","c4Start"],["gm","gmStart"],["bq","bqStart"]].forEach(([k,f])=>{try{const o=eval(f);if(typeof o!="function")return;const w=function(){try{CUR_G=k}catch(e){}const r=o.apply(this,arguments);try{if(BGV)BGV.dataset.g=k}catch(e){}return r};eval(f+"=w");try{if(NG_START&&NG_START[k]===o)NG_START[k]=w}catch(e){}}catch(e){}})}catch(e){}})();
 /* オセロ・五目ならべの道場（明るい畳の背景）で、下の「ヒント ON」「1手もどす」が薄い文字＋ほぼ透明のボタンで読みにくかった → こげ茶の板にして文字をはっきり */
 (function(){try{const s=document.createElement("style");s.textContent=`.bgv[data-g=ot] #oth,.bgv[data-g=ot] #otu,.bgv[data-g=gm] #gmu{background:linear-gradient(#5a3420,#3e2214)!important;color:#ffe9c2!important;border:1.5px solid #c9a15a!important;box-shadow:0 3px 0 #24130a,0 4px 10px rgba(0,0,0,.25)!important;text-shadow:0 1px 0 rgba(0,0,0,.4)}.bgv[data-g=ot] #oth:active,.bgv[data-g=ot] #otu:active,.bgv[data-g=gm] #gmu:active{transform:translateY(2px);box-shadow:0 1px 0 #24130a!important}`;document.head.appendChild(s)}catch(e){}})();
-/* ペンギンかさね：明るい空色の背景に、上の「やめる」「最初から」と名札が薄いクリーム色の文字で読みにくかった → 白いボタン＋紺の文字、名札は紺の半透明の板に */
+/* ペンギン3つならべ：明るい空色の背景に、上の「やめる」「最初から」と名札が薄いクリーム色の文字で読みにくかった → 白いボタン＋紺の文字、名札は紺の半透明の板に */
 (function(){try{const s=document.createElement("style");s.textContent=`.bgv[data-g=pg] #bgx,.bgv[data-g=pg] #bgre{background:rgba(255,255,255,.92)!important;color:#0a3a62!important;border:2px solid #fff!important;box-shadow:0 3px 0 #6fb4dc,0 4px 10px rgba(0,60,110,.18)!important}.bgv[data-g=pg] #bgx:active,.bgv[data-g=pg] #bgre:active{transform:translateY(2px);box-shadow:0 1px 0 #6fb4dc!important}.bgv[data-g=pg] .bg-pl{background:rgba(10,48,90,.72)!important;color:#fff!important}.bgv[data-g=pg] .bg-pl *{color:inherit}.bgv[data-g=pg] .bg-pl small,.bgv[data-g=pg] .bg-pl i{color:#bfe3ff!important}.bgv[data-g=pg] .bg-pl.turn{background:rgba(10,58,110,.9)!important}`;document.head.appendChild(s)}catch(e){}})();
-/* ペンギンかさね：あと1手で3つ並ぶマスに印（自分＝緑の輪がふわっと、相手＝赤い点線が点滅で「ここを防がないと負け」）。かぶせて勝つ手も含む。「つよい」では出さない */
+/* ペンギン3つならべ：あと1手で3つ並ぶマスに印（自分＝緑の輪がふわっと、相手＝赤い点線が点滅で「ここを防がないと負け」）。かぶせて勝つ手も含む。「つよい」では出さない */
 (function(){try{const s=document.createElement("style");s.textContent=`.pg-c.pgt-p:after,.pg-c.pgt-c:after{content:"";position:absolute;inset:5%;border-radius:22%;pointer-events:none;z-index:3}.pg-c.pgt-p:after{border:3px solid #2fd47a;box-shadow:0 0 12px #4dff9a,inset 0 0 10px rgba(77,255,154,.45);animation:c4tp 1.1s ease-in-out infinite}.pg-c.pgt-c:after{border:3px dashed #ff4040;box-shadow:0 0 12px rgba(255,60,60,.85);animation:c4tc .6s steps(2) infinite}`;document.head.appendChild(s);
 const _d=pgDraw;pgDraw=function(){const r=_d.apply(this,arguments);try{const v=BGV;if(!v||!PG.st||!PG.alive||PG.lv==2)return r;const st=PG.st;if(pgLine(st.b,1)||pgLine(st.b,-1))return r;const me=PG.lv==9?(PG.turn||1):1;
 const mark={};[me,-me].forEach(p=>{try{pgMoves(st,p).forEach(m=>{if(mark[m.to]&&mark[m.to]==="p")return;const n=pgApply(st,p,m);if(pgJudge(n,p)==p)mark[m.to]=p==me?"p":(mark[m.to]||"c")})}catch(e){}});
 v.querySelectorAll(".pg-c").forEach(c=>{const k=mark[+c.dataset.i];c.classList.toggle("pgt-p",k=="p");c.classList.toggle("pgt-c",k=="c")})}catch(e){}return r}}catch(e){}})();
+/* ユーザー指示（12/27 19:13）：レベルが足りなくても、海（うみの街）・しゅみ・まなびの街などに最初から行けるように → 街のカギを全部はずす */
+(function(){try{Object.keys(TLOCK).forEach(k=>TLOCK[k]=1);tLocked=function(){return false};try{const u=TOWNS.find(t=>t[0]=="umi");if(u)u[2]="砂浜で貝ひろい・桟橋で海づり・海の家"}catch(e){}try{SS("machi_umi",1)}catch(e){}}catch(e){}})();
+/* ユーザー指示（12/27 19:13）：ペンギンをもっとかわいく → 頭を大きく丸く、白い顔に大きなキラキラの目・小さなくちばし・ほっぺ。キングペンギンらしさ（頭の横のオレンジ・胸の黄色）は少しだけ残す。マフラー（チーム色）と大きさの目印（ぼうし・王冠）はそのまま */
+(function(){try{let _pgC=0;pgSvg=function(p,s,dim){const sc=p>0?"#e8403a":"#3a7fe0",sc2=p>0?"#ffb0a4":"#a8d4ff",sd=p>0?"#a8221c":"#1f4f9a",u="pc"+(++_pgC);
+return`<svg viewBox="0 -4 100 114" class="pgv"><defs>
+<radialGradient id="${u}b" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#4b5670"/><stop offset=".55" stop-color="#262d3d"/><stop offset="1" stop-color="#141822"/></radialGradient>
+<radialGradient id="${u}w" cx=".45" cy=".35" r=".75"><stop offset="0" stop-color="#ffffff"/><stop offset=".8" stop-color="#f1f5fb"/><stop offset="1" stop-color="#d6deea"/></radialGradient>
+<linearGradient id="${u}y" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd25a"/><stop offset="1" stop-color="#fff3cc" stop-opacity="0"/></linearGradient>
+</defs>
+<ellipse cx="50" cy="105" rx="26" ry="4.5" fill="rgba(0,40,80,.25)"/>
+<path d="M24 60 C14 66 12 78 16 86 C20 84 24 76 27 68Z" fill="#1a1f2b"/><path d="M76 60 C86 66 88 78 84 86 C80 84 76 76 73 68Z" fill="#1a1f2b"/>
+<ellipse cx="50" cy="74" rx="30" ry="29" fill="url(#${u}b)"/>
+<ellipse cx="50" cy="78" rx="21" ry="23" fill="url(#${u}w)"/>
+<ellipse cx="50" cy="62" rx="16" ry="8" fill="url(#${u}y)"/>
+<circle cx="50" cy="36" r="27" fill="url(#${u}b)"/>
+<path d="M27 34 C24 40 26 46 30 49 C31 44 31 39 27 34Z" fill="#ffad1f"/><path d="M73 34 C76 40 74 46 70 49 C69 44 69 39 73 34Z" fill="#ffad1f"/>
+<path d="M50 30 C45 22 30 24 30 38 C30 48 38 56 50 56 C62 56 70 48 70 38 C70 24 55 22 50 30Z" fill="#fff"/>
+<ellipse cx="41" cy="38" rx="5.2" ry="6.4" fill="#16161c"/><ellipse cx="59" cy="38" rx="5.2" ry="6.4" fill="#16161c"/>
+<circle cx="42.8" cy="35.6" r="2.1" fill="#fff"/><circle cx="60.8" cy="35.6" r="2.1" fill="#fff"/><circle cx="39.6" cy="40.6" r="1" fill="#fff" opacity=".85"/><circle cx="57.6" cy="40.6" r="1" fill="#fff" opacity=".85"/>
+<ellipse cx="33.5" cy="47" rx="4.6" ry="2.8" fill="#ff9fb2" opacity=".75"/><ellipse cx="66.5" cy="47" rx="4.6" ry="2.8" fill="#ff9fb2" opacity=".75"/>
+<path d="M45 45 Q50 43 55 45 Q53 51 50 52 Q47 51 45 45Z" fill="#ff9a2a"/><path d="M46.5 46 Q50 45 53.5 46" stroke="#ffd08a" stroke-width="1" fill="none"/>
+<path d="M28 57 Q50 67 72 57 L72 63 Q50 74 28 63Z" fill="${sc}"/><path d="M29 60 Q50 69 71 60" stroke="${sc2}" stroke-width="1.6" fill="none"/><path d="M61 65 L68 80 L61 79 L57 66Z" fill="${sd}"/>
+${s==3?`<path d="M35 13 L38 0 L44 8 L50 -3 L56 8 L62 0 L65 13Z" fill="#f6c845" stroke="#b8862a" stroke-width="1.4" stroke-linejoin="round"/><circle cx="50" cy="5" r="2" fill="#e8403a"/><circle cx="38" cy="0" r="1.6" fill="#fff6c8"/><circle cx="62" cy="0" r="1.6" fill="#fff6c8"/>`:s==2?`<path d="M30 20 Q50 -4 70 20Z" fill="${sc}"/><rect x="28" y="17" width="44" height="6" rx="3" fill="#fff"/><circle cx="50" cy="1" r="4.5" fill="#fff"/>`:""}
+<ellipse cx="39" cy="102" rx="8" ry="4" fill="#ff9a2a"/><ellipse cx="61" cy="102" rx="8" ry="4" fill="#ff9a2a"/></svg>`}}catch(e){}})();
+/* ユーザー指示（12/27 19:13）：ペンギンの題名が紺の文字に黒っぽい影で読みにくい → 紺の文字に白いふち（影）ではっきり */
+(function(){try{const s=document.createElement("style");s.textContent=`.bgv[data-g=pg] .bg-pick h2,.bgv[data-g=pg] .bg-top b{color:#0b3d6b!important;text-shadow:0 2px 0 #fff,0 -1px 0 #fff,1px 0 0 #fff,-1px 0 0 #fff,0 0 10px rgba(255,255,255,.9)!important;letter-spacing:.04em!important}.bgv[data-g=pg] .bg-pick h2{font-size:26px!important}`;document.head.appendChild(s)}catch(e){}})();
+/* 【バグ修正】「話す」でひとこと入力を開くと、「▶ すぐ遊ぶ」ボタンが入力欄の上にかぶっていた → 入力を開いている間は隠す */
+(function(){try{const s=document.createElement("style");s.textContent=`body:has(#pop.on) #qk-btn{display:none!important}`;document.head.appendChild(s)}catch(e){}})();
+/* ユーザー指示（12/27 19:13）：街のSNS（みんな）を「投稿したい」と思える・分かりやすい形に
+   ・投稿欄をいちばん上（見出しのすぐ下）へ。下までスクロールしないと書けなかった
+   ・「✏️ みんなに投稿してみよう」の見出しと、住人がすぐ反応してくれることを一言
+   ・お題カード（絵文字つき）：押すと書き出しが入り、種類（実績・学び・質問・雑談）も自動で選ばれる。写真もここから
+   ・書くと文字数が出て、投稿ボタンが光る。空のときはうすく */
+(function(){try{const s=document.createElement("style");s.textContent=`
+#tl-f.tlx{margin:6px 0 10px;border:2px solid #f0c04a;box-shadow:0 6px 18px rgba(176,122,16,.18);background:linear-gradient(#fffaf0,#fff)}
+.tlxh{margin:2px 0 6px}.tlxh b{display:block;font-size:16px;font-weight:900;color:#6b1f2c;white-space:nowrap}.tlxh small{display:block;font-size:11.5px;color:#8a7050;font-weight:700;margin-top:1px}#tl-f.tlx #tl-ph{display:none}#tl-f.tlx .go{white-space:nowrap;padding:8px 16px;font-size:14px}#tl-f.tlx .cmpf select{font-size:12px}
+.tlxo{display:flex;gap:7px;overflow-x:auto;padding:2px 2px 8px;margin:6px 0 2px;scrollbar-width:none}.tlxo::-webkit-scrollbar{display:none}
+.tlxo button{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:74px;padding:8px 8px 7px;border-radius:14px;border:1.5px solid #ecd9b0;background:#fff;font-size:11px;font-weight:800;color:#5a3a20;box-shadow:0 2px 0 #ecd9b0;transition:transform .1s}
+.tlxo button i{font-style:normal;font-size:22px;line-height:1}.tlxo button:active{transform:translateY(2px);box-shadow:none}.tlxo button.on{border-color:#f0a020;background:#fff4d6}
+#tl-f.tlx textarea{font-size:15px;min-height:64px;width:100%;box-sizing:border-box;background:#fff8ec;border:1.5px solid #ecd9b0;border-radius:12px;padding:8px 10px}
+.tlxn{font-size:11px;color:#a08a6a;font-weight:700;margin-left:auto}
+#tl-f.tlx .go{transition:transform .15s,opacity .15s}#tl-f.tlx .go.dim{opacity:.45}#tl-f.tlx .go.ready{animation:tlxg 1.4s ease-in-out infinite}@keyframes tlxg{50%{transform:scale(1.06);box-shadow:0 0 0 6px rgba(240,180,40,.25)}}
+#tl-f.tlx .tqt{display:none}`;document.head.appendChild(s);
+const OD=[["🏆","勝ち報告","今日の勝ち：","実績"],["😊","うれしかった","今日うれしかったこと：","雑談"],["💡","知ったこと","今日知ってよかったこと：","学び"],["🙋","聞きたい","教えてほしいことがあって、","質問"],["🎮","遊ぼう","いま暇な人、いっしょに遊ぼう！","雑談"],["🌱","がんばり中","いまがんばっていること：","趣味"],["📸","写真をのせる","","",1]];
+function enh(){try{const f=document.getElementById("tl-f");if(!f||f.dataset.x)return;f.dataset.x=1;f.classList.add("tlx");
+ const tq=document.querySelector("#sheetin .tq"),h=tq&&tq.querySelector(".tqh");if(h)h.insertAdjacentElement("afterend",f);const r=document.querySelector("#sheetin .tlr");if(r&&f.nextSibling!==r)f.insertAdjacentElement("afterend",r);
+ const b=f.querySelector(".tqcb"),ta=document.getElementById("tl-t"),go=f.querySelector(".go"),sel=document.getElementById("tl-c");if(!b||!ta)return;
+ b.insertAdjacentHTML("afterbegin",`<div class="tlxh"><b>✏️ みんなに投稿してみよう</b><small>住人がすぐ反応してくれます</small></div>`);
+ ta.placeholder="今日のできごと・うれしかったこと・聞きたいこと…なんでもOK";
+ ta.insertAdjacentHTML("afterend",`<div class="tlxo">${OD.map((o,i)=>`<button type="button" data-i="${i}"><i>${o[0]}</i>${o[1]}</button>`).join("")}</div>`);
+ const cmp=f.querySelector(".cmpf");if(cmp)cmp.insertAdjacentHTML("afterbegin",`<span class="tlxn" id="tlxn">0/80</span>`);
+ if(go)go.textContent="投稿する";
+ const upd=()=>{const n=ta.value.trim().length,ok=n>0||!!document.querySelector("#tl-img img");const c=document.getElementById("tlxn");if(c){c.textContent=ta.value.length+"/80"}if(go){go.classList.toggle("dim",!ok);go.classList.toggle("ready",ok)}};
+ ta.addEventListener("input",upd);upd();
+ f.querySelectorAll(".tlxo button").forEach(bt=>bt.onclick=()=>{const o=OD[+bt.dataset.i];try{au()}catch(e){}if(o[4]){const ph=document.getElementById("tl-ph");if(ph)ph.click();return}
+  f.querySelectorAll(".tlxo button").forEach(x=>x.classList.toggle("on",x===bt));ta.value=o[2];if(sel&&[...sel.options].some(op=>op.value==o[3]||op.text==o[3]))sel.value=o[3];ta.focus();try{ta.setSelectionRange(ta.value.length,ta.value.length)}catch(e){}upd();try{beep(900,.04,"sine",.03)}catch(e){}});
+}catch(e){}}
+new MutationObserver(enh).observe(document.getElementById("sheetin"),{childList:true,subtree:true})}catch(e){}})();
 
 function hideHint(){if(!hinted){hinted=true;$("hint").style.opacity=0}}
 function speak(t){say(me,t);if(!greeted&&/こんにちは|はじめまして/.test(t)){greeted=true;coins++;setCoin();toast("はじめてのあいさつ +1まちコイン");const a=avs[0];if(a)timers.push(setTimeout(()=>say(a,"こんにちは〜！"),1200))}else if(/教えて/.test(t)){const a=avs.find(v=>v.data.k[1]>5)||avs[0];if(a){walk(a,me.x+12,me.y);timers.push(setTimeout(()=>say(a,"いいよ！質問ポストにも書いてみて"),1300))}}}
