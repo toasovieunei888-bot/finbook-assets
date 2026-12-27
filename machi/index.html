@@ -280,6 +280,7 @@ textarea{width:100%;font:inherit;font-size:16px;border:2px solid var(--tan);bord
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
+Object.defineProperty(Array.prototype,"fyShuf",{value:function(){for(let i=this.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));const t=this[i];this[i]=this[j];this[j]=t}return this},configurable:true,writable:true});
 let MYN=(function(){try{return JSON.parse(localStorage.getItem("machi_name")||"null")||"あなた"}catch(e){return"あなた"}})();
 /* スマホの負荷などで2Dの絵（看板・噴水・地面）が消えたら、今いる場所を作り直す */
 (()=>{const g=HTMLCanvasElement.prototype.getContext;let tm=0,tries=0;const rb=()=>{try{const ok=window.__machi&&__machi.ex("(typeof me!=\"undefined\"&&me&&tut!==undefined)?(()=>{const x=me.x,y=me.y;enter(room);place(me,x,y);if(typeof attract!=\"undefined\"&&attract)me.holder.visible=false;return 1})():0");if(ok)window.__rebuilt=(window.__rebuilt||0)+1;else if(tries++<40)tm=setTimeout(rb,500)}catch(e){window.__rbErr=String(e);if(tries++<40)tm=setTimeout(rb,500)}};HTMLCanvasElement.prototype.getContext=function(t,o){if(t==="2d"&&!this.__rw){this.__rw=1;this.addEventListener("contextlost",()=>{clearTimeout(tm);tries=0;tm=setTimeout(rb,700)})}return g.call(this,t,o)}})();
@@ -1244,7 +1245,7 @@ function dfSetup(){const o=DFS.on;
  const seg=(id,key)=>$("sheetin").querySelectorAll(`#${id} button`).forEach(b=>b.onclick=()=>{DFS[key]=+b.dataset.v;SS("machi_dfs",DFS);dfSetup()});seg("sg-n","n");seg("sg-k","k");
  $("sheetin").querySelectorAll("[data-r]").forEach(c=>c.onchange=()=>{DFS.on[c.dataset.r]=c.checked?1:0;SS("machi_dfs",DFS)});$("df-go").onclick=dfStart}
 const DR=k=>!!DFS.on[k];
-function dfStart(){const d=[];for(const s of SU)for(let r=3;r<=15;r++)d.push({r,s});d.push({r:16,s:"",j:1});d.sort(()=>Math.random()-.5);
+function dfStart(){const d=[];for(const s of SU)for(let r=3;r<=15;r++)d.push({r,s});d.push({r:16,s:"",j:1});d.fyShuf();
  const names=[MYN,"まゆ","りょう","けんた"].slice(0,DFS.n);const P=names.map((n,i)=>({n,me:i==0,h:[]}));const per=DFS.k||Math.floor(d.length/DFS.n);
  for(let i=0;i<per*DFS.n;i++)P[i%DFS.n].h.push(d.pop());P.forEach(p=>sortH(p.h));
  let st0=0;if(DR("d3")){const f=P.findIndex(p=>p.h.some(c=>c.r==3&&c.s=="♦"));if(f>=0)st0=f}
@@ -2061,7 +2062,7 @@ function pokerSetup(){open(`<div class="pkh"><h3>ポーカー</h3><span class="m
  <div class="row2" style="margin-top:10px"><button class="btn" id="pk-4">4人で遊ぶ</button><button class="btn sub" id="pk-3">3人で遊ぶ</button></div>
  <p class="note">相手を全員チップ0にしたら勝ち（メダル+3）。10ハンドたった時にチップが増えていたら メダル+1。</p>`);
  $("pk-4").onclick=()=>pkStart(4);$("pk-3").onclick=()=>pkStart(3)}
-function pkStart(n,two){const nm=BOTS.slice().sort(()=>Math.random()-.5).slice(0,n-1);PK={p:[{n:"あなた",me:1,ch:1000},...nm.map(b=>({n:b.n,c:b.c,ch:1000,st:.35+Math.random()*.4}))],dl:Math.floor(Math.random()*n),hand:0,log:[]};if(two===1&&PK.p.length>1){PK.two=true;PK.p[0].n="1P";Object.assign(PK.p[1],{n:"2P",me:1});PK.holder=null}pkHand()}
+function pkStart(n,two){const nm=BOTS.slice().fyShuf().slice(0,n-1);PK={p:[{n:"あなた",me:1,ch:1000},...nm.map(b=>({n:b.n,c:b.c,ch:1000,st:.35+Math.random()*.4}))],dl:Math.floor(Math.random()*n),hand:0,log:[]};if(two===1&&PK.p.length>1){PK.two=true;PK.p[0].n="1P";Object.assign(PK.p[1],{n:"2P",me:1});PK.holder=null}pkHand()}
 function pkHand(){const P=PK.p.filter(p=>p.ch>0);if(P.length<2||(PK.two?!PK.p.some(p=>p.me&&p.ch>0):PK.p[0].ch<=0)){pkEnd();return}try{const o=document.getElementById("pkho");if(o)o.remove()}catch(e){}
  PK.hand++;PK.dl=(PK.dl+1)%PK.p.length;while(PK.p[PK.dl].ch<=0)PK.dl=(PK.dl+1)%PK.p.length;
  PK.d=pkDeck();PK.b=[];PK.pot=0;PK.st=0;PK.p.forEach(p=>{p.h=p.ch>0?[PK.d.pop(),PK.d.pop()]:null;p.f=p.ch<=0;p.bet=0;p.all=false;p.last=""});
@@ -2120,7 +2121,7 @@ let BB=null;
 const bbC=(c,hide)=>hide?`<span class="pkc back"></span>`:c==52?`<span class="pkc jk"><b>J</b><i>★</i></span>`:pkC(c);
 function babaSetup(){open(`<h3>ばば抜き</h3><p class="note" style="margin:0 0 8px">となりの人の手札から1枚ひいて、同じ数字が2枚そろったら捨てる。先に手札がなくなった人から上がり。最後にジョーカーを持っていた人の負け。</p><button class="btn" id="bb-go">4人で遊ぶ</button><p class="note">1位 メダル+2・2位 メダル+1</p><button class="btn sub" id="bb-two" style="margin-top:8px">👫 ふたりで（＋CPU2人・このスマホ1台）</button><p class="note">交代のたびにスマホを渡す画面が出ます・メダルなし</p>`);$("bb-go").onclick=()=>bbStart();$("bb-two").onclick=()=>bbStart(1)}
 function bbStart(two){const d=pkDeck();d.push(52);for(let i=d.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[d[i],d[j]]=[d[j],d[i]]}
- const nm=BOTS.slice().sort(()=>Math.random()-.5).slice(0,3);BB={p:[{n:two?"1P":"あなた",me:1,h:[]},...nm.map(b=>({n:b.n,c:b.c,h:[]}))],rank:[],turn:0,two:!!two,view:-1,msg:"あなたの番：となりの手札から1枚ひこう"};if(two){BB.p[1]={n:"2P",me:1,c:nm[0].c,h:[]};BB.msg="1Pの番から始めます"}
+ const nm=BOTS.slice().fyShuf().slice(0,3);BB={p:[{n:two?"1P":"あなた",me:1,h:[]},...nm.map(b=>({n:b.n,c:b.c,h:[]}))],rank:[],turn:0,two:!!two,view:-1,msg:"あなたの番：となりの手札から1枚ひこう"};if(two){BB.p[1]={n:"2P",me:1,c:nm[0].c,h:[]};BB.msg="1Pの番から始めます"}
  d.forEach((c,i)=>BB.p[i%4].h.push(c));BB.p.forEach(p=>bbPairs(p));BB.p[0].h.sort((a,b)=>(a>>2)-(b>>2));if(BB.two)BB.p[1].h.sort((a,b)=>(a>>2)-(b>>2));bbDraw()}
 function bbPairs(p){const out=[];const by={};p.h.forEach(c=>{const r=c==52?"j":c>>2;(by[r]=by[r]||[]).push(c)});Object.values(by).forEach(a=>{if(a.length%2)out.push(a[0]);if(a.length==3)0});p.h=Object.values(by).flatMap(a=>a.length%2?[a[0]]:[]);return p}
 function bbFrom(i){let k=(i+1)%4;while(!BB.p[k].h.length&&k!=i)k=(k+1)%4;return k}
@@ -2147,7 +2148,7 @@ function bbEnd(){if(BB.two){const loser=BB.p.find(x=>x.h.length);open(`<h3>ば�
 // 神経衰弱：館長と交代でめくる。同じ数字の2枚をそろえたら自分のものにして、もう一回
 let SJ=null;
 function sjSetup(){open(`<h3>神経衰弱</h3><p class="note" style="margin:0 0 8px">裏返しのカードを2枚めくって、同じ数字ならもらえて、もう一回。多く取った方の勝ち。相手はフクロウ館長（ときどき忘れる）。</p><div class="row2"><button class="btn" id="sj-e">やさしい 16枚</button><button class="btn" id="sj-n">ふつう 24枚</button></div><p class="note">勝つとメダル+2</p><p class="note" style="margin:10px 0 6px;font-weight:900;color:#f0c25a">👫 ふたりで対戦（このスマホ1台を交代で・メダルなし）</p><div class="row2"><button class="btn sub" id="sj-e2">ふたりで 16枚</button><button class="btn sub" id="sj-n2">ふたりで 24枚</button></div>`);$("sj-e").onclick=()=>sjStart(8);$("sj-n").onclick=()=>sjStart(12);$("sj-e2").onclick=()=>sjStart(8,1);$("sj-n2").onclick=()=>sjStart(12,1)}
-function sjStart(n,two){const rs=[...Array(13).keys()].sort(()=>Math.random()-.5).slice(0,n);let cs=[];rs.forEach(r=>{const s=[0,1,2,3].sort(()=>Math.random()-.5);cs.push(r*4+s[0],r*4+s[1])});for(let i=cs.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[cs[i],cs[j]]=[cs[j],cs[i]]}
+function sjStart(n,two){const rs=[...Array(13).keys()].fyShuf().slice(0,n);let cs=[];rs.forEach(r=>{const s=[0,1,2,3].fyShuf();cs.push(r*4+s[0],r*4+s[1])});for(let i=cs.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[cs[i],cs[j]]=[cs[j],cs[i]]}
  SJ={c:cs,st:cs.map(()=>0),op:[],turn:0,sc:[0,0],mem:{},lock:false,two:!!two,nm:two?["1P","2P"]:["あなた","館長"],msg:two?"1Pの番：2枚めくろう":"あなたの番：2枚めくろう"};sjDraw()}
 function sjDraw(){open(`<div class="pkt"><div class="pkhd"><b>神経衰弱</b><small>${SJ.nm?SJ.nm[0]:"あなた"} ${SJ.sc[0]}　${SJ.nm?SJ.nm[1]:"館長"} ${SJ.sc[1]}</small></div><p class="sjm">${esc(SJ.msg)}</p>
  <div class="sjg c${SJ.c.length}">${SJ.c.map((c,i)=>`<button data-i="${i}" class="${SJ.st[i]==2?"got":""}">${SJ.st[i]?pkC(c):pkC(0,1)}</button>`).join("")}</div></div>`);
@@ -2683,8 +2684,8 @@ const _ts=townSheet;townSheet=function(){_ts();const h=$("sheetin").querySelecto
 let NN=null;const NNS=["♠","♥","♦","♣"],NNR=["","A","2","3","4","5","6","7","8","9","10","J","Q","K"];
 const nnC=(c,cls="")=>`<span class="pkc nnc${c.s==1||c.s==2?" red":""} ${cls}"><b>${NNR[c.r]}</b><i>${NNS[c.s]}</i></span>`;
 function nnPick(){open(`<div class="gx nnx"><div class="gxh"><span class="gxt">七並べ</span><span class="gxs">となりの数字をつないで、先に手札をなくす</span></div><div class="sppk"><button class="gxgo" id="nn-1">ひとりで（CPU3人と）<small>1位でメダル +2</small></button><button class="gxgo" id="nn-2">👫 ふたりで（＋CPU2人・このスマホ1台）<small>交代のたびにスマホを渡す画面が出ます・メダルなし</small></button></div></div>`);$("nn-1").onclick=()=>nnStart();$("nn-2").onclick=()=>nnStart(1)}
-function nnStart(two){const d=[];for(let s=0;s<4;s++)for(let r=1;r<=13;r++)d.push({s,r});d.sort(()=>Math.random()-.5);
- const op=BOTS.slice().sort(()=>Math.random()-.5).slice(0,3);NN={P:[{n:two?"1P":"あなた",me:1,h:[],ps:0,out:0},...op.map(b=>({n:b.n,c:b.c,h:[],ps:0,out:0}))],lo:[7,7,7,7],hi:[7,7,7,7],turn:0,log:[],rank:[],deal:1,two:!!two,view:-1};if(two)NN.P[1]={n:"2P",me:1,c:op[0].c,h:[],ps:0,out:0};
+function nnStart(two){const d=[];for(let s=0;s<4;s++)for(let r=1;r<=13;r++)d.push({s,r});d.fyShuf();
+ const op=BOTS.slice().fyShuf().slice(0,3);NN={P:[{n:two?"1P":"あなた",me:1,h:[],ps:0,out:0},...op.map(b=>({n:b.n,c:b.c,h:[],ps:0,out:0}))],lo:[7,7,7,7],hi:[7,7,7,7],turn:0,log:[],rank:[],deal:1,two:!!two,view:-1};if(two)NN.P[1]={n:"2P",me:1,c:op[0].c,h:[],ps:0,out:0};
  d.forEach((c,i)=>NN.P[i%4].h.push(c));NN.P.forEach(p=>{p.h=p.h.filter(c=>c.r!=7);p.h.sort((a,b)=>a.s-b.s||a.r-b.r)});
  NN.turn=NN.P.findIndex(p=>p.h.some(c=>c.s==2&&c.r==6||c.s==2&&c.r==8));if(NN.turn<0)NN.turn=0;NN.log.push("7を全部ならべてスタート");nnDraw();setTimeout(()=>{NN.deal=0;nnNext()},900)}
 const nnOk=c=>c.r==NN.lo[c.s]-1||c.r==NN.hi[c.s]+1;
@@ -2744,7 +2745,7 @@ try{const p=PLAY.find(p=>p.k=="ttl");if(p){p.t="バッジ";p.d="魚・畑・ト�
 /* ---------- スピード：2人の早出し勝負。場の2枚のどちらかに「1つ上か下」の数字を出す（KとAはつながる）。先に全部出したら勝ち ---------- */
 let SP2=null;
 function spPick(){open(`<div class="gx spx"><div class="gxh"><span class="gxt">スピード</span><span class="gxs">場の数字の「1つ上か下」を早い者勝ちで出す</span></div><div class="sppk"><button class="gxgo" id="sp-1">ひとりで（CPUと対戦）<small>勝つとメダル +2</small></button><button class="gxgo sp2b" id="sp-2">👫 ふたりで対戦（このスマホ1台）<small>スマホを2人の真ん中に置いて、向かい合って同時に出す・メダルなし</small></button></div></div>`);$("sp-1").onclick=()=>spStart();$("sp-2").onclick=()=>spStart(1)}
-function spStart(two){const all=[];for(let s=0;s<4;s++)for(let r=1;r<=13;r++)all.push({s,r});const red=all.filter(c=>c.s==1||c.s==2).sort(()=>Math.random()-.5),blk=all.filter(c=>c.s==0||c.s==3).sort(()=>Math.random()-.5);
+function spStart(two){const all=[];for(let s=0;s<4;s++)for(let r=1;r<=13;r++)all.push({s,r});const red=all.filter(c=>c.s==1||c.s==2).fyShuf(),blk=all.filter(c=>c.s==0||c.s==3).fyShuf();
  const op=BOTS[Math.floor(Math.random()*BOTS.length)];
  SP2={me:{d:red,f:[]},cp:{d:blk,f:[],n:two?"2P":op.n,c:op.c},p:[null,null],t0:performance.now(),stuck:0,end:0,cnt:3,lv:1,two:!!two};
  for(const x of[SP2.me,SP2.cp])for(let i=0;i<4;i++)x.f.push(x.d.pop());
@@ -2887,7 +2888,7 @@ let PL=null;
 function plDeck(){const d=[];for(const[c]of PLC){d.push({c,v:"0"});for(let i=0;i<2;i++){for(let n=1;n<=9;n++)d.push({c,v:String(n)});d.push({c,v:"sk"},{c,v:"rv"},{c,v:"d2"})}}for(let i=0;i<4;i++)d.push({c:"k",v:"w"},{c:"k",v:"w4"});
  for(let i=d.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[d[i],d[j]]=[d[j],d[i]]}return d}
 function plPick(){open(`<div class="gx plx"><div class="gxh"><span class="gxt">パレット</span><span class="gxs">同じ色か、同じ数字・記号を出す。最後の1枚で「パレット！」</span></div><div class="sppk"><button class="gxgo" id="pl-1">ひとりで（CPU3人と）<small>勝てばメダル +2</small></button><button class="gxgo" id="pl-2">👫 ふたりで（＋CPU2人・このスマホ1台）<small>交代のたびにスマホを渡す画面が出ます・メダルなし</small></button></div></div>`);$("pl-1").onclick=()=>plStart();$("pl-2").onclick=()=>plStart(1)}
-function plStart(two){const d=plDeck(),ops=[...BOTS].sort(()=>Math.random()-.5).slice(0,3);
+function plStart(two){const d=plDeck(),ops=[...BOTS].fyShuf().slice(0,3);
  PL={d,dis:[],pl:[{n:"あなた",me:1,h:[]},...ops.map(o=>({n:o.n,c:o.c,h:[]}))],t:0,dir:1,col:"",end:0,msg:"",last:-1,said:0,pick:0,drawn:null,log:[]};
  if(two===1){PL.two=1;PL.pl[0].n="1P";Object.assign(PL.pl[2],{n:"2P",me:1})}for(let i=0;i<7;i++)PL.pl.forEach(p=>p.h.push(PL.d.pop()));
  let f;do{f=PL.d.pop();if(f.c=="k")PL.d.unshift(f)}while(f.c=="k");PL.dis.push(f);PL.col=f.c;
@@ -2895,7 +2896,7 @@ function plStart(two){const d=plDeck(),ops=[...BOTS].sort(()=>Math.random()-.5).
 const plTop=()=>PL.dis[PL.dis.length-1];
 const plOk=c=>c.c=="k"||c.c==PL.col||c.v==plTop().v;
 function plSort(){const o={r:0,b:1,g:2,y:3,k:4};PL.pl[0].h.sort((a,b)=>o[a.c]-o[b.c]||String(a.v).localeCompare(String(b.v),"ja",{numeric:true}))}
-function plTake(p,n){for(let i=0;i<n;i++){if(!PL.d.length){const top=PL.dis.pop();PL.d=PL.dis.sort(()=>Math.random()-.5).map(c=>c.v=="w"||c.v=="w4"?{c:"k",v:c.v}:c);PL.dis=[top]}if(PL.d.length)p.h.push(PL.d.pop())}if(p.me)plSort()}
+function plTake(p,n){for(let i=0;i<n;i++){if(!PL.d.length){const top=PL.dis.pop();PL.d=PL.dis.fyShuf().map(c=>c.v=="w"||c.v=="w4"?{c:"k",v:c.v}:c);PL.dis=[top]}if(PL.d.length)p.h.push(PL.d.pop())}if(p.me)plSort()}
 const plNext=(k=1)=>((PL.t+PL.dir*k)%4+4)%4;
 function plCard(c,cls=""){const col=c.c=="k"?"":PLC.find(x=>x[0]==c.c)[1];const s=PLSYM[c.v]??c.v;
  return`<span class="plc ${c.c=="k"?"wild":""} ${cls}" style="${col?`--pc:${col}`:""}"><i>${c.v=="w"?"色":s}</i>${c.c=="k"?`<em class="plw"><b style="background:#e0503a"></b><b style="background:#3a7fd0"></b><b style="background:#e8b123"></b><b style="background:#3f9e57"></b></em>`:""}<small>${s}</small></span>`}
@@ -5183,7 +5184,7 @@ function qkBug(){sheet.classList.remove("on");let ov=document.createElement("div
 /* ---------- 1分お金クイズ（〇×） ---------- */
 const QZ=[["ふるさと納税は、実質2,000円の負担で返礼品がもらえる仕組み",1],["NISAで得た利益には、ふつう約20%の税金がかかる",0],["リボ払いは、手数料（利息）が高くなりやすい",1],["クレジットカードの「分割払い」は、何回払いでも手数料が無料",0],["メルカリで売れたときの販売手数料は、売れた金額の10%",1],["固定費（スマホ代・保険など）を見直すと、毎月ずっと効く",1],["銀行の普通預金の金利は、今の日本では年1%以上が当たり前",0],["家計簿をつけると、何にお金を使っているかが分かりやすい",1],["株は、買った値段より高く売れると利益になる",1],["カブ（やさい市場）は、1週間たつとくさってしまう",1],["住宅ローンの金利が上がると、返す合計の金額も増える",1],["ポイ活でもらったポイントは、どれも現金と同じように使える",0],["1日100円を1年ためると、3万円をこえる",1],["給料の「手取り」は、税金や保険料を引く前の金額",0],["年会費無料のクレジットカードもある",1],["中古品を仕入れて売るには、古物商許可が必要なことがある",1],["複利は、増えた分にもさらに利息がつく仕組み",1],["インフレになると、同じお金で買える物が増える",0],["緊急用のお金（生活防衛資金）は、生活費の数か月分が目安と言われる",1],["フリマで売るときは、写真を明るく撮ると売れやすい",1],["サブスクは、使っていなくても毎月お金がかかる",1],["分散投資は、1つの会社だけに全部のお金を入れること",0],["年収が上がると、所得税の税率が上がることがある",1],["コンビニATMの手数料は、いつでもどの銀行でも無料",0]];
 function qkQuiz(){sheet.classList.remove("on");let ov=document.createElement("div");ov.className="qk-ov qz";ov.innerHTML=`<div class="qk-hd"><b>1分お金クイズ</b><span id="qk-t">60</span><span id="qk-n">0問</span><button id="qk-x">やめる</button></div><div class="qk-qz"><div class="qk-cb" id="qk-cb"></div><p id="qk-q"></p><div class="qk-ox"><button data-a="1" class="o">〇</button><button data-a="0" class="x">×</button></div><small id="qk-f"></small></div>`;document.body.appendChild(ov);
- let n=0,t=60,end=false,cb=0,list=QZ.slice().sort(()=>Math.random()-.5),i=0;const show=()=>{const q=list[i%list.length];$("qk-q").textContent=q[0]};
+ let n=0,t=60,end=false,cb=0,list=QZ.slice().fyShuf(),i=0;const show=()=>{const q=list[i%list.length];$("qk-q").textContent=q[0]};
  ov.querySelectorAll(".qk-ox button").forEach(b=>b.onclick=()=>{if(end)return;const q=list[i%list.length],ok=+b.dataset.a==q[1];if(ok){cb++;n+=cb>=3?2:1;beep(1046,.08,"sine",.05);$("qk-f").textContent=cb>=3?`${cb}連続！ +2`:"正解！"}else{cb=0;beep(220,.12,"sawtooth",.04);$("qk-f").textContent=`ざんねん：答えは ${q[1]?"〇":"×"}`}$("qk-cb").textContent=cb>=2?`${cb}コンボ`:"";$("qk-n").textContent=n+"点";i++;show()});
  const fin=()=>{if(end)return;end=true;clearInterval(iv);ov.remove();qkResult("quiz","1分お金クイズ",n,"点",qkQuiz)};
  $("qk-x").onclick=()=>{end=true;clearInterval(iv);ov.remove();quickSheet()};
@@ -5333,7 +5334,7 @@ function tbProf(n){const b=BOTS.find(x=>x.n==n),h=tbHash(n);return{c:b?b.c:h%16,
 function tbCard(c,cls=""){const red="♥♦".includes(c.s);if(c.j)return`<div class="tc jk ${cls}"><span class="tc-c">JK</span><span class="tc-m">★</span><span class="tc-j">JOKER</span></div>`;
  return`<div class="tc${red?" red":""} ${cls}"><span class="tc-c">${rn(c)}<i>${c.s}</i></span><span class="tc-m">${c.s}</span><span class="tc-c b">${rn(c)}<i>${c.s}</i></span></div>`}
 const tbBack=(cls="",st="")=>`<div class="tc bk ${cls}" style="${st}"></div>`;
-function dfStart(){const d=[];for(const s of SU)for(let r=3;r<=15;r++)d.push({r,s});d.push({r:16,s:"",j:1});d.sort(()=>Math.random()-.5);
+function dfStart(){const d=[];for(const s of SU)for(let r=3;r<=15;r++)d.push({r,s});d.push({r:16,s:"",j:1});d.fyShuf();
  const pool=BOTS.filter(b=>b.n!=MYN).map(b=>b.n),pick=[];while(pick.length<DFS.n-1&&pool.length)pick.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0]);
  const names=["あなた",...pick];const P=names.map((n,i)=>({n,me:i==0,h:[]}));const per=DFS.k||Math.floor(d.length/DFS.n);
  for(let i=0;i<per*DFS.n;i++)P[i%DFS.n].h.push(d.pop());P.forEach(p=>sortH(p.h));
@@ -6326,7 +6327,7 @@ function pgEval(st,p){let s=0;for(const L of PGL){let a=0,c=0;L.forEach(i=>{cons
  s+=(st.h[p][3]-st.h[-p][3])*2;const t=pgTop(st.b,4);if(t)s+=t.p==p?3:-3;return s}
 function pgNeg(st,p,d,a,be){const ms=pgMoves(st,p);if(!ms.length)return 0;if(d==0)return pgEval(st,p);let best=-1e9;
  for(const m of ms){const n=pgApply(st,p,m),w=pgJudge(n,p);const v=w==p?1000+d:w==-p?-1000-d:-pgNeg(n,-p,d-1,-be,-a);if(v>best)best=v;if(v>a)a=v;if(a>=be)break}return best}
-function pgCpu(st,p,lv){const ms=pgMoves(st,p).sort(()=>Math.random()-.5);
+function pgCpu(st,p,lv){const ms=pgMoves(st,p).fyShuf();
  for(const m of ms){const n=pgApply(st,p,m);if(pgJudge(n,p)==p)return m}
  if(lv==0&&Math.random()<.45){const safe=ms.filter(m=>pgJudge(pgApply(st,p,m),p)!=-p);return(safe.length?safe:ms)[0]}
  const d=[1,2,3][lv];let best=-1e9,bm=ms[0];for(const m of ms){const n=pgApply(st,p,m),w=pgJudge(n,p);const v=w==-p?-2000:-pgNeg(n,-p,d-1,-1e9,1e9)+Math.random()*.5;if(v>best){best=v;bm=m}}return bm}
@@ -6930,7 +6931,7 @@ const QZ4=[
 ["「固定費」に入るのはどれ？",["スマホ代","外食","服","映画"],0,"毎月決まって出ていくお金。見直すとずっと効きます"],
 ["同じ物が、出品中3000円・売れた値段2000円。相場は？",["2000円くらい","3000円くらい","5000円くらい","分からない"],0,"本当の相場は「売れた値段」で見ます"]];
 qkQuiz=function(){try{CUR_G="quiz"}catch(e){}try{sheet.classList.remove("on")}catch(e){}
- const qs=QZ4.slice().sort(()=>Math.random()-.5).slice(0,10).map(q=>{const o=q[1].map((t,k)=>({t,ok:k==q[2]})).sort(()=>Math.random()-.5);return{q:q[0],o,ex:q[3]}});
+ const qs=QZ4.slice().fyShuf().slice(0,10).map(q=>{const o=q[1].map((t,k)=>({t,ok:k==q[2]})).fyShuf();return{q:q[0],o,ex:q[3]}});
  let i=0,n=0,cb=0;const ov=document.createElement("div");ov.className="qk-ov qz qz2";document.body.appendChild(ov);
  const draw=()=>{const q=qs[i];ov.innerHTML=`<div class="qk-hd"><b>クイズ</b><span>${i+1} / 10</span><span>${n}問正解</span><button id="qk-x">やめる</button></div>
   <div class="qz2-c"><div class="qz2-bar"><i style="width:${i*10}%"></i></div><p class="qz2-q">${q.q}</p><div class="qz2-o">${q.o.map((o,k)=>`<button data-k="${k}">${o.t}</button>`).join("")}</div><div class="qz2-f" id="qzf"></div></div>`;
@@ -8741,7 +8742,7 @@ try{const _ptLKG=ptLose;ptLose=function(){const r=_ptLKG.apply(this,arguments);t
 (function(){try{const s=document.createElement("style");s.textContent=`.ptking{box-shadow:0 0 0 2px #ffd23a!important;background:rgba(255,210,60,.18)!important}.ptkg{margin:8px 0 0;font-size:13px;font-weight:800;color:#ffe9a8;text-align:center}.ptkg b{color:#ffd23a}`;document.head.appendChild(s)}catch(e){}})();
 
 /* ===== ペンギン3つならべ「つよい」：3手読み→時間が許すかぎり5手まで深く読む（5手は3手に13勝7敗） ===== */
-try{const _pgCS=pgCpu;pgCpu=function(st,p,lv){if(lv!=2)return _pgCS.apply(this,arguments);try{const ms=pgMoves(st,p).sort(()=>Math.random()-.5);for(const m of ms){if(pgJudge(pgApply(st,p,m),p)==p)return m}
+try{const _pgCS=pgCpu;pgCpu=function(st,p,lv){if(lv!=2)return _pgCS.apply(this,arguments);try{const ms=pgMoves(st,p).fyShuf();for(const m of ms){if(pgJudge(pgApply(st,p,m),p)==p)return m}
   const t0=performance.now();let bm=null;for(const d of [3,4,5]){if(d>3&&performance.now()-t0>(d==5?120:60))break;let best=-1e9,b=ms[0];for(const m of ms){const n=pgApply(st,p,m),w=pgJudge(n,p);const v=w==-p?-2000:-pgNeg(n,-p,d-1,-1e9,1e9)+Math.random()*.3;if(v>best){best=v;b=m}}bm=b}return bm||ms[0]}catch(e){return _pgCS.apply(this,arguments)}}}catch(e){}
 
 /* ===== 「あそぶ」タブ：いちばん上にゲームセンターへの近道（ゲームを探す人がイベント欄で迷わないように） ===== */
@@ -9017,7 +9018,7 @@ function enh(){try{const f=document.getElementById("tl-f");if(!f||f.dataset.x)re
 }catch(e){}}
 new MutationObserver(enh).observe(document.getElementById("sheetin"),{childList:true,subtree:true})}catch(e){}})();
 /* 【バグ修正】ポーカーで相手が同じ顔のキャラ（フラミンゴ2人など）になることがあった → 相手は顔（キャラ）が重ならない住人から選ぶ（自分のキャラとも重ねない） */
-(function(){try{const _s=pkStart;pkStart=function(){const keep=BOTS.slice();try{const seen=new Set([typeof st!="undefined"?st.ch:-1]),u=[];keep.slice().sort(()=>Math.random()-.5).forEach(b=>{if(!seen.has(b.c)){seen.add(b.c);u.push(b)}});if(u.length>=4){BOTS.length=0;u.forEach(b=>BOTS.push(b))}}catch(e){}let r;try{r=_s.apply(this,arguments)}finally{BOTS.length=0;keep.forEach(b=>BOTS.push(b))}return r}}catch(e){}})();
+(function(){try{const _s=pkStart;pkStart=function(){const keep=BOTS.slice();try{const seen=new Set([typeof st!="undefined"?st.ch:-1]),u=[];keep.slice().fyShuf().forEach(b=>{if(!seen.has(b.c)){seen.add(b.c);u.push(b)}});if(u.length>=4){BOTS.length=0;u.forEach(b=>BOTS.push(b))}}catch(e){}let r;try{r=_s.apply(this,arguments)}finally{BOTS.length=0;keep.forEach(b=>BOTS.push(b))}return r}}catch(e){}})();
 /* SNS「みんな」：自分の投稿は金色のふちで分かるように。住人の反応が届いた瞬間、その投稿が光って「💬 反応がきた！ +3」がふわっと出る */
 (function(){try{const s=document.createElement("style");s.textContent=`#tl .pq.pqme{box-shadow:inset 0 0 0 2px #f0c04a,0 2px 0 #ead9b8}#tl .pq.pqme header:after{content:"あなた";margin-left:auto;font-size:10.5px;font-weight:900;color:#fff;background:#e0a020;border-radius:99px;padding:2px 8px;align-self:center}#tl .pq.pqhit{animation:pqhit 1.6s ease-out;position:relative}@keyframes pqhit{0%{box-shadow:inset 0 0 0 2px #f0c04a,0 0 0 0 rgba(255,200,60,.9)}40%{box-shadow:inset 0 0 0 3px #ffd84a,0 0 0 12px rgba(255,200,60,0)}100%{box-shadow:inset 0 0 0 2px #f0c04a,0 2px 0 #ead9b8}}.pqfl{position:absolute;right:14px;top:10px;z-index:4;pointer-events:none;background:linear-gradient(#ffcf4a,#f0a020);color:#5a2a00;font-weight:900;font-size:13px;border-radius:99px;padding:5px 12px;box-shadow:0 4px 12px rgba(200,120,0,.35);animation:pqfl 2.2s ease-out forwards}@keyframes pqfl{0%{opacity:0;transform:translateY(10px) scale(.7)}15%{opacity:1;transform:translateY(0) scale(1.08)}75%{opacity:1;transform:translateY(-6px)}100%{opacity:0;transform:translateY(-18px)}}`;document.head.appendChild(s);
 function mark(){try{const tl=document.getElementById("tl");if(!tl)return;tl.querySelectorAll(".pq").forEach(a=>{const nm=a.querySelector(".pqn b");if(nm&&nm.textContent==MYN)a.classList.add("pqme")});
@@ -9329,7 +9330,7 @@ function pgN3(st,p,d,a,be,dl,T){if(performance.now()>dl)throw 0;const ms=pgMoves
  const sc=ms.map(m=>{const n=pgApply(st,p,m),w=pgJudge(n,p);return{m,n,w,o:w==p?1e4:w==-p?-1e4:-pgEval(n,-p)}}).sort((x,y)=>y.o-x.o);
  let best=-1e9;for(const c of sc){const v=c.w==p?1000+d:c.w==-p?-1000-d:-pgN3(c.n,-p,d-1,-be,-a,dl,T);if(v>best)best=v;if(v>a)a=v;if(a>=be)break}
  if(T.size<200000)T.set(k,best);return best}
-function pgBest2(st,p,ms_){const dl=performance.now()+(ms_||700);const ms=pgMoves(st,p).sort(()=>Math.random()-.5);
+function pgBest2(st,p,ms_){const dl=performance.now()+(ms_||700);const ms=pgMoves(st,p).fyShuf();
  for(const m of ms){if(pgJudge(pgApply(st,p,m),p)==p)return m}
  let bm=null;try{for(let d=3;d<=9;d++){const T=new Map();let best=-1e9,b=ms[0];for(const m of ms){const n=pgApply(st,p,m),w=pgJudge(n,p);const v=w==-p?-2000:-pgN3(n,-p,d-1,-1e9,1e9,dl,T)+Math.random()*.3;if(v>best){best=v;b=m}}bm=b;if(best>900)break}}catch(e){}
  return bm||ms[0]}
