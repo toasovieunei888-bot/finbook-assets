@@ -8855,6 +8855,8 @@ try{const _to=toast;toast=function(t){const r=_to.apply(this,arguments);try{cons
 (function(){try{const s=document.createElement("style");s.textContent=`.sheet.stg .bjrow .pkhc.big:has(.pkc:nth-child(6)){display:flex;justify-content:center}.sheet.stg .bjrow .pkhc.big:has(.pkc:nth-child(6)) .pkc+.pkc{margin-left:-22px!important;box-shadow:-3px 0 6px rgba(0,0,0,.25)}`;document.head.appendChild(s)}catch(e){}})();
 /* 大富豪：古い小さいスマホ（高さ568pxなど）で、卓の高さが300px固定のため「パス・出す・おすすめ」ボタンが画面の外に押し出されて押せなかった → 高さが足りない時は卓を縮める */
 (function(){try{const s=document.createElement("style");s.textContent=`@media (max-height:660px){#dfg .tb-arena{min-height:200px!important}}@media (max-height:600px){#dfg .tb-hand{height:104px!important}#dfg .tb-mine{margin-top:0!important}}`;document.head.appendChild(s)}catch(e){}})();
+/* 古い小さいスマホ（高さ600px以下）で、ポーカー・七並べ・人狼・ブラックジャックのボタンが画面の下にはみ出していたので、その時だけ卓の中身を少し小さく表示して1画面に収める（普通のスマホの見た目はそのまま） */
+(function(){try{const s=document.createElement("style");s.textContent=`@media (max-height:600px){.sheet.stg .stg-b:has(.pkbtn,.nnrow,.gx-jr,.bjrow)>*{zoom:.86}}`;document.head.appendChild(s)}catch(e){}})();
 
 function hideHint(){if(!hinted){hinted=true;$("hint").style.opacity=0}}
 function speak(t){say(me,t);if(!greeted&&/こんにちは|はじめまして/.test(t)){greeted=true;coins++;setCoin();toast("はじめてのあいさつ +1まちコイン");const a=avs[0];if(a)timers.push(setTimeout(()=>say(a,"こんにちは〜！"),1200))}else if(/教えて/.test(t)){const a=avs.find(v=>v.data.k[1]>5)||avs[0];if(a){walk(a,me.x+12,me.y);timers.push(setTimeout(()=>say(a,"いいよ！質問ポストにも書いてみて"),1300))}}}
