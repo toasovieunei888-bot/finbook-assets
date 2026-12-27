@@ -8900,6 +8900,9 @@ try{const _tcA=tbCut;tbCut=function(a,b,k){try{if(a==="あがり"){const my=docu
 /* 【バグ修正】ゲームセンターのカード：遊んだけれどまだ1回も勝っていないゲームが「未プレイ」と出ていた → 遊んだ回数があれば「○戦・初勝利まであと1勝」と出す */
 try{const _ac=arcCard;arcCard=function(it,gi,ii,big){let h=_ac.apply(this,arguments);try{const k=it[0].replace(/^[pfl]:/,""),s=(typeof GS!="undefined"&&GS[k])||null;if(s&&!s.w&&s.p>0&&/class="nw">未プレイ/.test(h))h=h.replace(/<em class="nw">未プレイ<\/em>/,`<em class="tried">${s.p}戦・初勝利まであと1勝</em>`)}catch(e){}return h}}catch(e){}
 (function(){try{const s=document.createElement("style");s.textContent=`.arc-cd em.tried{background:rgba(255,255,255,.14);color:#ffd9a0}`;document.head.appendChild(s)}catch(e){}})();
+/* ゲームセンター：ペンギンかさねの「NEW」が遊んだ後もずっと出ていた → 1回でも遊んだら（GS.pg.p>0）カードと上の大きな案内の「NEW」を消す */
+try{const _acN=arcCard;arcCard=function(it){let h=_acN.apply(this,arguments);try{const k=it[0].replace(/^[pfl]:/,"");const s=(typeof GS!="undefined"&&GS[k])||null;if(s&&s.p>0)h=h.replace('<i class="arc-new">NEW</i>',"")}catch(e){}return h}}catch(e){}
+try{const _aoN=arcOpen;arcOpen=function(){const r=_aoN.apply(this,arguments);try{const s=(typeof GS!="undefined"&&GS.pg)||null;if(s&&s.p>0)document.querySelectorAll("#arc .arc-hero .arc-new").forEach(e=>e.remove())}catch(e){}return r}}catch(e){}
 
 function hideHint(){if(!hinted){hinted=true;$("hint").style.opacity=0}}
 function speak(t){say(me,t);if(!greeted&&/こんにちは|はじめまして/.test(t)){greeted=true;coins++;setCoin();toast("はじめてのあいさつ +1まちコイン");const a=avs[0];if(a)timers.push(setTimeout(()=>say(a,"こんにちは〜！"),1200))}else if(/教えて/.test(t)){const a=avs.find(v=>v.data.k[1]>5)||avs[0];if(a){walk(a,me.x+12,me.y);timers.push(setTimeout(()=>say(a,"いいよ！質問ポストにも書いてみて"),1300))}}}
