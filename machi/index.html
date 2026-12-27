@@ -8843,6 +8843,8 @@ try{const _to=toast;toast=function(t){const r=_to.apply(this,arguments);try{cons
 (function(){try{const s=document.createElement("style");s.textContent=`body:has(#sheet.on) #get.on{z-index:260!important}`;document.head.appendChild(s)}catch(e){}})();
 /* 大富豪：カードを選んで「出す（N枚）」が押せるようになったら、ボタンが軽く脈打って光り、次に押す場所が分かるように */
 (function(){try{const s=document.createElement("style");s.textContent=`#df-p:not(:disabled){animation:dfpGo 1.2s ease-in-out infinite}@keyframes dfpGo{0%,100%{box-shadow:0 0 0 0 rgba(255,210,60,.0),0 4px 0 #b07a10}50%{box-shadow:0 0 0 4px rgba(255,210,60,.45),0 0 18px rgba(255,210,60,.7),0 4px 0 #b07a10}}`;document.head.appendChild(s)}catch(e){}})();
+/* 人狼：右上の「話し合い・投票・夜」の進み具合の表示に月がかぶって、今どこか（特に「夜」）が読めなかったのを直す（表示を月より手前に） */
+(function(){try{const s=document.createElement("style");s.textContent=`.jstep{position:relative;z-index:3}.jstep i{backdrop-filter:blur(2px);background-color:rgba(20,22,50,.55)}`;document.head.appendChild(s)}catch(e){}})();
 
 function hideHint(){if(!hinted){hinted=true;$("hint").style.opacity=0}}
 function speak(t){say(me,t);if(!greeted&&/こんにちは|はじめまして/.test(t)){greeted=true;coins++;setCoin();toast("はじめてのあいさつ +1まちコイン");const a=avs[0];if(a)timers.push(setTimeout(()=>say(a,"こんにちは〜！"),1200))}else if(/教えて/.test(t)){const a=avs.find(v=>v.data.k[1]>5)||avs[0];if(a){walk(a,me.x+12,me.y);timers.push(setTimeout(()=>say(a,"いいよ！質問ポストにも書いてみて"),1300))}}}
