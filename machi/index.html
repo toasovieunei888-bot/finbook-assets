@@ -9078,6 +9078,19 @@ new MutationObserver(()=>{try{const S=document.getElementById("sheetin");if(!S)r
 (function(){try{const s=document.createElement("style");s.textContent=`.bgsee{display:block;margin:6px auto 0;border:2px solid #f0c04a;background:#fff;color:#6b1f2c;border-radius:99px;padding:7px 16px;font-weight:900;font-size:13.5px}.bgsee:active{transform:translateY(1px)}`;document.head.appendChild(s);
 document.addEventListener("click",e=>{try{const b=e.target.closest&&e.target.closest(".bgrep2");if(!b)return;setTimeout(()=>{if(!b.disabled||b.nextElementSibling&&b.nextElementSibling.classList.contains("bgsee"))return;const g=document.createElement("button");g.className="bgsee";g.textContent="👀 タイムラインで見る";b.insertAdjacentElement("afterend",g);
  g.onclick=ev=>{ev.stopPropagation();try{au()}catch(_){}try{if(typeof BGV!="undefined"&&BGV&&BGV.classList.contains("on"))bgClose()}catch(_){}try{const ov=document.querySelector(".qk-ov");if(ov)ov.remove()}catch(_){}setTimeout(()=>{try{ux_timeline("おすすめ")}catch(_){timeline()}setTimeout(()=>{const a=document.querySelector("#tl .pq.pqme");if(a)a.scrollIntoView({block:"center",behavior:"smooth"})},350)},200)}},60)}catch(_){}},false)}catch(e){}})();
+/* 投稿を強く（続き）
+   ・住人に返信すると、その住人がさらに一言返してくれる（会話が続く）。自分の投稿についた住人の返事に返信した時も同じ
+   ・投稿欄の見出しの下：会員の投稿が読み込めた時だけ「今日 会員◯件の投稿」（作った数字は出さない） */
+(function(){try{
+const RE=[[/ありがと|感謝/,["どういたしまして😊","こちらこそ！"]],[/\?|？|どう|なに|何|どこ/,["うーん、わたしはまず小さく試すかな","いい質問！まなびの街の本棚にも近い話があったよ"]],[/すごい|おめでと|やった|勝/,["ありがとう！うれしい〜","次はいっしょにやろ！"]],[/行く|やろ|遊ぼ|入れて/,["やった！待ってるね","じゃあ広場に集合で！"]]];
+const DEF=["わかる〜！","それいいね😊","ほんとそれ！","また話そうね"];
+document.addEventListener("submit",e=>{try{const f=e.target;if(!f||!f.classList||!f.classList.contains("pqr"))return;const i=+f.dataset.i,inp=f.querySelector("input"),v=(inp&&inp.value||"").trim();if(!v)return;
+ setTimeout(()=>{try{const p=POSTS[i];if(!p||!p.cm||!p.cm.length)return;const last=p.cm[p.cm.length-1];if(!last||last[0]!=MYN)return;
+  let who=null;if(p.n!=MYN&&!p.mb&&lgNpc(p.n))who=p.n;else{for(let k=p.cm.length-2;k>=0;k--){const n=p.cm[k][0];if(n!=MYN&&lgNpc(n)&&!(self.MBR&&MBR.has(n))){who=n;break}}}if(!who)return;
+  const m=RE.find(r=>r[0].test(v));const L=m?m[1]:DEF;const line=L[Math.floor(Math.random()*L.length)];
+  setTimeout(()=>{try{p.cm.push([who,line]);if(sheet.classList.contains("on")&&document.getElementById("tl")){const S=document.getElementById("sheetin"),sc=S.scrollTop;ux_timeline();S.scrollTop=sc;const arts=document.querySelectorAll("#tl .pq");const a=[...arts].find(x=>x.querySelector(`.pqr[data-i="${POSTS.indexOf(p)}"]`));if(a){a.classList.add("pqhit");setTimeout(()=>a.classList.remove("pqhit"),1600)}}else toast(`${who}さんから返事がきました`)}catch(_){}},2600+Math.random()*1500)}catch(_){}},0)}catch(_){}},true);
+new MutationObserver(()=>{try{const sm=document.querySelector("#tl-f .tlxh small");if(!sm)return;const d=new Date(Date.now()+9*36e5).toISOString().slice(0,10);const n=POSTS.filter(p=>p.mb&&p.at&&new Date(p.at+9*36e5).toISOString().slice(0,10)==d).length;const t=n>0?`今日 会員${n}件の投稿・住人もすぐ反応してくれます`:"住人がすぐ反応してくれます";if(sm.textContent!=t)sm.textContent=t}catch(e){}}).observe(document.getElementById("sheetin"),{childList:true,subtree:true});
+}catch(e){}})();
 
 function hideHint(){if(!hinted){hinted=true;$("hint").style.opacity=0}}
 function speak(t){say(me,t);if(!greeted&&/こんにちは|はじめまして/.test(t)){greeted=true;coins++;setCoin();toast("はじめてのあいさつ +1まちコイン");const a=avs[0];if(a)timers.push(setTimeout(()=>say(a,"こんにちは〜！"),1200))}else if(/教えて/.test(t)){const a=avs.find(v=>v.data.k[1]>5)||avs[0];if(a){walk(a,me.x+12,me.y);timers.push(setTimeout(()=>say(a,"いいよ！質問ポストにも書いてみて"),1300))}}}
