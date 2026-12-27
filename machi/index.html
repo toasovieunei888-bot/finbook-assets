@@ -9274,6 +9274,12 @@ const ago=t=>{const m=Math.floor((Date.now()-t)/60000);return m<1?"いま":m<60?
 const _o=self.__troList;if(!_o)return;self.__troList=function(){const r=_o.apply(this,arguments);try{const D=self.__TROD,T=self.TRO||{};const L=[];Object.keys(T).forEach(k=>{const defs=D.isQ(k)?D.Q:D.G;defs.forEach(d=>{const v=T[k][d[0]];if(v)L.push([typeof v=="number"&&v>1?v:0,D.nm(k),d[1],d[2]])})});L.sort((a,b)=>b[0]-a[0]);const top=L.filter(x=>x[0]).slice(0,3);
  const box=document.querySelector(".trol");if(box&&top.length&&!box.querySelector(".trrec")){const at=box.querySelector("small")||box.querySelector("h3");at.insertAdjacentHTML("afterend",`<div class="trrec"><b>✨ 最近とったトロフィー</b>${top.map(x=>`<div><i>${x[2]}</i>${esc(x[1])}・${esc(x[3])}<small>${ago(x[0])}</small></div>`).join("")}</div>`)}}catch(e){}return r}}catch(e){}})();
 
+/* ===== 人狼で勝った時も「📣 みんなに報告する」（役と村の大きさ入り） ===== */
+(function(){try{const _w=jrWin;jrWin=function(){const before=JR&&JR.phase;const r=_w.apply(this,arguments);try{if(!r||before=="end"||!JR||JR.two)return r;const root=$("sheetin").querySelector(".jr");if(!root||!root.querySelector(".jre.w")||root.querySelector(".bgrep2"))return r;
+ const role=JR.P[0].role,N=JR.N,days=JR.day;const b=document.createElement("button");b.className="bgrep2";b.textContent="📣 みんなに報告する";const ag=$("jr-again");if(ag)ag.insertAdjacentElement("beforebegin",b);else root.appendChild(b);
+ b.onclick=e=>{try{au()}catch(_){}const p={n:MYN,c:st.ch,cat:"実績",t:`人狼（${N}人村）で${role}として勝ちました！ ${days}日目に決着`,card:[`${role}で勝利`,`人狼・${N}人村`],l:0,s:0,o:0,r:{},cm:[],ago:"いま"};POSTS.unshift(p);try{mbPush(p)}catch(_){}try{self.__react(p)}catch(_){}b.disabled=true;b.textContent="報告しました ✓";try{toast("みんなのタイムラインに出しました")}catch(_){}}}catch(e){}return r}}catch(e){}})();
+(function(){try{const st=document.createElement("style");st.textContent=`.trox{max-width:94vw}.trox b{white-space:nowrap;font-size:12px}.trox b u{font-size:10.5px}`;document.head.appendChild(st)}catch(e){}})();
+
 function hideHint(){if(!hinted){hinted=true;$("hint").style.opacity=0}}
 function speak(t){say(me,t);if(!greeted&&/こんにちは|はじめまして/.test(t)){greeted=true;coins++;setCoin();toast("はじめてのあいさつ +1まちコイン");const a=avs[0];if(a)timers.push(setTimeout(()=>say(a,"こんにちは〜！"),1200))}else if(/教えて/.test(t)){const a=avs.find(v=>v.data.k[1]>5)||avs[0];if(a){walk(a,me.x+12,me.y);timers.push(setTimeout(()=>say(a,"いいよ！質問ポストにも書いてみて"),1300))}}}
 function setCoin(){$("coin").innerHTML=`<i class="cic"></i>${coins.toLocaleString()}`;$("coin").setAttribute("aria-label",coins+"まちコイン")}
