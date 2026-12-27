@@ -8873,6 +8873,8 @@ try{const _to=toast;toast=function(t){const r=_to.apply(this,arguments);try{cons
 (function(){try{const s=document.createElement("style");s.textContent=`.gx-jr .jre.l,.sheet.stg .jre.l{color:#b9c2e8!important;text-shadow:0 2px 6px rgba(0,0,0,.6)}.gx-jr .jre.w,.sheet.stg .jre.w{text-shadow:0 0 12px rgba(255,200,60,.55),0 2px 4px rgba(0,0,0,.5)}`;document.head.appendChild(s)}catch(e){}})();
 /* 大富豪：手札が11枚以上になると扇形の両端のカードが画面の端にくっつき、下の「パス・おすすめ」ボタンにかぶっていた → 枚数が多い時だけ手札全体を少し小さく */
 (function(){try{const s=document.createElement("style");s.textContent=`.tb-hand.my:has(.tb-h:nth-child(11)){transform:scale(.9);transform-origin:50% 20%}.tb-hand.my:has(.tb-h:nth-child(14)){transform:scale(.82)}`;document.head.appendChild(s)}catch(e){}})();
+/* ばば抜き・ポーカーなどの「おしまい」画面：緑の卓の上に茶色・えんじ色の文字で、題名と順位が読めなかった → 卓の上では明るい色に */
+(function(){try{const s=document.createElement("style");s.textContent=`.sheet.stg .stg-b h3{color:#ffe08a!important;text-shadow:0 2px 0 rgba(0,0,0,.45)}.sheet.stg .stg-b .bbr,.sheet.stg .stg-b .bbr li{color:#fff4dc!important}.sheet.stg .stg-b .bbr .ls{color:#ffb0a0!important}.sheet.stg .stg-b p.note{color:#e8dcc4!important}`;document.head.appendChild(s)}catch(e){}})();
 
 function hideHint(){if(!hinted){hinted=true;$("hint").style.opacity=0}}
 function speak(t){say(me,t);if(!greeted&&/こんにちは|はじめまして/.test(t)){greeted=true;coins++;setCoin();toast("はじめてのあいさつ +1まちコイン");const a=avs[0];if(a)timers.push(setTimeout(()=>say(a,"こんにちは〜！"),1200))}else if(/教えて/.test(t)){const a=avs.find(v=>v.data.k[1]>5)||avs[0];if(a){walk(a,me.x+12,me.y);timers.push(setTimeout(()=>say(a,"いいよ！質問ポストにも書いてみて"),1300))}}}
