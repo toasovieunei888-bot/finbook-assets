@@ -8851,6 +8851,8 @@ try{const _to=toast;toast=function(t){const r=_to.apply(this,arguments);try{cons
 (function(){try{const s=document.createElement("style");s.textContent=`@media (max-height:720px){.sheet.stg .nnrow .pkc{height:44px!important}.sheet.stg .nnrow{margin:2px 0!important}.sheet.stg .nnb{margin:6px 0!important}}`;document.head.appendChild(s)}catch(e){}})();
 /* 神経衰弱：26枚の時だけ横4列のままになり、縦に長くなって下の2段が画面の外にはみ出していた（24枚用の6列の指定が26枚に効いていなかった）→ 26枚も6列に */
 (function(){try{const s=document.createElement("style");s.textContent=`.sjg.c26,.sjg.c28,.sjg.c30{grid-template-columns:repeat(6,1fr)!important}`;document.head.appendChild(s)}catch(e){}})();
+/* ブラックジャック：手札が6枚以上になると横にはみ出すので、6枚目からはカードを少し重ねて並べる */
+(function(){try{const s=document.createElement("style");s.textContent=`.sheet.stg .bjrow .pkhc.big:has(.pkc:nth-child(6)){display:flex;justify-content:center}.sheet.stg .bjrow .pkhc.big:has(.pkc:nth-child(6)) .pkc+.pkc{margin-left:-22px!important;box-shadow:-3px 0 6px rgba(0,0,0,.25)}`;document.head.appendChild(s)}catch(e){}})();
 
 function hideHint(){if(!hinted){hinted=true;$("hint").style.opacity=0}}
 function speak(t){say(me,t);if(!greeted&&/こんにちは|はじめまして/.test(t)){greeted=true;coins++;setCoin();toast("はじめてのあいさつ +1まちコイン");const a=avs[0];if(a)timers.push(setTimeout(()=>say(a,"こんにちは〜！"),1200))}else if(/教えて/.test(t)){const a=avs.find(v=>v.data.k[1]>5)||avs[0];if(a){walk(a,me.x+12,me.y);timers.push(setTimeout(()=>say(a,"いいよ！質問ポストにも書いてみて"),1300))}}}
