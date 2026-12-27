@@ -9354,6 +9354,15 @@ function otBest2(b,p,ms_){const ms=otMoves(b,p);if(!ms.length)return null;const 
  return bm}
 try{const _otP9=otCpuPick;otCpuPick=function(b,lv){if(lv==2){try{const m=otBest2(b,-1,650);if(m)return m}catch(e){}}return _otP9.apply(this,arguments)}}catch(e){}
 
+/* ===== ボードゲームの相手えらび：レベルごとに自分の成績（○勝○敗）を出す。「つよい」に初めて勝ったら印 ===== */
+(function(){try{const LS_K="machi_lvrec";const get=()=>{try{return JSON.parse(localStorage.getItem(LS_K)||"{}")}catch(e){return{}}};const put=o=>{try{localStorage.setItem(LS_K,JSON.stringify(o))}catch(e){}};
+const OBJ=()=>({ot:typeof OT!="undefined"?OT:null,c4:typeof C4!="undefined"?C4:null,gm:typeof GM!="undefined"?GM:null,bq:typeof BQ!="undefined"?BQ:null,pg:typeof PG!="undefined"?PG:null});
+const TK={"オセロ":"ot","4つならべ":"c4","五目ならべ":"gm","バリケード":"bq","ペンギン3つならべ":"pg"};
+const st=document.createElement("style");st.textContent=`.bg-lv .lvr{display:block;margin-top:3px;font-size:11px;font-weight:800;color:#8a6a4a}.bg-lv .lvr b{color:#c26a00}.bg-lv .lvr.top{color:#c26a00}`;document.head.appendChild(st);
+const _r=bgResult;bgResult=function(win,draw,sub,lv){const r=_r.apply(this,arguments);try{const k=(BGV&&BGV.dataset.g)||(typeof CUR_G!="undefined"?CUR_G:"");const o=OBJ()[k];if(!o||o.two||o.online||lv==null||lv>2)return r;const R=get();R[k]=R[k]||{};const x=R[k][lv]=R[k][lv]||[0,0,0];if(draw)x[2]++;else if(win)x[0]++;else x[1]++;put(R)}catch(e){}return r};
+const _p=bgPick;bgPick=function(title){const r=_p.apply(this,arguments);try{const k=TK[title];if(!k)return r;const R=get()[k]||{};BGV.querySelectorAll(".bg-lv").forEach(b=>{const lv=+b.dataset.k,x=R[lv];if(!(lv>=0&&lv<=2)||b.querySelector(".lvr"))return;const sm=b.querySelector("small");if(!sm)return;const t=x&&(x[0]+x[1]+x[2])?`あなたの成績：<b>${x[0]}勝</b> ${x[1]}敗${x[2]?" "+x[2]+"分":""}${lv==2&&x[0]>0?"　🏅 つよい撃破！":""}`:(lv==2?"まだ勝った人は少ない。勝てたら自慢していい":"まだ対戦していない");sm.insertAdjacentHTML("afterend",`<span class="lvr${lv==2&&x&&x[0]>0?" top":""}">${t}</span>`)})}catch(e){}return r};
+}catch(e){}})();
+
 function hideHint(){if(!hinted){hinted=true;$("hint").style.opacity=0}}
 function speak(t){say(me,t);if(!greeted&&/こんにちは|はじめまして/.test(t)){greeted=true;coins++;setCoin();toast("はじめてのあいさつ +1まちコイン");const a=avs[0];if(a)timers.push(setTimeout(()=>say(a,"こんにちは〜！"),1200))}else if(/教えて/.test(t)){const a=avs.find(v=>v.data.k[1]>5)||avs[0];if(a){walk(a,me.x+12,me.y);timers.push(setTimeout(()=>say(a,"いいよ！質問ポストにも書いてみて"),1300))}}}
 function setCoin(){$("coin").innerHTML=`<i class="cic"></i>${coins.toLocaleString()}`;$("coin").setAttribute("aria-label",coins+"まちコイン")}
