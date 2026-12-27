@@ -8907,6 +8907,26 @@ try{const _aoN=arcOpen;arcOpen=function(){const r=_aoN.apply(this,arguments);try
 (function(){try{const s=document.createElement("style");s.textContent=`#qk-btn{transition:transform .12s,box-shadow .12s}#qk-btn:active{transform:translateX(-50%) scale(.93)!important;filter:brightness(.96)}`;document.head.appendChild(s);document.addEventListener("pointerdown",e=>{try{if(e.target.closest&&e.target.closest("#qk-btn")){sfxTone(620,.06,"triangle",.05,0,880)}}catch(_){}},true)}catch(e){}})();
 /* バリケード：小さい画面で「頭脳で相手を封じろ。」が「あなたの番です」に重なっていた → 下にずらし小さい説明は省く。勝負後（盤を見る時も）はこの見出しを消して盤だけ見せる */
 (function(){try{const s=document.createElement("style");s.textContent=`@media (max-height:720px){.bqcopy{margin-top:14px!important;margin-bottom:4px!important}.bqcopy small{display:none!important}}body:has(.bg-res.on) .bqcopy{visibility:hidden}`;document.head.appendChild(s)}catch(e){}})();
+/* ペンギンかさね：コマをもっと本物のペンギンらしく（洋なし形の体・黒い背中と白いおなか・首の黄色・細長いくちばし・体に沿ったひれ・水かきの足）。チームの色は首のマフラー、大きさの目印（王冠・ぼうし）はそのまま */
+(function(){try{let _pgN=0;pgSvg=function(p,s,dim){const sc=p>0?"#e8403a":"#3a7fe0",sc2=p>0?"#ffb0a4":"#a8d4ff",sd=p>0?"#a8221c":"#1f4f9a",u="pq"+(++_pgN);
+return`<svg viewBox="0 -4 100 114" class="pgv"><defs>
+<linearGradient id="${u}b" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4a5468"/><stop offset=".35" stop-color="#232a38"/><stop offset="1" stop-color="#0e121a"/></linearGradient>
+<radialGradient id="${u}w" cx=".42" cy=".3" r=".8"><stop offset="0" stop-color="#ffffff"/><stop offset=".7" stop-color="#eef2f8"/><stop offset="1" stop-color="#c9d3e2"/></radialGradient>
+<linearGradient id="${u}y" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffc93a" stop-opacity=".95"/><stop offset="1" stop-color="#fff6d8" stop-opacity="0"/></linearGradient>
+<linearGradient id="${u}k" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a1d24"/><stop offset=".55" stop-color="#2a2d36"/><stop offset=".56" stop-color="#ff8a2a"/><stop offset="1" stop-color="#e0601a"/></linearGradient>
+</defs>
+<ellipse cx="50" cy="104" rx="28" ry="5" fill="rgba(0,40,80,.28)"/>
+<path d="M50 9 C63 9 70 19 68 32 C78 45 83 66 80 84 C77 98 65 102 50 102 C35 102 23 98 20 84 C17 66 22 45 32 32 C30 19 37 9 50 9Z" fill="url(#${u}b)"/>
+<path d="M50 40 C61 42 69 58 69 76 C69 91 61 98 50 98 C39 98 31 91 31 76 C31 58 39 42 50 40Z" fill="url(#${u}w)"/>
+<path d="M50 40 C58 41 63 47 65 56 C58 52 42 52 35 56 C37 47 42 41 50 40Z" fill="url(#${u}y)"/>
+<path d="M35 25 C31 30 32 38 37 43 C40 37 39 30 35 25Z" fill="#ffaa1a"/><path d="M65 25 C69 30 68 38 63 43 C60 37 61 30 65 25Z" fill="#ffaa1a"/>
+<circle cx="42.5" cy="20.5" r="3.2" fill="#0a0a0a"/><circle cx="57.5" cy="20.5" r="3.2" fill="#0a0a0a"/><circle cx="43.6" cy="19.4" r="1.1" fill="#fff"/><circle cx="58.6" cy="19.4" r="1.1" fill="#fff"/>
+<path d="M44.5 24 Q50 21.5 55.5 24 L51.4 39 Q50 40.5 48.6 39Z" fill="url(#${u}k)"/><path d="M50 23.5 L50 38" stroke="rgba(255,255,255,.2)" stroke-width=".8"/>
+<path d="M25 47 C16 60 14 76 19 88 C23 84 27 70 30 56Z" fill="#161b25"/><path d="M75 47 C84 60 86 76 81 88 C77 84 73 70 70 56Z" fill="#161b25"/>
+<path d="M24 52 C19 63 18 74 20 82" stroke="rgba(255,255,255,.14)" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+<path d="M30 45 Q50 55 70 45 L70 51 Q50 62 30 51Z" fill="${sc}"/><path d="M31 48 Q50 57 69 48" stroke="${sc2}" stroke-width="1.6" fill="none"/><path d="M60 53 L67 69 L60 68 L56 54Z" fill="${sd}"/>
+${s==3?`<path d="M36 13 L39 1 L45 8 L50 -1 L55 8 L61 1 L64 13Z" fill="#f0c04a" stroke="#b8862a" stroke-width="1.4"/><circle cx="50" cy="7" r="1.8" fill="#e8403a"/>`:s==2?`<path d="M35 15 Q50 1 65 15Z" fill="${sc}"/><rect x="34" y="13" width="32" height="4" rx="2" fill="#fff"/><circle cx="50" cy="3" r="3.6" fill="#fff"/>`:""}
+<path d="M33 99 L29 104 L35 103 L38 105 L42 102 L43 98Z" fill="#3a2f2c"/><path d="M67 99 L71 104 L65 103 L62 105 L58 102 L57 98Z" fill="#3a2f2c"/></svg>`}}catch(e){}})();
 
 function hideHint(){if(!hinted){hinted=true;$("hint").style.opacity=0}}
 function speak(t){say(me,t);if(!greeted&&/こんにちは|はじめまして/.test(t)){greeted=true;coins++;setCoin();toast("はじめてのあいさつ +1まちコイン");const a=avs[0];if(a)timers.push(setTimeout(()=>say(a,"こんにちは〜！"),1200))}else if(/教えて/.test(t)){const a=avs.find(v=>v.data.k[1]>5)||avs[0];if(a){walk(a,me.x+12,me.y);timers.push(setTimeout(()=>say(a,"いいよ！質問ポストにも書いてみて"),1300))}}}
