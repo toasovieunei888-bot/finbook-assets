@@ -2,7 +2,7 @@
     ・12/28から全員に表示。前の「連続ログイン特典」の画面（smSheet）は開いたらこの宝箱に切りかえる
     ・その日はじめてホームを開いたら、ホームの上に全画面で宝箱が開く（1日1回）
     ・左下の「🎁 宝箱・図鑑」ボタン → 今日の宝箱／キャラ図鑑／カレンダー／名言帳をすぐ開ける
-    ・「会員ホームへ」で閉じる。記録はこの端末（tkb_live1）に残る */
+    ・「会員ホームへ」で閉じる。記録は端末（tkb_live1）と会員データ（Member JSON の tkb）の両方に残る */
 (function(){
 if(window.__tk)return;window.__tk=1;
 if(!/\.webflow\.io$/.test(location.hostname))return;
@@ -37,6 +37,34 @@ mn.addEventListener('click',function(e){var b=e.target.closest('button');if(e.ta
 function shownToday(){try{return localStorage.getItem('tk_shown')===LD()}catch(e){return false}}
 function mark(){try{localStorage.setItem('tk_shown',LD())}catch(e){}btn.classList.remove('new')}
 if(!shownToday())btn.classList.add('new');setTimeout(upd,0);
+/* 宝箱の記録をサーバーにも保存する（会員データ Member JSON の tkb に入れる。ほかの項目には触らない）
+   機種変更・Safariのデータ削除・アプリとSafariの行き来でも、集めたキャラ・スタンプ・連続日数が消えないように。
+   端末とサーバーの両方に記録があるときは足し合わせる（どちらの記録も消さない） */
+var SY=(function(){
+ var K='tkb_live1',id=null,sent='',busy=false;
+ function MS(){return window.$memberstackDom}
+ function g(k){try{return localStorage.getItem(k)}catch(e){return null}}
+ function s(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+ function P(v){try{var o=JSON.parse(v);return o&&typeof o=='object'&&!Array.isArray(o)?o:null}catch(e){return null}}
+ function mx(a,b){return (a||'')>(b||'')?a:b}
+ function merge(a,b){if(!a)return b;if(!b)return a;var o=Object.assign({},a,b);
+  ['log','lim','qs'].forEach(function(k){o[k]=Object.assign({},a[k]||{},b[k]||{})});
+  var gt=Object.assign({},a.got||{});Object.keys(b.got||{}).forEach(function(k){gt[k]=Math.max(gt[k]||0,b.got[k]||0)});o.got=gt;
+  if((a.last||'')>(b.last||'')){o.last=a.last;o.streak=a.streak}else if(a.last===b.last){o.streak=Math.max(a.streak||0,b.streak||0)}
+  o.today=mx(a.today,b.today);o.prof=b.prof||a.prof||null;o.coins=Math.max(a.coins||0,b.coins||0);return o}
+ function push(){if(!id||busy)return;var L=g(K);if(!L)return;var d=g('tk_shown')||'',key=L+'|'+d;if(key===sent)return;busy=true;
+  MS().getMemberJSON().then(function(r){var j=(r&&r.data)||{},R=j.tkb||{},M=merge(P(R.s),P(L));j.tkb={s:JSON.stringify(M),d:mx(R.d,d),at:Date.now()};return MS().updateMemberJSON({json:j})})
+  .then(function(){sent=key}).catch(function(){}).then(function(){busy=false})}
+ var ready=new Promise(function(res){var t=0;(function w(){var m=MS();if(!m||!m.getMemberJSON||!m.getCurrentMember){if(++t<40)return setTimeout(w,150);return res()}
+  m.getCurrentMember().then(function(r){id=r&&r.data&&r.data.id;if(!id)return;
+   var ow=g('tkb_owner');if(ow&&ow!==id){/* 同じ端末で別の会員が入った：前の人の記録は混ぜずに退避 */var o=g(K);if(o)s('tkb_bak_'+ow,o);try{localStorage.removeItem(K);localStorage.removeItem('tk_shown')}catch(e){}}
+   s('tkb_owner',id);
+   return m.getMemberJSON().then(function(r2){var R=((r2&&r2.data)||{}).tkb;if(!R||!R.s)return;
+    if(ov.classList.contains('on'))return;/* 宝箱を開いている最中は書きかえない（次に開いたとき合わせる） */
+    var M=merge(P(R.s),P(g(K)));if(M){var v=JSON.stringify(M);if(v!==g(K))s(K,v)}
+    if(R.d&&R.d>(g('tk_shown')||''))s('tk_shown',R.d)})})
+  .catch(function(){}).then(function(){res();try{upd();if(shownToday())btn.classList.remove('new')}catch(e){}push();setInterval(push,20000);document.addEventListener('visibilitychange',function(){if(document.hidden)push()})})})()});
+ return {ready:ready,push:push}})();
 var HTML=null;
 function getHTML(i){i=i||0;if(HTML)return Promise.resolve(HTML);if(i>=SRC.length)return Promise.reject();
  return fetch(SRC[i]+(i==0?'?t='+Date.now():''),{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){HTML=t;return t}).catch(function(){return getHTML(i+1)})}
@@ -44,16 +72,16 @@ function name(){return new Promise(function(res){try{if(!window.$memberstackDom)
 function esc(s){return String(s).replace(/[\\"<>]/g,'')}
 function open(go){
  if(ov.classList.contains('on'))return;ov.classList.add('on');document.documentElement.style.overflow='hidden';if(!go||go=='box')mark();
- Promise.all([getHTML(),name()]).then(function(a){
+ Promise.all([getHTML(),name(),Promise.race([SY.ready,new Promise(function(r){setTimeout(r,6000)})])]).then(function(a){
   var h=a[0].replace('__TK_BASE__',BASE).replace('<head>','<head><script>window.__TKN="'+esc(a[1])+'";window.__TKGO="'+(go&&go!='box'?go:'')+'";<\/script>');
   var f=document.createElement('iframe');f.setAttribute('allow','autoplay; fullscreen');f.srcdoc=h;ov.appendChild(f);
  }).catch(function(){ov.querySelector('#tkLd span').textContent='読みこめませんでした。あとで🎁からもう一度開いてください';setTimeout(close,2500)});
 }
-function close(){ov.classList.remove('on');upd();document.documentElement.style.overflow='';var f=ov.querySelector('iframe');if(f)setTimeout(function(){if(!ov.classList.contains('on')&&f.parentNode)f.parentNode.removeChild(f)},300)}
+function close(){ov.classList.remove('on');upd();setTimeout(SY.push,400);document.documentElement.style.overflow='';var f=ov.querySelector('iframe');if(f)setTimeout(function(){if(!ov.classList.contains('on')&&f.parentNode)f.parentNode.removeChild(f)},300)}
 addEventListener('message',function(e){if(e.data==='takara-close')close()});
 btn.addEventListener('click',function(){try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}upd();mn.classList.add('on')});
 window.fbTakara={open:open,close:close};
-if(!shownToday())setTimeout(open,900);
+SY.ready.then(function(){if(!shownToday())setTimeout(open,300)});
 /* 前の「連続ログイン特典」の画面が開いたら、閉じて宝箱を出す（今日まだ開けていなければ宝箱、開けたあとはメニュー） */
 (function(){function hook(){var sm=document.getElementById('smSheet');if(!sm||sm.__tk)return !!sm;sm.__tk=1;var fix=function(){if(!sm.classList.contains('on'))return;sm.classList.remove('on');if(ov.classList.contains('on'))return;if(!shownToday())open();else{upd();mn.classList.add('on')}};new MutationObserver(fix).observe(sm,{attributes:true,attributeFilter:['class']});fix();return true}var n=0;(function w(){if(hook())return;if(++n<40)setTimeout(w,250)})()})();
 })();
