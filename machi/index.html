@@ -6952,7 +6952,7 @@ const QZ4=[
 ["厚さ0.1mmの紙を42回折れたとすると、厚さはどれくらい？", ["月にとどく", "富士山くらい", "東京タワーくらい", "ビル3階くらい"], 0, "2倍を42回くり返すと約44万km。地球から月までの約38万kmをこえます"],
 ["1円玉1枚をつくるのにかかるお金は？", ["1円より高い", "ちょうど1円", "約0.5円", "約0.1円"], 0, "材料や作る費用で、1枚あたり約3円かかるといわれています"]];
 qkQuiz=function(){try{CUR_G="quiz"}catch(e){}try{sheet.classList.remove("on")}catch(e){}
- const qs=QZ4.slice().fyShuf().slice(0,10).map(q=>{const o=q[1].map((t,k)=>({t,ok:k==q[2]})).fyShuf();return{q:q[0],o,ex:q[3]}});
+ const qs=(()=>{let sn=[];try{sn=JSON.parse(localStorage.getItem("machi_qzseen")||"[]")}catch(e){}const sh=QZ4.slice().fyShuf(),pk=sh.filter(q=>sn.indexOf(q[0])<0).concat(sh.filter(q=>sn.indexOf(q[0])>=0)).slice(0,10);try{localStorage.setItem("machi_qzseen",JSON.stringify(sn.filter(t=>!pk.some(q=>q[0]==t)).concat(pk.map(q=>q[0])).slice(-Math.max(10,QZ4.length-10))))}catch(e){}return pk})().map(q=>{const o=q[1].map((t,k)=>({t,ok:k==q[2]})).fyShuf();return{q:q[0],o,ex:q[3]}});
  let i=0,n=0,cb=0;const ov=document.createElement("div");ov.className="qk-ov qz qz2";document.body.appendChild(ov);
  const draw=()=>{const q=qs[i];ov.innerHTML=`<div class="qk-hd"><b>クイズ</b><span>${i+1} / 10</span><span>${n}問正解</span><button id="qk-x">やめる</button></div>
   <div class="qz2-c"><div class="qz2-bar"><i style="width:${i*10}%"></i></div><p class="qz2-q">${q.q}</p><div class="qz2-o">${q.o.map((o,k)=>`<button data-k="${k}">${o.t}</button>`).join("")}</div><div class="qz2-f" id="qzf"></div></div>`;
