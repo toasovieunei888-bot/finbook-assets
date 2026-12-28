@@ -1,13 +1,12 @@
 /*! O_takara.js  おかねの図書館：会員ホームの「毎朝の宝箱」
-    ・今はお試し中：「?takara=1」付きのリンクで開いた端末だけで動く（ほかの会員には出ない）
+    ・12/28から全員に表示。前の「連続ログイン特典」の画面（smSheet）は開いたらこの宝箱に切りかえる
     ・その日はじめてホームを開いたら、ホームの上に全画面で宝箱が開く（1日1回）
     ・左下の「🎁 宝箱・図鑑」ボタン → 今日の宝箱／キャラ図鑑／カレンダー／名言帳をすぐ開ける
     ・「会員ホームへ」で閉じる。記録はこの端末（tkb_live1）に残る */
 (function(){
 if(window.__tk)return;window.__tk=1;
 if(!/\.webflow\.io$/.test(location.hostname))return;
-/* 見られるのは「?takara=1」付きのリンクで一度開いた端末だけ（?takara=0 で元に戻す）。ほかの会員には出ない */
-try{var q=location.search.match(/[?&]takara=([01])/);if(q)localStorage.setItem('tk_on',q[1]);if(localStorage.getItem('tk_on')!=='1')return}catch(e){return}
+/* 12/28 全員に出す（ログイン特典の画面＝この宝箱に置きかえ） */
 var SRC=['https://raw.githubusercontent.com/toasovieunei888-bot/finbook-assets/main/takara/app.html','https://cdn.jsdelivr.net/gh/toasovieunei888-bot/finbook-assets@main/takara/app.html'];
 var BASE='https://cdn.jsdelivr.net/gh/toasovieunei888-bot/finbook-assets@main/takara/';
 function LD(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
@@ -55,4 +54,6 @@ addEventListener('message',function(e){if(e.data==='takara-close')close()});
 btn.addEventListener('click',function(){try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}upd();mn.classList.add('on')});
 window.fbTakara={open:open,close:close};
 if(!shownToday())setTimeout(open,900);
+/* 前の「連続ログイン特典」の画面が開いたら、閉じて宝箱を出す（今日まだ開けていなければ宝箱、開けたあとはメニュー） */
+(function(){function hook(){var sm=document.getElementById('smSheet');if(!sm||sm.__tk)return !!sm;sm.__tk=1;var fix=function(){if(!sm.classList.contains('on'))return;sm.classList.remove('on');if(ov.classList.contains('on'))return;if(!shownToday())open();else{upd();mn.classList.add('on')}};new MutationObserver(fix).observe(sm,{attributes:true,attributeFilter:['class']});fix();return true}var n=0;(function w(){if(hook())return;if(++n<40)setTimeout(w,250)})()})();
 })();
