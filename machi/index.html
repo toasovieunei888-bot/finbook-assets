@@ -2087,7 +2087,7 @@ function pkMe(k){const p=PK.p[0];if(PK.p[PK.turn]!==p)return;const call=PK.cur-p
  else if(k=="a"){pkPut(0,p.ch);PK.cur=Math.max(PK.cur,p.bet);p.last="オールイン";PK.acted=new Set([p])}
  PK.acted.add(p);pkNext()}
 function pkDraw(show){const me=PK.p[0],call=PK.cur-me.bet,my=PK.p[PK.turn]===me&&!show;
- const eq=me.h&&!me.f&&PK.b.length?pkEvalName(me.h.concat(PK.b)):"";
+ const eq=me.h&&!me.f?(PK.b.length?pkEvalName(me.h.concat(PK.b)):((me.h[0]>>2)==(me.h[1]>>2)?"ワンペア（最初からペア！）":"")):"";
  open(`<div class="pkt"><div class="pkhd"><b>ポーカー</b><small>${PK.msg}・ポット <em>${PK.pot}</em></small></div>
  <div class="pkseats">${PK.p.slice(1).map((p,i)=>`<div class="pks${p.f?" fold":""}${PK.p[PK.turn]===p&&!show?" turn":""}">${face(A[p.c])}<b>${esc(p.n)}</b><small>${p.ch}</small><div class="pkhc">${p.h?(show&&!p.f?p.h.map(c=>pkC(c)).join(""):pkC(0,1)+pkC(0,1)):""}</div><em>${p.last||""}</em></div>`).join("")}</div>
  <div class="pkboard">${[0,1,2,3,4].map(i=>PK.b[i]!=null?pkC(PK.b[i]):`<span class="pkc emp"></span>`).join("")}</div>
