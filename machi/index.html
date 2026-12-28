@@ -9434,6 +9434,8 @@ function put(){try{const f=document.getElementById("tl-f");if(!f||!f.classList.c
 const _pp=window.addPostHook;
 document.addEventListener("click",e=>{try{const g=e.target.closest&&e.target.closest("#tl-f .go");if(!g)return;const ta=document.getElementById("tl-t");if(ta&&/^【今日のお題】/.test(ta.value)&&ta.value.replace(/^【今日のお題】[^\n]*\n?/,"").trim().length){localStorage.setItem("machi_od",String(day()))}}catch(_){}},true);
 new MutationObserver(put).observe(document.getElementById("sheetin"),{childList:true,subtree:true})}catch(e){}})();
+/* 12/28 七並べ2人対戦：上の席の「1P」「2P」の丸の文字が左にずれて丸からはみ出していた → 丸の真ん中に */
+(function(){try{const s=document.createElement("style");s.textContent=`.nnop .bbme{display:flex!important;align-items:center;justify-content:center;width:100%!important;height:100%!important;padding:0!important;border-radius:50%;text-align:center;line-height:1;font-size:12px!important;box-sizing:border-box}`;document.head.appendChild(s)}catch(e){}})();
 
 function hideHint(){if(!hinted){hinted=true;$("hint").style.opacity=0}}
 function speak(t){say(me,t);if(!greeted&&/こんにちは|はじめまして/.test(t)){greeted=true;coins++;setCoin();toast("はじめてのあいさつ +1まちコイン");const a=avs[0];if(a)timers.push(setTimeout(()=>say(a,"こんにちは〜！"),1200))}else if(/教えて/.test(t)){const a=avs.find(v=>v.data.k[1]>5)||avs[0];if(a){walk(a,me.x+12,me.y);timers.push(setTimeout(()=>say(a,"いいよ！質問ポストにも書いてみて"),1300))}}}
