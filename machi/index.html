@@ -2138,7 +2138,7 @@ function bbDraw(){if(BB&&BB.two)return bbDraw2();const me=BB.p[0],tg=BB.p[bbFrom
  <div class="pkme${my?" turn":""}"><div class="bbmy">${me.h.map(c=>bbC(c)).join("")||"<b>上がり！</b>"}</div></div></div>`);
  if(my)$("sheetin").querySelectorAll(".bbpick button").forEach(b=>b.onclick=()=>{au();bbTake(0,+b.dataset.i)});else setTimeout(bbBot,750)}
 function bbTake(i,pick){const p=BB.p[i],t=BB.p[bbFrom(i)];if(!t.h.length)return;const c=t.h.splice(pick,1)[0];p.h.push(c);
- const before=p.h.length;bbPairs(p);const paired=p.h.length<before;if(BB.two&&i<=1){p.h.sort((a,b)=>(a>>2)-(b>>2));BB.msg=`${p.n}が${t.n}から1枚ひいた${paired?"（そろって捨てた）":""}`}else if(i==0){p.h.sort((a,b)=>(a>>2)-(b>>2));BB.msg=c==52?"ジョーカーをひいてしまった…":paired?`${c==52?"":PKR[c>>2]}がそろった！ 捨てた`:"そろわなかった"}else BB.msg=`${p.n}が${t.n}から1枚ひいた${paired?"（そろって捨てた）":""}`;
+ const before=p.h.length;bbPairs(p);const paired=p.h.length<before;if(BB.two&&i<=1){p.h.sort((a,b)=>(a>>2)-(b>>2));BB.msg=`${p.n}が${t.n}から1枚ひいた${paired?"（そろって捨てた）":""}`}else if(i==0){p.h.sort((a,b)=>(a>>2)-(b>>2));BB.msg=c==52?"ジョーカーをひいてしまった…":paired?`${c==52?"":PKR[c>>2]}がそろった！ 捨てた`:`「${PKR[c>>2]}」をひいた。そろわなかった`}else BB.msg=`${p.n}が${t.n}から1枚ひいた${paired?"（そろって捨てた）":""}`;
  [p,t].forEach(x=>{if(!x.h.length&&!BB.rank.includes(x))BB.rank.push(x)});
  if(BB.p.filter(x=>x.h.length).length<=1){bbEnd();return}
  do{BB.turn=(BB.turn+1)%4}while(!BB.p[BB.turn].h.length);bbDraw()}
