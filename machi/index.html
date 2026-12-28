@@ -2155,7 +2155,7 @@ function sjDraw(){open(`<div class="pkt"><div class="pkhd"><b>神経衰弱</b><s
  $("sheetin").querySelectorAll(".sjg button").forEach(b=>b.onclick=()=>{if((SJ.turn==0||SJ.two)&&!SJ.lock){au();sjFlip(+b.dataset.i)}})}
 function sjFlip(i){if(SJ.st[i]||SJ.op.length>=2)return;SJ.st[i]=1;SJ.op.push(i);if(Math.random()<(SJ.c.length>16?.7:.55))SJ.mem[i]=SJ.c[i]>>2;sjDraw();
  if(SJ.op.length==2){SJ.lock=true;const[a,b]=SJ.op,ok=(SJ.c[a]>>2)==(SJ.c[b]>>2);setTimeout(()=>{if(ok){SJ.st[a]=SJ.st[b]=2;SJ.sc[SJ.turn]++;delete SJ.mem[a];delete SJ.mem[b];SJ.msg=SJ.two?SJ.nm[SJ.turn]+"がそろえた！ もう一回":SJ.turn?"館長がそろえた！ もう一回":"そろった！ もう一回";if(SJ.turn==0||SJ.two)jingle()}else{SJ.st[a]=SJ.st[b]=0;SJ.turn=1-SJ.turn;SJ.msg=SJ.two?SJ.nm[SJ.turn]+"の番：2枚めくろう":SJ.turn?"館長の番…":"あなたの番：2枚めくろう"}
-  SJ.op=[];SJ.lock=false;if(SJ.st.every(x=>x==2))return sjEnd();sjDraw();if(SJ.turn==1&&!SJ.two)setTimeout(sjBot,700)},ok?600:1100)}}
+  SJ.op=[];SJ.lock=false;if(SJ.st.every(x=>x==2))return sjEnd();sjDraw();if(SJ.turn==1&&!SJ.two)setTimeout(sjBot,700)},ok?600:1700)}}
 function sjBot(){if(!SJ||SJ.turn!=1)return;const left=SJ.st.map((s,i)=>s?null:i).filter(x=>x!=null);const known={};let pair=null;
  for(const i of left){const r=SJ.mem[i];if(r==null)continue;if(known[r]!=null){pair=[known[r],i];break}known[r]=i}
  const first=pair?pair[0]:left[Math.floor(Math.random()*left.length)];sjFlip(first);
