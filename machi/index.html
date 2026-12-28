@@ -6991,7 +6991,9 @@ const QZ4=[
 ["昔の中米で、お金として使われていた食べ物は？", ["カカオ豆", "トウモロコシ", "トマト", "ジャガイモ"], 0, "チョコレートの原料のカカオ豆で買い物をしていた記録があり、にせ物のカカオ豆まで出回ったといわれます"],
 ["日本の家庭で、1年にいちばんたくさん買われている果物は？", ["バナナ", "りんご", "みかん", "いちご"], 0, "国の家計調査では、買う量でバナナが長く1位。安くて皮をむくだけで食べられるのが強みです"],
 ["ふつうの紙のお札（1万円札）が使えなくなるまでの期間は、だいたいどれくらい？", ["4〜5年", "半年", "1か月", "50年"], 0, "1万円札は大切に使われるので4〜5年。千円札はよく使われるので1〜2年ほどで新しいお札と入れかわります"],
-["1万円札で1億円をそろえると、重さはどれくらい？", ["約10kg", "約1kg", "約100kg", "約500g"], 0, "1万円札1枚は約1g。1億円は1万枚なので約10kgで、お米の袋くらいの重さです"]];
+["1万円札で1億円をそろえると、重さはどれくらい？", ["約10kg", "約1kg", "約100kg", "約500g"], 0, "1万円札1枚は約1g。1億円は1万枚なので約10kgで、お米の袋くらいの重さです"],
+["日本で、コンビニより数が多いのはどれ？", ["歯医者さん", "郵便局", "交番", "銭湯"], 0, "歯医者さんは約6万7千か所、コンビニは約5万6千店。歯医者さんのほうが1万か所くらい多いんです"],
+["日本のお札の紙に使われている植物は？", ["ミツマタ", "竹", "ヒノキ", "さくら"], 0, "和紙にも使われるミツマタという木の皮が入っていて、破れにくく、水にぬれても長持ちします"]];
 qkQuiz=function(){try{CUR_G="quiz"}catch(e){}try{sheet.classList.remove("on")}catch(e){}
  const qs=(()=>{let sn=[];try{sn=JSON.parse(localStorage.getItem("machi_qzseen")||"[]")}catch(e){}const sh=QZ4.slice().fyShuf(),pk=sh.filter(q=>sn.indexOf(q[0])<0).concat(sh.filter(q=>sn.indexOf(q[0])>=0)).slice(0,10);try{localStorage.setItem("machi_qzseen",JSON.stringify(sn.filter(t=>!pk.some(q=>q[0]==t)).concat(pk.map(q=>q[0])).slice(-Math.max(10,QZ4.length-10))))}catch(e){}return pk})().map(q=>{const o=q[1].map((t,k)=>({t,ok:k==q[2]})).fyShuf();return{q:q[0],o,ex:q[3]}});
  let i=0,n=0,cb=0;const ov=document.createElement("div");ov.className="qk-ov qz qz2";document.body.appendChild(ov);
