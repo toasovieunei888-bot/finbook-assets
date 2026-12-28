@@ -7064,7 +7064,8 @@ const QZ4=[
 ["「バナナのたたき売り」が始まったといわれる港は？", ["門司港（福岡県）", "横浜港", "神戸港", "函館港"], 0, "台湾から運ばれて熟れすぎたバナナを、早く売り切るために始まったといわれます"],
 ["江戸の宝くじ「富くじ」。当選金が1番より高いことが多かったのは、何番目に当たった札？", ["最後の100番目", "2番目", "50番目", "1番目の次の札"], 0, "最後に突く100番目は「突留（つきどめ）」と呼ばれ、1番より高いことが多かったといわれます"],
 ["日本のゴルフでホールインワンを出すと、どうなる？", ["出した人がお祝いのお金を払う", "まわりの人がお金をくれる", "ゴルフ場から賞金が出る", "次のプレーがただになる"], 0, "記念品やお祝いの会などで、多いと100万円ほどかかることもあり、そのための保険まであります"],
-["2018年、錦鯉1匹についた値段は？", ["2億300万円", "203万円", "2030万円", "20億3000万円"], 0, "白い体に赤い模様の、体長約1mのメスの錦鯉でした"]];
+["2018年、錦鯉1匹についた値段は？", ["2億300万円", "203万円", "2030万円", "20億3000万円"], 0, "白い体に赤い模様の、体長約1mのメスの錦鯉でした"],
+["「婚約指輪は給料の3か月分」。この言葉はどこから広まったといわれる？", ["ダイヤモンドの会社の広告", "昔の法律", "江戸時代のならわし", "結婚式場のルール"], 0, "1970年代に広告のキャッチフレーズに使われたといわれます。今の平均は給料1か月分ほどです"]];
 qkQuiz=function(){try{CUR_G="quiz"}catch(e){}try{sheet.classList.remove("on")}catch(e){}
  const qs=(()=>{let sn=[];try{sn=JSON.parse(localStorage.getItem("machi_qzseen")||"[]")}catch(e){}const sh=QZ4.slice().fyShuf(),pk=sh.filter(q=>sn.indexOf(q[0])<0).concat(sh.filter(q=>sn.indexOf(q[0])>=0)).slice(0,10);try{localStorage.setItem("machi_qzseen",JSON.stringify(sn.filter(t=>!pk.some(q=>q[0]==t)).concat(pk.map(q=>q[0])).slice(-Math.max(10,QZ4.length-10))))}catch(e){}return pk})().map(q=>{const o=q[1].map((t,k)=>({t,ok:k==q[2]})).fyShuf();return{q:q[0],o,ex:q[3]}});
  let i=0,n=0,cb=0;const ov=document.createElement("div");ov.className="qk-ov qz qz2";document.body.appendChild(ov);
