@@ -165,3 +165,11 @@ window.fbDiary={open:function(){var s=document.getElementById('smSheet');if(s){s
 (function(){try{var hb=+(localStorage.getItem('machi_hb')||0);window.addEventListener('pagehide',function(){try{localStorage.removeItem('machi_hb')}catch(e){}});
  document.addEventListener('click',function(e){try{if(e.target&&e.target.closest&&e.target.closest('#mcX'))localStorage.removeItem('machi_hb')}catch(_){}},true);
  if(!hb||Date.now()-hb>90000||/[?&](mj|ch|dg)=/.test(location.search))return;localStorage.removeItem('machi_hb');var n=0;(function w(){if(window.fbMachi&&window.fbMachi.open){try{window.fbMachi.open()}catch(e){}return}if(++n<60)setTimeout(w,500)})()}catch(e){}})();
+
+/* 毎朝の宝箱（O_takara.js）をここから読み込む（12/28）
+   会員ホームが読み込む L_machi.js は古い版で固定されていて、宝箱を読み込む行が入っていなかったため。
+   O_takara.js 側で二重に動かないようにしてある（window.__tk） */
+(function(){if(window.__tkL)return;window.__tkL=1;
+ var U=['https://raw.githubusercontent.com/toasovieunei888-bot/finbook-assets/main/O_takara.js?t='+Date.now(),'https://cdn.jsdelivr.net/gh/toasovieunei888-bot/finbook-assets@main/O_takara.js'];
+ function ld(i){if(i>=U.length||window.__tk)return;fetch(U[i],{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){if(t.indexOf('__tk')<0)throw 0;if(!window.__tk)(0,eval)(t)}).catch(function(){ld(i+1)})}
+ setTimeout(function(){ld(0)},200)})();

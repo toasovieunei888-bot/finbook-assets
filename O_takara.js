@@ -5,7 +5,7 @@
     ・「会員ホームへ」で閉じる。記録は端末（tkb_live1）と会員データ（Member JSON の tkb）の両方に残る */
 (function(){
 if(window.__tk)return;window.__tk=1;
-if(!/\.webflow\.io$/.test(location.hostname))return;
+/* 12/28 公開：会員ページならどのアドレスでも出す（会員ホームの印 #fbapp か smSheet がある時だけ） */if(!document.getElementById('fbapp')&&!document.getElementById('smSheet')&&!/\.webflow\.io$/.test(location.hostname))return;
 /* 12/28 全員に出す（ログイン特典の画面＝この宝箱に置きかえ） */
 var SRC=['https://raw.githubusercontent.com/toasovieunei888-bot/finbook-assets/main/takara/app.html','https://cdn.jsdelivr.net/gh/toasovieunei888-bot/finbook-assets@main/takara/app.html'];
 var BASE='https://cdn.jsdelivr.net/gh/toasovieunei888-bot/finbook-assets@main/takara/';
