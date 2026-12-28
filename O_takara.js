@@ -81,7 +81,7 @@ function close(){ov.classList.remove('on');upd();setTimeout(SY.push,400);documen
 addEventListener('message',function(e){if(e.data==='takara-close')close()});
 btn.addEventListener('click',function(){try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}upd();mn.classList.add('on')});
 window.fbTakara={open:open,close:close};
-SY.ready.then(function(){if(!shownToday())setTimeout(open,300)});
+SY.ready.then(function(){if(!shownToday()||/[?&]takara=1/.test(location.search))setTimeout(open,300)});/* ?takara=1 を付けて開くと、今日開けたあとでも宝箱を出す（確認用） */
 /* 前の「連続ログイン特典」の画面が開いたら、閉じて宝箱を出す（今日まだ開けていなければ宝箱、開けたあとはメニュー） */
 (function(){function hook(){var sm=document.getElementById('smSheet');if(!sm||sm.__tk)return !!sm;sm.__tk=1;var fix=function(){if(!sm.classList.contains('on'))return;sm.classList.remove('on');if(ov.classList.contains('on'))return;if(!shownToday())open();else{upd();mn.classList.add('on')}};new MutationObserver(fix).observe(sm,{attributes:true,attributeFilter:['class']});fix();return true}var n=0;(function w(){if(hook())return;if(++n<40)setTimeout(w,250)})()})();
 })();
