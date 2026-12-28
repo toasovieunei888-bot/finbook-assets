@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8"><script src="../gate.js?v=1"></script><meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>リペア スターターキット 購入リスト</title>
+<style>
+:root{--bg:#faf7f2;--card:#fff;--ink:#2b2420;--sub:#7a6e66;--line:#e8e0d6;--acc:#8a5a2b;--acc2:#f3e7d8;--opt:#5b6b7a;--opt2:#e8edf2}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;line-height:1.6;padding:16px 14px 120px}
+h1{font-size:21px;margin:4px 0 4px}
+.lead{color:var(--sub);font-size:13px;margin:0 0 16px}
+.sum{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
+.box .l{font-size:12px;color:var(--sub)}
+.box .v{font-size:22px;font-weight:700}
+.box.s .v{color:var(--acc)}
+.box.o .v{color:var(--opt)}
+h2{font-size:17px;margin:26px 0 4px;display:flex;align-items:center;gap:8px}
+.tag{font-size:11px;padding:2px 8px;border-radius:99px;font-weight:600}
+.tag.s{background:var(--acc2);color:var(--acc)}
+.tag.o{background:var(--opt2);color:var(--opt)}
+.note{font-size:12.5px;color:var(--sub);margin:0 0 10px}
+.step{font-size:13px;font-weight:700;color:var(--acc);margin:16px 0 6px}
+.o-sec .step{color:var(--opt)}
+.item{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 12px;margin-bottom:8px;display:grid;grid-template-columns:24px 1fr auto;gap:8px;align-items:start}
+.item.have{opacity:.45}
+.item input{width:18px;height:18px;margin-top:3px;accent-color:var(--acc)}
+.nm{font-weight:600;font-size:14.5px}
+.use{font-size:12.5px;color:var(--sub)}
+.pr{font-weight:700;font-size:14.5px;white-space:nowrap;text-align:right}
+.pr small{display:block;font-weight:400;font-size:10.5px;color:var(--sub)}
+a.buy{display:inline-block;margin-top:5px;font-size:12.5px;color:#fff;background:var(--acc);padding:3px 10px;border-radius:7px;text-decoration:none}
+.o-sec a.buy{background:var(--opt)}
+.bar{position:fixed;left:0;right:0;bottom:0;background:#2b2420;color:#fff;padding:12px 16px calc(12px + env(safe-area-inset-bottom));display:flex;justify-content:space-between;align-items:center;font-size:13px}
+.bar b{font-size:19px}
+.foot{font-size:12px;color:var(--sub);margin-top:24px;border-top:1px solid var(--line);padding-top:12px}
+</style>
+</head>
+<body><div style="max-width:720px;margin:0 auto;padding:12px 16px 0"><a href="../menu/" style="display:inline-block;background:#2b1a10;color:#fff;font:700 14px sans-serif;padding:8px 14px;border-radius:999px;text-decoration:none">← メニュー</a></div>
+<h1>リペア スターターキット 購入リスト</h1>
+<p class="lead">最初に揃えるもの（スターターキット）と、慣れてから追加するもの（あったらいいもの）に分けています。すでに持っているものはチェックを入れると、合計から差し引かれます。</p>
+
+<div class="sum">
+  <div class="box s"><div class="l">スターターキット合計</div><div class="v" id="tS">-</div></div>
+  <div class="box o"><div class="l">あったらいいもの合計</div><div class="v" id="tO">-</div></div>
+</div>
+
+<div id="starter"></div>
+<div id="optional" class="o-sec"></div>
+
+<div class="foot">
+価格は2026年11月時点の参考価格（税込）です。Amazon・楽天は日々変動するため、購入前にリンク先で確認してください。<br>
+チェック欄＝「もう持っている」。チェックした商品は合計から外れます。
+</div>
+
+<div class="bar"><span>今から買う合計（スターター）</span><b id="tBar">-</b></div>
+
+<script>
+const A = id => "https://www.amazon.co.jp/dp/" + id;
+const S = [
+ {g:"① 汚れ落とし", items:[
+  {n:"M.モゥブレィ サドルソープ", u:"革の汚れ落とし。おしりナップにつけて円を描くように塗る", p:2750, l:null},
+  {n:"メイク用スポンジ", u:"サドルソープをゴシゴシ広げる用。100均のものでOK", p:330, l:null},
+  {n:"おしりナップ（ピジョン 詰替 80枚×6）", u:"ソープを塗る・拭き取る。消耗品なのでまとめ買い", p:1200, l:A("B00C1W3VWE")},
+  {n:"使い捨て手袋", u:"汚れ・色移り防止", p:1000, l:"https://amzn.asia/d/gkieGA3"},
+  {n:"無水エタノール（健栄製薬 500ml）", u:"油汚れ・古いクリームの除去、道具の洗浄", p:1500, l:A("B000TKDKA8")}
+ ]},
+ {g:"② 補色（色あせ・シミのカバー）", items:[
+  {n:"サフィール レノベイティング カラー補修クリーム", u:"生地・革の色を作って筆でカスカス塗り。よく使う色から1〜2色", p:1980, l:"https://amzn.asia/d/aBXhX9Q"},
+  {n:"KOLAMOON 水彩筆 10本セット", u:"補色クリームを塗る用", p:1000, l:A("B086V9RG2L")}
+ ]},
+ {g:"③ 保湿・栄養", items:[
+  {n:"コロニル 1909 シュプリームクリームデラックス（無色）", u:"仕上げの保湿・艶。万能なので最初はこれ1本", p:2500, l:"https://amzn.asia/d/4PIPsGp"}
+ ]},
+ {g:"④ 金具磨き", items:[
+  {n:"ピカール液 500g", u:"金具のくすみ・黒ずみ・カビ。綿棒につけて磨く", p:1000, l:"https://amzn.asia/d/ffvKtHQ"},
+  {n:"SK11 サビ取り消しゴム", u:"金具の錆び取り", p:400, l:"https://amzn.asia/d/6iXPQZm"}
+ ]},
+ {g:"⑤ 下地・接着", items:[
+  {n:"Goreson 紙やすり 10種30枚セット", u:"粗い番手→細かい番手まで一通り", p:900, l:"https://amzn.asia/d/9QVpxje"},
+  {n:"木工用ボンド", u:"はがれた部分の張り合わせ・固定", p:400, l:A("B000TGFQSG")}
+ ]}
+];
+const O = [
+ {g:"保湿・艶出しの追加", items:[
+  {n:"コロニル 1909 レザーローション 100ml（乳液タイプ）", u:"クリームより軽い保湿。広い面に", p:2200, l:"https://store.shopping.yahoo.co.jp/laflife/2528-000130.html"},
+  {n:"M.モゥブレィ デリケートクリーム", u:"アニリンなど繊細な革用。シミになりにくい", p:1320, l:"https://amzn.asia/d/0387Ph7H"},
+  {n:"コロンブス ヌメ革専用クリーム", u:"ヌメ革（ヴィトンのハンドル等）用", p:1500, l:A("B09K78GJ7N")},
+  {n:"艶出し（楽天 shoes-diy-market）", u:"さらに艶出しをしたい場合", p:null, l:"https://item.rakuten.co.jp/shoes-diy-market/3294/"}
+ ]},
+ {g:"色・キズ補修の追加", items:[
+  {n:"コロンブス アドカラー ブラック", u:"黒い革のキズ補修", p:1000, l:A("B087Z38C4D")},
+  {n:"BLUFIXX UV補修材 プラスチック用（レジン補正ペン）", u:"はげた箇所をレジンで埋める", p:1800, l:A("B092C9VW7V")},
+  {n:"BLUFIXX UV補修材 ケーブル用（黒）", u:"プラスチック用が売り切れの時の代替", p:1800, l:"https://amzn.asia/d/9V1kuEd"}
+ ]},
+ {g:"布バッグ用", items:[
+  {n:"ワイドハイター（酸素系漂白剤）", u:"布部分のシミ。レザー部分に付くとシミになるので注意", p:400, l:null},
+  {n:"毛玉取り器（Google検索で出てくる1,490円のもの）", u:"布部分の毛玉取り", p:1490, l:null}
+ ]},
+ {g:"道具・本格作業", items:[
+  {n:"貝印 飾り切りハサミ（キャラ弁ハサミ）", u:"細かい糸・ほつれのカット", p:800, l:A("B01CODAN8E")},
+  {n:"ルーター", u:"研磨・削り作業", p:3000, l:"https://amzn.asia/d/avsvbCF"},
+  {n:"めっき工房 標準セット MK-B98", u:"金具の色あせ→メッキ塗装をしたい場合", p:9000, l:A("B00PUK9USS")},
+  {n:"エアブラシ（初心者向け）", u:"広い面の補色。まずはこちら", p:5000, l:"https://amzn.asia/d/4qbDoGh"},
+  {n:"エアブラシ（パワー強いタイプ）", u:"作業量が増えてから", p:12000, l:"https://amzn.asia/d/39gr7rG"},
+  {n:"Amazon B00XO5YJT6", u:"園子先生の推奨リンク（商品名はリンク先で確認）", p:null, l:A("B00XO5YJT6")}
+ ]}
+];
+let have = {};
+try{ have = JSON.parse(localStorage.getItem("rk_have")||"{}"); }catch(e){}
+const yen = v => "¥" + v.toLocaleString("ja-JP");
+function render(el, data, title, cls, note){
+  let h = `<h2>${title}<span class="tag ${cls}">${cls==="s"?"必須":"任意"}</span></h2><p class="note">${note}</p>`;
+  data.forEach((g,gi)=>{
+    h += `<div class="step">${g.g}</div>`;
+    g.items.forEach((it,ii)=>{
+      const k = cls+gi+"-"+ii;
+      h += `<div class="item ${have[k]?"have":""}" id="r${k}">
+        <input type="checkbox" data-k="${k}" ${have[k]?"checked":""} aria-label="持っている">
+        <div><div class="nm">${it.n}</div><div class="use">${it.u}</div>
+        ${it.l?`<a class="buy" href="${it.l}" target="_blank" rel="noopener">購入リンク</a>`:`<span class="use">100均・ドラッグストアで購入</span>`}</div>
+        <div class="pr">${it.p?yen(it.p):"—"}<small>${it.p?"参考価格":"リンク先で確認"}</small></div></div>`;
+    });
+  });
+  el.innerHTML = h;
+}
+function total(data, cls){
+  let t=0; data.forEach((g,gi)=>g.items.forEach((it,ii)=>{ if(!have[cls+gi+"-"+ii] && it.p) t+=it.p; })); return t;
+}
+function update(){
+  const s=total(S,"s"), o=total(O,"o");
+  document.getElementById("tS").textContent=yen(s);
+  document.getElementById("tO").textContent=yen(o);
+  document.getElementById("tBar").textContent=yen(s);
+}
+render(document.getElementById("starter"), S, "スターターキット", "s", "最初にこれだけ揃えれば、汚れ落とし→補色→保湿→金具磨きの基本の流れが一通りできます。ドライヤー（乾燥用）は家にあるものを使います。");
+render(document.getElementById("optional"), O, "あったらいいもの", "o", "扱う素材や作業が増えてから、必要な分だけ追加します。");
+document.addEventListener("change", e=>{
+  const k=e.target.dataset.k; if(!k) return;
+  have[k]=e.target.checked; document.getElementById("r"+k).classList.toggle("have", e.target.checked);
+  try{ localStorage.setItem("rk_have", JSON.stringify(have)); }catch(err){}
+  update();
+});
+update();
+</script>
+</body>
+</html>

@@ -1,0 +1,751 @@
+<!doctype html><html><head><meta charset=utf8><script src="../gate.js?v=1"></script><script src="../zumi.js?v=1"></script><meta name="robots" content="noindex,nofollow"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>天神査定ルート</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap">
+<style>
+/* Layout: stamp-rally field tool — navy hero with a stamp card, sticky target scores, route as a vertical line of pins grouped by area */
+:root{
+  --bg:#F3F5FA; --surface:#FFFFFF; --ink:#16213E; --muted:#5E6782; --line:#DCE1EC;
+  --navy:#1B2A52; --navy-2:#2C3F73; --on-navy:#F5F7FF;
+  --shu:#E5432F; --shu-soft:#FDE6E1; --gold:#F2B23A; --gold-soft:#FFF2D6;
+  --mint:#14876B; --mint-soft:#DDF3EC; --grey-soft:#ECEFF5;
+  --f-display:"Dela Gothic One","Hiragino Sans",system-ui,sans-serif;
+  --f-body:"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0E1428; --surface:#18213D; --ink:#EAEEFA; --muted:#A3ACC8; --line:#2A3558;
+  --navy:#1B2A52; --navy-2:#2C3F73; --on-navy:#F5F7FF;
+  --shu:#FF6A55; --shu-soft:#3A1E22; --gold:#F6C25C; --gold-soft:#372C14;
+  --mint:#4CC9A4; --mint-soft:#133129; --grey-soft:#212B4B; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0E1428; --surface:#18213D; --ink:#EAEEFA; --muted:#A3ACC8; --line:#2A3558;
+  --navy:#1B2A52; --navy-2:#2C3F73; --on-navy:#F5F7FF;
+  --shu:#FF6A55; --shu-soft:#3A1E22; --gold:#F6C25C; --gold-soft:#372C14;
+  --mint:#4CC9A4; --mint-soft:#133129; --grey-soft:#212B4B; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.6;padding-inline:14px;padding-block:12px 56px}
+.wrap{max-width:620px;margin:0 auto;display:grid;gap:16px}
+.num{font-variant-numeric:tabular-nums}
+
+/* hero */
+.hero{background:radial-gradient(120% 90% at 100% 0%, var(--navy-2) 0%, var(--navy) 60%);color:var(--on-navy);border-radius:20px;padding:20px 18px 18px;display:grid;gap:14px;position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-30px;top:-30px;width:140px;height:140px;border-radius:50%;border:3px dashed color-mix(in srgb,var(--gold) 55%,transparent);opacity:.6}
+.kicker{font-size:12px;letter-spacing:.12em;color:var(--gold);font-weight:700}
+.hero h1{font-family:var(--f-display);font-weight:400;font-size:30px;line-height:1.15;margin:0;text-wrap:balance}
+.hero p{margin:0;font-size:13px;opacity:.85}
+.stamps{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;position:relative;z-index:1}
+.stamp{aspect-ratio:1;max-width:100%;border-radius:50%;display:grid;place-items:center;font-family:var(--f-display);font-size:15px;border:2px dashed color-mix(in srgb,var(--on-navy) 35%,transparent);color:color-mix(in srgb,var(--on-navy) 55%,transparent);background:transparent;cursor:pointer;padding:0}
+.stamp:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.stamp.win{background:var(--shu);border:2px solid var(--shu);color:#fff;transform:rotate(-8deg);box-shadow:0 0 0 3px color-mix(in srgb,var(--shu) 30%,transparent)}
+.stamp.keep{background:var(--gold);border:2px solid var(--gold);color:var(--navy);transform:rotate(6deg)}
+.stamp.ask{border:2px solid var(--gold);color:var(--gold)}
+.stamp.out{background:color-mix(in srgb,var(--on-navy) 15%,transparent);border:2px solid transparent;color:color-mix(in srgb,var(--on-navy) 60%,transparent)}
+.stamplegend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11px;opacity:.85;position:relative;z-index:1}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px;vertical-align:middle}
+
+/* targets */
+.navbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:6;background:var(--bg);padding-block:8px;display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+.navbar button b{font-size:12px!important}
+.navbar button{font:inherit;border:2px solid var(--line);background:var(--surface);color:var(--ink);border-radius:14px;padding:8px 4px;cursor:pointer;display:grid;gap:1px;justify-items:center;text-align:center;min-width:0}
+.navbar button b{font-size:13px;font-weight:900;white-space:nowrap}
+.navbar button small{font-size:10px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.navbar button[aria-selected="true"]{background:var(--navy-2);border-color:var(--navy-2);color:var(--on-navy)}
+.navbar button[aria-selected="true"] small{color:color-mix(in srgb,var(--on-navy) 75%,transparent)}
+.navbar button[data-pane="trip"]:not([aria-selected="true"]){border-color:var(--shu)}
+.navbar button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.pane{display:grid;gap:16px}
+.panehead{display:grid;gap:4px}
+.panehead h2{margin:0;font-family:var(--f-display);font-weight:400;font-size:22px;text-wrap:balance}
+.panehead p{margin:0;font-size:13px;color:var(--muted)}
+.rule .steps{margin-top:4px}
+.targets{background:var(--bg);display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.target{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 12px;display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:center;min-width:0}
+.swatch{width:34px;height:42px;border-radius:8px 8px 10px 10px;position:relative}
+.swatch::before{content:"";position:absolute;left:8px;right:8px;top:-7px;height:10px;border:3px solid currentColor;border-bottom:0;border-radius:10px 10px 0 0}
+.sw-red{background:#C8262E;color:#8E1A21}
+.sw-alma{background:#7A5230;color:#4E3420;background-image:radial-gradient(circle at 30% 35%,#C9A46A 2px,transparent 3px),radial-gradient(circle at 70% 70%,#C9A46A 2px,transparent 3px)}
+.tlbl{font-size:11px;color:var(--muted)}
+.tval{font-family:var(--f-display);font-size:21px;line-height:1.1}
+.twho{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.target.up{border-color:var(--shu);box-shadow:0 0 0 2px var(--shu-soft)}
+.target.up .tval{color:var(--shu)}
+.target > div{min-width:0}
+
+.rule{background:var(--gold-soft);border-radius:14px;padding:12px 14px;font-size:13px;display:grid;gap:4px}
+.rule b{font-size:14px}
+
+/* route */
+.area{display:flex;align-items:center;gap:10px;font-family:var(--f-display);font-size:17px;margin-top:4px}
+.area span{font-family:var(--f-body);font-size:12px;color:var(--muted);font-weight:500}
+.route{display:grid;gap:10px;position:relative;padding-left:30px}
+.route::before{content:"";position:absolute;left:13px;top:10px;bottom:10px;width:3px;border-radius:2px;background:repeating-linear-gradient(var(--line) 0 8px,transparent 8px 14px)}
+.store{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:16px}
+.pin{position:absolute;left:-30px;top:14px;width:29px;height:29px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:13px;background:var(--surface);border:3px solid var(--navy-2);color:var(--ink)}
+.store.st-win .pin{background:var(--shu);border-color:var(--shu);color:#fff}
+.store.st-keep .pin{background:var(--gold);border-color:var(--gold);color:var(--navy)}
+.store.st-out .pin{background:var(--grey-soft);border-color:var(--line);color:var(--muted)}
+.store.st-ask .pin{border-color:var(--gold)}
+.store.is-open{border-color:var(--navy-2);box-shadow:0 6px 20px -10px color-mix(in srgb,var(--navy) 60%,transparent)}
+.shead{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:13px 14px;cursor:pointer;width:100%;background:none;border:0;color:inherit;text-align:left;font:inherit}
+.shead:focus-visible{outline:2px solid var(--navy-2);outline-offset:-2px;border-radius:16px}
+.sname{font-weight:900;font-size:16px;line-height:1.35}
+.smeta{font-size:12px;color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}
+.typ{font-size:11px;font-weight:700;padding:1px 7px;border-radius:999px}
+.typ.A{background:var(--grey-soft);color:var(--muted)}
+.typ.B{background:var(--gold-soft);color:color-mix(in srgb,var(--gold) 55%,var(--ink))}
+.typ.C{background:var(--mint-soft);color:var(--mint)}
+.rank{font-size:11px;font-weight:900;padding:1px 8px;border-radius:999px;background:var(--grey-soft);color:var(--ink)}
+.rank.rtop{background:var(--shu);color:#fff}
+.ranking{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px;display:grid;gap:8px}
+.ranking h2{margin:0;font-family:var(--f-display);font-weight:400;font-size:18px}
+.ranking ol{margin:0;padding:0;list-style:none;display:grid;gap:6px}
+.ranking li{display:grid;grid-template-columns:30px 1fr;gap:8px;align-items:start;font-size:13px}
+.ranking li b{font-size:14px}
+.ranking .no{font-family:var(--f-display);font-size:16px;color:var(--muted)}
+.ranking li.top .no{color:var(--shu)}
+.ranking p{margin:0;font-size:12px;color:var(--muted)}
+.pill{font-size:12px;font-weight:900;padding:4px 10px;border-radius:999px;white-space:nowrap}
+.p-todo{background:var(--grey-soft);color:var(--muted)}
+.p-win{background:var(--shu);color:#fff}
+.p-keep{background:var(--gold);color:var(--navy)}
+.p-out{background:var(--grey-soft);color:var(--muted);text-decoration:line-through}
+.p-ask{background:var(--gold-soft);color:color-mix(in srgb,var(--gold) 55%,var(--ink))}
+.sbody{border-top:1px solid var(--line);padding:14px;display:grid;gap:14px}
+.snote{font-size:13px;background:var(--grey-soft);border-radius:10px;padding:9px 11px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.field{display:grid;gap:4px;min-width:0}
+.field label,.qlabel{font-size:12px;color:var(--muted);font-weight:700}
+.field input{font:inherit;font-size:18px;font-weight:700;padding:10px 12px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);width:100%}
+.field input.small{font-size:15px;font-weight:500}
+.field input:focus{outline:none;border-color:var(--navy-2)}
+.hint{font-size:12px;color:var(--muted);min-height:1.2em}
+.hint.up{color:var(--shu);font-weight:900}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.seg button{font:inherit;font-size:13px;font-weight:700;padding:10px 4px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--navy-2);border-color:var(--navy-2);color:var(--on-navy)}
+.seg button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.verdict{border-radius:14px;padding:12px 14px;font-size:15px;font-weight:900;display:grid;gap:2px}
+.verdict small{font-weight:500;font-size:13px}
+.v-win{background:var(--shu);color:#fff}
+.v-keep{background:var(--gold-soft);color:var(--ink);border:2px solid var(--gold)}
+.v-out{background:var(--grey-soft);color:var(--muted)}
+.v-ask{background:var(--gold-soft);color:var(--ink)}
+.v-todo{background:var(--grey-soft);color:var(--muted)}
+.extra{display:grid;gap:10px;background:var(--shu-soft);border-radius:14px;padding:12px}
+.extra h3{margin:0;font-size:14px;color:var(--shu)}
+.links{display:flex;flex-wrap:wrap;gap:8px}
+.btn{font:inherit;font-size:13px;font-weight:700;padding:9px 14px;border-radius:12px;border:2px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.btn:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.btn.pri{background:var(--shu);border-color:var(--shu);color:#fff}
+.btn.map{background:var(--navy-2);border-color:var(--navy-2);color:var(--on-navy)}
+.closed{border:2px dashed var(--line);border-radius:14px;padding:10px 14px;font-size:13px;color:var(--muted)}
+
+/* goal */
+.goal{background:var(--navy);color:var(--on-navy);border-radius:20px;padding:18px;display:grid;gap:12px}
+.goal h2{font-family:var(--f-display);font-weight:400;font-size:20px;margin:0}
+.goal p{margin:0;font-size:13px;opacity:.85}
+.tbl{overflow-x:auto;background:color-mix(in srgb,var(--on-navy) 7%,transparent);border-radius:12px}
+table{border-collapse:collapse;width:100%;font-size:13px;min-width:430px}
+th,td{padding:9px 10px;border-bottom:1px solid color-mix(in srgb,var(--on-navy) 12%,transparent);text-align:left;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+th{font-size:11px;font-weight:500;opacity:.75}
+td.r,th.r{text-align:right}
+.pos{color:var(--gold);font-weight:900}.neg{color:#FF9C8C}
+.goal .btn{background:transparent;border-color:color-mix(in srgb,var(--on-navy) 30%,transparent);color:var(--on-navy)}
+.goal .btn.pri{background:var(--shu);border-color:var(--shu);color:#fff}
+.goal .hint{color:var(--on-navy);opacity:.8}
+textarea{width:100%;min-height:150px;font-size:12px;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px}
+/* left drawer */
+.tab{position:fixed;left:0;top:38%;z-index:30;writing-mode:vertical-rl;background:var(--shu);color:#fff;border:0;border-radius:0 12px 12px 0;padding:14px 7px;font:inherit;font-size:13px;font-weight:900;letter-spacing:.15em;cursor:pointer;box-shadow:2px 4px 14px -6px color-mix(in srgb,var(--navy) 70%,transparent)}
+.tab:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.tab .cnt{writing-mode:horizontal-tb;display:inline-block;margin-top:6px;background:#fff;color:var(--shu);border-radius:999px;font-size:11px;padding:1px 6px}
+.scrim{position:fixed;inset:0;background:color-mix(in srgb,var(--navy) 55%,transparent);z-index:40}
+.drawer{position:fixed;left:0;top:0;bottom:0;width:min(88vw,380px);background:var(--bg);z-index:41;overflow-y:auto;padding:calc(env(safe-area-inset-top,0px) + 14px) 14px calc(env(safe-area-inset-bottom,0px) + 28px);display:grid;align-content:start;gap:14px;box-shadow:8px 0 30px -12px color-mix(in srgb,var(--navy) 70%,transparent)}
+@media (prefers-reduced-motion:no-preference){.drawer{animation:slidein .22s ease-out}@keyframes slidein{from{transform:translateX(-100%)}to{transform:none}}}
+.dhead{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.dhead h2{margin:0;font-family:var(--f-display);font-weight:400;font-size:20px}
+.close{font:inherit;font-size:13px;font-weight:700;border:2px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:6px 12px;cursor:pointer}
+.dsec{display:grid;gap:8px}
+.dsec h3{margin:0;font-size:14px;display:flex;align-items:center;gap:8px}
+.dsec h3 .lab{font-size:11px;font-weight:900;padding:2px 8px;border-radius:999px;color:#fff}
+.lab.line{background:#06A94D}.lab.ask{background:var(--navy-2)}.lab.go{background:var(--shu)}.lab.no{background:var(--muted)}
+.dsec p{margin:0;font-size:12px;color:var(--muted)}
+.qcard{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px;display:grid;gap:8px}
+.qcard.beat{border-color:var(--shu);box-shadow:0 0 0 2px var(--shu-soft)}
+.qtop{display:flex;justify-content:space-between;gap:8px;align-items:start}
+.qname{font-weight:900;font-size:15px;line-height:1.3}
+.qmeta{font-size:12px;color:var(--muted)}
+.chk{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;white-space:nowrap;cursor:pointer}
+.chk input{width:18px;height:18px;accent-color:var(--shu)}
+.qline{font-size:12px;background:var(--grey-soft);border-radius:8px;padding:6px 8px}
+.qnext{font-size:13px;font-weight:900;border-radius:10px;padding:8px 10px}
+.qnext.win{background:var(--shu);color:#fff}.qnext.lose{background:var(--grey-soft);color:var(--muted)}.qnext.wait{background:var(--gold-soft);color:var(--ink)}
+.copyline{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:12px}
+.copyline code{font-family:inherit;font-weight:700;background:var(--grey-soft);padding:2px 6px;border-radius:6px;user-select:all}
+.mini{font:inherit;font-size:11px;font-weight:700;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;padding:3px 8px;cursor:pointer;text-decoration:none}
+.steps{margin:0;padding-left:18px;font-size:13px;display:grid;gap:4px}
+.nolist{font-size:12px;color:var(--muted);margin:0;padding-left:16px}
+.msgbox{font-size:12px;background:var(--surface);border:1px dashed var(--line);border-radius:10px;padding:8px 10px;white-space:pre-wrap}
+.sumgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.sumcell{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 12px;display:grid;gap:2px;min-width:0}
+.sumcell .l{font-size:11px;color:var(--muted)}
+.sumcell .v{font-family:var(--f-display);font-size:19px;line-height:1.2}
+.sumcell .v.pos{color:var(--mint)}.sumcell .v.neg{color:var(--shu)}
+.item{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px;display:grid;gap:8px}
+.item.loss{border-left:5px solid var(--shu)}.item.gain{border-left:5px solid var(--mint)}
+.ihead{display:flex;justify-content:space-between;gap:8px;align-items:start}
+.iname{font-weight:900;font-size:15px;line-height:1.3}
+.imeta{font-size:11px;color:var(--muted)}
+.ist{font-size:11px;font-weight:900;padding:2px 8px;border-radius:999px;white-space:nowrap;background:var(--grey-soft);color:var(--ink)}
+.ist.sold{background:var(--mint-soft);color:var(--mint)}.ist.check{background:var(--gold-soft);color:color-mix(in srgb,var(--gold) 55%,var(--ink))}
+.nums{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.nums div{background:var(--bg);border-radius:10px;padding:6px 8px;min-width:0}
+.nums .l{font-size:10px;color:var(--muted)}
+.nums .v{font-size:14px;font-weight:900}
+.nums .v.pos{color:var(--mint)}.nums .v.neg{color:var(--shu)}
+.apps{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:12px}
+.apps span b{font-weight:900}
+.inote{font-size:12px;background:var(--gold-soft);border-radius:8px;padding:6px 8px}
+.seg button[data-f]{font-size:12px}
+.scan,.carry{background:var(--surface);border:2px solid var(--navy-2);border-radius:16px;padding:14px;display:grid;gap:10px}
+.carry{border-color:var(--shu)}
+.thumbs{display:flex;flex-wrap:wrap;gap:6px}
+.thumbs img{width:64px;height:64px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
+.match{display:grid;grid-template-columns:64px 1fr;gap:10px;align-items:start;background:var(--bg);border-radius:12px;padding:8px}
+.match img{width:64px;height:64px;object-fit:cover;border-radius:10px}
+.match select{font:inherit;font-size:14px;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);width:100%;max-width:100%}
+.crow{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;background:var(--bg);border-radius:10px;padding:8px 10px;font-size:13px}
+.crow .x{font:inherit;font-size:11px;border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:8px;padding:3px 8px;cursor:pointer}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:13px;font-weight:700;z-index:20}
+@media (max-width:380px){.hero h1{font-size:26px}.tval{font-size:18px}.swatch{width:28px;height:36px}}
+@media (prefers-reduced-motion:no-preference){.stamp.win,.stamp.keep{transition:transform .2s}}
+</style>
+
+
+
+<div class="wrap">
+  <section class="hero">
+    <div class="kicker num" style="display:flex;justify-content:space-between"><span>10/12 MON ・ スポーツの日</span><a href="../menu/" style="color:var(--gold);font-weight:900">メニュー</a></div>
+    <h1>天神査定ルート</h1>
+    <p>10店を回って、スタンプを集める。赤いバッグとアルマの最高値を塗り替えた店が当たり。</p>
+    <div class="stamps" id="stamps"></div>
+    <div class="stamplegend">
+      <span><i class="dot" style="background:var(--shu)"></i>当たり</span>
+      <span><i class="dot" style="background:var(--gold)"></i>記録して次へ</span>
+      <span><i class="dot" style="border:1.5px solid var(--gold)"></i>要確認</span>
+      <span><i class="dot" style="background:color-mix(in srgb,var(--on-navy) 30%,transparent)"></i>外す</span>
+    </div>
+  </section>
+
+  <nav class="navbar" role="tablist" aria-label="画面の切り替え">
+    <button type="button" role="tab" data-pane="store" aria-selected="true"><b>店頭ルート</b><small>天神の11店</small></button>
+    <button type="button" role="tab" data-pane="line" aria-selected="false"><b>LINE査定</b><small id="navline">4社 0送信</small></button>
+    <button type="button" role="tab" data-pane="trip" aria-selected="false"><b>出張</b><small>家に呼ぶ8社</small></button>
+    <button type="button" role="tab" data-pane="stock" aria-selected="false"><b>在庫・損益</b><small id="navstock">全商品</small></button>
+    <button type="button" role="tab" data-pane="todo" aria-selected="false"><b>やること</b><small>大吉・外す先</small></button>
+  </nav>
+
+  <div class="pane" data-for="line" hidden>
+    <section class="panehead"><h2>LINEで写真査定を送る4社</h2><p>4社に同じ写真と文を同時に送る。返事の額を入れると、今の最高値を超えたかと、次の動きが出ます。</p></section>
+    <div class="msgbox" id="msgtpl">ルイヴィトンのバッグ2点の査定をお願いします。
+①赤いバッグ（型番：　）
+②アルマ（型番：　）
+写真を送ります。実物が写真と違わなければ、この額で確定でしょうか。また、買い取った品は店頭やネットで販売されますか。</div>
+    <div class="links"><button class="btn pri" type="button" id="copymsg">送る文をコピー</button></div>
+    <div id="qlist" style="display:grid;gap:12px"></div>
+  </div>
+
+  <div class="pane" data-for="trip" hidden>
+    <section class="panehead"><h2>出張で家に呼べる先</h2><p>使うのは5点以上まとめて売るときだけ。上から順に、1時間ずつずらして2〜3社を呼ぶ。</p></section>
+    <div id="triplist" style="display:grid;gap:12px"></div>
+    <section class="rule"><b>出張の流れ</b>
+      <ol class="steps">
+        <li>電話で「古物商として仕入れた品がまとまっている」と伝える。断られたらその会社は外す</li>
+        <li>1社目の額を聞いたら、2社目以降にその額を伝えて上乗せできるか聞く</li>
+        <li>一番高い会社に売る。どこも大吉を下回ったら、その場では売らず大吉にまとめて送る</li>
+      </ol>
+    </section>
+    <section class="rule" style="background:var(--grey-soft)"><b>出張では使わない</b>
+      <span>シグマの出張（査定額を下げられた口コミ）、買取スペース・買いクル・リクル・マクサス・出張買取24時（家電・家具の回収が中心）、DEゴザル（業者に卸す形）</span>
+    </section>
+  </div>
+
+  <div class="pane" data-for="stock" hidden>
+    <section class="panehead"><h2>在庫・損益</h2><p>管理シート「リペア案件管理 v2」（10/9時点）の全商品と、今日までの査定結果。テストと取消の行は除いています。</p></section>
+    <section class="scan" id="scanbox">
+      <h3 style="margin:0;font-size:16px">写真で照合して「今から持っていく」リストを作る</h3>
+      <p class="sub" style="margin:0;font-size:12px;color:var(--muted)">持っていく商品の写真を撮る（まとめて選べます）→「照合する」。在庫リストと照らし合わせて、どの商品か・仕入値・今の最高査定が出ます。違っていたら選び直せます。</p>
+      <label class="btn map" for="scanfile" style="justify-content:center">写真を撮る・選ぶ</label>
+      <input id="scanfile" type="file" accept="image/*" multiple hidden>
+      <div id="scanthumbs" class="thumbs"></div>
+      <div class="links"><button class="btn pri" type="button" id="scango" disabled>照合する</button><button class="btn" type="button" id="scanstop" hidden>止める</button></div>
+      <p class="hint" id="scanmsg"></p>
+      <div id="scanres" style="display:grid;gap:8px"></div>
+    </section>
+    <section class="carry" id="carrybox">
+      <h3 style="margin:0;font-size:16px">今から持っていくリスト</h3>
+      <div id="carrylist" style="display:grid;gap:6px"></div>
+      <div id="carrysum"></div>
+      <div class="links"><button class="btn" type="button" id="carryclear">リストを空にする</button></div>
+    </section>
+    <div class="sumgrid" id="stocksum"></div>
+    <div class="seg" role="group" aria-label="絞り込み" id="stockfilter" style="grid-template-columns:repeat(4,1fr)">
+      <button type="button" data-f="all" aria-pressed="true">すべて</button>
+      <button type="button" data-f="red" aria-pressed="false">赤字</button>
+      <button type="button" data-f="hold" aria-pressed="false">手元・在庫</button>
+      <button type="button" data-f="sold" aria-pressed="false">売却済</button>
+    </div>
+    <div id="stocklist" style="display:grid;gap:10px"></div>
+    <p class="sub" style="font-size:12px;color:var(--muted);margin:0">「差」は、売れた品は確定利益（手数料・送料・担当報酬を引いた額）、まだの品は一番高い査定額 − 仕入値。査定がない品は想定売値 − 仕入値（見込み）。店頭ルートで入れた赤いバッグ・アルマ・カルトシエール・エルメス財布の査定額も自動で反映されます。</p>
+  </div>
+
+  <div class="pane" data-for="todo" hidden>
+    <section class="panehead"><h2>やること</h2><p>店頭・LINE・出張以外で、決めておくこと。</p></section>
+    <section class="rule"><b>知り合いの大吉に聞く</b>
+      <ol class="steps">
+        <li>「本部の査定額から、いくら引いて提示しているか」を聞く</li>
+        <li>ほぼ引いていない → 今の額が大吉の上限。自分の店で売る店との比較に集中</li>
+        <li>数千円以上引いている → その分の上乗せを交渉</li>
+      </ol>
+    </section>
+    <section class="rule"><b>OKURAで確かめる</b>
+      <span>自社オークション「おお蔵市場」が、仕入れ先の大蔵オークションと同じか。同じなら、OKURAには店頭で売る品だけ持ち込む。</span>
+    </section>
+    <section class="rule" style="background:var(--grey-soft)"><b>今回は使わない店</b>
+      <span>なんぼや・おたからや・エコリング・大吉の他の店舗（業者オークションに流す店）。BRAND OFF 天神5丁目店は今日定休。</span>
+    </section>
+    <section class="rule"><b>次からの仕入れルール</b>
+      <span>仕入れの上限は「大吉の査定見込み × 0.8」。今回赤字の8点は、すべてこの上限を超えて仕入れていた。</span>
+    </section>
+  </div>
+
+  <div class="pane" data-for="store">
+  <div class="targets">
+    <div class="target" id="t-red"><i class="swatch sw-red" aria-hidden="true"></i><div><div class="tlbl">赤いバッグ　越えたら当たり</div><div class="tval num">¥75,000</div><div class="twho">大吉</div></div></div>
+    <div class="target" id="t-alma"><i class="swatch sw-alma" aria-hidden="true"></i><div><div class="tlbl">アルマ　越えたら当たり</div><div class="tval num">¥50,000</div><div class="twho">ブラリバ</div></div></div>
+  </div>
+
+  <div class="rule"><b>今日のルール</b><span>その場では売らない。査定額だけ聞いて記録し、全店回ってから最高値の店に売る。30分以上待つなら預けて次の店へ。</span></div>
+
+  <section class="ranking">
+    <h2>高く買いそうな順（予想）</h2>
+    <p>自分の店で売る店ほど上。今日の査定額が出たら、実際の結果を優先する。</p>
+    <ol id="ranklist"></ol>
+  </section>
+
+  <div id="list" style="display:grid;gap:14px"></div>
+
+  <div class="closed">行かない：セカスト天神店（大名1-12-49、買取が安いという話）／セカスト天神2号店（買取なし）／BRAND OFF 天神5丁目店（第2月曜定休）／ブラリバ・コメ兵（査定済み）</div>
+
+  <section class="goal">
+    <h2>ゴール：品ごとの売り先</h2>
+    <p>一番高い店と、仕入れ値との差。入力するたびに変わります。</p>
+    <div class="tbl"><table>
+      <thead><tr><th>品</th><th class="r">仕入れ</th><th class="r">最高値</th><th>店</th><th class="r">差</th></tr></thead>
+      <tbody id="finalrows"></tbody>
+    </table></div>
+    <div class="links">
+      <button class="btn pri" id="copy" type="button">記録をコピーして送る</button>
+      <button class="btn" id="reset" type="button">記録を消す</button>
+    </div>
+    <p class="hint" id="resetmsg"></p>
+    <textarea id="copyarea" hidden readonly></textarea>
+  </section>
+  </div>
+</div>
+
+<script>
+const ITEMS = {
+  red:  {name:'赤いバッグ', cost:110000, base:75000, baseWho:'大吉'},
+  alma: {name:'アルマ', cost:50000, base:50000, baseWho:'ブラリバ'},
+  c852: {name:'カルトシエール852', cost:33000, base:23000, baseWho:'大吉'},
+  c944: {name:'カルトシエールSL0944', cost:31000, base:25000, baseWho:'大吉'},
+  herm: {name:'エルメス長財布', cost:29800, base:20000, baseWho:'大吉'}
+};
+const MAIN=['red','alma'], EXTRA=['c852','c944','herm'];
+const TYPE = {A:'A 業者オークションへ', B:'B 店で売る／業者へ', C:'C 自分の店で売る'};
+const AREAS = [
+  {name:'天神', note:'天神駅の西側・渡辺通', ids:['takayama','daikokuya','sigma']},
+  {name:'大名', note:'西通りから大名へ', ids:['nanboya','union3','secost1','ragtag','secost3','seeker']},
+  {name:'今泉', note:'最後の2店は隣同士', ids:['okura','otakaraya']}
+];
+const STORES = {
+  takayama:{rank:2, name:'高山質店 買取せん 天神店', addr:'渡辺通5-3-14', hours:'9:00–20:00（水曜休み）', g:'★2.7（37件）', type:'C', why:'福岡の質屋チェーン。春日・古賀などに大型の販売店があり、外国人観光客が大量に買いに来る。買取額が他店よりかなり高いという口コミが複数。', note:'天神店は買取専用の小さい店（3人で満席）。真贋に厳しく、本物を偽物と言われた・0円だったという口コミもある。0円でも即あきらめず、理由を聞く。'},
+  daikokuya:{rank:1, name:'大黒屋ブランド館 福岡店', addr:'天神2-6-11 第四大黒ビル1〜3F', hours:'10:30–19:30', g:'★4.8（442件）', type:'B', why:'1〜3Fが売り場。ヴィトンのバッグ4点を満足な値で売れたという口コミあり。', note:'天神には大黒屋が3店（天神本館・質天神店・ブランド館）あるが同じ会社。売り場を持つブランド館だけ回る。他店より大幅に安かったという口コミも全国ではあるので、期待しすぎない。'},
+  sigma:{rank:3, name:'シグマ 福岡天神店', addr:'天神2-7-14 いちご天神シティビル3F', hours:'10:00–19:30（土曜休み）', g:'★4.9（271件）', type:'C', why:'買取と販売の独立系。バッグを想定より高く売れた、他の買取店より高かったという口コミが複数。'},
+  nanboya:{rank:10, name:'なんぼや 福岡天神店', addr:'大名2-1-58 モンブランビル2F', hours:'10:30–19:00', g:'★4.9（1108件）', type:'A', why:'買った品はSTAR BUYERSなど業者オークションへ。仕入れ元に戻す形。', note:'Aタイプ。2点の査定額だけ聞いて次へ。'},
+  union3:{rank:6, name:'UNION3 大名店', addr:'大名1-10-20 ベイシック大名1F（駐車場の奥）', hours:'10:00–22:00', g:'★3.6（121件）', type:'C', why:'ストリート系の古着が中心。バッグは少なめ。Googleマップの位置がずれているという口コミあり。'},
+  secost1:{rank:7, name:'セカンドストリート 福岡天神買取専門店', addr:'天神2-11-2 ソラリアステージ1F', hours:'10:00–20:30', g:'★2.4（14件）', type:'B', why:'買取だけの窓口。「天神の他の買取店より高い」という声と、「ハイブランドは質屋の方が高い」という声の両方がある。', note:'セカスト比較①。天神店（大名1-12-49）は買取が安いという話、天神2号店はヴィンテージ専門で買取カウンターなし、なので天神のセカストはここと3号店だけ。'},
+  ragtag:{rank:2, name:'RAGTAG 福岡店', addr:'大名1-15-31 ネオハイツ大名Ⅱ', hours:'11:00–20:00', g:'★4.2（43件）', type:'C', why:'2Fがまるごとハイブランドの売り場。自店で売る前提の値付け。'},
+  secost3:{rank:8, name:'セカンドストリート 福岡天神3号店', addr:'大名1-15-33 福岡セントラルビル2F', hours:'11:00–21:00（RAGTAGの隣）', g:'★4.7（3件）', type:'B', why:'2026年6月開店。10代後半〜20代向けで、売り場の約4割が1,600円以下。ヴィトンのバッグ向きの店ではない。', note:'セカスト比較②。買取専門店と同じ品を出して差を見る。安ければ次回から外す。'},
+  seeker:{rank:5, name:'SeekeR 天神店', addr:'大名1-15-24', hours:'12:00–19:30', g:'★5.0（134件）', type:'C', why:'ブランド古着の販売・買取。口コミはクロムハーツなど服飾小物が中心で、バッグの話はない。'},
+  okura:{rank:1, name:'OKURA 福岡天神店', addr:'今泉1-21-10 ウイングボックス天神', hours:'11:00–20:00', g:'★5.0（1236件）', type:'B', why:'福岡が本社。エルメスのバッグの品揃えを評価する口コミが多く、買う客が多い店。エルメス財布はここで必ず見せる。', note:'自社オークション「おお蔵市場」が、仕入れ先の大蔵オークションと同じか聞く。同じなら、店頭で売る品だけ持ち込む先にする。'},
+  otakaraya:{rank:9, name:'おたからや 福岡天神本店', addr:'今泉1-21-12（OKURAの隣）', hours:'11:00–20:00', g:'★4.8（1371件）', type:'A', why:'自社オークションが利益の柱。福岡に販売店はない。OKURAの隣なのでついでに。'}
+};
+const ORDER = AREAS.flatMap(a=>a.ids);
+const KEY='tenjin-route-2026-10-12';
+let state={}, open=null;
+try{ state=JSON.parse(localStorage.getItem(KEY))||{}; }catch(e){ state={}; }
+function save(){ try{ localStorage.setItem(KEY,JSON.stringify(state)); }catch(e){} }
+function S(id){ return state[id]||(state[id]={}); }
+function parseYen(v){
+  if(v==null) return null;
+  const s=String(v).replace(/[,，¥円\s]/g,'').replace(/万$/,'');
+  if(s==='') return null;
+  const n=parseFloat(s); if(isNaN(n)) return null;
+  return n<1000?Math.round(n*10000):Math.round(n);
+}
+const yen=n=>n==null?'—':'¥'+n.toLocaleString('ja-JP');
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+function bestFor(k,ex){
+  let b={v:ITEMS[k].base,who:ITEMS[k].baseWho,store:null};
+  ORDER.forEach(id=>{ if(id===ex) return; const v=parseYen(S(id)[k]); if(v!=null&&v>b.v) b={v,who:STORES[id].name,store:id}; });
+  return b;
+}
+function verdict(id){
+  const d=S(id);
+  if(d.skip) return {cls:'out',short:'スキップ',stamp:'休',text:'今日は回らない'};
+  const r=parseYen(d.red), a=parseYen(d.alma);
+  if(r==null&&a==null) return {cls:'todo',short:'未',stamp:null,text:'2点の査定額を入れる'};
+  if((r!=null&&r>ITEMS.red.base)||(a!=null&&a>ITEMS.alma.base)) return {cls:'win',short:'当たり',stamp:'当',text:'最高値を更新！',sub:'残り3点も査定してもらう。売るのは全店回った後。'};
+  if(d.sale==='store') return {cls:'keep',short:'記録',stamp:'記',text:'最高値には届かず',sub:'店で売る店なので記録して次へ。'};
+  if(d.sale==='hq') return {cls:'out',short:'外す',stamp:'外',text:'次回から外す',sub:'最高値に届かず、本部やオークションに回す店。'};
+  return {cls:'ask',short:'要確認',stamp:'？',text:'店に1つ質問',sub:'「この品は店頭で売りますか、本部やオークションに回しますか」'};
+}
+
+function field(id,k,small){
+  const d=S(id), it=ITEMS[k], v=parseYen(d[k]), b=bestFor(k,id);
+  let h;
+  if(v!=null){ const up=v>b.v; h=`<span class="hint ${up?'up':''}">${yen(v)}　${up?'最高値を更新':'あと '+(b.v-v).toLocaleString('ja-JP')+'円'}</span>`; }
+  else h=`<span class="hint">目標 ${yen(b.v)} 超え</span>`;
+  return `<div class="field"><label for="${id}-${k}">${it.name}</label><input id="${id}-${k}" inputmode="decimal" data-yen="${id}" data-k="${k}" value="${esc(d[k]||'')}" placeholder="7.2 / 72000"${small?' class="small"':''}>${h}</div>`;
+}
+
+function render(){
+  // stamps
+  document.getElementById('stamps').innerHTML = ORDER.map((id,i)=>{ const v=verdict(id); return `<button type="button" class="stamp ${v.cls==='todo'?'':v.cls}" data-open="${id}" aria-label="${i+1} ${STORES[id].name} ${v.short}">${v.stamp||i+1}</button>`; }).join('');
+  // ranking
+  document.getElementById('ranklist').innerHTML = ORDER.slice().sort((a,b)=>STORES[a].rank-STORES[b].rank).map(id=>{ const st=STORES[id], v=verdict(id); return `<li class="${st.rank<=3?'top':''}"><span class="no">${st.rank}</span><span><b>${st.name}</b>　<span class="pill p-${v.cls}" style="font-size:11px;padding:1px 8px">${v.short}</span><br><span style="color:var(--muted)">${st.why}</span></span></li>`; }).join('');
+  // route
+  let n=0;
+  document.getElementById('list').innerHTML = AREAS.map(a=>`
+    <div class="area">${a.name}<span>${a.note}</span></div>
+    <div class="route">${a.ids.map(id=>{ n++; return card(id,n); }).join('')}</div>`).join('');
+  board();
+}
+function card(id,n){
+  const st=STORES[id], d=S(id), v=verdict(id), isOpen=open===id;
+  const showExtra = v.cls==='win'||d.sale==='store';
+  return `<div class="store st-${v.cls} ${isOpen?'is-open':''} ${ZUMI.has(st.name)?'is-zumi':''}" data-store id="card-${id}">
+    <span class="pin num">${n}</span>
+    <button class="shead" type="button" aria-expanded="${isOpen}" data-open="${id}">
+      <span style="min-width:0"><span class="smeta"><span class="rank r${st.rank<=3?'top':''}">予想 ${st.rank}位</span><span class="typ ${st.type}">${TYPE[st.type]}</span></span><span class="sname">${st.name}</span><span class="smeta">${st.addr}</span></span>
+      <span class="pill p-${v.cls}">${v.short}</span>
+    </button>
+    <div style="padding:0 14px 12px;display:flex;gap:8px;align-items:center">${ZUMI.btn(st.name)}<span class="smeta">行ったことのある店は押す</span></div>
+    ${isOpen?`<div class="sbody">
+      <div class="smeta">${st.hours}${st.g?`　Google ${st.g}`:''}</div>
+      <div class="snote"><b>予想${st.rank}位の理由</b>　${st.why}</div>
+      ${st.note?`<div class="snote">${st.note}</div>`:''}
+      <div class="row2">${MAIN.map(k=>field(id,k)).join('')}</div>
+      <div class="field"><span class="qlabel">この品は店頭で売る？</span>
+        <div class="seg" role="group" aria-label="売り先">${[['store','店頭で売る'],['hq','本部・オク'],['unk','まだ聞いてない']].map(([k,l])=>`<button type="button" data-sale="${id}" data-val="${k}" aria-pressed="${(d.sale||'unk')===k}">${l}</button>`).join('')}</div>
+      </div>
+      <div class="verdict v-${v.cls}">${v.text}${v.sub?`<small>${v.sub}</small>`:''}</div>
+      ${showExtra?`<div class="extra"><h3>残り3点も見てもらう</h3><div class="row2">${EXTRA.map(k=>field(id,k,true)).join('')}</div></div>`:''}
+      <div class="row2">
+        <div class="field"><label for="${id}-exp">有効期限</label><input class="small" id="${id}-exp" data-txt="${id}" data-k="exp" value="${esc(d.exp||'')}" placeholder="例 1週間"></div>
+        <div class="field"><label for="${id}-why">減額の理由</label><input class="small" id="${id}-why" data-txt="${id}" data-k="why" value="${esc(d.why||'')}" placeholder="例 角スレ"></div>
+      </div>
+      <div class="links">
+        <a class="btn map" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(st.name+' 福岡市中央区'+st.addr)}" target="_blank" rel="noopener">地図で行く</a>
+        <button class="btn" type="button" data-skip="${id}">${d.skip?'スキップを取り消す':'今日はスキップ'}</button>
+      </div>
+    </div>`:''}
+  </div>`;
+}
+function board(){
+  if(typeof renderStock==='function' && document.getElementById('stocklist')) { try{ renderStock(); }catch(_){} }
+  [['red','t-red'],['alma','t-alma']].forEach(([k,el])=>{
+    const b=bestFor(k,null), e=document.getElementById(el);
+    e.querySelector('.tval').textContent=yen(b.v); e.querySelector('.twho').textContent=b.who; e.classList.toggle('up',!!b.store);
+  });
+  document.getElementById('finalrows').innerHTML = Object.keys(ITEMS).map(k=>{
+    const it=ITEMS[k], b=bestFor(k,null), diff=b.v-it.cost;
+    return `<tr><td>${it.name}</td><td class="r num">${yen(it.cost)}</td><td class="r num">${yen(b.v)}</td><td>${b.who}</td><td class="r num ${diff>=0?'pos':'neg'}">${diff>=0?'+':''}${diff.toLocaleString('ja-JP')}</td></tr>`;
+  }).join('');
+}
+
+document.addEventListener('click',e=>{
+  const o=e.target.closest('[data-open]');
+  if(o){ const id=o.dataset.open; const fromStamp=o.classList.contains('stamp'); open = (open===id && !fromStamp)?null:id; render(); if(fromStamp){ document.getElementById('card-'+id)?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'}); } return; }
+  const s=e.target.closest('[data-sale]'); if(s){ S(s.dataset.sale).sale=s.dataset.val; save(); render(); return; }
+  const k=e.target.closest('[data-skip]'); if(k){ const d=S(k.dataset.skip); d.skip=!d.skip; save(); render(); return; }
+});
+document.addEventListener('input',e=>{
+  const t=e.target;
+  if(t.dataset.yen){ S(t.dataset.yen)[t.dataset.k]=t.value; save(); const fid=t.id,pos=t.selectionStart; render(); const el=document.getElementById(fid); if(el){ el.focus(); try{el.setSelectionRange(pos,pos);}catch(_){}} }
+  if(t.dataset.txt){ S(t.dataset.txt)[t.dataset.k]=t.value; save(); }
+});
+document.getElementById('copy').addEventListener('click',()=>{
+  const lines=['店名｜赤｜アルマ｜852｜SL0944｜エルメス財布｜売り先｜有効期限｜減額理由'];
+  ORDER.forEach(id=>{ const d=S(id), st=STORES[id];
+    if(d.skip){ lines.push(`${st.name}｜スキップ`); return; }
+    const sale=d.sale==='store'?'店頭':d.sale==='hq'?'本部・オク':'未確認';
+    lines.push([st.name,...['red','alma','c852','c944','herm'].map(k=>{const v=parseYen(d[k]);return v==null?'—':v;}),sale,d.exp||'—',d.why||'—'].join('｜'));
+  });
+  const text=lines.join('\n'), ta=document.getElementById('copyarea');
+  ta.value=text;
+  const fallback=()=>{ ta.hidden=false; ta.focus(); ta.select(); toast('下の枠を長押ししてコピー'); };
+  if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(text).then(()=>toast('コピーしました。チャットに貼って送ってください')).catch(fallback); } else fallback();
+});
+let armed=false;
+document.getElementById('reset').addEventListener('click',e=>{
+  const msg=document.getElementById('resetmsg');
+  if(!armed){ armed=true; e.target.textContent='もう一度押すと全部消えます'; msg.textContent=''; setTimeout(()=>{armed=false;e.target.textContent='記録を消す';},4000); return; }
+  state={}; save(); armed=false; e.target.textContent='記録を消す'; msg.textContent='記録を消しました'; open=ORDER[0]; render();
+});
+// ---- left drawer: LINE photo quotes ----
+const QUOTES = [
+  {id:'q_sotoo', line:'', alt:'LINEなし。査定フォームで写真を送る：https://www.s-sotoo.com/buy/form.html', altUrl:'https://www.s-sotoo.com/buy/form.html', name:'質shopそとお', area:'博多区堅粕', how:'フォームで写真査定 → 出張（福岡市近郊・完全予約）', tel:'092-461-1178', url:'https://www.s-sotoo.com/', why:'自社の買取shopで販売。ヴィトンに強いブランド質屋。', win:'出張を予約する（福岡市内に来てくれる）'},
+  {id:'q_koera', line:'https://line.me/R/ti/p/@717nrqrs', name:'古恵良質店', area:'北九州・小倉', how:'LINE査定 → 宅配（1点から送料無料）', tel:'', url:'https://e-koera.com/', why:'店頭と7つのネット通販で自社販売。ジッピーウォレット9〜11万の実績。', win:'福岡市まで出張に来るか聞く。来なければ宅配で送る'},
+  {id:'q_eco', line:'https://line.me/ti/p/ROQJPUEfiY', name:'エコプラス', area:'北九州・小倉　Google★4.9（709件）', how:'LINE査定 → 宅配', tel:'093-531-3131', url:'https://hikakaku.com/company/11895', why:'店頭とネットで自社販売。「他社の写真査定の倍」という口コミあり。', win:'福岡市まで出張に来るか聞く。来なければ宅配で送る'},
+  {id:'q_hedy', line:'https://page.line.me/292wuaxb', alt:'受付は平日10〜18時（土日祝休み）', name:'Hedy（RE:Hedy）', area:'天神・今泉　Google★4.9（268件）', how:'LINE査定 → 宅配キット', tel:'092-714-2128', url:'https://ecnomikata.com/pr/10899/', why:'ヴィンテージのヴィトンを国内外に販売。旧型モデルに一番合う。', win:'宅配キットを頼んで送る'}
+];
+const TRIPS = [
+  {name:'質shopそとお', area:'福岡市近郊（完全予約）', pay:'費用・支払いは電話で確認', why:'自社の買取shopで販売するブランド質屋。福岡市内に来てくれる自社販売型はここだけ。', tel:'092-461-1178', url:'https://www.s-sotoo.com/', top:true},
+  {name:'OKURA', area:'福岡県OK・即日', pay:'出張費・キャンセル料無料、その場で現金', why:'店頭予想1位。福岡が本社で売り場あり。エルメスを買う客が多い。', tel:'092-739-6133', url:'https://hikakaku.com/company/16125', top:true},
+  {name:'大黒屋', area:'出張対応', pay:'条件は電話で確認', why:'売り場のある会社。今日ブランド館の結果が良ければ呼ぶ。', tel:'092-738-3232', url:'https://www.e-daikoku.com/', top:true},
+  {name:'ブランドリバリュー', area:'出張対応', pay:'出張での現金払いは事前に相談', why:'天神店でアルマの最高値（5万）を付けた実績。', tel:'0120-734-843', url:'https://brandrevalue.com/'},
+  {name:'古恵良質店', area:'北九州・小倉（福岡市まで来るか要確認）', pay:'来なければ宅配（1点から送料無料）', why:'店頭と7つのネット通販で自社販売。ジッピーウォレット9〜11万の実績。', tel:'', url:'https://e-koera.com/'},
+  {name:'エコプラス', area:'北九州・小倉（福岡市まで来るか要確認）', pay:'来なければ宅配', why:'店頭とネットで自社販売。Google★4.9（709件）。', tel:'093-531-3131', url:'https://hikakaku.com/company/11895'},
+  {name:'エステメ 天神', area:'全国・即日', pay:'その場で現金', why:'時計が中心。電話の見積もりから大きく下げられた口コミあり。', tel:'0120-268-184', url:'https://hikakaku.com/company/24680/reviews/'},
+  {name:'ジャンク品ジャパン', area:'福岡市内・市外', pay:'その場で現金、店名なしの車で来る', why:'傷やベタつきのある品も買う。直しきれない品の売り先。', tel:'', url:'https://www.junkhin.jp/'},
+  {name:'コメ兵', area:'出張対応', pay:'—', why:'今回の店頭査定が一番安かったので最後。', tel:'', url:'https://komehyo.jp/'}
+];
+function renderTrips(){
+  document.getElementById('triplist').innerHTML = TRIPS.map((t,i)=>`<div class="qcard" style="${t.top?'border-color:var(--shu);box-shadow:0 0 0 2px var(--shu-soft)':''}">
+    <div class="qtop"><div class="qname"><span class="rank ${t.top?'rtop':''}" style="margin-right:6px">${i+1}位</span>${t.name}</div></div>
+    <div class="qline"><b>来てくれる範囲</b>　${t.area}<br><b>支払い</b>　${t.pay}</div>
+    <div style="font-size:13px">${t.why}</div>
+    <div class="copyline">${t.tel?`電話 <code>${t.tel}</code>`:''}<a class="mini" href="${t.url}" target="_blank" rel="noopener">サイトを開く</a></div>
+  </div>`).join('');
+}
+function renderQuotes(){
+  const best = {red:bestFor('red',null).v, alma:bestFor('alma',null).v};
+  let sent=0;
+  document.getElementById('qlist').innerHTML = QUOTES.map(q=>{
+    const d=S(q.id); if(d.sent) sent++;
+    const r=parseYen(d.red), a=parseYen(d.alma);
+    const beat=(r!=null&&r>best.red)||(a!=null&&a>best.alma);
+    let next;
+    if(r==null&&a==null) next = d.sent ? `<div class="qnext wait">返事待ち。届いたら額を入れる</div>` : `<div class="qnext wait">写真と送る文をLINEで送る</div>`;
+    else if(beat) next = `<div class="qnext win">最高値を超えた → ${q.win}</div>`;
+    else next = `<div class="qnext lose">最高値に届かず → この会社は使わない</div>`;
+    return `<div class="qcard ${beat?'beat':''}">
+      <div class="qtop"><div><div class="qname">${q.name}</div><div class="qmeta">${q.area}</div></div>
+        <label class="chk"><input type="checkbox" data-qsent="${q.id}" ${d.sent?'checked':''}>送った</label></div>
+      <div class="qline">${q.how}<br>${q.why}</div>
+      <div class="row2">
+        <div class="field"><label for="${q.id}-red">赤いバッグ</label><input class="small" id="${q.id}-red" inputmode="decimal" data-q="${q.id}" data-k="red" value="${esc(d.red||'')}" placeholder="7.2 / 72000"></div>
+        <div class="field"><label for="${q.id}-alma">アルマ</label><input class="small" id="${q.id}-alma" inputmode="decimal" data-q="${q.id}" data-k="alma" value="${esc(d.alma||'')}" placeholder="5.2 / 52000"></div>
+      </div>
+      ${next}
+      <div class="links">${q.line?`<a class="btn" style="background:#06C755;border-color:#06C755;color:#fff" href="${q.line}" target="_blank" rel="noopener">LINEで友だち追加</a>`:''}${q.altUrl?`<a class="btn" href="${q.altUrl}" target="_blank" rel="noopener">査定フォームを開く</a>`:''}</div>${q.alt?`<div class="qmeta">${q.alt.replace(/：https.*$/,'')}</div>`:''}
+      <div class="copyline">${q.tel?`電話 <code>${q.tel}</code>`:''}<a class="mini" href="${q.url}" target="_blank" rel="noopener">サイトを開く</a><a class="mini" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q.name+' '+q.area.split('　')[0])}" target="_blank" rel="noopener">地図</a></div>
+    </div>`;
+  }).join('');
+  document.getElementById('navline').textContent = `4社 ${sent}送信`;
+}
+const linePane=document.querySelector('[data-for="line"]');
+linePane.addEventListener('change',e=>{ const t=e.target; if(t.dataset.qsent){ S(t.dataset.qsent).sent=t.checked; save(); renderQuotes(); } });
+linePane.addEventListener('input',e=>{ const t=e.target; if(t.dataset.q){ S(t.dataset.q)[t.dataset.k]=t.value; save(); const fid=t.id,pos=t.selectionStart; renderQuotes(); const el=document.getElementById(fid); if(el){ el.focus(); try{el.setSelectionRange(pos,pos);}catch(_){}} } });
+
+// ---- inventory from 管理シート (10/9) + appraisals in chat ----
+const STOCK = [
+ {id:'R-0003', name:'フランドリン（赤いバッグ）', brand:'ルイヴィトン', st:'OKURA査定待ち', held:'OKURA 福岡天神店', src:'メルカリ', by:'ほーりー', date:'09-05', cost:110000, exp:135000, key:'red', apps:[['大吉',75000],['ブラリバ',65000],['コメ兵',40000]], note:'10/12 OKURA天神に預けて査定待ち。／大吉から返送済み。今日の店頭ルートで比較中'},
+ {id:'R-0004', name:'サックデポールPM', brand:'ルイヴィトン', st:'出品中', src:'メルカリ', by:'かごしま', date:'07-10', cost:36000, exp:40000, apps:[['ブラリバ',30000],['シート記載',27000]], note:'10/12 大黒屋ブランド館は0円（買取不可）。理由は未確認'},
+ {id:'R-0005', name:'アルマ', brand:'ルイヴィトン', st:'売却済', src:'メルカリ', by:'かごしま', date:'09-07', cost:50000, exp:65000, apps:[['大黒屋',50000],['ブラリバ',50000],['大吉',47000]], sold:{to:'大黒屋ブランド館', date:'10-12', price:50000, fee:0, ship:0, pay:0, profit:0}, note:'10/12 大黒屋ブランド館で売却。担当報酬は未入力'},
+ {id:'R-0006', name:'ビバリーMM', brand:'ルイヴィトン', st:'売却済', src:'メルカリ', by:'かごしま', date:'05-22', cost:39000, exp:45000, apps:[], sold:{to:'メルカリ', date:'10-02', price:50000, fee:5000, ship:1070, pay:1479, profit:3451}},
+ {id:'R-0008', name:'カルトシエールMM（SL0944）', brand:'ルイヴィトン', st:'手元', src:'メルカリ', by:'はち', date:'09-22', cost:31000, exp:40000, key:'c944', apps:[['大吉',25000],['ブラリバ',18000]]},
+ {id:'R-0009', name:'ニュートラベルライン', brand:'ルイヴィトン', st:'売却済', src:'メルカリ', by:'檜山大喜', date:'09-01', cost:14000, exp:16000, apps:[['大吉',15000]], sold:{to:'メルカリ', date:'09-26', price:17900, fee:1790, ship:1070, pay:312, profit:728}},
+ {id:'R-0010', name:'カルトシエールMM（852）', brand:'ルイヴィトン', st:'OKURA査定待ち', held:'OKURA 福岡天神店', src:'メルカリ', by:'はち', date:'09-01', cost:33000, exp:35000, key:'c852', apps:[['大吉',23000],['ブラリバ',18000]], note:'10/12 OKURA天神に預けて査定待ち。'},
+ {id:'R-0011', name:'ニュートラベルライン', brand:'ルイヴィトン', st:'売却済', src:'メルカリ', by:'檜山大喜', date:'09-01', cost:12000, exp:15000, apps:[['大吉',14000]], sold:{to:'メルカリ', date:'09-25', price:16600, fee:1660, ship:870, pay:621, profit:1449}},
+ {id:'R-0012', name:'ビバリーMM', brand:'ルイヴィトン', st:'大吉で買取', src:'メルカリ', by:'檜山大喜', date:'09-24', cost:57320, exp:75000, apps:[['大吉',68000]], note:'大吉でこのまま買取'},
+ {id:'R-0013', name:'ドーヴィル M47270', brand:'ルイヴィトン', st:'大吉で買取', src:'メルカリ', by:'檜山大喜', date:'08-28', cost:28300, exp:35000, apps:[['大吉',38000]], note:'大吉で買取'},
+ {id:'R-0014', name:'エストレーラーMM M41232', brand:'ルイヴィトン', st:'在庫', src:'メルカリ', by:'檜山大喜', date:'09-29', cost:40000, exp:50000, apps:[]},
+ {id:'R-0015', name:'ティヴォリGM', brand:'ルイヴィトン', st:'売却済', src:'メルカリ', by:'はち', date:'09-26', cost:51100, exp:55000, apps:[['大吉',51000]], sold:{to:'メルカリ', date:'10-08', price:60000, fee:6000, ship:1000, pay:570, profit:950}, note:'大吉から返送待ち → 購入者に発送'},
+ {id:'R-0016', name:'キーポル45', brand:'ルイヴィトン', st:'大吉で査定', src:'メルカリ', by:'はち', date:'09-26', cost:49000, exp:53900, apps:[['大吉',50000]], note:'大吉 +1,000円。買取にするか判断待ち'},
+ {id:'R-0017', name:'ポシェットオム', brand:'ルイヴィトン', st:'返送', src:'エコリング', by:'ほーりー', date:'10-16', cost:24200, exp:27000, apps:[['大吉',18000]], note:'大吉では赤字のため返送'},
+ {id:'R-0018', name:'ニュートラベルライン', brand:'シャネル', st:'在庫', src:'メルカリ', by:'檜山大喜', date:'09-30', cost:12500, exp:13000, apps:[]},
+ {id:'R-0019', name:'ニュートラベルライン', brand:'シャネル', st:'在庫', src:'メルカリ', by:'檜山大喜', date:'09-30', cost:12000, exp:13000, apps:[]},
+ {id:'R-0020', name:'ドーヴィル M47270', brand:'ルイヴィトン', st:'OKURA査定待ち', held:'OKURA 福岡天神店', src:'メルカリ', by:'はち', date:'10-03', cost:28000, exp:35000, apps:[], note:'10/12 OKURA天神に預けて査定待ち。'},
+ {id:'R-0021', name:'カバ・メゾ', brand:'ルイヴィトン', st:'売却済', src:'メルカリ', by:'はち', date:'09-01', cost:35000, exp:40000, apps:[['大吉',35000]], sold:{to:'メルカリ', date:'10-06', price:48000, fee:4800, ship:1000, pay:2160, profit:3600}},
+ {id:'R-0023', name:'カルトシエールMM', brand:'ルイヴィトン', st:'在庫', src:'メルカリ', by:'ほーりー', date:'10-06', cost:18500, exp:25000, apps:[]},
+ {id:'R-0024', name:'モンスリGM', brand:'ルイヴィトン', st:'在庫', src:'エコリング', by:'ほーりー', date:'10-08', cost:39600, exp:45000, apps:[]},
+ {id:'R-0025', name:'ニュートラベルライン', brand:'シャネル', st:'在庫', src:'エコリング', by:'檜山大喜', date:'10-08', cost:10450, exp:17000, apps:[]},
+ {id:'R-0028', name:'スピーディ35', brand:'ルイヴィトン', st:'在庫', src:'エコリング', by:'ほーりー', date:'10-08', cost:48400, exp:50000, apps:[]},
+ {id:'R-0029', name:'トライベッカ・カレ N51161', brand:'ルイヴィトン', st:'在庫', src:'エコリング', by:'ほーりー', date:'10-08', cost:50600, exp:70000, apps:[]},
+ {id:'R-0030', name:'ドーヴィル M47270', brand:'ルイヴィトン', st:'在庫', src:'メルカリ', by:'檜山大喜', date:'10-09', cost:31900, exp:38000, apps:[], note:'リペア担当（藍紀）が作業中'},
+ {id:'未登録', name:'トロカデロ', brand:'ルイヴィトン', st:'大吉で買取', src:'—', by:'—', date:'—', cost:26000, exp:null, apps:[['大吉',28000]], note:'管理シートに未登録。登録が必要'},
+ {id:'未登録', name:'エルメス長財布 ドゴン', brand:'エルメス', st:'OKURA査定待ち', held:'OKURA 福岡天神店', src:'—', by:'—', date:'—', cost:29800, exp:null, key:'herm', apps:[['大吉',20000],['ブラリバ',15000]], note:'10/12 OKURA天神に預けて査定待ち。／管理シートに未登録。登録が必要'}
+];
+let stockFilter='all';
+function itemCalc(it){
+  const apps = it.apps.slice();
+  if(it.key){ // add today's route inputs
+    ORDER.forEach(id=>{ const v=parseYen(S(id)[it.key]); if(v!=null) apps.push([STORES[id].name.replace(/ 福岡.*$| 福岡天神.*$/,'').replace(/セカンドストリート/,'セカスト'), v]); });
+  }
+  apps.sort((a,b)=>b[1]-a[1]);
+  if(it.sold) return {apps, best:null, diff:it.sold.profit, kind:'確定'};
+  if(apps.length) return {apps, best:apps[0], diff:apps[0][1]-it.cost, kind:'査定'};
+  if(it.exp!=null) return {apps, best:null, diff:it.exp-it.cost, kind:'見込み'};
+  return {apps, best:null, diff:null, kind:'—'};
+}
+const yen2 = n => n==null?'—':(n<0?'−':'')+'¥'+Math.abs(n).toLocaleString('ja-JP');
+const sgn = n => n==null?'—':(n>=0?'+':'−')+'¥'+Math.abs(n).toLocaleString('ja-JP');
+function renderStock(){
+  const rows = STOCK.map(it=>({it, c:itemCalc(it)}));
+  const sold = rows.filter(r=>r.it.sold), hold = rows.filter(r=>!r.it.sold);
+  const costAll = rows.reduce((a,r)=>a+r.it.cost,0);
+  const soldProfit = sold.reduce((a,r)=>a+r.it.sold.profit,0);
+  const holdCost = hold.reduce((a,r)=>a+r.it.cost,0);
+  const apprRows = hold.filter(r=>r.c.kind==='査定');
+  const apprDiff = apprRows.reduce((a,r)=>a+r.c.diff,0);
+  const redCount = hold.filter(r=>r.c.kind==='査定'&&r.c.diff<0).length;
+  document.getElementById('stocksum').innerHTML = `
+    <div class="sumcell"><span class="l">商品数</span><span class="v num">${rows.length}点</span><span class="l">売却済 ${sold.length}／残り ${hold.length}</span></div>
+    <div class="sumcell"><span class="l">仕入れ合計</span><span class="v num">${yen2(costAll)}</span><span class="l">うち残り ${yen2(holdCost)}</span></div>
+    <div class="sumcell"><span class="l">売却済の確定利益</span><span class="v num ${soldProfit>=0?'pos':'neg'}">${sgn(soldProfit)}</span><span class="l">${sold.length}点の合計</span></div>
+    <div class="sumcell"><span class="l">査定が出ている${apprRows.length}点を、今の査定額で全部売ったら</span><span class="v num ${apprDiff>=0?'pos':'neg'}">${sgn(apprDiff)}</span><span class="l">仕入値との差。送料・報酬は引く前／赤字 ${redCount}点</span></div>`;
+  document.getElementById('navstock').textContent = `赤字${redCount}点`;
+  const f = stockFilter;
+  const list = rows.filter(r=> f==='all' || (f==='sold'&&r.it.sold) || (f==='hold'&&!r.it.sold) || (f==='red'&&!r.it.sold&&r.c.diff!=null&&r.c.diff<0));
+  const order={'OKURA査定待ち':-1,'手元':0,'返送':1,'大吉で査定':2,'大吉で買取':3,'出品中':4,'在庫':5,'売却済':6};
+  list.sort((a,b)=>(order[a.it.st]??9)-(order[b.it.st]??9) || (a.c.diff??0)-(b.c.diff??0));
+  document.getElementById('stocklist').innerHTML = list.map(({it,c})=>{
+    const cls = c.diff==null?'':(c.diff<0?'loss':'gain');
+    const stc = it.sold?'sold':(['OKURA査定待ち','手元','返送','大吉で査定'].includes(it.st)?'check':'');
+    const third = it.sold
+      ? `<div><div class="l">売却額（${it.sold.to} ${it.sold.date}）</div><div class="v num">${yen2(it.sold.price)}</div></div>`
+      : `<div><div class="l">${c.best?'最高査定（'+c.best[0]+'）':'想定売値'}</div><div class="v num">${c.best?yen2(c.best[1]):yen2(it.exp)}</div></div>`;
+    return `<div class="item ${cls}">
+      <div class="ihead"><div><div class="iname">${it.name}</div><div class="imeta">${it.id}・${it.brand}・仕入 ${it.src} ${it.date}・担当 ${it.by}</div></div><span class="ist ${stc}">${it.st}</span></div>
+      <div class="nums">
+        <div><div class="l">仕入値</div><div class="v num">${yen2(it.cost)}</div></div>
+        ${third}
+        <div><div class="l">差（${c.kind}）</div><div class="v num ${c.diff==null?'':(c.diff<0?'neg':'pos')}">${sgn(c.diff)}</div></div>
+      </div>
+      ${it.sold?`<div class="imeta">手数料 ${yen2(it.sold.fee)}・送料 ${yen2(it.sold.ship)}・担当報酬 ${yen2(it.sold.pay)}</div>`:''}
+      ${c.apps.length&&!it.sold?`<div class="apps">${c.apps.map(a=>`<span>${a[0]} <b class="num">${yen2(a[1])}</b></span>`).join('')}</div>`:''}
+      ${!it.sold&&it.exp!=null&&c.best?`<div class="imeta">想定売値 ${yen2(it.exp)}</div>`:''}
+      ${it.note?`<div class="inote">${it.note}</div>`:''}
+      ${!it.sold&&!it.held?`<div class="links"><button class="btn" type="button" data-carry="${it.uid}">${carry.includes(it.uid)?'持っていくリストに入っています':'持っていくリストに入れる'}</button></div>`:''}
+    </div>`;
+  }).join('') || '<p class="sub">該当する商品はありません。</p>';
+}
+document.getElementById('stocklist').addEventListener('click',e=>{ const b=e.target.closest('[data-carry]'); if(!b) return; const u=b.dataset.carry; if(!carry.includes(u)){ carry.push(u); saveCarry(); renderCarry(); renderStock(); } });
+document.getElementById('stockfilter').addEventListener('click',e=>{ const b=e.target.closest('[data-f]'); if(!b) return; stockFilter=b.dataset.f; document.querySelectorAll('#stockfilter [data-f]').forEach(x=>x.setAttribute('aria-pressed',x===b)); renderStock(); });
+
+// ---- photo matching (sample capability) ----
+STOCK.forEach((it,i)=>{ it.uid = it.id==='未登録' ? 'X'+i : it.id; });
+const byUid = uid => STOCK.find(it=>it.uid===uid);
+let carry=[]; try{ carry=JSON.parse(localStorage.getItem(KEY+'-carry'))||[]; }catch(_){ carry=[]; }
+carry=carry.filter(u=>{ const it=byUid(u); return it && !it.held; }); try{ localStorage.setItem(KEY+'-carry', JSON.stringify(carry)); }catch(_){}
+function saveCarry(){ try{ localStorage.setItem(KEY+'-carry', JSON.stringify(carry)); }catch(_){} }
+let sampleFn=null, imgMax=5, scanFiles=[], scanCtl=null;
+function renderCarry(){
+  const box=document.getElementById('carrylist');
+  if(!carry.length){ box.innerHTML='<p class="sub" style="margin:0;font-size:12px;color:var(--muted)">まだありません。写真で照合するか、下の商品一覧から選んでください。</p>'; document.getElementById('carrysum').innerHTML=''; return; }
+  let tc=0, tb=0, nb=0;
+  box.innerHTML = carry.map((uid,i)=>{ const it=byUid(uid); if(!it) return ''; const c=itemCalc(it); tc+=it.cost; if(c.best){ tb+=c.best[1]; nb++; }
+    return `<div class="crow"><div><b>${it.name}</b> <span class="imeta">${it.id}</span><br><span class="num">仕入 ${yen2(it.cost)}</span>　<span class="num">${c.best?'最高 '+yen2(c.best[1])+'（'+c.best[0]+'）':'査定なし'}</span>　<b class="num" style="color:${c.diff==null?'inherit':(c.diff<0?'var(--shu)':'var(--mint)')}">${sgn(c.diff)}</b></div><button class="x" type="button" data-cdel="${i}">外す</button></div>`; }).join('');
+  document.getElementById('carrysum').innerHTML = `<div class="nums"><div><div class="l">${carry.length}点の仕入れ合計</div><div class="v num">${yen2(tc)}</div></div><div><div class="l">査定済み${nb}点の最高値合計</div><div class="v num">${yen2(tb)}</div></div><div><div class="l">越えたい額</div><div class="v num">${nb?yen2(tb):'—'}</div></div></div>`;
+}
+document.getElementById('carrybox').addEventListener('click',e=>{ const b=e.target.closest('[data-cdel]'); if(b){ carry.splice(+b.dataset.cdel,1); saveCarry(); renderCarry(); renderStock(); } });
+document.getElementById('carryclear').addEventListener('click',()=>{ carry=[]; saveCarry(); renderCarry(); renderStock(); });
+const scanfile=document.getElementById('scanfile');
+scanfile.addEventListener('change',()=>{
+  scanFiles=[...scanfile.files].slice(0,imgMax);
+  document.getElementById('scanthumbs').innerHTML = scanFiles.map((f,i)=>`<img alt="写真${i+1}" src="${URL.createObjectURL(f)}">`).join('');
+  document.getElementById('scango').disabled = !scanFiles.length || !sampleFn;
+  document.getElementById('scanmsg').textContent = scanfile.files.length>imgMax ? `一度に照合できるのは${imgMax}枚までです。最初の${imgMax}枚を使います。` : '';
+});
+function scanOptions(selected){
+  const unsold = STOCK.filter(it=>!it.sold);
+  return `<option value="">該当なし（在庫にない）</option>` + unsold.map(it=>`<option value="${it.uid}" ${it.uid===selected?'selected':''}>${it.name}（${it.id}・仕入${yen2(it.cost)}）</option>`).join('');
+}
+document.getElementById('scango').addEventListener('click',async()=>{
+  if(!sampleFn||!scanFiles.length) return;
+  const msg=document.getElementById('scanmsg'), go=document.getElementById('scango'), stop=document.getElementById('scanstop'), res=document.getElementById('scanres');
+  const unsold = STOCK.filter(it=>!it.sold);
+  const list = unsold.map(it=>`${it.uid}｜${it.brand}｜${it.name}｜仕入日${it.date}｜仕入先${it.src}${it.note?'｜'+it.note:''}`).join('\n');
+  const prompt = `ブランド品リペア事業の在庫照合です。写真は全部で${scanFiles.length}枚あり、送った順に1枚目、2枚目…です。各写真に写っている商品が、下の在庫リストのどれかを判定してください。\n同じモデルが複数ある場合（ドーヴィル、カルトシエール、ニュートラベルラインなど）は、色・柄・状態・傷・付属品から一番近いものをidに入れ、他に考えられるものをcandidatesに入れてください。どれにも当てはまらない、または判定できないときはidをnullにしてください。\n返答はJSON配列だけにしてください。例：[{"photo":1,"id":"R-0003","candidates":["R-0003"],"confidence":0.8,"what":"ルイヴィトン 赤いヌメ革のハンドバッグ","reason":"形と色がフランドリンと一致"}]\n\n在庫リスト（id｜ブランド｜商品名｜仕入日｜仕入先｜メモ）：\n${list}`;
+  go.disabled=true; stop.hidden=false; msg.textContent='照合中…（初回は許可の確認が出ます）'; res.innerHTML='';
+  scanCtl=new AbortController();
+  try{
+    const out = await sampleFn.json(prompt,{images:scanFiles, signal:scanCtl.signal});
+    const arr = Array.isArray(out)?out:[];
+    res.innerHTML = scanFiles.map((f,i)=>{
+      const r = arr.find(x=>Number(x&&x.photo)===i+1) || arr[i] || {};
+      const id = (r.id && byUid(String(r.id)) && !byUid(String(r.id)).sold) ? String(r.id) : '';
+      const conf = typeof r.confidence==='number' ? Math.round(r.confidence*100)+'%' : '';
+      const cands = Array.isArray(r.candidates)? r.candidates.map(String).filter(u=>byUid(u)&&u!==id).map(u=>byUid(u).name+'（'+u+'）').join('、') : '';
+      return `<div class="match"><img alt="写真${i+1}" src="${URL.createObjectURL(f)}"><div style="display:grid;gap:6px;min-width:0">
+        <div class="imeta">${i+1}枚目：${esc(String(r.what||''))}${conf?'　確からしさ '+conf:''}</div>
+        <select data-scanpick="${i}" aria-label="写真${i+1}の商品">${scanOptions(id)}</select>
+        ${r.reason?`<div class="imeta">${esc(String(r.reason))}</div>`:''}
+        ${cands?`<div class="imeta">ほかの候補：${esc(cands)}</div>`:''}
+      </div></div>`;
+    }).join('') + `<button class="btn pri" type="button" id="scanadd">この内容で「持っていくリスト」に入れる</button>`;
+    msg.textContent='照合しました。違うものは選び直してから入れてください。';
+  }catch(e){
+    const m={not_granted:'Claudeへの送信が許可されなかったため、照合できません。',images_unavailable:'この画面では写真を送れません。',image_rejected:'読み込めない写真がありました。別の写真を選んでください。',rate_limited:'少し時間をおいてから、もう一度押してください。',invalid_json:'照合結果を読み取れませんでした。もう一度押してください。',cancelled:'止めました。'};
+    msg.textContent = m[e&&e.code] || '照合できませんでした。もう一度押してください。';
+  }finally{ go.disabled=!scanFiles.length; stop.hidden=true; }
+});
+document.getElementById('scanstop').addEventListener('click',()=>scanCtl&&scanCtl.abort());
+document.getElementById('scanres').addEventListener('click',e=>{
+  if(e.target.id!=='scanadd') return;
+  document.querySelectorAll('[data-scanpick]').forEach(sel=>{ if(sel.value && !carry.includes(sel.value)) carry.push(sel.value); });
+  saveCarry(); renderCarry(); renderStock(); document.getElementById('scanmsg').textContent='持っていくリストに入れました。'; document.getElementById('carrybox').scrollIntoView({block:'start'});
+});
+(async()=>{
+  try{
+    if(!window.claude) throw 0;
+    sampleFn = await claude.use('sample');
+    const lim = sampleFn ? await sampleFn.limits().catch(()=>null) : null;
+    if(!lim || !lim.images) throw 0;
+    imgMax = lim.images.maxCount || 5;
+    scanfile.accept = (lim.images.mediaTypes||['image/*']).join(',');
+  }catch(_){
+    sampleFn=null;
+    document.getElementById('scanmsg').textContent='この画面では写真の照合が使えません。商品一覧の「持っていく」ボタンで選んでください。';
+    document.querySelector('label[for="scanfile"]').hidden=true; document.getElementById('scango').hidden=true;
+  }
+})();
+function showPane(name){
+  document.querySelectorAll('.navbar [data-pane]').forEach(b=>b.setAttribute('aria-selected', b.dataset.pane===name));
+  document.querySelectorAll('.pane').forEach(p=>p.hidden = p.dataset.for!==name);
+  try{ localStorage.setItem(KEY+'-pane', name); }catch(_){}
+  if(name==='line') renderQuotes();
+  if(name==='stock') renderStock();
+}
+document.querySelector('.navbar').addEventListener('click',e=>{ const b=e.target.closest('[data-pane]'); if(!b) return; showPane(b.dataset.pane); const nav=document.querySelector('.navbar'); window.scrollTo({top: nav.offsetTop - 4, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}); });
+document.getElementById('copymsg').addEventListener('click',()=>{
+  const text=document.getElementById('msgtpl').textContent;
+  const fb=()=>{ const r=document.createRange(); r.selectNodeContents(document.getElementById('msgtpl')); const s=getSelection(); s.removeAllRanges(); s.addRange(r); toast('文が選択されました。長押しでコピー'); };
+  if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(()=>toast('コピーしました。型番を入れて送ってください')).catch(fb); else fb();
+});
+function toast(t){ const d=document.createElement('div'); d.className='toast'; d.textContent=t; document.body.appendChild(d); setTimeout(()=>d.remove(),2600); }
+open = ORDER.find(id=>verdict(id).cls==='todo')||null;
+render();
+renderTrips();
+renderQuotes();
+renderStock();
+renderCarry();
+(function(){ let p='store'; const h=location.hash.replace('#',''); if(['store','line','trip','stock','todo'].includes(h)) p=h; else { try{ p=localStorage.getItem(KEY+'-pane')||'store'; }catch(_){} } showPane(p); })();
+</script>
+
+</body></html>
