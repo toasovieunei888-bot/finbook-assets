@@ -9471,8 +9471,8 @@ const fix=()=>{try{document.querySelectorAll("#sheetin .plp").forEach(el=>{const
 const _d=plDraw;plDraw=function(){const r=_d.apply(this,arguments);fix();return r}}catch(e){}})();
 /* 12/28 ふたり対戦で勝ったとき、「WIN! おめでとう」だけだと どっちが勝ったか分からない → 「1Pの勝ち！」のように名前を出す */
 try{const _tcP=tbCut;tbCut=function(a,b,k){try{if(a==="WIN!"&&b==="おめでとう"){const t=(document.querySelector(".stg-b")||document.getElementById("sheetin")||document.body).innerText||"";let m=/([1-4]P)の勝ち/.exec(t)||/1[\.．]\s*([1-4]P)\b/.exec(t)||/1位[^\n]{0,6}?([1-4]P)/.exec(t);if(m)b=m[1]+"の勝ち！"}}catch(e){}return _tcP.apply(this,arguments)}}catch(e){}
-/* クイズは10問なので、ランキングの住人の点が10点をこえないように（「12位まであと11問」のような出ない数字を直す） */
-try{const _gsRQ=gsRank;gsRank=function(k){const o=_gsRQ.apply(this,arguments);try{if(k=="quiz"&&o&&o.L){o.L.forEach(x=>{if(!x.me)x.v=Math.min(10,Math.max(2,Math.round(x.v*.35)))});o.L.sort((a,b)=>b.v-a.v)}}catch(e){}return o}}catch(e){}
+/* クイズは10問なので、ランキングの住人の点が10点をこえないように／1分つりは最速でも28匹ほどなので住人は26匹まで（「12位まであと11問」のような出ない数字を直す） */
+try{const _gsRQ=gsRank;gsRank=function(k){const o=_gsRQ.apply(this,arguments);try{if(k=="quiz"&&o&&o.L){o.L.forEach(x=>{if(!x.me)x.v=Math.min(10,Math.max(2,Math.round(x.v*.35)))});o.L.sort((a,b)=>b.v-a.v)}if(k=="fish"&&o&&o.L){o.L.forEach(x=>{if(!x.me)x.v=Math.min(26,Math.max(3,Math.round(x.v*.8)))});o.L.sort((a,b)=>b.v-a.v)}}catch(e){}return o}}catch(e){}
 
 function hideHint(){if(!hinted){hinted=true;$("hint").style.opacity=0}}
 function speak(t){say(me,t);if(!greeted&&/こんにちは|はじめまして/.test(t)){greeted=true;coins++;setCoin();toast("はじめてのあいさつ +1まちコイン");const a=avs[0];if(a)timers.push(setTimeout(()=>say(a,"こんにちは〜！"),1200))}else if(/教えて/.test(t)){const a=avs.find(v=>v.data.k[1]>5)||avs[0];if(a){walk(a,me.x+12,me.y);timers.push(setTimeout(()=>say(a,"いいよ！質問ポストにも書いてみて"),1300))}}}
