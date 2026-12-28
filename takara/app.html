@@ -390,7 +390,7 @@ function buildSetup(){const by=$("#by"),bm=$("#bm"),bd=$("#bd");for(let y=2010;y
  let gsel=["side"];const gpaint=()=>{document.querySelectorAll("#goal .chip").forEach(b=>{const k=gsel.indexOf(b.dataset.v);b.classList.toggle("on",k>=0);b.dataset.n=k>=0?k+1:""})};
  document.querySelectorAll("#goal .chip").forEach(b=>b.onclick=()=>{const v=b.dataset.v,k=gsel.indexOf(v);if(k>=0){if(gsel.length>1)gsel.splice(k,1)}else{if(gsel.length>=3){toast("3つまでです。外してから選んでね");return}gsel.push(v)}gpaint()});gpaint();window._gsel=()=>gsel;
  $("#mkBtn").onclick=()=>{const y=+by.value,m=+bm.value,d=+bd.value;const dd=new Date(y,m-1,d);if(dd.getMonth()!=m-1){toast("その日付はないよ。日をえらび直してね");return}
-  S.prof={b:`${y}-${m}-${d}`,y,m,d,goal:window._gsel()[0],goals:window._gsel().slice(),lvl:$("#lvl .on").dataset.v};S.coins+=10;save();toast("+10コイン！");go("box")};
+  S.prof={b:`${y}-${m}-${d}`,y,m,d,goal:window._gsel()[0],goals:window._gsel().slice(),lvl:$("#lvl .on").dataset.v};S.coins+=10;save();toast("ありがとう！");go("box")};
  $("#skipBtn").onclick=()=>{S.prof={b:null,goal:"side",lvl:"0",skip:true};save();go("box")}}
 /* box */
 function renderBox(){const opened=!!S.log[S.today];const n=opened?S.streak:pend();const first=!Object.keys(S.log).length;const ch=first?"silver":chestFor(n);
@@ -439,14 +439,14 @@ function renderRes(){const L=S.log[S.today];if(!L){go("box");return}const c=CH.f
   <div class="fstars">${f.it.map(([n,v])=>{const st={"超大吉":5,"大吉":5,"中吉":4,"小吉":3,"吉":3,"末吉":2}[v]||3;return `<div><small>${n}</small><b>${"★".repeat(st)}<em>${"★".repeat(5-st)}</em></b></div>`}).join("")}</div></div>
   <div class="owlsay2"><img src="img/owl_c.png" alt=""><div class="bubb"><b>${msg[0]}</b>${msg[1]?`<div class="tdo"><small>📌 今日やること</small>${msg[1]}</div>`:""}</div></div>
   <div class="basis"><b>${f.hasB?"あなただけの今日の運勢のもと":"今日の運勢のもと"}</b>${f.why.map(([ic,t,v,n])=>`<div class="bx"><i>${ic}</i><div><small>${t}</small><span>${v}</span></div><em class="${n>0?"up":n<0?"dn":""}">${n>=2?"◎ 追い風":n==1?"○ よい":n==0?"ふつう":"△ ひかえめ"}</em></div>`).join("")}<p>${f.hasB?"生まれた年と日、毎日の行動で決まるので、同じ運勢の人はほとんどいません。毎日開いて「今日やること」をすると、運が上がっていきます":"誕生日を入れると、生まれた日から見た「あなただけの数」が入ります"}</p></div>
-${!(S.prof&&S.prof.b)?`<button class="btn2" id="bdBtn" style="background:#fff3cf">🎂 誕生日を入れて、自分の運勢にする（+1コイン）</button>`:""}<details class="more"><summary>くわしく見る（暦・タイプ・ラッキー）</summary>
+${!(S.prof&&S.prof.b)?`<button class="btn2" id="bdBtn" style="background:#fff3cf">🎂 誕生日を入れて、自分の運勢にする</button>`:""}<details class="more"><summary>くわしく見る（暦・タイプ・ラッキー）</summary>
    <div class="koy">${koyText(f.k).map(([a2,b2,g2])=>`<span class="${g2?"gold":""}">${a2}：${b2}</span>`).join("")}</div>
    <p class="why">${why}</p><p class="why"><span>ラッキー色</span>${f.col}<br><span>ラッキー数字</span>${f.num}<br><span>いい時間</span>${f.hr}</p></details>`,
  ()=>`<div class="sttl">今日の言葉</div><div class="qpage"><span class="qcat">${QICON[q[2]]} ${q[2]}${L.qNew?"　NEW":""}</span><p>「${q[0]}」</p><small>— ${q[1]}</small><div class="qm">${q[3]}</div></div>`,
  ()=>todoPage(L),
  ()=>`<div class="sttl">今日もらったもの</div>
   <div class="sum"><div><img src="${ci(c.id)}"><b>${c.name}</b><small>${c.rare}</small></div><div><span class="mini">${f.rank}</span><b>今日の運勢</b><small>${f.k[0]}</small></div><div><span class="mini q">${QICON[q[2]]}</span><b>今日の言葉</b><small>名言帳 ${Object.keys(S.qs).length}個</small></div></div>
-  <div class="coinbar"><b>合計 +${coin}コイン</b><button id="claim" ${L.claimed?"disabled":""}>${L.claimed?"受けとった":"受けとる"}</button></div><div class="tmrw"><img src="img/chest_${chestFor(S.streak+1)}.png" alt=""><div><small>あした0時からとどく</small><b>${{wood:"木の宝箱",silver:"銀の宝箱",gold:"金の宝箱"}[chestFor(S.streak+1)]}</b><span id="tmCd">${(()=>{const n=new Date(),t=new Date(n);t.setHours(24,0,0,0);const m=Math.max(0,Math.round((t-n)/60000));return "あと"+Math.floor(m/60)+"時間"+(m%60)+"分で開けられる"})()}</span></div></div><p class="tmhint">💡 ${S.streak+1>=7?"7日連続で金の宝箱は SR以上が出やすい":"毎日つづけるほど宝箱が豪華になって、レアが出やすくなる"}</p>`,
+  <div class="coinbar"><b>ログインの1コインは自動で入っています</b><button id="claim" ${L.claimed?"disabled":""}>${L.claimed?"見た ✓":"OK"}</button></div><div class="tmrw"><img src="img/chest_${chestFor(S.streak+1)}.png" alt=""><div><small>あした0時からとどく</small><b>${{wood:"木の宝箱",silver:"銀の宝箱",gold:"金の宝箱"}[chestFor(S.streak+1)]}</b><span id="tmCd">${(()=>{const n=new Date(),t=new Date(n);t.setHours(24,0,0,0);const m=Math.max(0,Math.round((t-n)/60000));return "あと"+Math.floor(m/60)+"時間"+(m%60)+"分で開けられる"})()}</span></div></div><p class="tmhint">💡 ${S.streak+1>=7?"7日連続で金の宝箱は SR以上が出やすい":"毎日つづけるほど宝箱が豪華になって、レアが出やすくなる"}</p>`,
  ()=>`<div class="sttl">今日はここまで！</div><div class="endbox"><img src="img/owl_c.png" alt=""><b>また明日の朝、次の宝箱が届くぞ</b><span>🔥 ${S.streak}日連続　${S.streak>=7?"金の宝箱キープ中！":"あと"+(7-S.streak)+"日で金の宝箱"}</span><div class="ebar">${[1,2,3,4,5,6,7].map(d=>`<i class="${d<=Math.min(S.streak,7)?"on":""} ${d==7?"g":""}">${d==7?`<img src="img/chest_gold.png" alt="">`:d}</i>`).join("")}</div></div>
   <button class="btn" id="toHome">会員ホームへ ▶</button><button class="btn2 line" id="lineBtn">今日のキャラと運勢をLINEで見せる</button><div class="endnav"><button class="btn2" data-g="zukan">📖 図鑑</button><button class="btn2" data-g="cal">📅 カレンダー</button><button class="btn2" data-g="q">📜 名言帳</button></div><button class="btn2" id="again" style="background:none;box-shadow:none;color:#a08060;font-size:13px">はじめから見直す</button>`];
  if(STEP==1&&!L.wi&&!window.__NOWFX&&window.__WFX_ON){setTimeout(()=>{if(document.querySelector(".wfx"))return;const pp=S.prof||{};const lines=[`${fmtJ(S.today)}の<br>あなたの運勢を<br>見てみましょう`];
@@ -459,10 +459,10 @@ ${!(S.prof&&S.prof.b)?`<button class="btn2" id="bdBtn" style="background:#fff3cf
   o.onclick=()=>{k++;if(k>=lines.length){end();return}try{beep&&beep(660+k*90,.05)}catch(e){}draw()};draw();(document.querySelector(".app")||document.body).appendChild(o)},60)}
  const last=STEP>=N-1;
  $("#sRes").innerHTML=`<div class="stephead"><span class="pill">${fmtJ(S.today)}の宝箱</span>${dots}</div><div class="spage">${pages[STEP]()}</div>${last?"":`<button class="btn snext" id="nextStep">${STEP==4&&!L.claimed?"受けとって つぎへ":"つぎへ ▶"}</button>`}${STEP>0&&!last?`<button class="sback" id="backStep">◀ もどる</button>`:""}`;
- const nb=$("#nextStep");if(nb)nb.onclick=()=>{if(STEP==4&&!L.claimed){L.claimed=true;S.coins+=coin;toast("+"+coin+"コイン！");coinFly(nb)}if(STEP==4){L.done=true}save();STEP++;renderRes();window.scrollTo(0,0)};
+ const nb=$("#nextStep");if(nb)nb.onclick=()=>{if(STEP==4&&!L.claimed){L.claimed=true;S.coins+=coin;toast("今日の宝箱、おわり！");coinFly(nb)}if(STEP==4){L.done=true}save();STEP++;renderRes();window.scrollTo(0,0)};
  const bb=$("#backStep");if(bb)bb.onclick=()=>{STEP--;renderRes();window.scrollTo(0,0)};
- const cl=$("#claim");if(cl)cl.onclick=()=>{if(L.claimed)return;L.claimed=true;S.coins+=coin;save();toast("+"+coin+"コイン！");coinFly(cl);setTimeout(renderRes,250)};
- const tb=$("#todoBtn");if(tb)tb.onclick=()=>{L.todo=true;S.coins+=1;if(S.prof&&S.prof.pick&&S.prof.pick!="look")S.prof.stepI=(S.prof.stepI||0)+1;save();toast("+1コイン！えらい！");confetti(20);renderRes()};bindTodo(L);const bdb=$("#bdBtn");if(bdb)bdb.onclick=bdSheet;
+ const cl=$("#claim");if(cl)cl.onclick=()=>{if(L.claimed)return;L.claimed=true;S.coins+=coin;save();toast("また明日！");coinFly(cl);setTimeout(renderRes,250)};
+ const tb=$("#todoBtn");if(tb)tb.onclick=()=>{L.todo=true;S.coins+=1;if(S.prof&&S.prof.pick&&S.prof.pick!="look")S.prof.stepI=(S.prof.stepI||0)+1;save();toast("えらい！");confetti(20);renderRes()};bindTodo(L);const bdb=$("#bdBtn");if(bdb)bdb.onclick=bdSheet;
  document.querySelectorAll("#sRes [data-lim]").forEach(bt=>bt.onclick=()=>gotLim(bt.dataset.lim));const la=$("#limAll");if(la)la.onclick=limSheet;
  const lb=$("#lineBtn");if(lb)lb.onclick=()=>{const c=CH.find(x=>x.id==L.c);const t="【今日のへぇー】"+(c?c.hook:"")+"\nおかねの図書館の「毎朝の宝箱」で出たキャラ"+(c?"："+c.name:"");window.open("https://line.me/R/share?text="+encodeURIComponent(t),"_blank","noopener")};
  document.querySelectorAll("#sRes [data-g]").forEach(b=>b.onclick=()=>go(b.dataset.g));
@@ -558,13 +558,13 @@ function todoPage(L){const p=S.prof||{};const P=PICKS.find(x=>x.k==p.pick);
   const asked=(p.askN||0);const rk=p.dg?DGREC[p.dg.need]:'poi';
   return `<div class="sttl">今日やること</div>${owl(asked?"きのうの続きじゃ。<br>何をしてみたい？":"せっかくじゃ、1つだけ聞かせておくれ。<br>何をしてみたい？")}
    ${p.dg?dgResult(p):""}<div class="pk">${PICKS.map(x=>`<button class="pkb ${x.k=="look"?"lk":""} ${x.k==rk?"rec":""}" data-pk="${x.k}">${x.k==rk?`<span class="recb2">おすすめ</span>`:""}<i>${x.i}</i><div><b>${x.t}</b><small>${x.s}</small></div>${x.y?`<em>${x.y}</em>`:""}</button>`).join("")}</div><p class="shint">金額は目安です。行動量で変わります</p>`}
- if(p.pick=="look")return `<div class="sttl">今日やること</div>${owl("見てるだけでも大丈夫じゃ。<br>今日は動画を1本だけ見てみよう")}<div class="todo"><b>まなぶの動画を1本見る</b><button id="todoBtn" ${L.todo?"disabled":""}>${L.todo?"できた ✓":"できた！（+1コイン）"}</button></div><button class="btn2" id="rePick">やっぱり選ぶ</button>`;
+ if(p.pick=="look")return `<div class="sttl">今日やること</div>${owl("見てるだけでも大丈夫じゃ。<br>今日は動画を1本だけ見てみよう")}<div class="todo"><b>まなぶの動画を1本見る</b><button id="todoBtn" ${L.todo?"disabled":""}>${L.todo?"できた ✓":"できた！"}</button></div><button class="btn2" id="rePick">やっぱり選ぶ</button>`;
  if((p.stepI||0)>=P.steps.length&&!L.todo)return `<div class="sttl">🎉 ぜんぶできた！</div>${owl(P.i+" "+P.t+"の最初の流れは、ぜんぶできたぞ。<br>次はどれにする？")}<div class="pk">${PICKS.filter(x=>x.k!=P.k&&x.k!="look").map(x=>`<button class="pkb" data-pk="${x.k}"><i>${x.i}</i><div><b>${x.t}</b><small>${x.s}</small></div>${x.y?`<em>${x.y}</em>`:""}</button>`).join("")}</div><button class="btn2" id="again1">${P.t}をもう1回</button>`;
  const si=Math.min(p.stepI||0,P.steps.length-1),st=P.steps[si];
  let skip=0;for(const d of Object.keys(S.log).filter(d=>d<S.today).sort().reverse()){if(S.log[d].todo)break;skip++}
  const rest=skip>=3&&!L.todo;
  return `<div class="sttl">${rest?"ひさしぶりの1歩":(p.stepI||0)>0||L.back?"おかえり！今日はこれ":"やることは1つだけ"}</div>${rest?owl(`${skip}日お休みしていたな。気にせんでいい。<br><span style="font-size:15px;color:#6B1F2C">今日は<u>最初の5分だけ</u>やってみよう</span>`):owl(`${P.i} ${P.t}<br><span class="stpl">ステップ ${si+1} / ${P.steps.length}<span class="stpd">${P.steps.map((_,k)=>`<i class="${k<si?"ok":k==si?"now":""}"></i>`).join("")}</span></span>`)}
-  <div class="todo"><span>今日の1つ</span><b>${st[0]}</b><small style="font-size:13px;font-weight:800;color:#7a5a40;line-height:1.6">${st[1]}</small>${st[4]&&HOWTO[st[4]]?howtoBox(st[4],si<=1&&!(p.seenHow||{})[st[4]]):""}<button class="btn2" style="background:#fff3cf;color:#6B1F2C;font-weight:900" id="stepAct">${st[2]}</button><button id="todoBtn" ${L.todo?"disabled":""}>${L.todo?"できた ✓":st[4]===1?"見た！（+1コイン）":"できた！（+1コイン）"}</button>${st[4]===1&&!L.todo?`<button class="btn2" id="skipHow" style="background:none;box-shadow:none;color:#8a6a50;font-size:13px">見ずに、すぐ申し込みへ進む ▶</button>`:""}</div>
+  <div class="todo"><span>今日の1つ</span><b>${st[0]}</b><small style="font-size:13px;font-weight:800;color:#7a5a40;line-height:1.6">${st[1]}</small>${st[4]&&HOWTO[st[4]]?howtoBox(st[4],si<=1&&!(p.seenHow||{})[st[4]]):""}<button class="btn2" style="background:#fff3cf;color:#6B1F2C;font-weight:900" id="stepAct">${st[2]}</button><button id="todoBtn" ${L.todo?"disabled":""}>${L.todo?"できた ✓":st[4]===1?"見た！":"できた！"}</button>${st[4]===1&&!L.todo?`<button class="btn2" id="skipHow" style="background:none;box-shadow:none;color:#8a6a50;font-size:13px">見ずに、すぐ申し込みへ進む ▶</button>`:""}</div>
   <div class="endnav"><button class="btn2" id="askQ">分からないことを聞く</button><button class="btn2" id="rePick">${rest?"これはむずかしい→変える":"ほかの稼ぎ方を見る"}</button></div>`}
 function bindTodo(L){const g2=$("#dgGo2");if(g2)g2.onclick=()=>{S.prof.dgStart=1;S.prof.dgI=0;save();renderRes()};const sk=$("#dgSkip");if(sk)sk.onclick=()=>{S.prof.dgSkip=1;save();renderRes()};const db=$("#dgBack");if(db)db.onclick=()=>{S.prof.dgI=Math.max(0,(S.prof.dgI||0)-1);save();renderRes()};
  document.querySelectorAll("#sRes [data-dg]").forEach(b=>b.onclick=()=>{const i=S.prof.dgI||0;S.prof.dga=S.prof.dga||{};S.prof.dga[DGQ[i].k]=b.dataset.dg;if(i+1>=DGQ.length){S.prof.dg=S.prof.dga;toast("診断できた！");confetti(20)}else S.prof.dgI=i+1;save();renderRes();window.scrollTo(0,0)});
@@ -574,9 +574,9 @@ document.querySelectorAll("#sRes [data-pk]").forEach(b=>b.onclick=()=>{S.prof.pi
  const a1=$("#again1");if(a1)a1.onclick=()=>{S.prof.stepI=0;save();renderRes()};
  const aq=$("#askQ");if(aq)aq.onclick=()=>window.open("https://line.me/R/oaMessage/%40473rjhho/?","_blank","noopener")}
 
-function bdSheet(){openSheet(`<b style="font-size:17px;font-weight:900">誕生日を入れる</b><p style="font-size:13px;font-weight:800;color:#7a5a40">明日からの運勢が、あなた専用になります（運勢にだけ使います）</p><div style="display:flex;gap:6px"><select id="by3"></select><select id="bm3"></select><select id="bd3"></select></div><button class="btn" id="bdOk" style="margin-top:12px">入れる（+1コイン）</button><button class="btn2" onclick="closeSheet()" style="margin-top:8px">あとで</button>`);
+function bdSheet(){openSheet(`<b style="font-size:17px;font-weight:900">誕生日を入れる</b><p style="font-size:13px;font-weight:800;color:#7a5a40">明日からの運勢が、あなた専用になります（運勢にだけ使います）</p><div style="display:flex;gap:6px"><select id="by3"></select><select id="bm3"></select><select id="bd3"></select></div><button class="btn" id="bdOk" style="margin-top:12px">入れる</button><button class="btn2" onclick="closeSheet()" style="margin-top:8px">あとで</button>`);
  const by=$("#by3"),bm=$("#bm3"),bd=$("#bd3");for(let y=2010;y>=1940;y--)by.innerHTML+=`<option ${y==1996?"selected":""}>${y}</option>`;for(let m=1;m<=12;m++)bm.innerHTML+=`<option ${m==11?"selected":""}>${m}</option>`;for(let d=1;d<=31;d++)bd.innerHTML+=`<option ${d==22?"selected":""}>${d}</option>`;
- $("#bdOk").onclick=()=>{const y=+by.value,m=+bm.value,d=+bd.value;if(new Date(y,m-1,d).getMonth()!=m-1){toast("その日付はないよ");return}Object.assign(S.prof,{b:`${y}-${m}-${d}`,y,m,d,skip:false});S.coins+=1;save();closeSheet();toast("+1コイン！明日からあなた専用の運勢");renderRes()}}
+ $("#bdOk").onclick=()=>{const y=+by.value,m=+bm.value,d=+bd.value;if(new Date(y,m-1,d).getMonth()!=m-1){toast("その日付はないよ");return}Object.assign(S.prof,{b:`${y}-${m}-${d}`,y,m,d,skip:false});S.coins+=1;save();closeSheet();toast("明日からあなた専用の運勢");renderRes()}}
 /* ===== 診断（はじめの1回）===== */
 const JOBS={poi:{n:"お小遣い作り",s:"ポイ活・モニター",e:"月1.5〜2万円が目安",i:"🪙",goal:"side",type:"コツコツ積み上げタイプ",todo:["モニター案件を1つ見てみる","ポイントサイトに登録する","今日のお得情報を1つ見る"]},
  buy:{n:"かんたん物販",s:"スマホだけでかんたん",e:"月5千〜10万円が目安",i:"📦",goal:"sell",type:"スマホ商人タイプ",todo:["物販の1分動画を見る","売れ筋の商品を1つ見る","メルカリに1つ出品する"]},
@@ -593,7 +593,7 @@ let DG={i:0,sc:{},ans:[]};
 function renderDiag(){const el=$("#sDiag");const i=DG.i;
  if(i==0&&!DG.started){el.innerHTML=`<div style="margin-top:30px" class="owlrow"><img src="img/owl_c.png" alt=""><div class="bub">ようこそ、おかねの図書館へ！<br>まず<b>30秒の診断</b>で、あなたに合う稼ぎ方を見つけるぞ</div></div>
   <div class="cardw" style="text-align:center"><b style="font-size:17px">4つの質問＋誕生日</b><p style="margin:6px 0 0;font-size:13px;font-weight:800;color:#7a5a40">答えると「あなたのタイプ」と「おすすめの稼ぎ方ベスト3」が分かります。毎朝の宝箱もこれに合わせて届きます</p></div>
-  <button class="btn" id="dgStart">診断をはじめる<small>+10コイン</small></button><button class="btn2" id="dgSkip" style="background:none;box-shadow:none;color:#a08060;font-size:12px">あとで（運勢は「みんなの運勢」になります）</button>`;
+  <button class="btn" id="dgStart">診断をはじめる</button><button class="btn2" id="dgSkip" style="background:none;box-shadow:none;color:#a08060;font-size:12px">あとで（運勢は「みんなの運勢」になります）</button>`;
   $("#dgStart").onclick=()=>{DG.started=true;renderDiag()};$("#dgSkip").onclick=()=>{S.prof={b:null,goal:"side",job:"poi",jobs:["poi","buy","cut"],skip:true};save();go("box")};return}
  const prog=`<div class="sdots" style="justify-content:center;margin-top:24px">${[...Array(DQ.length+1)].map((_,k)=>`<i class="${k<=i?"on":""}"></i>`).join("")}</div>`;
  if(i<DQ.length){const Q=DQ[i];el.innerHTML=prog+`<p style="margin:8px 0 0;text-align:center;font-size:12px;font-weight:900;color:#b07a3a">質問 ${i+1} / ${DQ.length+1}</p><h1 style="font-size:22px">${Q.q}</h1><div class="dgans">${Q.a.map((a,k)=>`<button class="dga" data-k="${k}">${a[0]}</button>`).join("")}</div>${i>0?'<button class="sback" id="dgBack">◀ もどる</button>':""}`;
@@ -609,9 +609,9 @@ function renderDiag(){const el=$("#sDiag");const i=DG.i;
   <b style="font-size:16px;font-weight:900">あなたに合う稼ぎ方ベスト3</b>${p.jobs.map((k,n)=>`<div class="jobrow ${n?"":"top"}"><em>${n+1}</em><i>${JOBS[k].i}</i><div><b>${JOBS[k].n}</b><small>${JOBS[k].s}・${JOBS[k].e}</small></div></div>`).join("")}
   <div class="owlrow"><img src="img/owl_c.png" alt=""><div class="bub">毎朝の宝箱で、<b>${J.n}</b>の「今日の1歩」を1つずつ届けるぞ。まずは、はじめての宝箱じゃ！</div></div>
   <button class="btn" id="dgGo">はじめての宝箱をもらう<small>SR以上 確定</small></button>`;
- $("#dgGo").onclick=()=>{toast("+10コイン！");go("box")}}
+ $("#dgGo").onclick=()=>{toast("ありがとう！");go("box")}}
 /* ===== スタンプ台紙 ===== */
-const SMILE={3:["銀の宝箱","🥈"],7:["金の宝箱","🥇"],14:["限定キャラ","🏅"],21:["UR確定","🌈"],30:["家具＋10コイン","🎁"]};
+const SMILE={3:["銀の宝箱","🥈"],7:["金の宝箱","🥇"],14:["限定キャラ","🏅"],21:["UR確定","🌈"],30:["家具のプレゼント","🎁"]};
 function stampCard(pressToday){const ds=Object.keys(S.log).sort();const n=pressToday?pend():S.log[S.today]?S.streak:pend()-1;let cells="";
  for(let k=1;k<=30;k++){const has=k<=Math.min(n,30);const d=has?ds[ds.length-Math.min(S.streak,30)+k-1]:null;const L=d?S.log[d]:null;const ms=SMILE[k];
   cells+=`<div class="stc ${has?"on":""} ${k==n&&pressToday?"now":""} ${ms?"ms":""}">${has&&L?`<img src="img/c_${L.c}.png" alt="">`:has?`<span class="st0">✓</span>`:ms?`<span class="msi">${ms[1]}</span>`:`<span class="stn">${k}</span>`}${ms&&!has?`<small>${ms[0]}</small>`:""}</div>`}
@@ -636,7 +636,7 @@ async function runDemo(day2){DEMO=true;$("#demoEnd").style.display="none";$("#de
  cap("つぎへ");await tap("#nextStep",400);
  cap("今日の運勢と、館長の2行のひとこと","2枚目：運勢");await sl(3000);await tap("#nextStep",400);
  cap("毎朝1つ、心にしみる言葉が名言帳に集まる","3枚目：言葉");await sl(3000);await tap("#nextStep",400);
- if(!day2){cap("今の会員ホームと同じタイプ診断（6問・あとでもOK）","4枚目：診断");await sl(2400);await tap("#dgGo2",900);for(let q=0;q<6;q++){await sl(700);await tap("#sRes [data-dg]",500)}cap("タイプが出て、おすすめの稼ぎ方に印が付く");await sl(2600);await tap(".pkb[data-pk='poi']",900);cap("やることは1つだけ。できたら+1コイン");await sl(2200);await tap("#todoBtn",1400);}else{cap("おかえり！きのうの続きの1つ","4枚目：今日やること");await sl(2400);await tap("#todoBtn",1400);}await tap("#nextStep",400);
+ if(!day2){cap("今の会員ホームと同じタイプ診断（6問・あとでもOK）","4枚目：診断");await sl(2400);await tap("#dgGo2",900);for(let q=0;q<6;q++){await sl(700);await tap("#sRes [data-dg]",500)}cap("タイプが出て、おすすめの稼ぎ方に印が付く");await sl(2600);await tap(".pkb[data-pk='poi']",900);cap("やることは1つだけ。できたら印がつく");await sl(2200);await tap("#todoBtn",1400);}else{cap("おかえり！きのうの続きの1つ","4枚目：今日やること");await sl(2400);await tap("#todoBtn",1400);}await tap("#nextStep",400);
  cap("今日もらったものをまとめて受けとる","5枚目：もらったもの");await sl(2200);await tap("#nextStep",900);
  cap("また明日。図鑑・カレンダー・名言帳にも行ける","6枚目：おわり");await sl(2200);
  cap("会員ホームへ");await tap("#toHome",600);
