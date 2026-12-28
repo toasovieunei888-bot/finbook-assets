@@ -7059,7 +7059,9 @@ const QZ4=[
 ["スイスのある寄宿学校の1年の学費は、どれくらいといわれる？", ["2000万円以上", "20万円くらい", "200万円くらい", "2億円以上"], 0, "夏は湖のそば、冬はスキー場の近くの校舎に引っこして勉強する学校です"],
 ["1946年のハンガリーで出されたお札には、1のあとに0がいくつ並んでいた？", ["20個", "5個", "10個", "100個"], 0, "物の値段が約15時間ごとに2倍になるインフレで、お札の金額がどんどん大きくなりました"],
 ["1985年に日本で出た、肩にかける携帯電話の重さはどれくらい？", ["約3kg", "約300g", "約30g", "約30kg"], 0, "借りるのに保証金20万円、基本料だけで月2万円以上かかりました"],
-["2008年、アイスの会社が約1億円の保険をかけたのは何？", ["味見係の舌", "社長の車", "工場の冷凍庫", "アイスのレシピ"], 0, "新しいアイスの味を決める舌は、会社にとって大事な「財産」でした"]];
+["2008年、アイスの会社が約1億円の保険をかけたのは何？", ["味見係の舌", "社長の車", "工場の冷凍庫", "アイスのレシピ"], 0, "新しいアイスの味を決める舌は、会社にとって大事な「財産」でした"],
+["いちご・メロン・レモンのかき氷シロップ。多くの商品でちがうのはどこ？", ["色と香りだけ", "甘さだけ", "値段だけ", "まったく全部ちがう"], 0, "目で見た色と鼻でかいだ香りで、脳が「いちご味だ」と感じています"],
+["「バナナのたたき売り」が始まったといわれる港は？", ["門司港（福岡県）", "横浜港", "神戸港", "函館港"], 0, "台湾から運ばれて熟れすぎたバナナを、早く売り切るために始まったといわれます"]];
 qkQuiz=function(){try{CUR_G="quiz"}catch(e){}try{sheet.classList.remove("on")}catch(e){}
  const qs=(()=>{let sn=[];try{sn=JSON.parse(localStorage.getItem("machi_qzseen")||"[]")}catch(e){}const sh=QZ4.slice().fyShuf(),pk=sh.filter(q=>sn.indexOf(q[0])<0).concat(sh.filter(q=>sn.indexOf(q[0])>=0)).slice(0,10);try{localStorage.setItem("machi_qzseen",JSON.stringify(sn.filter(t=>!pk.some(q=>q[0]==t)).concat(pk.map(q=>q[0])).slice(-Math.max(10,QZ4.length-10))))}catch(e){}return pk})().map(q=>{const o=q[1].map((t,k)=>({t,ok:k==q[2]})).fyShuf();return{q:q[0],o,ex:q[3]}});
  let i=0,n=0,cb=0;const ov=document.createElement("div");ov.className="qk-ov qz qz2";document.body.appendChild(ov);
