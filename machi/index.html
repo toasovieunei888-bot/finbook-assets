@@ -7078,7 +7078,8 @@ const QZ4=[
 ["当たっているのに受け取られない宝くじのお金は、1年にどれくらい？", ["約100億円", "約1億円", "約1000万円", "約1兆円"], 0, "受け取れるのは支払い開始から1年まで。2022年度の99億円には、1億円以上の当たりも6本ありました"],
 ["回転寿司のレーンは、何を見て思いついたといわれる？", ["ビール工場のベルトコンベア", "駅の改札", "空港の荷物の台", "遊園地のメリーゴーランド"], 0, "曲がり角で皿が止まる問題は、トランプを扇のように広げる子どもを見て解決したそうです"],
 ["アメリカの「歯の妖精」が乳歯1本に置いていくお金。その金額は何と同じように動いている？", ["株価", "天気", "ガソリンの値段", "人口"], 0, "2026年の調べでは1本平均5.84ドルで17%アップ。同じころ代表的な株価の指数も約16%上がっていました"],
-["缶詰が生まれてから缶切りが生まれるまで、約何年かかった？", ["約50年", "約1年", "約5年", "約200年"], 0, "それまでの説明書には「ノミとハンマーで開けて」と書いてあったそうです"]];
+["缶詰が生まれてから缶切りが生まれるまで、約何年かかった？", ["約50年", "約1年", "約5年", "約200年"], 0, "それまでの説明書には「ノミとハンマーで開けて」と書いてあったそうです"],
+["同じ服を34ドル・39ドル・44ドルで売る実験。一番売れたのは？", ["39ドル", "34ドル", "44ドル", "どれも同じ"], 0, "安い34ドルより39ドルのほうが売れました。最後が「9」の値段はお得に見えるといわれます"]];
 qkQuiz=function(){try{CUR_G="quiz"}catch(e){}try{sheet.classList.remove("on")}catch(e){}
  const qs=(()=>{let sn=[];try{sn=JSON.parse(localStorage.getItem("machi_qzseen")||"[]")}catch(e){}const sh=QZ4.slice().fyShuf(),pk=sh.filter(q=>sn.indexOf(q[0])<0).concat(sh.filter(q=>sn.indexOf(q[0])>=0)).slice(0,10);try{localStorage.setItem("machi_qzseen",JSON.stringify(sn.filter(t=>!pk.some(q=>q[0]==t)).concat(pk.map(q=>q[0])).slice(-Math.max(10,QZ4.length-10))))}catch(e){}return pk})().map(q=>{const o=q[1].map((t,k)=>({t,ok:k==q[2]})).fyShuf();return{q:q[0],o,ex:q[3]}});
  let i=0,n=0,cb=0;const ov=document.createElement("div");ov.className="qk-ov qz qz2";document.body.appendChild(ov);
