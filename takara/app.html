@@ -413,7 +413,7 @@ function pend(){return (S.last&&addDay(S.last,1)===S.today)?S.streak+1:1}
 function pickQuote(day,ri){const r=rnd(hash("q|"+(S.prof&&S.prof.b||"x")+"|"+day));const pref=ri<=1?["偉人の言葉","館長の言葉","投資・相場の格言"]:ri>=4?["仏教・禅","論語・中国の古典","ことわざ"]:QCATS;
  const cat=pref[Math.floor(r()*pref.length)];let idx=QUOTES.map((q,i)=>i).filter(i=>QUOTES[i][2]==cat&&!(i in S.qs));if(!idx.length)idx=QUOTES.map((q,i)=>i).filter(i=>!(i in S.qs));if(!idx.length)idx=QUOTES.map((q,i)=>i);return idx[Math.floor(r()*idx.length)]}
 function chestFor(n){return n>=7?"gold":n>=3?"silver":"wood"}
-function pickChar(day,first){const r=rnd(hash("c|"+(S.prof&&S.prof.b||"x")+"|"+day));const ch=chestFor(pend());
+function pickChar(day,first){const r=Math.random;/* 12/29 ユーザー指示：キャラは毎回ランダム（結果は S.log に保存されるので開き直しても変わらない） */const ch=chestFor(pend());
  let x=r(),rare=first?(x<.25?"UR":"SR"):(ch=="gold"?(x<.15?"UR":x<.6?"SR":"R"):ch=="silver"?(x<.05?"UR":x<.3?"SR":x<.7?"R":"N"):(x<.02?"UR":x<.15?"SR":x<.5?"R":"N"));
  let cand=POOL.filter(c=>c.rare==rare);if(!cand.length)cand=POOL;
  const notGot=cand.filter(c=>!S.got[c.id]);const L=notGot.length?notGot:cand;return L[Math.floor(r()*L.length)]}
