@@ -26,8 +26,9 @@ svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-lin
 .q strong{font-size:18px;line-height:1.4}.hd2>svg{width:22px;color:var(--sub);transform:rotate(90deg)}.q.on .hd2>svg{visibility:hidden}.q.on .hd2{align-items:start;padding-bottom:4px}.q.on strong{font-size:21px;padding-top:4px}
 .qb{padding:0 14px 15px}.qb>p{font-size:16px;line-height:1.6;color:light-dark(#5b4e2c,#d9cda9);margin-bottom:12px}
 .ab{display:grid;grid-template-columns:1fr 1fr;gap:10px}.ab>*{--e:light-dark(#d9d2bb,#4a4330);min-height:56px;border-radius:18px;font-weight:900;font-size:17px;display:grid;place-items:center;text-align:center;text-decoration:none;padding:6px 8px;line-height:1.3;background:var(--card);border:2px solid var(--e);border-bottom:5px solid var(--e)}.ab .y{--e:var(--go2);background:var(--go);color:#fff;border:0;border-bottom:5px solid var(--e)}
-.sub{display:flex;justify-content:center;gap:28px;margin-top:9px}.sub button{min-height:44px;font-weight:700;font-size:15px;color:light-dark(#2256b5,#a9c8ff)}
-.ex{background:var(--card);border-radius:16px;padding:13px 14px;margin-top:11px;display:grid;gap:11px;font-size:15px}.ex b{display:block;font-size:13px;color:var(--sub)}.ex textarea{background:var(--bg)}
+.sub{display:flex;justify-content:space-around;gap:8px;margin-top:9px}.sub button{min-height:44px;font-weight:700;font-size:15px;color:light-dark(#2256b5,#a9c8ff)}
+.ex{background:var(--card);color:var(--ink);border-radius:18px;padding:16px;margin-top:8px;display:grid;gap:17px}.ex b{display:block;font-size:16px;font-weight:900;margin-bottom:3px;color:light-dark(#2256b5,#a9c8ff)}.ex p{font-size:16px;line-height:1.75}.ex ol{margin:6px 0 0;padding:0;list-style:none;counter-reset:n;display:grid;gap:10px}.ex li{counter-increment:n;display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;line-height:1.6}.ex li::before{content:counter(n);width:28px;height:28px;border-radius:50%;background:var(--go);color:#fff;font-weight:900;font-size:15px;display:grid;place-items:center}.sg .ex{background:var(--bg)}.wf{margin-top:10px}
+@media(max-width:700px){body:has(textarea:focus) nav{display:none}}
 .wide{--e:var(--line);width:100%;min-height:58px;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 16px;border-radius:20px;background:var(--card);border:2px solid var(--line);border-bottom:5px solid var(--line);font-weight:900;margin-bottom:11px}.wide small{font-size:14px;color:var(--sub);font-weight:700;margin-left:6px}.wide svg{width:20px;color:var(--sub);flex:none}
 .map{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}@media(min-width:620px){.map{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .ar{--e:color-mix(in srgb,var(--c) 34%,var(--card));background:color-mix(in srgb,var(--c) 15%,var(--card));border-radius:22px;padding:14px;display:flex;flex-direction:column;gap:9px;min-height:142px}
@@ -71,7 +72,7 @@ const I={up:'<path d="M3 17l6-6 4 4 8-9M15 6h6v6"/>',bag:'<path d="M5 8h14l1 13H
 const svg=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${I[k]}</svg>`;
 const G={'トレード':['#3b7dd8,#2a5fae,#9cc4ff','up',/トレード|ボット|アスター|ドル|仮想|コイン|手法|サーバー/],'仕入れ・転売':['#e08a1e,#94580a,#ffc77d','bag',/仕入|転売|メルカリ|エコ|オーク|入札|ヤフオク|抽選|バッグ|買う/],'おかねの図書館':['#c4506f,#a03552,#ffa9bf','book',/図書館|会員|広場|宝箱|ポイ活|物販|ライン|LINE|クーポン|振込/],'リペア事業':['#2f9c7a,#1b7156,#86dcc0','tool',/リペア|修理|フランチャイズ|売り班/],'集客':['#e2694c,#ad4229,#ffb09c','mega',/tiktok|ティックトック|インスタ|投稿|動画|集客|広告|SNS/i],'新しい事業':['#8b62c4,#6c449f,#d2b4fa','bulb',/仮婚|アニメ|アプリ|事業|ビジネス|案/],'手続き・お金':['#65778d,#4a5b70,#b9c8da','doc',/./]};
 const cs=g=>{const c=(G[g]||G['手続き・お金'])[0].split(',');return `--c:${c[0]};--s:${c[0]};--t:light-dark(${c[1]},${c[2]})`},ic=g=>svg((G[g]||G['手続き・お金'])[1]);
-let D=null,key='',v='now',fg='',it='',op='',ex='',ans=S.get('ans',{}),later=S.get('later',[]),msgs=S.get('msgs',null),draft=S.get('draft',{}),HOME='';
+let D=null,key='',v='now',fg='',it='',op='',ex='',wr='',ans=S.get('ans',{}),later=S.get('later',[]),msgs=S.get('msgs',null),draft=S.get('draft',{}),HOME='';
 if(!msgs){msgs=[];for(const[i,a]of Object.entries(ans))if(a.a&&!a.sent)msgs.push({id:'r'+i,k:i,t:a.q+' → '+a.a,at:a.at});for(const x of S.get('mine',[]))if(!x.sent)msgs.push({id:x.id,t:'やることを追加：'+x.t,at:Date.now()})}
 const u=x=>/^https:\/\//.test(x||'')?E(x):'',A=(x,n)=>u(x)?`<a href="${u(x)}" target="_blank" rel="noopener">${E(n)}</a>`:'';
 const td=()=>new Date().toLocaleDateString('sv-SE'),W='日月火水木金土',dt=s=>new Date(s+'T00:00');
@@ -85,7 +86,9 @@ const stat=m=>{const r=D.done?.[m.id];return r?r.s=='done'?'終わりました':
 const open_=()=>msgs.filter(m=>!m.sent);
 function ago(){if(!D)return;const n=Math.max(0,Math.round((Date.now()-new Date(D.upd))/6e4)),t=new Date();$('up').textContent=(n<2?'たった今':n<60?n+'分前':n<1440?Math.floor(n/60)+'時間前':Math.floor(n/1440)+'日前')+'に更新';$('d').textContent=`${t.getMonth()+1}月${t.getDate()}日（${W[t.getDay()]}）`}
 const L=(u_,n)=>u(u_)?`<a href="${u(u_)}" target="_blank" rel="noopener">${E(n)}${svg('go')}</a>`:'';
-function Q(a,on){const h=ex==a.id;return `<div class="q${on?' on pop':''}" style="${cs(a.x.g)}"><button class="hd2" data-op="${E(a.id)}" aria-expanded="${on}"><span class="ic">${ic(a.x.g)}</span><strong>${E(a.t)}</strong>${svg('go')}</button>${on?`<div class="qb"><p>${E(a.w)}</p><div class="ab">${u(a.u)?`<a class="y k" href="${u(a.u)}" target="_blank" rel="noopener">${E(a.y)}</a>`:`<button class="y k" data-yes="${E(a.id)}">${E(a.y)}</button>`}${a.n?`<button class="k" data-n="${E(a.id)}">${E(a.n)}</button>`:u(a.u)?`<button class="k" data-ex="${E(a.id)}">答える</button>`:`<button class="k" data-later="${E(a.id)}">あとで</button>`}</div>${h?`<div class="ex">${a.rec?`<p><b>おすすめ</b>${E(a.rec)}</p>`:''}${a.why?`<p><b>理由</b>${E(a.why)}</p>`:''}<form data-a="${E(a.id)}"><textarea id="et" rows="2" aria-label="返事を書く" placeholder="返事や質問を書く"></textarea><button class="pri k">送る</button></form></div>`:`<div class="sub"><button data-ex="${E(a.id)}">${a.rec||a.why?'くわしく':'自分で書く'}</button>${u(a.u)||a.n?`<button data-later="${E(a.id)}">あとで</button>`:''}</div>`}</div>`:''}</div>`}
+const DT=a=>{const d=a.d||{};return `<div class="ex">${d.what?`<section><b>これは何？</b><p>${E(d.what)}</p></section>`:''}${d.flow?.length?`<section><b>どういう流れ？</b><ol>${d.flow.map(f=>`<li>${E(f)}</li>`).join('')}</ol></section>`:''}${a.rec?`<section><b>おすすめ</b><p>${E(a.rec)}</p></section>`:''}${a.why?`<section><b>知っておくこと</b><p>${E(a.why)}</p></section>`:''}${d.yes?`<section><b>「${E(a.y)}」を押すと</b><p>${E(d.yes)}</p></section>`:''}${d.no?`<section><b>「${E(a.n)}」を押すと</b><p>${E(d.no)}</p></section>`:''}</div>`};
+const WF=id=>`<form class="wf" data-a="${E(id)}"><textarea id="et" rows="3" data-d="q-${E(id)}" aria-label="自分で書く" placeholder="返事や、分からないことをそのまま書く">${E(draft['q-'+id])}</textarea><button class="pri k">送る</button></form>`;
+function Q(a,on){const h=ex==a.id;return `<div class="q${on?' on pop':''}" style="${cs(a.x.g)}"><button class="hd2" data-op="${E(a.id)}" aria-expanded="${on}"><span class="ic">${ic(a.x.g)}</span><strong>${E(a.t)}</strong>${svg('go')}</button>${on?`<div class="qb"><p>${E(a.w)}</p><div class="ab">${u(a.u)?`<a class="y k" href="${u(a.u)}" target="_blank" rel="noopener">${E(a.y)}</a>`:`<button class="y k" data-yes="${E(a.id)}">${E(a.y)}</button>`}${a.n?`<button class="k" data-n="${E(a.id)}">${E(a.n)}</button>`:u(a.u)?`<button class="k" data-wr="${E(a.id)}">答える</button>`:`<button class="k" data-later="${E(a.id)}">あとで</button>`}</div><div class="sub"><button data-ex="${E(a.id)}" aria-expanded="${h}">${h?'とじる':'くわしく'}</button><button data-wr="${E(a.id)}">自分で書く</button>${a.n||u(a.u)?`<button data-later="${E(a.id)}">あとで</button>`:''}</div>${h?DT(a):''}${wr==a.id?WF(a.id):''}</div>`:''}</div>`}
 const QL=l=>{const o=l.some(a=>a.id==op)?op:l[0]?.id;return l.map(a=>Q(a,a.id==o)).join('')};
 const row=x=>`<button data-it="${E(x.id)}"><i class="s-${x.s}"></i><strong>${E(x.t)}</strong><span>${E(x.res)}</span>${svg('go')}</button>`;
 const BK=n=>`<button class="bk" data-back="1">${svg('go')}${n||'もどる'}</button>`;
@@ -109,33 +112,34 @@ ${!D.api&&o.length?`<h2>まだ伝えていないもの</h2><a class="pri k" data
 ${l.length?`<h2>頼んだこと</h2><div class="box">${l.map(m=>{const r=D.done?.[m.id];return `<div class="ms"><p>${E(m.t)}</p>${r?.r?`<p class="re">${E(r.r)}</p>`:''}<small>${stat(m)}${!r&&!(m.sent&&D.api)?`<button data-undo="${E(m.id)}">消す</button>`:''}</small></div>`}).join('')}</div>`:''}`}
 function cal(){const by={};(D.cal||[]).filter(e=>e.d>=td()).forEach(e=>(by[e.d]??=[]).push(e));const k=Object.keys(by).sort();
 return `<h1>これから</h1><p class="lead">黄色が、自分で動くものです。ほかは自動で進みます。</p><div class="box">${k.map(d=>{const t=dt(d),n=Math.round((t-dt(td()))/864e5);return `<div class="dy"><b>${t.getMonth()+1}/${t.getDate()}<small>${n?W[t.getDay()]+'曜日':'今日'}</small></b><div>${by[d].sort((a,b)=>(a.h||'').localeCompare(b.h||'')).map(e=>`<div class="ev${e.me?' me':''}"><time>${E(e.h||'')}</time><span>${E(e.t)}</span></div>`).join('')}</div></div>`}).join('')||'<p class="empty">予定はありません。</p>'}</div>`}
-function idea(){return `<h1>こうした方がいい</h1><p class="lead">今の進み具合を見て出した提案です。</p>${sug().map(s=>`<article class="sg box"><h3>${E(s.t)}</h3><p>${E(s.why)}</p>${s.eff?`<p>変わること：${E(s.eff)}</p>`:''}<div class="two"><button class="yes k" data-sy="${E(s.id)}">やる</button><button class="k" data-sn="${E(s.id)}">やらない</button></div></article>`).join('')||'<p class="empty">今出ている提案は全部見ました。</p>'}`}
+function idea(){return `<h1>こうした方がいい</h1><p class="lead">今の進み具合を見て出した提案です。</p>${sug().map(s=>`<article class="sg box"><h3>${E(s.t)}</h3><p>${E(s.why)}</p>${s.eff?`<p>変わること：${E(s.eff)}</p>`:''}${ex==s.id?DT({y:'やる',d:s.d}):''}<div class="two"><button class="yes k" data-sy="${E(s.id)}">やる</button><button class="k" data-sn="${E(s.id)}">やらない</button></div><div class="sub"><button data-ex="${E(s.id)}">${ex==s.id?'とじる':'くわしく'}</button><button data-wr="${E(s.id)}">自分で書く</button></div>${wr==s.id?WF(s.id):''}</article>`).join('')||'<p class="empty">今出ている提案は全部見ました。</p>'}`}
 function draw(){if(!D)return;$('m').innerHTML={now,say,cal}[v]?.()??now();
 $('nv').innerHTML=[['now','map','いま'],['say','pen','頼む',!D.api&&open_().length||Object.values(D.done||{}).some(r=>r.s=='ask')],['cal','cal','これから']].map(([k,i,n,c])=>`<button data-v="${k}"${v==k?' aria-current="page"':''}><span>${svg(i)}</span>${n}${c?'<i></i>':''}</button>`).join('');ago()}
 const find=id=>D.items.flatMap(x=>(x.asks||[]).map(a=>({...a,x}))).find(a=>a.id==id);
 function tell(t,k,g){msgs.push({id:'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),t,k,g,at:Date.now()});keep();push()}
-const put=(id,a)=>{const q=find(id);ans[id]={a,at:Date.now()};op=ex='';tell(`［${q.x.t}］${q.t} → ${a}`,id,q.x.id);draw();toast('送りました：'+a.slice(0,14),msgs[msgs.length-1].id)};
+const put=(id,a)=>{const q=find(id);ans[id]={a,at:Date.now()};op=ex=wr='';tell(`［${q.x.t}］${q.t} → ${a}`,id,q.x.id);draw();toast('送りました：'+a.slice(0,14),msgs[msgs.length-1].id)};
 addEventListener('click',e=>{const b=e.target.closest('button,a');if(!b)return;const d=b.dataset;
  if(d.v)to({v:d.v});
  if(d.it)to({v:'now',fg,it:d.it});
  if(d.back)history.state?.n?history.back():to({v:'now',fg:it?fg:''});
  if(d.g)to({v:'now',fg:d.g});
- if(d.op){const y=scrollY;op=d.op;ex='';draw();scrollTo(0,y);const c=document.querySelector('.q.on');if(c&&c.getBoundingClientRect().bottom>innerHeight-90)c.scrollIntoView({block:'center',behavior:'smooth'})}
- if(d.ex){ex=d.ex;op=d.ex;const y=scrollY;draw();scrollTo(0,y)}
+ if(d.op){const y=scrollY;op=d.op;ex=wr='';draw();scrollTo(0,y);const c=document.querySelector('.q.on');if(c&&c.getBoundingClientRect().bottom>innerHeight-90)c.scrollIntoView({block:'center',behavior:'smooth'})}
+ if(d.wr){wr=wr==d.wr?'':d.wr;op=d.wr;const y=scrollY;draw();scrollTo(0,y);const t=$('et');if(t){t.focus({preventScroll:true});t.scrollIntoView({block:'center'})}}
+ if(d.ex){ex=ex==d.ex?'':d.ex;op=d.ex;const y=scrollY;draw();scrollTo(0,y)}
  if(d.yes)put(d.yes,find(d.yes).y);if(d.n)put(d.n,find(d.n).n);
- if(d.later){later=later.filter(i=>i!=d.later).concat(d.later);op=ex='';keep();draw();toast('あとに回しました')}
+ if(d.later){later=later.filter(i=>i!=d.later).concat(d.later);op=ex=wr='';keep();draw();toast('あとに回しました')}
  if(d.sy||d.sn){const s=D.sug.find(x=>x.id==(d.sy||d.sn));ans[s.id]={a:d.sy?'やる':'',at:Date.now()};if(d.sy)tell('［提案］'+s.t+' → やる',s.id);keep();draw();toast(d.sy?'「やる」にしました':'外しました')}
  if(d.undo){const m=msgs.find(x=>x.id==d.undo);if(m?.k)delete ans[m.k];msgs=msgs.filter(x=>x!=m);keep();if(m?.sent)drop(m.id);$('toast').hidden=true;draw()}
  if(d.send){const o=open_(),t='【いまボードからの指示】\n'+o.map(m=>'・'+m.t).join('\n');navigator.clipboard.writeText(t).then(()=>{o.forEach(m=>m.sent=1);keep();toast('コピーしました。チャットに貼ってください');setTimeout(draw,900)},()=>toast('コピーできませんでした'))}
 });
 document.addEventListener('submit',e=>{e.preventDefault();const f=e.target;
- if(f.dataset.a){const t=f.querySelector('textarea').value.trim();if(t)put(f.dataset.a,t)}
+ if(f.dataset.a){const t=f.querySelector('textarea').value.trim();if(t){const id=f.dataset.a,s=(D.sug||[]).find(x=>x.id==id);delete draft['q-'+id];if(s){ans[id]={a:t,at:Date.now()};wr=ex='';tell('［提案］'+s.t+' → '+t,id);draw();toast('送りました',msgs[msgs.length-1].id)}else put(id,t)}}
  if(f.id=='sf'){const t=$('st').value.trim();if(t){delete draft._;tell(t);draw();toast(D.api?'送りました':'足しました')}}
  if(f.dataset.f){const x=D.items.find(y=>y.id==f.dataset.f),t=f.querySelector('textarea').value.trim();if(t){delete draft[x.id];tell(`［${x.t}］${t}`,'',x.id);f.querySelector('textarea').value='';toast(D.api?'送りました':'「頼む」に入れました')}}
  if(f.id=='lock'){key=$('kk').value.trim().replace(/^.*#/,'');load()}});
 addEventListener('input',e=>{const k=e.target.dataset.d;if(k){draft[k]=e.target.value;keep()}});
 let Y=[];
-function show(q){v=q.v;fg=q.fg||'';it=q.it||'';op=ex='';S.set('v',v);draw()}
+function show(q){v=q.v;fg=q.fg||'';it=q.it||'';op=ex=wr='';S.set('v',v);draw()}
 function to(q){Y[history.state?.n||0]=scrollY;q.n=(history.state?.n||0)+1;history.pushState(q,'');show(q);scrollTo(0,0)}
 addEventListener('popstate',e=>{const q=e.state||{v:'now'};show(q);scrollTo(0,Y[q.n||0]||0)});
 const b64=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt()),to64=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');

@@ -12,7 +12,7 @@ if(c=='renc'){const d=JSON.parse(fs.readFileSync(f,'utf8'));for(const v of Objec
 if(c=='msg')for(const m of JSON.parse(fs.readFileSync(f,'utf8')))try{console.log(JSON.stringify(await D(m.b)))}catch{console.log('読めない指示',m.id)}
 if(c=='dec'){const r=Buffer.from(fs.readFileSync(E,'utf8').trim(),'base64url');fs.writeFileSync(f,JSON.stringify(JSON.parse(Buffer.from(await w.subtle.decrypt({name:'AES-GCM',iv:r.subarray(0,12)},K,r.subarray(12))).toString()),null,1))}
 if(c=='enc'){const d=JSON.parse(fs.readFileSync(f,'utf8')),bad=[],ids=new Set(),G=['トレード','仕入れ・転売','おかねの図書館','リペア事業','集客','新しい事業','手続き・お金'];
- for(const x of d.items){if(!x.id||!x.t||!x.now||!x.res||x.res.length>16||!G.includes(x.g)||!['run','make','stop','idea'].includes(x.s)||ids.has(x.id))bad.push(x.id);ids.add(x.id);for(const a of x.asks||[]){if(!a.id||!a.t||!a.w||!a.y||a.y.length>9||(a.n||'').length>9||ids.has(a.id))bad.push(a.id);ids.add(a.id)}}
+ for(const x of d.items){if(!x.id||!x.t||!x.now||!x.res||x.res.length>16||!G.includes(x.g)||!['run','make','stop','idea'].includes(x.s)||ids.has(x.id))bad.push(x.id);ids.add(x.id);for(const a of x.asks||[]){if(!a.id||!a.t||!a.w||!a.y||a.y.length>9||(a.n||'').length>9||!a.d?.what||!a.d.flow?.length||!a.d.yes||(a.n&&!a.d.no)||ids.has(a.id))bad.push(a.id);ids.add(a.id)}}
  for(const g of G)if(!d.areas?.[g]?.sum||!d.areas[g].line||d.areas[g].line.length>14)bad.push('areas '+g);
  if(!d.api||!d.home)bad.push('api/home');
  for(const s of d.sug)if(!s.id||!s.t||!s.why||ids.has(s.id))bad.push(s.id);
