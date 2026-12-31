@@ -2224,7 +2224,7 @@ function dfModeOf(){const on=Object.keys(DFSN).filter(k=>DFS.on[k]).sort().join(
 function dfSetMode(k){const m=DFM.find(x=>x[0]==k);if(!m)return;Object.keys(DFSN).forEach(r=>DFS.on[r]=m[3].includes(r)?1:0);SS("machi_dfs",DFS)}
 function ux_dfSetup(){if(!DFS.mode0){DFS.mode0=1;dfSetMode("easy");if(DFS.n<3)DFS.n=3}const md=dfModeOf(),opp=["まゆ","りょう","けんた"],oc=[12,10,5];
  open(`<div class="gx gx-df"><div class="gxh"><span class="gxt">大富豪</span><span class="gxs">手札を先に なくした人の勝ち</span></div>
- <div class="gxl">あいて</div><div class="gxo">${[1,2,3].map(n=>`<button class="gxn${DFS.n-1==n?" on":""}" data-n="${n+1}"><span class="gxf">${opp.slice(0,n).map((o,i)=>`<i>${face(A[oc[i]])}</i>`).join("")}</span><b>${n}人</b></button>`).join("")}</div>
+ <div class="gxl">あいて</div><div class="gxo gxo7">${[1,2,3,4,5,6,7].map(n=>`<button class="gxn${DFS.n-1==n?" on":""}" data-n="${n+1}"><span class="gxf">${opp.slice(0,Math.min(n,3)).map((o,i)=>`<i>${face(A[oc[i]])}</i>`).join("")}${n>3?`<i class="gxp">+${n-3}</i>`:""}</span><b>${n}人</b></button>`).join("")}</div>
  <div class="gxl">ルール</div><div class="gxm">${DFM.map(m=>`<button class="gxr${md==m[0]?" on":""}" data-m="${m[0]}"><b>${m[1]}</b><small>${m[2]}</small><span>${m[3].length>6?`${m[3].length}種類`:m[3].map(r=>DFSN[r]).join("・")}</span></button>`).join("")}</div>
  ${md=="custom"?`<p class="note" style="margin:6px 0 0">いまは自分で選んだルール（${Object.keys(DFSN).filter(k=>DFS.on[k]).length}種類）</p>`:""}
  <button class="gxgo" id="df-go">はじめる</button>
@@ -5347,7 +5347,8 @@ function dfNext(){if(!DF||!DF.alive)return;if(!$("dfg")&&!DF.mode){DF.alive=fals
  setTimeout(()=>{if(!DF.alive||!$("dfg"))return;const op=dfOptions(p.h);let ch=null;
   if(op.length){op.sort((a,b)=>dfStr(a[0].j?16:a[0].r)-dfStr(b[0].j?16:b[0].r)||(DF.field?0:b.length-a.length));ch=op.find(o=>o.length==p.h.length)||op[0];const r=ch[0].j?16:ch[0].r;if(DF.field&&(r==16||dfStr(r)>=dfStr(15))&&p.h.length>4&&Math.random()<.6)ch=null}
   if(ch){const pi=DF.turn,fx=dfPlay(pi,ch);dfAfter(pi,fx)}else dfPassAct(DF.turn)},wait)}
-const TB_POS={2:[[50,4]],3:[[22,5],[78,5]],4:[[12,30],[50,3],[88,30]]};
+const TB_POS={2:[[50,4]],3:[[22,5],[78,5]],4:[[12,30],[50,3],[88,30]],5:[[11,36],[31,3],[69,3],[89,36]],6:[[10,40],[24,6],[50,1],[76,6],[90,40]],7:[[9,46],[14,13],[37,1],[63,1],[86,13],[91,46]],8:[[9,50],[11,19],[29,2],[50,0],[71,2],[89,19],[91,50]]};
+function dfTitles(N){return N==2?["勝ち","負け"]:N==3?["大富豪","平民","大貧民"]:N==4?["大富豪","富豪","貧民","大貧民"]:["大富豪","富豪",...Array(Math.max(0,N-4)).fill("平民"),"貧民","大貧民"]}
 function dfDraw(){if(!DF)return;const me1=DF.P[0],f=DF.field,md=DF.mode,myTurn=!md&&DF.turn==0&&!DF.out.includes(0);
  DF.can=new Set(myTurn?dfOptions(me1.h).flat():md&&md.t!="bomb"?me1.h:[]);
  // 場の履歴（同じ流れの中で前に出たカードを下に重ねる）
@@ -5414,7 +5415,7 @@ function tbCutRun(){const it=TB.q[0];if(!it)return;const[a,b,k]=it;TB.busy=Math.
   if(navigator.vibrate)navigator.vibrate(k=="rv"||k=="bm"?[60,40,90]:30)}catch(e){}
  setTimeout(()=>{o.classList.add("out");setTimeout(()=>{o.remove();TB.q.shift();tbCutRun()},260)},880)}
 /* ---------- 結果：称号と順位を大きく ---------- */
-function dfEnd(){if(!DF.alive)return;DF.alive=false;dfActive().forEach(i=>DF.out.push(i));const pl=DF.out.indexOf(0),T=DF.N==2?["勝ち","負け"]:DF.N==3?["大富豪","平民","大貧民"]:["大富豪","富豪","貧民","大貧民"];
+function dfEnd(){if(!DF.alive)return;DF.alive=false;dfActive().forEach(i=>DF.out.push(i));const pl=DF.out.indexOf(0),T=dfTitles(DF.N);
  const n=DF.N-1-pl;if(n>0){if(pl==0)G.win.dh++;gsave();medal(Math.min(3,n),`大富豪 ${pl+1}位`);ev(pl==0?"win":"play")}else ev("play");
  const gs=gsOf("df"),myT=DF.N==2?(pl==0?"大富豪":"大貧民"):T[pl],top=pl==0;
  setTimeout(()=>{open(`<div class="tb tb-res${top?" win":""}" data-tbl><div class="tb-rays"></div>
@@ -8354,14 +8355,14 @@ try{const TWO_T={"オセロ":1,"4つならべ":1,"五目ならべ":1,"バリケ�
  b.onclick=()=>{au();try{beep(660,.08,"sine",.05)}catch(e){}start(9)};const lv=box.querySelectorAll(".bg-lv");const last=lv[lv.length-1];if(lv.length>=3)lv[2].after(b);else box.appendChild(b)}}catch(e){}
 /* ===== 大富豪：ふたりで（このスマホ1台・人の番が変わるたびに渡す画面） ===== */
 function dfSwap(k){if(!k)return;const N=DF.P.length,m=i=>(i-k+N)%N;DF.P=DF.P.slice(k).concat(DF.P.slice(0,k));DF.turn=m(DF.turn);if(DF.last>=0)DF.last=m(DF.last);DF.pass=new Set([...DF.pass].map(m));DF.out=DF.out.map(m);if(DF.field&&DF.field.by!=null)DF.field.by=m(DF.field.by);if(DF.mode&&DF.mode.to!=null)DF.mode.to=m(DF.mode.to)}
-try{const _dfS2=dfStart;dfStart=function(two){const h=two===1?2:(+two>=2?Math.min(4,+two):0);const n0=DFS.n;if(h&&DFS.n<h)DFS.n=h;try{_dfS2()}finally{DFS.n=n0}if(!h||!DF)return;DF.two=true;DF.hn=h;for(let i=0;i<h&&i<DF.P.length;i++){DF.P[i].n=(i+1)+"P";DF.P[i].me=true}DF.holder=null;DF.log[0]=DF.log[0].replace(MYN,"1P").replace("あなた","1P");dfDraw()}}catch(e){}
+try{const _dfS2=dfStart;dfStart=function(two){const h=two===1?2:(+two>=2?Math.min(8,+two):0);const n0=DFS.n;if(h&&DFS.n<h)DFS.n=h;try{_dfS2()}finally{DFS.n=n0}if(!h||!DF)return;DF.two=true;DF.hn=h;for(let i=0;i<h&&i<DF.P.length;i++){DF.P[i].n=(i+1)+"P";DF.P[i].me=true}DF.holder=null;DF.log[0]=DF.log[0].replace(MYN,"1P").replace("あなた","1P");dfDraw()}}catch(e){}
 try{const _dfN2=dfNext;dfNext=function(){try{if(DF&&DF.two&&DF.alive&&dfActive().length>1){let t=DF.turn;if(DF.out.includes(t))t=nextP(t);const p=DF.P[t];if(p&&p.me&&p!==DF.holder){DF.turn=t;if(t!==0)dfSwap(t);DF.holder=DF.P[0];DF.hide=1}}}catch(e){}return _dfN2.apply(this,arguments)}}catch(e){}
 try{const _dfD2=dfDraw;dfDraw=function(){const r=_dfD2.apply(this,arguments);try{if(!DF||!DF.two)return r;const g=$("dfg");if(!g)return r;const cp=DF.P[DF.turn],cov=DF.hide||(!DF.mode&&!(cp&&cp.me&&DF.turn===0));g.classList.toggle("dfcov",!!cov);const tm=g.querySelector(".tb-me");if(tm)tm.querySelectorAll("*").forEach(e=>{if(!e.children.length&&e.textContent.trim()=="あなた")e.textContent=DF.P[0].n});
  if(DF.hide&&DF.alive){const o=document.createElement("div");o.className="dfho";o.innerHTML=`<b>次は ${esc(DF.P[0].n)} の番</b><p>スマホを ${esc(DF.P[0].n)} に渡してね<br>ほかの人に手札が見えないように</p><button class="tb-b p big" id="df-see">${esc(DF.P[0].n)}が手札を見る</button>`;g.appendChild(o);o.querySelector("#df-see").onclick=()=>{au();DF.hide=0;dfDraw()}}}catch(e){}return r}}catch(e){}
-try{const _dfE2=dfEnd;dfEnd=function(){if(!DF||!DF.two)return _dfE2.apply(this,arguments);if(!DF.alive)return;DF.alive=false;dfActive().forEach(i=>DF.out.push(i));const T=DF.N==2?["勝ち","負け"]:DF.N==3?["大富豪","平民","大貧民"]:["大富豪","富豪","貧民","大貧民"],top=DF.P[DF.out[0]];
+try{const _dfE2=dfEnd;dfEnd=function(){if(!DF||!DF.two)return _dfE2.apply(this,arguments);if(!DF.alive)return;DF.alive=false;dfActive().forEach(i=>DF.out.push(i));const T=dfTitles(DF.N),top=DF.P[DF.out[0]];
  setTimeout(()=>{open(`<div class="tb tb-res win" data-tbl><div class="tb-rays"></div><div class="tb-rbox"><small>RESULT</small><div class="tb-rt g">👑${esc(top.n)}</div><p>${esc(top.n)}が大富豪！（スマホ1台の対戦はメダルなし）</p><div class="tb-rlist">${DF.out.map((i,k)=>`<div class="${DF.P[i].me?"me":""}"><i class="m${k}">${k+1}</i><b>${esc(DF.P[i].n)}</b><em>${T[k]}</em></div>`).join("")}</div><button class="tb-b p big" id="df-again2">もう一回（同じ${DF.hn||2}人で）</button><div class="tb-r2"><button class="tb-b s" id="df-set">ルールを変える</button><button class="tb-b s" id="df-out">テーブルを出る</button></div></div></div>`);
   const hn=DF.hn||2;$("df-again2").onclick=()=>dfStart(hn);$("df-set").onclick=()=>dfSetup();$("df-out").onclick=()=>sheet.classList.remove("on");try{tbConfetti()}catch(e){}},1200)}}catch(e){}
-try{const _dfU2=dfSetup;dfSetup=function(){const r=_dfU2.apply(this,arguments);try{const go=$("df-go");if(go&&!$("df-two")){const cpu=h=>Math.max(0,DFS.n-h);go.insertAdjacentHTML("afterend",`<div class="dfhum"><b>👫 このスマホ1台で、人どうしで遊ぶ</b><small>人の番が来るたびに、スマホを渡す画面が出ます・メダルなし</small><div>${[2,3,4].map(h=>`<button class="gxgo dftwo" id="${h==2?"df-two":"df-h"+h}" data-h="${h}">${h}人<small>${cpu(h)?"＋CPU"+cpu(h)+"人":"CPUなし"}</small></button>`).join("")}</div></div>`);$("sheetin").querySelectorAll(".dfhum [data-h]").forEach(b=>b.onclick=()=>{au();dfStart(+b.dataset.h)})}}catch(e){}return r}}catch(e){}
+try{const _dfU2=dfSetup;dfSetup=function(){const r=_dfU2.apply(this,arguments);try{const go=$("df-go");if(go&&!$("df-two")){const cpu=h=>Math.max(0,DFS.n-h);go.insertAdjacentHTML("afterend",`<div class="dfhum"><b>👫 このスマホ1台で、人どうしで遊ぶ</b><small>人の番が来るたびに、スマホを渡す画面が出ます・メダルなし</small><div>${[2,3,4,5,6,7,8].map(h=>`<button class="gxgo dftwo" id="${h==2?"df-two":"df-h"+h}" data-h="${h}">${h}人<small>${cpu(h)?"＋CPU"+cpu(h)+"人":"CPUなし"}</small></button>`).join("")}</div></div>`);$("sheetin").querySelectorAll(".dfhum [data-h]").forEach(b=>b.onclick=()=>{au();dfStart(+b.dataset.h)})}}catch(e){}return r}}catch(e){}
 (function(){try{const s=document.createElement("style");s.textContent=`.dfcov .tb-hand,.dfcov .tb-mine{filter:blur(16px) brightness(.6);pointer-events:none}.dfcov .tb-btns{visibility:hidden}.dfho{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(86%,330px);z-index:30;text-align:center;padding:20px 14px;border-radius:18px;background:rgba(20,10,14,.92);box-shadow:0 0 0 2px #c9a86a,0 12px 30px rgba(0,0,0,.5);color:#f2daad}.dfho b{display:block;font-size:20px;color:#ffd36b;margin-bottom:6px}.dfho p{margin:0 0 14px;font-size:13px;line-height:1.6}.dftwo{display:flex;flex-direction:column;align-items:center;gap:3px;margin-top:10px;background:linear-gradient(#fff7e6,#f2daad)!important;color:#4a141e!important}.dftwo small{font-size:11px;font-weight:700;opacity:.8}.dfhum{margin-top:10px;padding:10px;border-radius:14px;background:rgba(0,0,0,.22);box-shadow:inset 0 0 0 1.5px rgba(201,168,106,.45);text-align:center}.dfhum>b{display:block;font-size:13.5px;color:#f2daad}.dfhum>small{display:block;font-size:11px;color:#cdbfa6;margin:2px 0 8px}.dfhum>div{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.dfhum .dftwo{margin-top:0;padding:8px 2px}`;document.head.appendChild(s)}catch(e){}})();
 
 /* ===== ポーカー：ふたりで（このスマホ1台）。今の人が手前に来るよう席を回す（順番は変わらない） ===== */
@@ -9635,15 +9636,15 @@ new MutationObserver(put).observe(document.getElementById("sheetin"),{childList:
 (function(){try{const s=document.createElement("style");s.textContent=`.nnop .bbme{display:flex!important;align-items:center;justify-content:center;width:100%!important;height:100%!important;padding:0!important;border-radius:50%;text-align:center;line-height:1;font-size:12px!important;box-sizing:border-box}`;document.head.appendChild(s)}catch(e){}})();
 /* 12/28 大富豪の2人対戦：人の席（2P など）に、住人のような「Lv」と「大富豪◯回」が名前から作られて出ていた → 人の席は「2P」の丸と「このスマホ」に */
 (function(){try{const s=document.createElement("style");s.textContent=`.tb-av .dfhb{display:flex;align-items:center;justify-content:center;width:100%;height:100%;border-radius:50%;background:#5b8de8;color:#fff;font:900 16px/1 "M PLUS Rounded 1c",sans-serif;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18)}.tb-av .dfhb.p1{background:#e85b5b}.tb-av .dfhb.p3{background:#3fae6a}.tb-av .dfhb.p4{background:#e0a020}`;document.head.appendChild(s);
-const fix=()=>{try{if(!DF||!DF.two)return;document.querySelectorAll("#sheetin .tb-seat").forEach(el=>{const b=el.querySelector(":scope>b");if(!b)return;const m=/^([1-4])P$/.exec((b.textContent||"").trim());if(!m)return;const av=el.querySelector(".tb-av");if(av&&!av.querySelector(".dfhb"))av.innerHTML=`<span class="dfhb p${m[1]}">${m[1]}P</span>`;const sm=el.querySelector(":scope>small");if(sm)sm.textContent="このスマホ"})}catch(e){}};
+const fix=()=>{try{if(!DF||!DF.two)return;document.querySelectorAll("#sheetin .tb-seat").forEach(el=>{const b=el.querySelector(":scope>b");if(!b)return;const m=/^([1-8])P$/.exec((b.textContent||"").trim());if(!m)return;const av=el.querySelector(".tb-av");if(av&&!av.querySelector(".dfhb"))av.innerHTML=`<span class="dfhb p${m[1]}">${m[1]}P</span>`;const sm=el.querySelector(":scope>small");if(sm)sm.textContent="このスマホ"})}catch(e){}};
 const _d=dfDraw;dfDraw=function(){const r=_d.apply(this,arguments);fix();return r}}catch(e){}})();
 /* 12/28 ポーカーの2人対戦：人の席（1P/2P）に住人の顔が出ていた → 大富豪と同じ色の丸「1P」「2P」に */
 (function(){try{const s=document.createElement("style");s.textContent=`.pks .hpb{display:flex;align-items:center;justify-content:center;width:44px;height:44px;margin:0 auto;border-radius:50%;background:#5b8de8;color:#fff;font:900 15px/1 "M PLUS Rounded 1c",sans-serif;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18),0 2px 4px rgba(0,0,0,.25)}.pks .hpb.p1{background:#e85b5b}.pks .hpb.p3{background:#3fae6a}.pks .hpb.p4{background:#e0a020}`;document.head.appendChild(s);
-const fix=()=>{try{if(!PK||!PK.two)return;document.querySelectorAll("#sheetin .pks").forEach(el=>{const b=el.querySelector(":scope>b");if(!b)return;const m=/^([1-4])P$/.exec((b.textContent||"").trim());if(!m||el.querySelector(".hpb"))return;const f=el.firstElementChild;if(f&&f!==b){const d=document.createElement("span");d.className="hpb p"+m[1];d.textContent=m[1]+"P";f.replaceWith(d)}})}catch(e){}};
+const fix=()=>{try{if(!PK||!PK.two)return;document.querySelectorAll("#sheetin .pks").forEach(el=>{const b=el.querySelector(":scope>b");if(!b)return;const m=/^([1-8])P$/.exec((b.textContent||"").trim());if(!m||el.querySelector(".hpb"))return;const f=el.firstElementChild;if(f&&f!==b){const d=document.createElement("span");d.className="hpb p"+m[1];d.textContent=m[1]+"P";f.replaceWith(d)}})}catch(e){}};
 const _d=pkDraw;pkDraw=function(){const r=_d.apply(this,arguments);fix();return r}}catch(e){}})();
 /* 12/28 パレットの2人対戦：上の席の人（1P/2P）に住人の顔が出ていた → 色の丸「1P」「2P」に */
 (function(){try{const s=document.createElement("style");s.textContent=`.plp .hpb2{display:flex;align-items:center;justify-content:center;width:40px;height:40px;margin:0;border-radius:50%;background:#5b8de8;color:#fff;font:900 14px/1 "M PLUS Rounded 1c",sans-serif;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18)}.plp .hpb2.p1{background:#e85b5b}.plp .hpb2.p3{background:#3fae6a}.plp .hpb2.p4{background:#e0a020}`;document.head.appendChild(s);
-const fix=()=>{try{document.querySelectorAll("#sheetin .plp").forEach(el=>{const b=el.querySelector(":scope>b");if(!b)return;const m=/^([1-4])P$/.exec((b.textContent||"").trim());if(!m)return;const sp=el.querySelector(":scope>span");if(sp&&!sp.querySelector(".hpb2"))sp.innerHTML=`<b class="hpb2 p${m[1]}" style="position:static">${m[1]}P</b>`})}catch(e){}};
+const fix=()=>{try{document.querySelectorAll("#sheetin .plp").forEach(el=>{const b=el.querySelector(":scope>b");if(!b)return;const m=/^([1-8])P$/.exec((b.textContent||"").trim());if(!m)return;const sp=el.querySelector(":scope>span");if(sp&&!sp.querySelector(".hpb2"))sp.innerHTML=`<b class="hpb2 p${m[1]}" style="position:static">${m[1]}P</b>`})}catch(e){}};
 const _d=plDraw;plDraw=function(){const r=_d.apply(this,arguments);fix();return r}}catch(e){}})();
 /* 12/28 ふたり対戦で勝ったとき、「WIN! おめでとう」だけだと どっちが勝ったか分からない → 「1Pの勝ち！」のように名前を出す */
 try{const _tcP=tbCut;tbCut=function(a,b,k){try{if(a==="WIN!"&&b==="おめでとう"){const t=(document.querySelector(".stg-b")||document.getElementById("sheetin")||document.body).innerText||"";let m=/([1-4]P)の勝ち/.exec(t)||/1[\.．]\s*([1-4]P)\b/.exec(t)||/1位[^\n]{0,6}?([1-4]P)/.exec(t);if(m)b=m[1]+"の勝ち！"}}catch(e){}return _tcP.apply(this,arguments)}}catch(e){}
@@ -9653,6 +9654,148 @@ try{const _gsRQ=gsRank;gsRank=function(k){const o=_gsRQ.apply(this,arguments);tr
 (function(){try{const s=document.createElement("style");s.textContent=`.arc-zoom.open{pointer-events:none}`;document.head.appendChild(s)}catch(e){}})();
 
 (function(){try{const s=document.createElement("style");s.textContent=`.qzrev .qzmy{display:block;color:#b03a40;font-size:12px;text-decoration:line-through;text-decoration-color:rgba(176,58,64,.5)}`;document.head.appendChild(s)}catch(e){}})();
+
+/* ===== 12/31 大富豪：人数を2〜8人に＋「みんなのスマホで遊ぶ」（オンライン・2〜8人） =====
+   ・CPU相手・スマホ1台の対戦とも、8人まで選べる（人数が多いときは、配れる枚数を自動で減らす）
+   ・オンライン：部屋（合言葉4けた）にみんなが入る→ホストが始める→全員の画面で同じ乱数で配る。
+     出す・パス・渡す・すてる・ボンバーの数字を部屋に送り、ほかの人の画面でも同じ手を進める。
+     足りない席はCPU。CPUの手は全員の画面で同じになるよう、同じ乱数で決める。途中で抜けた人の席はCPUが代わる */
+(function(){try{const s=document.createElement("style");s.textContent=`.gxo.gxo7{grid-template-columns:repeat(4,1fr)}.gxo7 .gxn b{font-size:13px}.gxo7 .gxf i{width:22px;height:22px;margin:0 -4px}.gxo7 .gxn{padding:8px 2px;overflow:hidden}.gxf i.gxp{display:grid;place-items:center;font-style:normal;font-size:11px;font-weight:900;color:#4a141e;background:#f2daad}
+.dfhum>div{grid-template-columns:repeat(4,1fr)!important}
+.tb-arena.many .tb-seat{width:76px}.tb-arena.many .tb-av{width:40px;height:40px}.tb-arena.many .tb-seat b{font-size:10.5px;max-width:76px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tb-arena.many .tb-seat small{font-size:9px}.tb-arena.many .tb-bk{height:24px;transform:scale(.78);margin-top:0}.tb-arena.many .tb-bub{transform:scale(.85)}
+.dfo-go{display:block;width:100%;margin-top:10px;border:0;border-radius:16px;padding:11px 8px;background:linear-gradient(#3a8fd8,#2a6fb8);color:#fff;font-family:inherit;font-weight:900;font-size:15px;box-shadow:0 4px 0 #1d4f86}.dfo-go small{display:block;font-size:11px;font-weight:700;opacity:.9;margin-top:2px}
+.dfkn{display:block;margin-top:4px;font-size:11px;color:#ffd36b;font-weight:800}
+.dfo-w{color:#f6ecd8;background:radial-gradient(ellipse at 50% 0,#2c6b46,#17402a 70%);border-radius:20px;padding:16px 14px;margin:-4px -2px 0}.dfo-w h3{margin:0 0 6px;color:#ffd36b!important;font-size:19px}.dfo-w .dfset b{color:#f2daad!important}.dfo-w .dfset{background:rgba(0,0,0,.18);border-radius:14px;padding:10px}.dfo-w .note{color:#e8dcc4}
+.dfo-w .btn{margin-top:10px}.dfo-j{display:flex;gap:8px;margin-top:12px}.dfo-j input{flex:1;min-width:0;border-radius:14px;border:1.5px solid #c9a86a;background:rgba(0,0,0,.3);color:#fff;font-size:22px;font-weight:900;text-align:center;letter-spacing:.3em;padding:10px}.dfo-j .btn{margin:0;width:auto;padding:0 18px}
+.dfo-code{display:flex;align-items:center;gap:10px;justify-content:center;background:rgba(0,0,0,.3);border-radius:16px;padding:10px;margin:8px 0;box-shadow:inset 0 0 0 1.5px rgba(242,218,173,.4)}.dfo-code small{font-size:12px;color:#d8c4a8}.dfo-code b{font-size:30px;letter-spacing:.2em;color:#ffd36b}.dfo-code button{border:0;border-radius:12px;padding:8px 12px;font-weight:900;background:#06c755;color:#fff;font-family:inherit}
+.dfo-pl{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0 10px}.dfo-pl span{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:99px;background:rgba(255,255,255,.1);font-weight:800;font-size:13px}.dfo-pl span i{width:10px;height:10px;border-radius:50%;background:var(--c)}.dfo-pl span.out{opacity:.4;text-decoration:line-through}.dfo-pl span.cpu{opacity:.75}.dfo-pl em{font-style:normal;font-size:10px;padding:1px 6px;border-radius:99px;background:#F2DAAD;color:#6B1F2C;margin-left:3px}
+.dfo-w .seg{display:flex;flex-wrap:wrap;gap:5px}.dfo-w .seg button{min-width:38px}.dfo-tot{display:block;margin-top:6px;font-size:12px;color:#ffd36b;font-weight:800}
+.dfo-wait{color:#f2daad;font-weight:800;font-size:13px;margin:10px 0 4px}
+.tb-ttl .dfo-on{display:inline-block;margin-left:4px;font-size:10px;padding:1px 6px;border-radius:99px;background:#2a6fb8;color:#fff;vertical-align:2px}`;document.head.appendChild(s)}catch(e){}})();
+const DFN_DECK=53;
+/* 人数が多いときは、1人に配れる枚数を減らす（53枚を超えて配らない） */
+try{const _dfS9=dfStart;dfStart=function(two){const k0=DFS.k,h=two===1?2:(+two>=2?Math.min(8,+two):0),N=Math.max(DFS.n,h);if(DFS.k&&DFS.k*N>DFN_DECK)DFS.k=Math.floor(DFN_DECK/N);try{return _dfS9.apply(this,arguments)}finally{DFS.k=k0}}}catch(e){}
+/* ルール画面：配る枚数の注意と「みんなのスマホで遊ぶ」 */
+try{const _dfU9=dfSetup;dfSetup=function(){const r=_dfU9.apply(this,arguments);try{
+ const kk=$("sg-k");if(kk&&DFS.k&&DFS.k*DFS.n>DFN_DECK&&!$("sheetin").querySelector(".dfkn"))kk.insertAdjacentHTML("afterend",`<small class="dfkn">${DFS.n}人だと1人${Math.floor(DFN_DECK/DFS.n)}枚まで配れます（自動で減らします）</small>`);
+ const go=$("df-go");if(go&&!$("dfo-go")){const b=document.createElement("button");b.className="dfo-go";b.id="dfo-go";b.innerHTML=DFO?`📱 大富豪の部屋にもどる<small>合言葉 ${DFO.code}</small>`:`📱 みんなのスマホで遊ぶ<small>おかねの図書館の会員どうし・オンライン・2〜8人</small>`;b.onclick=()=>{au();DFO?dfoLobby():dfoOpen()};go.insertAdjacentElement("afterend",b)}
+}catch(e){}return r}}catch(e){}
+try{if(typeof GAME_TAG!="undefined")GAME_TAG.df=["1台で2〜8人","オンライン"]}catch(e){}
+
+var DFO=null;
+const dfoKey=c=>c.j?"J":c.r+c.s;
+function dfoFind(h,keys){const pool=h.slice(),out=[];for(const k of keys||[]){const i=pool.findIndex(c=>dfoKey(c)===k);if(i<0)return null;out.push(pool.splice(i,1)[0])}return out.length?out:null}
+function dfoMask(){let m=0;DFR.forEach((r,i)=>{if(DFS.on[r[0]])m|=1<<i});return m}
+function dfoRuleTxt(){const n=DFR.filter(r=>DFS.on[r[0]]).length;let md="";try{const k=dfModeOf();const f=DFM.find(x=>x[0]==k);md=f?f[1]:"自分で選んだルール"}catch(e){}return`${md||"ルール"}（${n}種類）・配る枚数 ${DFS.k||"全部"}`}
+function dfoOpen(){if(!onOK()){toast("会員ホームから開いたときに使えます");return}
+ open(`<div class="dfo-w"><h3>📱 みんなのスマホで大富豪</h3><p class="note">それぞれのスマホで、同じテーブルに座ります。<b>2〜8人</b>。人が足りない席は、CPUを入れられます。<br>1人が「部屋を作る」→合言葉をLINEで送る→ほかの人は合言葉で「入る」</p>
+ <button class="btn" id="dfo-new">部屋を作る（合言葉を出す）</button>
+ <div class="dfo-j"><input id="dfo-code" inputmode="numeric" maxlength="4" placeholder="合言葉"><button class="btn" id="dfo-join">入る</button></div>
+ <button class="btn sub" id="dfo-back">もどる</button></div>`);
+ $("dfo-back").onclick=()=>{au();dfSetup()};
+ $("dfo-new").onclick=async()=>{au();try{const j=await netCall("/room/new",{game:"pt",name:ptoName(),look:onLook()});dfoEnter(j.room)}catch(e){toast("部屋を作れませんでした")}};
+ $("dfo-join").onclick=async()=>{au();const c=($("dfo-code").value||"").replace(/\D/g,"");if(c.length!=4){toast("合言葉は4けたです");return}try{const j=await netCall("/room/join",{code:c,name:ptoName(),look:onLook()});dfoEnter(j.room)}catch(e){toast(e.code=="full"?"満員です（8人まで）":"部屋が見つかりません（始まった部屋には入れません）")}}}
+function dfoEnter(r){if(!r||r.me<0){toast("入れませんでした");return}if(DFO)dfoQuit(1);DFO={id:r.id,code:r.code,me:r.me,cur:0,un:[],players:[],left:new Set(),q:[],gn:0,cpu:0,started:0,inGame:false,chain:Promise.resolve(),tap:0};
+ dfoApply(r);DFO.iv=setInterval(()=>dfoPoll(),1000);if(!DFO.inGame)dfoLobby()}
+async function dfoPoll(force){if(!DFO||(DFO.busy&&!force))return;DFO.busy=true;try{const j=await netCall("/room/get",{id:DFO.id});dfoApply(j.room);if(DFO&&j.room&&j.room.status=="done"&&DFO.me!=0&&!DFO.started){toast("ホストが部屋を閉じました");dfoQuit(1)}}catch(e){}finally{if(DFO)DFO.busy=false}}
+function dfoQuit(silent){if(!DFO)return;const o=DFO;clearInterval(o.iv);netCall("/room/leave",{id:o.id}).catch(()=>{});if(o.saved){DFS=o.saved;o.saved=null}DFO=null;try{if(DF&&DF.on)DF.alive=false}catch(e){}if(!silent){sheet.classList.remove("on");sheet.classList.remove("tbl")}}
+function dfoLobby(){if(!DFO)return;DFO.inGame=false;if(DFO.saved){DFS=DFO.saved;DFO.saved=null}
+ const host=DFO.me==0,L=DFO.players,act=L.filter(p=>!p.out).length,cpuMax=Math.max(0,8-act);DFO.cpu=Math.min(DFO.cpu,cpuMax);const tot=act+DFO.cpu;
+ open(`<div class="dfo-w" id="dfo-lobby"><h3>大富豪の部屋</h3>
+ <div class="dfo-code"><small>合言葉</small><b>${DFO.code}</b><button id="dfo-line">LINEで送る</button></div>
+ <div class="dfo-pl">${L.map((p,i)=>`<span class="${p.out?"out":""}" style="--c:${PTC[i%PTC.length]}"><i></i>${esc(p.n)}${i==0?"<em>ホスト</em>":""}${i==DFO.me?"<em>あなた</em>":""}</span>`).join("")}${[...Array(host?DFO.cpu:0)].map(()=>`<span class="cpu" style="--c:#888"><i></i>CPU</span>`).join("")}</div>
+ ${host?`<div class="dfset"><div><b>CPUを足す</b><div class="seg" id="dfo-cpu">${[...Array(cpuMax+1).keys()].map(n=>`<button class="${DFO.cpu==n?"on":""}" data-v="${n}">${n}人</button>`).join("")}</div><span class="dfo-tot">人 ${act}人 ＋ CPU ${DFO.cpu}人 ＝ ${tot}人で対戦${tot>=2&&DFS.k&&DFS.k*tot>DFN_DECK?`（1人${Math.floor(DFN_DECK/tot)}枚ずつ）`:""}</span></div></div>
+ <p class="note">ルール：${esc(dfoRuleTxt())}</p>
+ <button class="btn" id="dfo-go" ${act<2?"disabled":""}>${act<2?"友だちが入るのを待っています…":`${tot}人で はじめる`}</button>
+ <button class="btn sub" id="dfo-rule">ルールを変える</button>`:`<p class="dfo-wait">ホストが始めるのを待っています…（${act}人が参加中）</p>`}
+ <button class="btn sub" id="dfo-quit">部屋を出る</button></div>`);
+ $("dfo-line").onclick=()=>{try{const t=`おかねの図書館の「みんなのまち」で大富豪しよう！あそびの街のトランプ館→大富豪→「みんなのスマホで遊ぶ」で、合言葉 ${DFO.code} を入れてね`;location.href="https://line.me/R/msg/text/?"+encodeURIComponent(t)}catch(e){}};
+ $("dfo-quit").onclick=()=>{au();dfoQuit()};
+ if(!host)return;
+ $("sheetin").querySelectorAll("#dfo-cpu button").forEach(b=>b.onclick=()=>{au();DFO.cpu=+b.dataset.v;dfoLobby()});
+ $("dfo-rule").onclick=()=>{au();dfSetup()};
+ $("dfo-go").onclick=async()=>{au();const a=DFO.players.filter(p=>!p.out).length;if(a<2){toast("2人以上で始められます");return}const g=`df,${DFS.k||0},${DFO.cpu},${dfoMask()}`;
+  try{await netCall(DFO.started?"/room/again":"/room/start",{id:DFO.id,g})}catch(e){toast(e.code=="alone"?"2人以上で始められます":"始められませんでした")}dfoPoll(true)}}
+function dfoApply(r){if(!DFO||!r)return;DFO.players=r.players||[];if(typeof r.me=="number"&&r.me>=0)DFO.me=r.me;const ev=r.ev||[];let lob=false;
+ while(DFO&&DFO.cur<ev.length){const e=ev[DFO.cur];DFO.cur++;
+  if(e.t=="j")lob=true;
+  else if(e.t=="x"){DFO.left.add(e.p);lob=true;dfoLeft(e.p)}
+  else if(e.t=="s"){if(String(e.g||"").indexOf("df")===0)dfoStart(e)}
+  else if(e.t=="a"){const m=e.m||{};if(e.p===DFO.me){if(m.u)DFO.un=DFO.un.filter(x=>x!=m.u);continue}if(m.k!==DFO.gn)continue;DFO.q.push(Object.assign({},m,{p:e.p}))}}
+ if(DFO&&lob&&!DFO.inGame&&$("dfo-lobby"))dfoLobby();
+ dfoDrain()}
+function dfoStart(e){const a=String(e.g).split(",").map(Number),k=a[1]||0,cpu=a[2]||0,mask=a[3]||0;
+ const hum=DFO.players.map((p,i)=>({n:p.n||"会員",ps:i})).filter(x=>!DFO.left.has(x.ps));
+ const N=Math.max(2,Math.min(8,hum.length+cpu)),rng=ptMul(((e.seed>>>0)^0x5bd1e995)>>>0);
+ if(!DFO.saved)DFO.saved=DFS;const on={};DFR.forEach((r,i)=>on[r[0]]=(mask>>i)&1);DFS={n:N,k,on,mode0:1};
+ const d=[];for(const s of SU)for(let r=3;r<=15;r++)d.push({r,s});d.push({r:16,s:"",j:1});
+ for(let i=d.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));const t=d[i];d[i]=d[j];d[j]=t}
+ const pool=BOTS.map(b=>b.n).filter(n=>!hum.some(h=>h.n==n)),cn=[];while(cn.length<N-hum.length&&pool.length)cn.push(pool.splice(Math.floor(rng()*pool.length),1)[0]);
+ const P=hum.slice(0,N).map(h=>({n:h.n,hum:1,ps:h.ps,h:[]})).concat(cn.map(n=>({n:n+"（CPU）",hum:0,ps:-1,h:[]})));
+ const per=Math.min(k||99,Math.floor(d.length/N));for(let i=0;i<per*N;i++)P[i%N].h.push(d.pop());P.forEach((p,i)=>{sortH(p.h);p.cs=i;p.me=false;p.left=false});
+ let st0=0;if(on.d3){const f=P.findIndex(p=>p.h.some(c=>c.r==3&&c.s=="♦"));if(f>=0)st0=f}
+ DFO.gn++;DFO.started=1;DFO.q=[];const myS=P.findIndex(p=>p.ps===DFO.me);if(myS<0)return;DFO.inGame=true;
+ DF={P,N,turn:st0,field:null,last:-1,pass:new Set(),rev:false,back:false,bind:null,numb:false,out:[],sel:new Set(),deck:d,mode:null,log:[on.d3&&P[st0].h.some(c=>c.r==3&&c.s=="♦")?`${P[st0].n}が ♦3 を持っているので先攻`:`${P[st0].n}から スタート`],alive:true,on:true,rng,mv:0,my:myS};
+ dfSwap(myS);DF.P[0].me=true;
+ TB={dealt:false,lf:null,pile:[],li:DF.log.length,q:[],busy:0,t0:Date.now()};dfDraw();setTimeout(()=>{if(DF&&DF.on)dfNext()},1500)}
+/* 抜けた人の席はCPUが代わる（その人の手がまだ残っていれば、先にそれを使う） */
+function dfoHas(ps){return!!(DFO&&DFO.q.some(m=>m.p===ps))}
+function dfoLeft(ps){try{if(!DF||!DF.on||!DF.alive)return;const l=DF.P.findIndex(p=>p.ps===ps);if(l<0)return;const p=DF.P[l];if(p.left)return;p.left=true;p.n+="（CPU）";DF.log.push(`${p.n.replace("（CPU）","")} が抜けたので、CPUが代わります`);
+ const md=DF.mode;if(md&&md.remote&&md.rpi===l&&!dfoHas(ps)){DF.mode=null;DFO.rep=1;try{dfAfter(l,md.fx)}finally{DFO.rep=0}return}
+ if(DF.turn===l&&!DF.mode)dfNext();else dfDraw()}catch(e){}}
+function dfoSend(m){if(!DFO)return;m.k=DFO.gn;m.u=Math.random().toString(36).slice(2,10);DFO.un.push(m.u);const id=DFO.id;
+ DFO.chain=DFO.chain.then(async()=>{for(let i=0;i<5;i++){if(!DFO||DFO.id!==id)return;await dfoPoll(true);if(!DFO||!DFO.un.includes(m.u))return;
+  try{await netCall("/room/act",{id,n:DFO.cur,m});return}catch(e){if(e.code!="stale"&&e.code!="busy")await new Promise(r=>setTimeout(r,600))}}toast("通信が不安定です")}).catch(()=>{})}
+/* 自分の手を送る：出す・パス（ほかの人の手を進めている最中は送らない） */
+try{const _dfP9=dfPlay;dfPlay=function(pi,cards){const keys=cards.map(dfoKey);const r=_dfP9.apply(this,arguments);try{if(DF&&DF.on){DF.mv++;if(pi===0&&DFO&&!DFO.rep)dfoSend({t:"p",c:keys})}}catch(e){}return r}}catch(e){}
+try{const _dfX9=dfPassAct;dfPassAct=function(pi){const on=DF&&DF.on,mine=on&&pi===0&&DFO&&!DFO.rep;if(on)DF.mv++;if(mine)dfoSend({t:"x"});return _dfX9.apply(this,arguments)}}catch(e){}
+/* 渡す・すてる・ボンバーを選んだら送る（ボタンの処理より先に） */
+document.addEventListener("click",e=>{try{if(!DF||!DF.on||!DF.alive||!DFO||DFO.rep)return;const t=e.target.closest&&e.target.closest("#df-m,[data-b]");if(!t||!$("sheetin").contains(t))return;const md=DF.mode;if(!md||md.remote)return;
+ if(t.id=="df-m"){if(DF.sel.size!=md.n)return;dfoSend({t:"g",c:[...DF.sel].map(dfoKey)})}else if(md.t=="bomb")dfoSend({t:"b",r:+t.dataset.b})}catch(x){}},true);
+/* ほかの人（スマホの向こうの人）が渡す・すてる・ボンバーを選ぶのを待つ */
+try{const _dfA9=dfAfter;dfAfter=function(pi,fx){if(!DF||!DF.on)return _dfA9.apply(this,arguments);const p=DF.P[pi];
+ if(p&&!p.me&&p.hum&&(!p.left||dfoHas(p.ps))){const t=fx.give&&p.h.length?"give":fx.dis&&p.h.length?"dis":fx.bomb?"bomb":null;
+  if(t){DF.mode={t,n:t=="bomb"?0:Math.min(t=="give"?fx.give:fx.dis,p.h.length),to:t=="give"?nextP(pi):null,fx,remote:1,rpi:pi};dfDraw();dfoDrain();return}}
+ return _dfA9.apply(this,arguments)}}catch(e){}
+/* 届いた手を、順番どおりに進める */
+function dfoDrain(){if(!DF||!DF.on||!DF.alive||!DFO||DFO.draining)return;DFO.draining=1;try{
+ for(let g=0;g<40;g++){const m=DFO.q[0];if(!m||!DF.alive)break;const l=DF.P.findIndex(p=>p.ps===m.p);if(l<0){DFO.q.shift();continue}const p=DF.P[l],md=DF.mode;
+  if(md&&md.remote){if(md.rpi!==l)break;
+   if(m.t=="g"&&md.t!="bomb"){const g2=dfoFind(p.h,m.c);DFO.q.shift();if(!g2){toast("通信のずれを直せませんでした");break}p.h=p.h.filter(c=>!g2.includes(c));
+    if(md.t=="give"){DF.P[md.to].h.push(...g2);sortH(DF.P[md.to].h);DF.log.push(`${p.n} → ${DF.P[md.to].n} に ${g2.length}枚わたした（7渡し）`)}else DF.log.push(`${p.n} が ${g2.length}枚すてた（10捨て）`);
+    dfCheckOut(l);DF.mode=null;DFO.rep=1;try{dfAfter(l,md.t=="give"?{...md.fx,give:0}:{...md.fx,give:0,dis:0})}finally{DFO.rep=0}continue}
+   if(m.t=="b"&&md.t=="bomb"){DFO.q.shift();DF.mode=null;DFO.rep=1;try{dfBomb(l,+m.r||3);dfResolve(l,{...md.fx,give:0,dis:0,bomb:0})}finally{DFO.rep=0}continue}
+   DFO.q.shift();continue}
+  if(md)break;
+  if(DF.turn!==l||DF.out.includes(l))break;
+  if(m.t=="p"){const cs=dfoFind(p.h,m.c);DFO.q.shift();if(!cs||!dfBeats(cs)){toast("通信のずれを直せませんでした");break}DFO.rep=1;try{const fx=dfPlay(l,cs);dfAfter(l,fx)}finally{DFO.rep=0}}
+  else if(m.t=="x"){DFO.q.shift();DFO.rep=1;try{dfPassAct(l)}finally{DFO.rep=0}}
+  else DFO.q.shift()}}finally{if(DFO)DFO.draining=0}}
+/* オンラインの番の進め方：自分の番は待つ／スマホの向こうの人は届くのを待つ／CPUは全員同じ乱数で決める */
+function dfoCpu(){const stamp=DF.mv+":"+DF.turn;if(DF.cpuAt===stamp)return;DF.cpuAt=stamp;const gn=DFO&&DFO.gn,wait=900+Math.random()*400+(TB.busy>Date.now()?TB.busy-Date.now():0);
+ setTimeout(()=>{try{if(!DF||!DF.on||!DF.alive||!DFO||DFO.gn!==gn||DF.mode)return;if(DF.mv+":"+DF.turn!==stamp)return;const p=DF.P[DF.turn];if(!p||p.me||(p.hum&&(!p.left||dfoHas(p.ps)))){dfoDrain();return}
+  const op=dfOptions(p.h);let ch=null;
+  if(op.length){op.sort((a,b)=>dfStr(a[0].j?16:a[0].r)-dfStr(b[0].j?16:b[0].r)||(DF.field?0:b.length-a.length));ch=op.find(o=>o.length==p.h.length)||op[0];const r=ch[0].j?16:ch[0].r;if(DF.field&&(r==16||dfStr(r)>=dfStr(15))&&p.h.length>4&&DF.rng()<.6)ch=null}
+  DFO.rep=1;try{if(ch){const pi=DF.turn,fx=dfPlay(pi,ch);dfAfter(pi,fx)}else dfPassAct(DF.turn)}finally{DFO.rep=0}dfoDrain()}catch(e){}},wait)}
+try{const _dfN9=dfNext;dfNext=function(){if(!DF||!DF.on)return _dfN9.apply(this,arguments);if(!DF.alive)return;if(dfActive().length<=1){dfEnd();return}
+ if(DF.out.includes(DF.turn))DF.turn=nextP(DF.turn);const p=DF.P[DF.turn];dfDraw();if(p.me)return;
+ if(p.hum&&(!p.left||dfoHas(p.ps))){dfoDrain();return}dfoCpu()}}catch(e){}
+/* 画面：人数が多いときは席を小さく／オンラインの印・席の「会員」「CPU」・抜けるときは2回押す */
+try{const _dfD9=dfDraw;dfDraw=function(){let m=null;if(DF&&DF.on&&DF.mode&&DF.mode.remote){m=DF.mode;DF.mode=null}let r;try{r=_dfD9.apply(this,arguments)}finally{if(m)DF.mode=m}
+ try{const a=document.querySelector("#sheetin .tb-arena");if(a)a.classList.toggle("many",!!DF&&DF.N>=6);if(DF&&DF.on&&DFO)dfoDecor(m)}catch(e){}return r}}catch(e){}
+function dfoDecor(m){const S=$("sheetin");const t=S.querySelector(".tb-ttl b");if(t&&!t.querySelector(".dfo-on"))t.insertAdjacentHTML("beforeend",`<span class="dfo-on">オンライン</span>`);
+ S.querySelectorAll(".tb-seat").forEach(el=>{const p=DF.P[+el.dataset.s];if(!p)return;const sm=el.querySelector(":scope>small");if(sm)sm.textContent=p.hum&&!p.left?"会員":"CPU";const lv=el.querySelector(".tb-lv");if(lv)lv.remove()});
+ if(m){const ms=S.querySelector(".tb-msg");if(ms)ms.textContent=`${DF.P[m.rpi].n} が${m.t=="give"?"渡すカード":m.t=="dis"?"すてるカード":"ボンバーの数字"}をえらんでいます`}
+ const q=()=>{au();const n=Date.now();if(n-DFO.tap<3000){dfoQuit()}else{DFO.tap=n;toast("もう一度押すと部屋を出ます（あなたの席はCPUが代わります）")}};const x=$("tb-x");if(x)x.onclick=q;const c=$("cls");if(c)c.onclick=q}
+/* 結果：オンラインはメダルなし。ホストは「もう一回」 */
+try{const _dfE9=dfEnd;dfEnd=function(){if(!DF||!DF.on)return _dfE9.apply(this,arguments);if(!DF.alive)return;DF.alive=false;dfActive().forEach(i=>DF.out.push(i));const T=dfTitles(DF.N),pl=DF.out.indexOf(0),top=pl==0,D=DF;
+ setTimeout(()=>{if(!DFO||DF!==D)return;DFO.inGame=false;if(DFO.saved){DFS=DFO.saved;DFO.saved=null}const host=DFO.me==0,gone=DFO.left.has(0);
+  open(`<div class="tb tb-res${top?" win":""}" data-tbl><div class="tb-rays"></div><div class="tb-rbox"><small>RESULT・オンライン</small><div class="tb-rt${top?" g":pl==D.N-1?" l":""}">${top?"👑":""}${T[pl]}</div><p>${top?"あなたが今回の大富豪！":pl==D.N-1?"次は大富豪をねらおう":`${pl+1}位でした`}（オンライン対戦はメダルなし）</p>
+  <div class="tb-rlist">${D.out.map((i,k)=>`<div class="${i==0?"me":""}"><i class="m${k}">${k+1}</i><b>${esc(D.P[i].n)}</b><em>${T[k]}</em></div>`).join("")}</div>
+  ${host?`<button class="tb-b p big" id="dfo-again">もう一回（同じメンバー）</button><div class="tb-r2"><button class="tb-b s" id="dfo-lob">部屋にもどる</button><button class="tb-b s" id="dfo-quit">部屋を出る</button></div>`:`<p class="dfo-wait">${gone?"ホストが抜けました。新しく部屋を作ると続けて遊べます":"ホストが次のゲームを始めるのを待っています…"}</p><div class="tb-r2"><button class="tb-b s" id="dfo-quit">部屋を出る</button></div>`}</div></div>`);
+  $("dfo-quit").onclick=()=>{au();dfoQuit()};
+  if(host){$("dfo-lob").onclick=()=>{au();dfoLobby()};$("dfo-again").onclick=async()=>{au();const a=DFO.players.filter(p=>!p.out).length;if(a<2){toast("ほかの人が抜けたので、部屋で待ちましょう");dfoLobby();return}try{await netCall("/room/again",{id:DFO.id,g:`df,${DFS.k||0},${DFO.cpu},${dfoMask()}`})}catch(e){toast("始められませんでした")}dfoPoll(true)}}
+  if(top)try{tbConfetti()}catch(e){}},TB.busy>Date.now()?TB.busy-Date.now()+300:900)}}catch(e){}
 
 function hideHint(){if(!hinted){hinted=true;$("hint").style.opacity=0}}
 function speak(t){say(me,t);if(!greeted&&/こんにちは|はじめまして/.test(t)){greeted=true;coins++;setCoin();toast("はじめてのあいさつ +1まちコイン");const a=avs[0];if(a)timers.push(setTimeout(()=>say(a,"こんにちは〜！"),1200))}else if(/教えて/.test(t)){const a=avs.find(v=>v.data.k[1]>5)||avs[0];if(a){walk(a,me.x+12,me.y);timers.push(setTimeout(()=>say(a,"いいよ！質問ポストにも書いてみて"),1300))}}}
