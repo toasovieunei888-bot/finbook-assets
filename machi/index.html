@@ -5678,7 +5678,7 @@ function bbTell(n,joker){const k=bbKuse(n);let nerv;if(k==2){nerv=Math.random()<
  if(k==2&&Math.random()<.6)return["……","pf"];return L[Math.floor(Math.random()*L.length)]}
 try{const _bbT=bbTake;bbTake=function(i,pick){try{const fi=bbFrom(i),t=BB.p[fi],c=t.h[pick],hadJ=t.h.includes(52);
   if(i==0&&hadJ){const R=LS("machi_bbread",{});const r=R[t.n]||(R[t.n]={ok:0,n:0});r.n++;if(c!=52)r.ok++;SS("machi_bbread",R);
-   BBX.say={k:fi,t:c==52?["ふふ、だまされたね","引いちゃった〜♪"][Math.random()*2|0]:["うそ、読まれた…！","なんで分かったの！？"][Math.random()*2|0],cls:c==52?"sm":"sw",until:Date.now()+2600,rec:`${t.n}の読み当て ${r.ok}/${r.n}`};if(c!=52)try{tbCut("読み勝ち！","GOOD READ","sk")}catch(e){}}
+   BBX.say={k:fi,t:c==52?["ふふ、だまされたね","引いちゃった〜♪"][Math.random()*2|0]:["うそ、読まれた…！","なんで分かったの！？"][Math.random()*2|0],cls:c==52?"sm":"sw",until:Date.now()+2600,rec:`${t.n}の読み当て ${r.n}回中${r.ok}回`};if(c!=52)try{tbCut("読み勝ち！","GOOD READ","sk")}catch(e){}}
   else if(i!=0&&c==52){BBX.say={k:i,t:fi==0?"げっ…ジョーカー！":"うわぁ…",cls:"sw",until:Date.now()+2200}}
   else if(i!=0&&fi==0)BBX.say=null}catch(e){}BBX.sel=-1;BBX.tell={};_bbT(i,pick)}}catch(e){}
 try{const _bbD=bbDraw;bbDraw=function(){_bbD();try{const b=document.querySelector(".stg-b");if(!b||!BB)return;const seats=[...b.querySelectorAll(".pks")];
