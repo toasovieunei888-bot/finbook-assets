@@ -2285,7 +2285,7 @@ pokerSetup=ux_pokerSetup;
 function ux_bjSetup(){BJ=BJ&&BJ.ch>0?BJ:{ch:300,w:0,n:0};
  open(`<div class="gx"><div class="gxh"><span class="gxt">ブラックジャック</span><span class="gxs">21に近いほうが勝ち。こえたら負け</span></div>
  <div class="bjdl"><span>${face(A[4])}</span><p>ディーラーの青たぬきと勝負。<b>J・Q・K は10</b>、<b>A は1か11</b>で数えるよ。</p></div>
- <div class="gxl">かけるチップ（いま ${BJ.ch}・勝ち ${BJ.w}/${BJ.n}）</div>
+ <div class="gxl">かけるチップ（いま ${BJ.ch}・${BJ.n}回中${BJ.w}回勝ち）</div>
  <div class="gxo" style="grid-template-columns:1fr 1fr"><button class="gxn on" data-b="10"><b style="font-size:20px">10</b><small>まずはこれ</small></button><button class="gxn" data-b="50" ${BJ.ch<50?"disabled":""}><b style="font-size:20px">50</b><small>勝てば大きい</small></button></div>
  <button class="gxgo" id="bj-go">配る</button><p class="note" style="color:#cdbfa6">チップを600にしたら メダル+2（1日1回）。</p></div>`);
  let bet=10;$("sheetin").querySelectorAll("[data-b]").forEach(b=>b.onclick=()=>{bet=+b.dataset.b;$("sheetin").querySelectorAll("[data-b]").forEach(x=>x.classList.toggle("on",x===b))});$("bj-go").onclick=()=>{au();bjDeal(bet)}}
