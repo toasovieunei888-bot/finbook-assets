@@ -8721,7 +8721,7 @@ try{const _pgS10=pgStart;pgStart=function(lv){if(lv!=9&&TWO)TWO.sc&&delete TWO.s
 var TSC2={};
 function scN(key,names,win){const S=TSC2[key]||(TSC2[key]={});names.forEach(n=>S[n]=S[n]||0);if(win&&S[win]!=null)S[win]++;return S}
 function scNHtml(S){const L=Object.entries(S);if(L.length<2)return"";const mx=Math.max(...L.map(x=>x[1])),tops=L.filter(x=>x[1]==mx);
- return`<div class="tsc"><small>この対戦の通算（勝ち数）</small><div>${L.map(([n,v],i)=>`${i?"<em>－</em>":""}<span class="${v==mx&&tops.length==1&&mx>0?"ld":""}">${esc(n)}<b>${v}</b></span>`).join("")}</div>${mx>0?(tops.length==1?`<p>${esc(tops[0][0])}がリード！</p>`:`<p>同点！ 次で勝ち越し</p>`):""}</div>`}
+ return`<div class="tsc${L.length>4?" many":""}"><small>この対戦の通算（勝ち数）</small><div>${L.map(([n,v],i)=>`${i?"<em>－</em>":""}<span class="${v==mx&&tops.length==1&&mx>0?"ld":""}">${esc(n)}<b>${v}</b></span>`).join("")}</div>${mx>0?(tops.length==1?`<p>${esc(tops[0][0])}がリード！</p>`:`<p>同点！ 次で勝ち越し</p>`):""}</div>`}
 function scNPut(btnId,S){try{const b=$(btnId);if(b&&!b.parentNode.querySelector(".tsc"))b.insertAdjacentHTML("beforebegin",scNHtml(S))}catch(e){}}
 const isHum=n=>/^[1-8]P$/.test(n);
 try{const _sjE11=sjEnd;sjEnd=function(){const two=SJ&&SJ.two,[a,b]=SJ.sc||[0,0];const r=_sjE11.apply(this,arguments);if(two){const H=SJ.nm.filter((n,i)=>!SJ.cpu[i]),L=SJ.nm.map((n,i)=>[n,SJ.sc[i],!SJ.cpu[i]]).sort((x,y)=>y[1]-x[1]),w=L.length>1&&L[0][1]>L[1][1]?L[0][0]:null;scNPut("sj-again",scN("sj"+H.length+"_"+(SJ.cn||0),SJ.nm.slice(),w))}return r}}catch(e){}
@@ -8733,7 +8733,7 @@ try{const _plE11=plEnd;plEnd=function(w){if(PL&&PL.two&&!PL.end){const H=PL.pl.f
 try{const _plD11=plDraw;plDraw=function(){const r=_plD11.apply(this,arguments);if(PL&&PL.two&&PL.end&&PL.sc11)scNPut("pl-again",PL.sc11);return r}}catch(e){}
 try{const _pkE11=pkEnd;pkEnd=function(){const two=PK&&PK.two;const r=_pkE11.apply(this,arguments);if(two){const H=PK.p.filter(p=>p.me).map(p=>p.n).sort();const A=H.concat(PK.p.filter(p=>!p.me).map(p=>p.n));const top=PK.p.slice().sort((a,b)=>b.ch-a.ch)[0];scNPut("pk-again",scN("pk"+H.length+"_"+PK.p.length,A,top?top.n:null))}return r}}catch(e){}
 try{const _dfE11=dfEnd;dfEnd=function(){const two=DF&&DF.two;const r=_dfE11.apply(this,arguments);if(two){const H=DF.P.filter(p=>p.me).map(p=>p.n).sort();const A=H.concat(DF.P.filter(p=>!p.me).map(p=>p.n));const top=DF.P[DF.out[0]];const S=scN("df"+H.length+"_"+A.length,A,top?top.n:null);setTimeout(()=>scNPut("df-again2",S),1300)}return r}}catch(e){}
-(function(){try{const s=document.createElement("style");s.textContent=`.tsc div{flex-wrap:wrap}.tb .tsc{background:rgba(0,0,0,.3);color:#f2daad}.gx .tsc,.spx .tsc{background:rgba(0,0,0,.28);color:#f2daad}`;document.head.appendChild(s)}catch(e){}})();
+(function(){try{const s=document.createElement("style");s.textContent=`.tsc div{flex-wrap:wrap}.tsc.many div{gap:2px 14px;justify-content:center}.tsc.many em{display:none}.tsc.many b{font-size:22px}.tsc.many span{font-size:13px}.tb .tsc{background:rgba(0,0,0,.3);color:#f2daad}.gx .tsc,.spx .tsc{background:rgba(0,0,0,.28);color:#f2daad}`;document.head.appendChild(s)}catch(e){}})();
 
 function isOnl(k){try{const S={ot:OT,c4:C4,gm:GM,bq:BQ,pg:PG}[k];return !!(S&&S.online)}catch(e){return false}}
 /* ===== CPU戦の結果に「次の目標」：もう一回を押したくなる一言とワンタップ挑戦 ===== */
