@@ -2483,7 +2483,7 @@ finish=function(){const s=[0,0,0,0],n=[0,0,0,0];Q.forEach((q,i)=>{if(st.ans[i]==
  if(st.deep&&!ACCS.own.crown){ACCS.own.crown=1;ACCS.on="crown";SS("machi_acc",ACCS);st.gotCrown=1}go("result")};
 const CODE=[["動","考"],["数","心"],["続","集"],["独","友"]];
 const _drawQ=drawQ;drawQ=function(){if(st.qi==0)st.mode=null;
- if(st.qi==12&&st.mode!="deep"){$("qnum").innerHTML=`<em class="qst">STEP1 おわり</em>`;$("qbar").style.width="50%";$("qtext").textContent="あなたのタイプが出ました";
+ if(st.qi==12&&st.mode!="deep"){$("qnum").innerHTML=`<em class="qst">ステップ1 おわり</em>`;$("qbar").style.width="50%";$("qtext").textContent="あなたのタイプが出ました";
   $("qopts").innerHTML=`<div class="qch"><button class="qcq" id="q-quick"><b>ここで結果を見る</b><small>12問のかんたん版・精度 約70%</small></button><button class="qcd" id="q-deep"><em>おすすめ</em><b>あと12問で、くわしく</b><small>精度 約95%・相性と苦手もわかる・限定「診断の王冠」がもらえる</small></button></div>`;
   $("q-quick").onclick=()=>{st.mode="quick";finish()};$("q-deep").onclick=()=>{st.mode="deep";drawQ()};return}
  _drawQ();const two=st.qi>=12;$("qnum").innerHTML=`<em class="qst${two?" s2":""}">${two?"STEP2 じっくり":"STEP1 かんたん"}</em> しつもん ${st.qi+1} / ${Q.length}`;
@@ -9816,7 +9816,7 @@ function dfoDecor(m){const S=$("sheetin");const t=S.querySelector(".tb-ttl b");i
 /* 結果：オンラインはメダルなし。ホストは「もう一回」 */
 try{const _dfE9=dfEnd;dfEnd=function(){if(!DF||!DF.on)return _dfE9.apply(this,arguments);if(!DF.alive)return;DF.alive=false;dfActive().forEach(i=>DF.out.push(i));const T=dfTitles(DF.N),pl=DF.out.indexOf(0),top=pl==0,D=DF;
  setTimeout(()=>{if(!DFO||DF!==D)return;DFO.inGame=false;if(DFO.saved){DFS=DFO.saved;DFO.saved=null}const host=DFO.me==0,gone=DFO.left.has(0);
-  open(`<div class="tb tb-res${top?" win":""}" data-tbl><div class="tb-rays"></div><div class="tb-rbox"><small>RESULT・オンライン</small><div class="tb-rt${top?" g":pl==D.N-1?" l":""}">${top?"👑":""}${T[pl]}</div><p>${top?"あなたが今回の大富豪！":pl==D.N-1?"次は大富豪をねらおう":`${pl+1}位でした`}（オンライン対戦はメダルなし）</p>
+  open(`<div class="tb tb-res${top?" win":""}" data-tbl><div class="tb-rays"></div><div class="tb-rbox"><small>けっか・オンライン</small><div class="tb-rt${top?" g":pl==D.N-1?" l":""}">${top?"👑":""}${T[pl]}</div><p>${top?"あなたが今回の大富豪！":pl==D.N-1?"次は大富豪をねらおう":`${pl+1}位でした`}（オンライン対戦はメダルなし）</p>
   <div class="tb-rlist">${D.out.map((i,k)=>`<div class="${i==0?"me":""}"><i class="m${k}">${k+1}</i><b>${esc(D.P[i].n)}</b><em>${T[k]}</em></div>`).join("")}</div>
   ${host?`<button class="tb-b p big" id="dfo-again">もう一回（同じメンバー）</button><div class="tb-r2"><button class="tb-b s" id="dfo-lob">部屋にもどる</button><button class="tb-b s" id="dfo-quit">部屋を出る</button></div>`:`<p class="dfo-wait">${gone?"ホストが抜けました。新しく部屋を作ると続けて遊べます":"ホストが次のゲームを始めるのを待っています…"}</p><div class="tb-r2"><button class="tb-b s" id="dfo-quit">部屋を出る</button></div>`}</div></div>`);
   $("dfo-quit").onclick=()=>{au();dfoQuit()};
