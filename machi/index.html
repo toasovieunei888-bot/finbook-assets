@@ -9831,6 +9831,13 @@ try{const _ptoL12=ptoLobby;ptoLobby=function(){const r=_ptoL12.apply(this,argume
  const f=$("pt-ft");if(f)f.innerHTML=`<small>${act}人が参加中${PTO.cn?`＋CPU${PTO.cn}人`:""}（8人まで）</small>`}catch(e){}return r}}catch(e){}
 try{const _ptL12=ptLose;ptLose=function(g){const r=_ptL12.apply(this,arguments);try{if(PTO&&PTO.me==0){const a=$("pto-again");if(a)a.onclick=async()=>{au();try{await netCall("/room/again",{id:PTO.id,g:ptoG(g.k)})}catch(e){toast(e.code=="alone"?"2人以上で始められます":"始められませんでした")}ptoPoll(true)}}}catch(e){}return r}}catch(e){}
 
+/* ===== 1/2 勝ったときの「WIN!」演出：人どうしの対戦では「1Pの勝ち！」のように誰が勝ったかを出す。
+   CPU（館長など）が勝ったときは「WIN! おめでとう」を出さない ===== */
+try{const _scW=stgCuts;stgCuts=function(){try{const root=document.querySelector(".stg-b");if(root){const t=root.innerText.replace(/\s+/g," "),o=STGE.txt||"";const wi=STG_CUT.findIndex(x=>x[1]=="WIN!");
+ if(wi>=0&&stgN(t,STG_CUT[wi][0])>stgN(o,STG_CUT[wi][0])){const hum=new Set(),oth=[];let m;const r1=/([^\s　！!。、]{1,10}?)(?:が1位|の勝ち)！/g;while((m=r1.exec(t))){const w=m[1];if(/^\d+P$/.test(w))hum.add(w);else if(w!="あなた")oth.push(w)}
+  const r2=/(\d+P)\s*\d+\s*勝ち！/g;while((m=r2.exec(t)))hum.add(m[1]);
+  if(hum.size||oth.length){const bak=STG_CUT[wi].slice();if(hum.size)STG_CUT[wi]=[bak[0],[...hum].slice(0,3).join("・")+"の勝ち！","おめでとう",bak[3]];else STG_CUT[wi]=[["〓〓なし〓〓"],bak[1],bak[2],bak[3]];try{return _scW.apply(this,arguments)}finally{STG_CUT[wi]=bak}}}}}catch(e){}return _scW.apply(this,arguments)}}catch(e){}
+
 function hideHint(){if(!hinted){hinted=true;$("hint").style.opacity=0}}
 function speak(t){say(me,t);if(!greeted&&/こんにちは|はじめまして/.test(t)){greeted=true;coins++;setCoin();toast("はじめてのあいさつ +1まちコイン");const a=avs[0];if(a)timers.push(setTimeout(()=>say(a,"こんにちは〜！"),1200))}else if(/教えて/.test(t)){const a=avs.find(v=>v.data.k[1]>5)||avs[0];if(a){walk(a,me.x+12,me.y);timers.push(setTimeout(()=>say(a,"いいよ！質問ポストにも書いてみて"),1300))}}}
 function setCoin(){$("coin").innerHTML=`<i class="cic"></i>${coins.toLocaleString()}`;$("coin").setAttribute("aria-label",coins+"まちコイン")}
