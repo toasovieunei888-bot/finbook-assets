@@ -8356,7 +8356,7 @@ try{const _bqT=bqStart;bqStart=function(lv){BQ.two=false;if(lv!=9){TWO.on=false;
 try{const _brT=bgResult;bgResult=function(win,draw,sub,lv,label,again,key){if(!(TWO.on&&!ON.id))return _brT.apply(this,arguments);const v=BGV;
  sub=String(sub).replace("相手に4つそろえられた","4つそろった！").replace("相手に5つ並べられた","5つ並んだ！").replace("相手が先にゴールした","先にゴールへ着いた！");
  v.querySelector("#bgrt").textContent=draw?"引き分け":(win?TWO.n[0]:TWO.n[1]).replace(/（.*）/,"")+"の勝ち！";v.querySelector("#bgrt").className="rt win";
- v.querySelector("#bgrs").textContent=sub;const sc=twoScore(TWO.g,draw?-1:(win?0:1));v.querySelector("#bgrm").innerHTML=twoScoreHtml(TWO.n[0],TWO.n[1],sc)+'<span class="rs" style="display:block;margin:2px 0 12px">ふたり対戦はメダルなし</span>';
+ v.querySelector("#bgrs").textContent=sub;const sc=twoScore(TWO.g,draw?-1:(win?0:1));v.querySelector("#bgrm").innerHTML=twoScoreHtml(TWO.n[0],TWO.n[1],sc)+'<span class="rs" style="display:block;margin:2px 0 12px">人どうしの対戦はメダルなし</span>';
  v.querySelector("#bgres").classList.add("on");v.querySelector("#bgr1").onclick=again;v.querySelector("#bgr2").onclick=bgClose;try{jingle()}catch(e){}}}catch(e){}
 try{const _bcT=bgClose;bgClose=function(){TWO.on=false;TWO.sc={};try{OT.two=C4.two=GM.two=BQ.two=false;BGV&&BGV.classList.remove("two")}catch(e){}return _bcT.apply(this,arguments)}}catch(e){}
 /* 相手えらびの画面に「ふたりで（1台）」を足す */
@@ -8443,7 +8443,7 @@ try{const _jrV2=jrVote;jrVote=function(v){if(JR&&JR.two&&JR.phase=="day"){if(v!=
 try{const _jrN2=jrNight;jrNight=function(t){if(JR&&JR.two){if(JR.P[0].me&&JR.P[0].alive)JR.na.set(JR.P[0],t!=null?JR.P[t]:null);if(JR.q&&JR.q.length){jrTwoNext();return}jrTwoResolve();return}return _jrN2.apply(this,arguments)}}catch(e){}
 try{const _jrW2=jrWin;jrWin=function(){if(!JR||!JR.two)return _jrW2.apply(this,arguments);const wa=wolvesAlive().length,others=jrAlive().length-wa;let res=null;if(!wa)res="村人";else if(others<=wa)res="人狼";if(!res)return false;
   JR.phase="end";JR.hide=0;JR.q=[];JR.log.push(`ゲーム終了：${res}チームの勝ち！ 人狼は ${JR.P.filter(p=>p.role=="人狼").map(p=>p.n).join("と")} でした`);jrRot(jrHum()[0]);jrDraw();
-  const H=jrHum();const r=$("sheetin").querySelector(".jr");if(r)r.insertAdjacentHTML("beforeend",`<div class="jre2">${H.map(p=>{const w=(res=="人狼")==(p.role=="人狼");return`<div class="${w?"w":"l"}"><b>${esc(p.n)}</b><small>${p.role}</small><em>${w?"勝ち！":"負け…"}</em></div>`}).join("")}</div><p class="jrroles">${JR.P.map(p=>`${esc(p.n)}：${p.role}`).join("　")}</p><p class="note">ふたり対戦はメダルなし</p><button class="btn" id="jr-again">もう一回</button>`);
+  const H=jrHum();const r=$("sheetin").querySelector(".jr");if(r)r.insertAdjacentHTML("beforeend",`<div class="jre2">${H.map(p=>{const w=(res=="人狼")==(p.role=="人狼");return`<div class="${w?"w":"l"}"><b>${esc(p.n)}</b><small>${p.role}</small><em>${w?"勝ち！":"負け…"}</em></div>`}).join("")}</div><p class="jrroles">${JR.P.map(p=>`${esc(p.n)}：${p.role}`).join("　")}</p><p class="note">人どうしの対戦はメダルなし</p><button class="btn" id="jr-again">もう一回</button>`);
   const a=$("jr-again");if(a)a.onclick=jrSetup;try{ev("play")}catch(e){}return true}}catch(e){}
 try{const _jrF2=jrFace;jrFace=function(p){if(p&&p.me&&/^[2-9]P$/.test(p.n)){const b=BOTS.find(b=>b.n==["さくら","ゆうと","あや","けんた","まゆ","りょう","なな","たく"][+p.n[0]-2]);if(b)return face(A[b.c])}return _jrF2(p)}}catch(e){}
 try{const _jrU2=ux_jrDraw;const W=function(){const old=document.getElementById("jrho");if(old)old.remove();if(!JR||!JR.two)return _jrU2.apply(this,arguments);
@@ -9845,6 +9845,10 @@ try{const _scW=stgCuts;stgCuts=function(){try{const root=document.querySelector(
  if(wi>=0&&stgN(t,STG_CUT[wi][0])>stgN(o,STG_CUT[wi][0])){const hum=new Set(),oth=[];let m;const r1=/([^\s　！!。、]{1,10}?)(?:が1位|の勝ち)！/g;while((m=r1.exec(t))){const w=m[1];if(/^\d+P$/.test(w))hum.add(w);else if(w!="あなた")oth.push(w)}
   const r2=/(\d+P)\s*\d+\s*勝ち！/g;while((m=r2.exec(t)))hum.add(m[1]);
   if(hum.size||oth.length){const bak=STG_CUT[wi].slice();if(hum.size)STG_CUT[wi]=[bak[0],[...hum].slice(0,3).join("・")+"の勝ち！","おめでとう",bak[3]];else STG_CUT[wi]=[["〓〓なし〓〓"],bak[1],bak[2],bak[3]];try{return _scW.apply(this,arguments)}finally{STG_CUT[wi]=bak}}}}}catch(e){}return _scW.apply(this,arguments)}}catch(e){}
+
+/* ===== 1/2 カットイン（大きな帯）の英語の小さい文字を日本語に（「英語わからん」対応）。中の判定は英語のまま動かし、表示の直前だけ置きかえる ===== */
+var TBJP={"WIN!":"勝ち！","STRAIGHT FLUSH":"最強クラスの役","FOUR OF A KIND":"同じ数字が4枚","FULL HOUSE":"3枚と2枚のセット","FLUSH":"同じマークが5枚","STRAIGHT":"数字が5つ続いた","THREE OF A KIND":"同じ数字が3枚","ALL IN":"ぜんぶ賭けた！","BLACKJACK":"ぴったり21","BUST":"21をこえた…","PALETTE":"最後の1枚！","PAIR":"2枚そろった","FINISH":"手札ゼロ！","EXECUTION":"投票で決まった","NIGHT":"人狼が動く時間","MORNING":"夜が明けた","WEREWOLF WINS":"人狼チームの勝ち","VILLAGE WINS":"村人チームの勝ち","GOOD READ":"読みが当たった","GREAT":"すごい！","WOW":"やられた","CORNER":"角は強い","OUCH":"くやしい","REVOLUTION":"強さが逆になる","CUT!":"場が流れる","BACK":"しばらく強さが逆","BOMBER":"好きな数字を捨てる","LOCK":"同じマークしか出せない","SKIP":"次の人をとばす","PASS":"カードをわたす","DROP":"カードを捨てる"};
+try{const _tbRunJ=tbCutRun;tbCutRun=function(){try{const it=TB.q&&TB.q[0];if(it){if(TBJP[it[0]])it[0]=TBJP[it[0]];if(TBJP[it[1]])it[1]=TBJP[it[1]]}}catch(e){}return _tbRunJ.apply(this,arguments)}}catch(e){}
 
 function hideHint(){if(!hinted){hinted=true;$("hint").style.opacity=0}}
 function speak(t){say(me,t);if(!greeted&&/こんにちは|はじめまして/.test(t)){greeted=true;coins++;setCoin();toast("はじめてのあいさつ +1まちコイン");const a=avs[0];if(a)timers.push(setTimeout(()=>say(a,"こんにちは〜！"),1200))}else if(/教えて/.test(t)){const a=avs.find(v=>v.data.k[1]>5)||avs[0];if(a){walk(a,me.x+12,me.y);timers.push(setTimeout(()=>say(a,"いいよ！質問ポストにも書いてみて"),1300))}}}
