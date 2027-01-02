@@ -10129,11 +10129,13 @@ try{(function(){
     [...g.children].forEach((d,i)=>{const k=ks[i],m=k&&/^f(\d+)$/.exec(k);if(!m||!B[m[1]]||d.classList.contains("no")||d.querySelector(".zkcm"))return;const s=document.createElement("small");s.className="zkcm";s.textContent=`最大 ${B[m[1]]}cm`;d.appendChild(s)})})}catch(e){}return r};
  window.__zk=zukan;const st=document.createElement("style");st.textContent=`.zk2 .zkcm{display:block;color:#c2410c;font-weight:900;font-size:11px}`;document.head.appendChild(st);
 })()}catch(e){}
+/* 実際に手に入ったもの（途中で別の虫・貝に入れ替わることがある）を覚えておく */
+try{const _evG=ev;ev=function(k,a){if(k=="get")window.__lastGetK=a;return _evG.apply(this,arguments)}}catch(e){}
 /* ===== 虫とり：つかまえた虫に大きさ（mm）と虫ごとの自己最大。図鑑にも「最大◯mm」 ===== */
 try{(function(){
  const rd=()=>{try{return JSON.parse(localStorage.getItem("machi_bug_mm")||"{}")}catch(e){return{}}};
  const _gi=getItem;getItem=function(key,how){const r=_gi.apply(this,arguments);
-  try{if(!/^b\d+$/.test(key||"")||!/つかまえた/.test(how||""))return r;const it=ITEMS[key];if(!it||!(it[1]>0))return r;
+  try{if(!/^b\d+$/.test(key||"")||!/つかまえた/.test(how||""))return r;key=window.__lastGetK||key;if(!/^b\d+$/.test(key))return r;const it=ITEMS[key];if(!it||!(it[1]>0))return r;
    const base=Math.min(18+it[1]*2,140),mm=Math.max(5,Math.round(base*(.7+Math.random()*.6)));const B=rd(),old=B[key]||0;
    if(mm>old){B[key]=mm;try{localStorage.setItem("machi_bug_mm",JSON.stringify(B))}catch(e){}}
    const e=$("get"),b=e&&e.querySelector("b");if(!b)return r;const s=document.createElement("div");s.className="fcm";
@@ -10150,6 +10152,22 @@ try{(function(){
  const _ev=ev;ev=function(){const before=(()=>{try{dailyInit();return dq.list.every(x=>dq.done[x[1]])}catch(e){return true}})();const r=_ev.apply(this,arguments);
   try{if(before||typeof tut!="undefined"&&tut>=0)return r;if(!dq.list.length||!dq.list.every(x=>dq.done[x[1]]))return r;const d=today();let last="";try{last=localStorage.getItem("machi_dq_comp")||""}catch(e){}if(last==d)return r;try{localStorage.setItem("machi_dq_comp",d)}catch(e){}
    const n=typeof streak!="undefined"&&streak&&streak.n?Math.max(1,streak.n):0;setTimeout(()=>{try{celebrate("今日のミッション コンプリート！",n>1?`${n}日つづけて来てくれてる。またあした`:"またあした、新しいミッションが出ます")}catch(e){}},3000)}catch(e){}return r};
+})()}catch(e){}
+/* ===== 海の貝：ひろった貝にも大きさ（mm）と貝ごとの自己最大。図鑑の「かい」にも「最大◯mm」 ===== */
+try{(function(){
+ const rd=()=>{try{return JSON.parse(localStorage.getItem("machi_shell_mm")||"{}")}catch(e){return{}}};
+ const _gi=getItem;getItem=function(key,how){const r=_gi.apply(this,arguments);
+  try{if(!/^s\d+$/.test(key||"")||!/ひろった/.test(how||""))return r;key=window.__lastGetK||key;if(!/^s\d+$/.test(key))return r;const it=ITEMS[key];if(!it||!(it[1]>0))return r;
+   const base=Math.min(15+it[1]*1.5,110),mm=Math.max(5,Math.round(base*(.7+Math.random()*.6)));const B=rd(),old=B[key]||0;
+   if(mm>old){B[key]=mm;try{localStorage.setItem("machi_shell_mm",JSON.stringify(B))}catch(e){}}
+   const e=$("get"),b=e&&e.querySelector("b");if(!b||e.querySelector(".fcm"))return r;const s=document.createElement("div");s.className="fcm";
+   s.textContent=mm>old&&old?`📏 ${mm}mm 自己最大！\n前は${old}mm`:`📏 ${mm}mm`+(old&&mm<=old?`（最大 ${old}mm）`:"");b.after(s);
+   if(mm>old&&old){clearTimeout(e.t);e.t=setTimeout(()=>e.classList.remove("on"),3200)}}catch(e){}return r};
+ const _z=zukan;zukan=function(){const r=_z.apply(this,arguments);
+  try{const B=rd();if(!Object.keys(B).length)return r;const ks=Object.keys(ITEMS).filter(k=>/^s\d/.test(k));
+   $("sheetin").querySelectorAll(".zk2").forEach(g=>{const h=g.previousElementSibling&&g.previousElementSibling.textContent||"";if(!/かい/.test(h))return;
+    [...g.children].forEach((d,i)=>{const k=ks[i];if(!k||!B[k]||d.classList.contains("no")||d.querySelector(".zkcm"))return;const s=document.createElement("small");s.className="zkcm";s.textContent=`最大 ${B[k]}mm`;d.appendChild(s)})})}catch(e){}return r};
+ window.__zk=zukan;
 })()}catch(e){}
 
 
