@@ -133,6 +133,13 @@ body.day .seg button.on{background:#1C2840;color:#fff;border-color:#1C2840}
 .bd{display:flex;gap:8px}.bd select,select.one{flex:1;width:100%;padding:13px 10px;border-radius:8px;border:1px solid rgba(0,0,0,.15);background:#F8F5EE;color:#1C2840;font-family:inherit;font-size:16px;-webkit-appearance:none;appearance:none;text-align:center}
 .de .fromL{position:absolute;left:12px;bottom:8px;font-size:10.5px;color:#6E6354}
 body.day .list{background:rgba(241,233,216,.9);border-radius:6px;padding:2px 12px;color:#2B2620}body.day .list div:first-child{border-top:none}body.day .live{opacity:.85}
+.sample{display:flex;align-items:center;gap:12px;margin-top:16px;font-size:12.5px;opacity:.85}
+.sEnv{position:relative;width:74px;height:50px;border-radius:2px;padding:14px 8px 0}.sEnv i{position:absolute;right:6px;top:5px;width:12px;height:14px;background:#B8341E}
+.sEnv u{display:block;height:3px;margin:4px 0;background:rgba(43,38,32,.35);border-radius:2px;filter:blur(1px);width:80%}
+.safe{font-size:12.5px;margin-top:14px;opacity:.85;display:flex;gap:6px;align-items:center}.safe:before{content:"✓";color:#E0705A;font-weight:700}
+.mcard{display:inline-block;text-align:center;padding:8px 14px;border-radius:8px;font-size:12.5px;line-height:1.8;color:#2B2620}.mcard b{color:#B8341E;font-size:14px}.mcard span{color:#6E6354}
+.dcard{width:100%;max-width:350px;border-radius:6px;padding:4px 16px;margin-top:20px}.dcard div{padding:12px 0;border-top:1px solid rgba(120,100,70,.2);font-size:13.5px;line-height:1.6;color:#2B2620}.dcard div:first-child{border-top:none}.dcard b{display:block;font-size:14px}.dcard span{color:#5A5145}
+.price{font-size:12.5px;margin-top:10px;opacity:.8}
 .furn{display:flex;flex-direction:column;gap:10px;width:100%;max-width:340px;margin-top:20px}
 .fi{border:none;border-radius:6px;padding:14px 18px;text-align:left;font-family:"Shippori Mincho B1",serif;cursor:pointer;transition:opacity .4s,transform .3s}
 .fi b{display:block;font-size:17px;color:#2B2620}.fi small{font-family:"Zen Kaku Gothic New";font-size:12.5px;color:#6E6354}
@@ -146,7 +153,7 @@ body.day .list{background:rgba(241,233,216,.9);border-radius:6px;padding:2px 12p
 <div id="sc"></div>
 <script>
 const $=s=>document.querySelector(s),sc=$('#sc');
-const S={name:"",pick:-1,call:"",t0:Date.now(),sex:"",bd:"",ku:"",furn:null};
+const S={name:"",pick:-1,call:"",t0:Date.now(),sex:"",bd:"",ku:"",furn:null,same:false};
 const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
 let T=[];const later=(f,ms)=>{const t=setTimeout(f,ms);T.push(t);return t};
 const hr=new Date().getHours();
@@ -162,26 +169,28 @@ const hhmm=()=>{const d=new Date();return String(d.getHours()).padStart(2,'0')+'
 
 const PEOPLE={
  m:[
- {k:"遥",c:"#A8321E",age:28,ku:"中央区",job:"不動産の営業",first:"はじめまして。中央区で不動産の営業をしている遥です。",
-  p2:"休みの日は大濠公園を走るか、家で映画を見ています。料理は簡単なものなら作れます。",
-  p3:"10日間、毎晩ちゃんと手紙を書きます。お互いのことを少しずつ知れたらうれしいです。",ps:"2日目の手紙で、ひとつ質問させてください。"},
- {k:"湊",c:"#22324F",age:30,ku:"博多区",job:"システムエンジニア",first:"はじめまして。博多区でシステムエンジニアをしている湊です。",
-  p2:"平日は家と会社の往復で、休みの日はサウナとラーメン屋めぐりが多いです。",
-  p3:"仮婚は友達にすすめられて始めました。10日間、よろしくお願いします。",ps:"好きなラーメン屋があったら、ぜひ教えてください。"},
- {k:"朔",c:"#9A7440",age:29,ku:"早良区",job:"美容師",first:"はじめまして。早良区で美容師をしている朔です。",
-  p2:"仕事がら、人と話すのは好きです。休みが平日なので、夜に手紙を書く時間はたっぷりあります。",
-  p3:"10日目に会えたら、天神でおいしいコーヒーを飲みに行きましょう。",ps:"明日は、休みの日の過ごし方を聞かせてください。"}],
+ {k:"遥",c:"#A8321E",age:28,ku:"中央区",job:"不動産の営業",type:"まじめ",first:"はじめまして。中央区で不動産の営業をしている遥です。",
+  p2:"仕事柄、約束の時間には必ず5分前に着きます。休みの日は大濠公園を走って、夜は家で映画を見ています。",
+  p3:"手紙は毎晩22時に書くと決めました。10日間、1日も遅れずに届けます。",ps:"明日の手紙で、好きな映画を3本教えてください。"},
+ {k:"湊",c:"#22324F",age:30,ku:"博多区",job:"システムエンジニア",type:"ゆるい",first:"はじめまして、湊です。博多区でエンジニアやってます。",
+  p2:"休みの日は、サウナ行ってラーメン食べて昼寝したら終わります。だいたい毎週それです。",
+  p3:"手紙とか慣れてないので、ゆるく続けられたらうれしいです。よろしくです。",ps:"ラーメンは、とんこつ派ですか？"},
+ {k:"朔",c:"#9A7440",age:29,ku:"早良区",job:"美容師",type:"質問が多い",first:"はじめまして。早良区で美容師をしている朔です。",
+  p2:"仕事で毎日いろんな人と話すので、人の話を聞くのが好きです。なので、先に質問させてください。",
+  p3:"休みの日は何をしていますか？朝型ですか、夜型ですか？最近いちばん笑ったことは何ですか？",ps:"質問が多すぎたら、1つだけ答えてくれたら大丈夫です。"}],
  f:[
- {k:"美月",c:"#A8321E",age:27,ku:"中央区",job:"看護師",first:"はじめまして。中央区の病院で看護師をしている美月です。",
-  p2:"夜勤がある仕事なので、休みの日は家でゆっくりするか、友達とカフェに行っています。",
-  p3:"10日間、毎晩手紙を書きます。お互いのことを少しずつ知れたらうれしいです。",ps:"2日目の手紙で、ひとつ質問させてください。"},
- {k:"彩",c:"#22324F",age:29,ku:"南区",job:"保育士",first:"はじめまして。南区で保育士をしている彩です。",
-  p2:"平日は子どもたちと走り回っていて、休みの日はだいたい寝ています。お酒は少し飲みます。",
-  p3:"仮婚は友達にすすめられて始めました。10日間、よろしくお願いします。",ps:"好きなお店があったら、ぜひ教えてください。"},
- {k:"玲奈",c:"#9A7440",age:26,ku:"博多区",job:"事務職",first:"はじめまして。博多区で事務の仕事をしている玲奈です。",
-  p2:"休みの日は映画かドラマを見ることが多いです。料理は、今練習中です。",
-  p3:"10日目に会えたら、天神でおいしいごはんを食べに行きましょう。",ps:"明日は、休みの日の過ごし方を聞かせてください。"}]
+ {k:"美月",c:"#A8321E",age:27,ku:"中央区",job:"看護師",type:"まじめ",first:"はじめまして。中央区の病院で看護師をしている美月です。",
+  p2:"夜勤があるので生活は少し不規則ですが、手紙は必ず毎日書きます。休みの日は家でゆっくり料理をしています。",
+  p3:"10日間、1日も休まずに届けます。よろしくお願いします。",ps:"明日の手紙で、好きな食べ物を教えてください。"},
+ {k:"彩",c:"#22324F",age:29,ku:"南区",job:"保育士",type:"ゆるい",first:"はじめまして、彩です。南区で保育士してます。",
+  p2:"平日は子どもたちと走り回ってるので、休みの日はだいたい寝てます。お酒は少しだけ飲みます。",
+  p3:"手紙は慣れてないので、ゆるく続けられたらうれしいです。",ps:"お酒は飲む派ですか？"},
+ {k:"玲奈",c:"#9A7440",age:26,ku:"博多区",job:"事務職",type:"質問が多い",first:"はじめまして。博多区で事務の仕事をしている玲奈です。",
+  p2:"人の話を聞くのが好きなので、先に質問させてください。",
+  p3:"休みの日は何をしていますか？朝型ですか、夜型ですか？最近いちばん笑ったことは何ですか？",ps:"質問が多すぎたら、1つだけ答えてくれたら大丈夫です。"}]
 };
+const REASON=["話すテンポが同じ星","休みの過ごし方が似ている星","足りないところを補い合う星"];
+const common=i=>{const m=MEN[i];if(m.ku===S.ku)return `同じ${m.ku}に住んでいます`;const y=+(S.bd||"1998").slice(0,4),age=2027-y;if(Math.abs(age-m.age)<=2)return "年齢が近い（2歳以内）";return ["休みの日の過ごし方が同じ","朝型どうし","好きな季節が同じ（秋）"][i]};
 let MEN=PEOPLE.m;
 const hashP=(i)=>{const t=(S.bd||"1998-05-12").replace(/-/g,"");let h=0;for(const ch of t+i)h=(h*31+ch.charCodeAt(0))%9973;return h};
 const pct=i=>[91,84,78][i]-(hashP(i)%5);
@@ -190,13 +199,13 @@ const M=()=>MEN[S.pick];
 function s0(){
   sc.innerHTML=`<div class="top">福岡限定のマッチングアプリ</div>
   <div class="cap fadein" style="font-size:40px;letter-spacing:.1em;margin-bottom:6px">仮婚</div>
-  <div class="cap fadein" style="animation-delay:.2s">顔を見ないまま、<br>10日間だけ夫婦になる。</div>
+  <div class="cap fadein" style="animation-delay:.2s">顔を見ないまま、<br>10日間だけ夫婦になる。</div><div class="sample fadein" style="animation-delay:.35s"><div class="sEnv paper shadow"><i></i><u></u><u></u><u style="width:50%"></u></div><span>毎晩、こんな手紙が届きます</span></div>
   <div class="steps3 paper shadow fadein" style="animation-delay:.5s">
    <div><b>1</b><span>星の合う異性から、手紙が3通届く<small>生年月日で占います。顔はぼかしたまま</small></span></div>
    <div><b>2</b><span>1人を選んで、10日間の夫婦（仮）に<small>毎晩の手紙と、2人で決めるお題</small></span></div>
-   <div><b>3</b><span>10日目、天神ではじめて会う<small>続けるかは2人で決めます。途中でやめてもOK</small></span></div>
+   <div><b>3</b><span>10日目、はじめて会う<small>場所は2人で決めます。続けるかも2人で。途中でやめてもOK</small></span></div>
   </div>
-  <div class="grow"></div><button class="cta" id="n">運命の人を占う（無料）</button>`;
+  <div class="safe fadein" style="animation-delay:.8s">全員、本人確認と独身証明書の提出が済んでいます</div><div class="grow"></div><button class="cta" id="n">運命の人を占う（無料）</button>`;
   $('#n').onclick=()=>go(s0b);
 }
 function s0b(){
@@ -252,7 +261,7 @@ function s1(){
     const dx=dk.left+dk.width/2-(r.left+r.width/2),dy=dk.top+dk.height*.44-(r.top+r.height/2);
     d.style.transform=`translate(${dx}px,${dy}px) scale(1.42) rotateY(180deg)`;
     $('#meta').textContent='';
-    later(()=>{$('#meta').innerHTML=`<b style="display:inline-block;background:#F1E9D8;color:#B8341E;font-size:14px;padding:4px 14px;border-radius:999px">あなたとの星の相性 ${pct(i)}%</b>`;$('#act').innerHTML=`<div class="row2"><button class="cta line" id="bk">戻す</button><button class="cta" id="op">この1通を開ける</button></div>`;$('#bk').onclick=reset;$('#op').onclick=()=>go(s2)},650);
+    later(()=>{$('#meta').innerHTML=`<div class="mcard paper"><b>あなたとの星の相性 ${pct(i)}%</b>｜${REASON[i]}<br><span>共通点：${common(i)}</span><br><span>手紙のタイプ：${MEN[i].type}</span></div>`;$('#act').innerHTML=`<div class="row2"><button class="cta line" id="bk">戻す</button><button class="cta" id="op">この1通を開ける</button></div>`;$('#bk').onclick=reset;$('#op').onclick=()=>go(s2)},650);
   }});
 }
 
@@ -283,12 +292,28 @@ function s3(){
   <div class="unf" id="unf">手紙をタップして、ひらく</div><div class="grow"></div><button class="cta" id="n" style="opacity:0;pointer-events:none">この人と、10日間の仮婚をする</button>`;
   let st=0;
   $('#lt').onclick=()=>{if(st===0){$('#p2').classList.add('openp');st=1;buzz(12)}else if(st===1){$('#p3').classList.add('openp');st=2;buzz(12);$('#unf').style.visibility='hidden';later(()=>{const b=$('#n');b.style.transition='opacity .6s';b.style.opacity=1;b.style.pointerEvents='auto'},900)}};
-  $('#n').onclick=()=>go(s4);
+  $('#n').onclick=()=>{const m=M();const o=document.createElement('div');o.className='ov';o.innerHTML=`<div><div class="sub" style="opacity:.7">${m.k}${S.sex==='f'?'くん':'さん'}の返事を待っています</div><div class="pen" style="font-size:28px;margin:18px 0">✎</div></div>`;document.body.appendChild(o);buzz(10);setTimeout(()=>{o.innerHTML=`<div><div class="sub" style="opacity:.7;letter-spacing:.2em">返事が届きました</div><div class="m" style="font-size:25px;font-weight:800;line-height:1.7;margin:14px 0">${m.k}${S.sex==='f'?'くん':'さん'}も、<br>${S.name}さんを選んでいました。</div></div>`;buzz([20,60,120]);setTimeout(()=>{o.style.transition='opacity .5s';o.style.opacity=0;setTimeout(()=>o.remove(),500);go(sD)},2600)},2300)};
+}
+
+function sD(){
+  sc.innerHTML=`<div class="top">仮婚届の前に</div>
+  <div class="cap">独身証明書を<br>出してください。</div>
+  <div class="sub">相手も同じものを出しています。2人とも独身だと確認できた人だけが、仮婚できます。</div>
+  <div class="dcard paper shadow">
+   <div><b>どこで取れる？</b><span>本籍地の市区町村の役所（窓口か郵送）。1通300円前後です。</span></div>
+   <div><b>出し方</b><span>証明書を写真に撮って送るだけ。確認は1日以内に終わります。</span></div>
+   <div><b>見られるのは</b><span>運営だけです。相手には「確認済み」とだけ表示されます。</span></div>
+  </div>
+  <div id="dst" class="sub" style="min-height:22px;opacity:.85"></div>
+  <div class="grow"></div><button class="cta" id="up">写真を撮って送る</button><button class="ghost" id="lt2">あとで出す（10日目に会う前まで）</button>`;
+  const fin=t=>{$('#dst').innerHTML=t;$('#up').textContent='仮婚届へ進む';$('#up').onclick=()=>go(s4);$('#lt2').style.display='none'};
+  $('#up').onclick=()=>{buzz(15);$('#up').disabled=true;$('#dst').textContent='確認しています…（体感版なので、押すだけで進みます）';later(()=>{$('#up').disabled=false;fin('<b style="color:#E0705A">✓ 独身証明書を確認しました</b>')},1800)};
+  $('#lt2').onclick=()=>fin('10日目に会う前までに出してください。出すまで、相手には「提出待ち」と表示されます。');
 }
 
 function s4(){
   const m=M();
-  sc.innerHTML=`<div class="top">${WHEN} 21:00　福岡の38組と同時に</div>
+  sc.innerHTML=`<div class="top">${WHEN} 21:00　38組が同時に入籍します</div>
   <div class="cap">仮婚届に、印を。</div><div class="sub">「印」の丸を、押し続けてください</div>
   <div class="form paper shadow" id="fm"><div class="ttl">仮婚届</div><div class="g">
    <div class="r"><div class="k">${S.sex==='f'?'妻':'夫'}になる人</div><div class="v"><span>${S.name}</span><div class="inbox" id="ib">印<svg viewBox="0 0 62 62"><defs><filter id="ink"><feTurbulence baseFrequency=".9" numOctaves="2" result="t"/><feDisplacementMap in="SourceGraphic" in2="t" scale="2.4"/></filter></defs><g filter="url(#ink)"><circle cx="31" cy="31" r="26" fill="none" stroke="#B8341E" stroke-width="3.5"/><text x="31" y="29" text-anchor="middle" font-family="Shippori Mincho B1,serif" font-size="13" font-weight="800" fill="#B8341E">${S.name.slice(0,2)}</text><text x="31" y="44" text-anchor="middle" font-family="Shippori Mincho B1,serif" font-size="10" font-weight="800" fill="#B8341E">仮婚</text></g></svg></div></div></div>
@@ -297,7 +322,7 @@ function s4(){
    <div class="r"><div class="k">届出日</div><div class="v">${WHEN} 二十一時</div></div></div></div><div class="grow"></div>`;
   const ib=$('#ib');let tm=0,ok=false;
   ib.addEventListener('pointerdown',e=>{e.preventDefault();if(ok)return;buzz(10);ib.classList.add('press');tm=setTimeout(()=>{ok=true;ib.classList.remove('press');ib.classList.add('on');buzz([10,30,90]);setTimeout(()=>$('#fm').classList.add('thud'),230);
-    later(()=>{const o=document.createElement('div');o.className='ov';o.innerHTML=`<div><div class="sub" style="opacity:.7;letter-spacing:.3em">受理されました</div><div class="m" style="font-size:27px;font-weight:800;line-height:1.6;margin:14px 0">${S.name}さん、<br>ご仮婚<br>おめでとうございます。</div><div class="sub">${WHEN}、福岡で39組目の夫婦（仮）です</div></div>`;document.body.appendChild(o);setTimeout(()=>{o.style.transition='opacity .5s';o.style.opacity=0;setTimeout(()=>o.remove(),500);go(s5)},2600)},800)},600)});
+    later(()=>{const o=document.createElement('div');o.className='ov';o.innerHTML=`<div><div class="m" style="font-size:25px;font-weight:800;line-height:1.7;margin:14px 0">仮婚届を出しました。</div><div class="sub" style="opacity:.8">${WHEN}21時から、10日間の夫婦（仮）です。</div></div>`;document.body.appendChild(o);setTimeout(()=>{o.style.transition='opacity .5s';o.style.opacity=0;setTimeout(()=>o.remove(),500);go(s5)},2600)},800)},600)});
   const up=()=>{clearTimeout(tm);ib.classList.remove('press')};addEventListener('pointerup',up);addEventListener('pointercancel',up);
 }
 
@@ -324,7 +349,7 @@ function s6(){
     document.querySelectorAll('.fi').forEach(x=>{if(x!==b)x.classList.add('off')});b.classList.add('on');
     $('#nt').innerHTML=`<div class="note him paper shadow" id="hn"><span class="pen">✎</span> ${S.call}が選んでいます</div>`;
     const his=Math.random()<.5?S.furn:(S.furn+1+Math.floor(Math.random()*2))%3;
-    later(()=>{const same=his===S.furn;buzz(same?[20,40,60]:25);
+    later(()=>{const same=his===S.furn;S.same=same;buzz(same?[20,40,60]:25);
       $('#hn').outerHTML=`<div class="note him paper shadow">${S.call}の答え：<b>${F[his].n}</b><br><span style="font-size:14px">${same?'同じものを選びました。2人の家に、'+F[his].n+'が置かれます。':'答えが分かれました。どっちにするかは、明日の手紙で話し合います。'}</span></div>`;
       later(()=>{$('#n').style.display='block'},900)},2400+Math.random()*1500)});
   $('#n').onclick=()=>go(s7);
@@ -332,14 +357,15 @@ function s6(){
 
 function s7(){
   sc.innerHTML=`<div class="top">1日目、おわり</div>
-  <div class="cap">${S.call}の写真。<br>まだ、霧の中です。</div><div class="sub" id="fh">指で、ガラスをなぞってみてください</div>
+  <div class="cap">${S.call}の写真。<br>まだ、霧の中です。</div><div class="sub" id="fh">霧は1日1回だけ、指でなぞった所が少し晴れます。</div>
   <div class="frame shadow"><div class="photo"><div class="who"></div><canvas id="cv"></canvas></div></div>
   <div class="days">${Array.from({length:10},(_,i)=>`<b class="${i===0?'on':''}"></b>`).join('')}</div>
   <div class="list" id="ls" style="opacity:0;transition:opacity .8s">
-   <div><span>2日目の手紙</span><span>明日 21:00〜23:00のどこかで</span></div>
+   <div><span>2日目の手紙</span><span id="tm">明日 21:00〜23:00のどこかで</span></div>
    <div><span>3日目</span><span>手の写真が届く</span></div>
    <div><span>5日目</span><span>はじめて声を聞く</span></div>
-   <div><span>10日目</span><span>天神で、はじめて会う</span></div></div>
+   <div><span>10日目</span><span>はじめて会う（場所は2人で決める）</span></div></div>
+  <div class="price" id="pr"></div>
   <div class="live"><span class="dot"></span>${WHEN}の39組のうち、22組が同じ家具を選びました</div>
   <div class="grow"></div><button class="ghost" id="re">最初からもう一度</button>`;
   const cv=$('#cv');
@@ -349,11 +375,13 @@ function s7(){
   for(let i=0;i<260;i++){x.fillStyle=`rgba(255,255,255,${Math.random()*.3})`;x.beginPath();x.arc(Math.random()*r.width,Math.random()*r.height,Math.random()*2.2,0,7);x.fill()}
   let wiped=0,down=false,shown=false;
   const wipe=e=>{const b=cv.getBoundingClientRect(),px=e.clientX-b.left,py=e.clientY-b.top;x.globalCompositeOperation='destination-out';const g=x.createRadialGradient(px,py,2,px,py,26);g.addColorStop(0,'rgba(0,0,0,.5)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.beginPath();x.arc(px,py,26,0,7);x.fill();wiped++;if(wiped%10===0)buzz(5);
-    if(wiped>50&&!shown){shown=true;$('#fh').textContent='今日は、ここまで。霧は1日ずつ晴れていきます。';$('#ls').style.opacity=1}};
+    if(wiped>50&&!shown){shown=true;down=false;cv.style.pointerEvents='none';$('#fh').textContent='今日の分は、ここまで。明日またなぞると、もう少し晴れます。';$('#ls').style.opacity=1}};
   cv.addEventListener('pointerdown',e=>{down=true;try{cv.setPointerCapture(e.pointerId)}catch(_){ }wipe(e)});cv.addEventListener('pointermove',e=>{if(down)wipe(e)});cv.addEventListener('pointerup',()=>down=false);
   const refog=()=>{if(!document.body.contains(cv))return;fog(.03);later(refog,120)};later(refog,1500);
   });
   later(()=>{const l=$('#ls');if(l)l.style.opacity=1},9000);
+  const F=['大きいソファ','大きいベッド','ダイニングテーブル'];$('#tm').textContent=S.same?`明日の手紙に、${F[S.furn]}を選んだ理由`:'明日の手紙で、家具の決着がつきます';
+  $('#pr').innerHTML=S.sex==='f'?'料金：女性は無料です':'料金：男性は1期ごとの料金制です（金額は近日公開）';
   $('#re').onclick=()=>{Object.assign(S,{name:"",pick:-1,call:"",t0:Date.now(),sex:"",bd:"",ku:"",furn:null});go(s0)};
 }
 s0();
