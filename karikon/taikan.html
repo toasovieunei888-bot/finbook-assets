@@ -454,7 +454,7 @@ function s7(){
   });
   later(()=>{const l=$('#ls');if(l)l.style.opacity=1},9000);
   const F=['大きいソファ','大きいベッド','ダイニングテーブル'];$('#tm').textContent=S.same?`明日の手紙に、${F[S.furn]}を選んだ理由`:'明日の手紙で、家具の決着がつきます';
-  $('#pr').innerHTML=S.sex==='f'?'料金：女性は無料です':'料金：男性は1期 9,800円（仮の金額）。相手が3日目までにやめたら全額返金';
+  $('#pr').innerHTML=S.sex==='f'?'料金：女性は無料です':'料金：男性は1期（10日間）3,980円。相手が3日目までにやめたら全額返金';
   $('#d2').onclick=()=>go(s8);$('#qt').onclick=()=>go(sX);$('#sv').onclick=saveTodoke;
   $('#re').onclick=()=>{Object.assign(S,{name:"",pick:-1,call:"",t0:Date.now(),sex:"",bd:"",ku:"",furn:null});go(s0)};
 }
