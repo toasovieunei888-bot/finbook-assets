@@ -158,6 +158,7 @@ body.day .list{background:rgba(241,233,216,.9);border-radius:6px;padding:2px 12p
 .cont{width:100%;max-width:350px;border-radius:6px;padding:14px 16px;margin-top:12px;color:#2B2620;font-size:14px;line-height:1.8}.cont .h{font-size:11.5px;color:#B8341E;font-weight:700}
 .call{width:100%;max-width:300px;border-radius:12px;padding:22px;margin-top:18px;text-align:center;color:#2B2620}.call .ava{width:84px;height:84px;border-radius:50%;margin:0 auto;background:radial-gradient(circle at 50% 38%,#7D8592 0 24%,transparent 25%),radial-gradient(ellipse at 50% 105%,#7D8592 0 48%,transparent 49%),#D9D6CD;filter:blur(6px)}.call .nm2{font-family:"Shippori Mincho B1",serif;font-size:18px;font-weight:700;margin-top:10px}.call .tm{font-size:28px;letter-spacing:.08em;font-weight:700;color:#B8341E}
 .ava2{width:110px;height:110px;border-radius:50%;margin:10px auto 4px;background:radial-gradient(circle at 50% 38%,#6D7584 0 24%,transparent 25%),radial-gradient(ellipse at 50% 108%,#6D7584 0 50%,transparent 51%),#E3DFD5;filter:blur(1px)}
+.mini{display:flex;align-items:center;gap:8px;font-size:11px;opacity:.75;margin:-8px 0 10px}.mini i{width:28px;height:28px;border-radius:50%;background:radial-gradient(circle at 50% 38%,#6D7584 0 24%,transparent 25%),radial-gradient(ellipse at 50% 108%,#6D7584 0 50%,transparent 51%),#E3DFD5}
 .price{font-size:12.5px;margin-top:10px;opacity:.8}
 .furn{display:flex;flex-direction:column;gap:10px;width:100%;max-width:340px;margin-top:20px}
 .fi{border:none;border-radius:6px;padding:14px 18px;text-align:left;font-family:"Shippori Mincho B1",serif;cursor:pointer;transition:opacity .4s,transform .3s}
@@ -479,7 +480,8 @@ function s9(){
 /* ===== 3〜10日目 ===== */
 const P=()=>{const m=M();return{m,me:S.sex==='f'?'僕':'私',him:S.call,hon:m.k+(S.sex==='f'?'くん':'さん')}};
 function dayFrame(n,top,inner,next){
-  sc.innerHTML=`<div class="top">${n}日目　${top}</div>${inner}
+  const bl=Math.max(0,14-n*1.35).toFixed(1);
+  sc.innerHTML=`<div class="top">${n}日目　${top}</div><div class="mini" title="霧"><i style="filter:blur(${bl}px)"></i><span>霧 ${Math.min(100,n*10)}%晴れ</span></div>${inner}
   <div class="days" style="margin-top:14px">${Array.from({length:10},(_,i)=>`<b class="${i<n?'on':''}"></b>`).join('')}</div>
   <div class="grow"></div><div class="sub" id="nx" style="opacity:.75"></div><button class="cta" id="go" style="display:none">${next||(n+1)+'日目へ'}</button>`;
 }
@@ -491,13 +493,13 @@ function day(n){
   const {m,me,him,hon}=P();
   const go2=()=>go(()=>day(n+1));
   if(n===3){
-    const Q=['最近いちばん笑ったこと','休みの日の朝、最初にすること','子どものころの夢'];const A=['友達が駅で全力で走って、乗った電車が逆方向だった','とりあえずコーヒーをいれて、ベランダに出る','パン屋さん。朝早いと知ってあきらめました'];
+    const Q=['最近いちばん笑ったこと','休みの日の朝、最初にすること','子どものころの夢'];const MYA=[['テレビを見て声を出して笑った','友達との会話で笑いすぎた','最近あんまり笑ってないかも'],['二度寝する','とりあえずスマホを見る','コーヒーかお茶をいれる'],['お花屋さん・ケーキ屋さん','先生','特になかった']];const A=['友達が駅で全力で走って、乗った電車が逆方向だった','とりあえずコーヒーをいれて、ベランダに出る','パン屋さん。朝早いと知ってあきらめました'];
     dayFrame(3,'夜',`<div class="cap">${him}の、手の写真が<br>届きました。</div>
     <div class="hand paper shadow"><svg viewBox="0 0 200 150"><path d="M60 140 C58 110 52 96 46 80 C42 70 50 64 56 72 L66 92 L64 40 C64 30 76 30 77 40 L80 84 L84 30 C85 20 97 20 97 31 L97 84 L102 36 C103 26 115 27 114 37 L111 88 L120 56 C123 47 134 50 131 60 L120 110 C115 128 104 140 90 140 Z" fill="#C9A98A"/></svg></div>
     <div class="sub">顔はまだ霧の中。今日のお題は、2人で同じ質問に答えることです。相手の答えは、あなたが答えたあとに見えます。</div>
     <div class="ql" style="width:100%;max-width:350px">お題：${Q[S.pick]}</div>
-    <div class="furn" style="margin-top:6px">${pickRow(['答えを書いた（体感版なので押すだけ）'])}</div><div id="out" style="width:100%;max-width:350px"></div>`);
-    bindPick(()=>{waitNote(him);reveal(`<div class="note him paper shadow" style="margin-top:-6px">${him}の答え：<br>${A[S.pick]}</div>`,0,'4日目：2人の家に、ある知らせが届きます',go2)});
+    <div class="furn" style="margin-top:6px">${pickRow(MYA[S.pick])}</div><div id="out" style="width:100%;max-width:350px"></div>`);
+    bindPick((i,t)=>{waitNote(him);reveal(`<div class="note him paper shadow" style="margin-top:-6px">${him}の答え：<br>${A[S.pick]}<br><span style="font-size:13.5px;color:#6E6354">あなたの「${t.trim()}」を読んで、ひとこと：「それ、わかります。明日くわしく聞かせてください」</span></div>`,0,'4日目：2人の家に、ある知らせが届きます',go2)});
   }
   if(n===4){
     const C=['3泊とも泊まってもらう','1泊だけにしてもらう','今回は断る'];const his=Math.floor(Math.random()*3);
@@ -516,21 +518,21 @@ function day(n){
     <div id="out" style="width:100%;max-width:350px"></div>`);
     const L=[`${S.name}さん、こんばんは。${m.k}です。`,'文字より、ちょっと緊張しますね。','5日間、毎晩ありがとう。','……おやすみなさい。'];let pl=false;
     $('#pl').onclick=()=>{if(pl)return;pl=true;[...document.querySelectorAll('#wv i')].forEach((x,i)=>later(()=>x.classList.add('on'),i*150));L.forEach((l,i)=>later(()=>$('#tr').insertAdjacentHTML('beforeend',`<div class="fadein">${l}</div>`),i*1000));
-      later(()=>{$('#out').innerHTML=`<div class="furn">${pickRow(['自分も10秒の声を返す（体感版なので押すだけ）'])}</div>`;bindPick(()=>{$('#out').insertAdjacentHTML('beforeend','<div class="sub">声を送りました。写真の霧が、また少し晴れました。</div>');later(()=>{$('#nx').textContent='6日目：折り返し地点。2人で「続けるか」を決めます';const g=$('#go');g.style.display='block';g.onclick=go2},800)})},4400)};
+      later(()=>{$('#out').innerHTML=`<div class="furn">${pickRow(['自分も10秒の声を返す'])}</div>`;bindPick(()=>{$('#out').insertAdjacentHTML('beforeend','<div class="sub">声を送りました。写真の霧が、また少し晴れました。</div>');later(()=>{$('#nx').textContent='6日目：折り返し地点。2人で「続けるか」を決めます';const g=$('#go');g.style.display='block';g.onclick=go2},800)})},4400)};
   }
   if(n===6){
     const S6=['実は、かなりの方向音痴','実は、朝ごはんはほぼ食べない','実は、手紙の下書きを3回している'];
     dayFrame(6,'夜　折り返し',`<div class="cap">ひとつだけ、<br>小さな秘密を交換します。</div>
     <div class="sub">深刻な話ではなく、ちょっと恥ずかしいくらいのことを。2人とも出したら、同時に開きます。</div>
     <div class="furn">${pickRow(S6)}</div><div id="out" style="width:100%;max-width:350px"></div>`);
-    bindPick(()=>{waitNote(him);reveal(`<div class="note him paper shadow">${him}の秘密：<br>実は、この仮婚のために手紙の書き方の本を買いました</div><div class="cont paper shadow"><div class="h">折り返しのチェック</div>残り4日、この人と続けますか？<div class="furn" id="c6" style="margin-top:8px"><button class="fi paper" data-c="1"><b>続ける</b></button><button class="fi paper" data-c="0"><b>ここで仮離婚する</b></button></div></div>`,0,'',()=>{})});
+    bindPick(()=>{waitNote(him);reveal(`<div class="note him paper shadow">${him}の秘密：<br>${{'まじめ':'実は、毎晩の手紙を書く前に、一度声に出して読んでいます','ゆるい':'実は、最初の手紙を出したあと、恥ずかしくて1日アプリを開けませんでした','質問が多い':'実は、質問をたくさんするのは、自分の話をするのが苦手だからです'}[m.type]}</div><div class="cont paper shadow"><div class="h">折り返しのチェック</div>残り4日、この人と続けますか？<div class="furn" id="c6" style="margin-top:8px"><button class="fi paper" data-c="1"><b>続ける</b></button><button class="fi paper" data-c="0"><b>ここで仮離婚する</b></button></div></div>`,0,'',()=>{})});
     document.addEventListener('click',function f(e){const b=e.target.closest('#c6 .fi');if(!b)return;document.removeEventListener('click',f);buzz(15);if(b.dataset.c==='0'){go(sX);return}$('#c6').innerHTML='<div class="sub"><span class="pen">✎</span> 相手の答えを待っています</div>';later(()=>{$('#c6').innerHTML=`<b style="display:inline-block;background:#F1E9D8;color:#3F5B34;padding:4px 14px;border-radius:999px">2人とも「続ける」を選びました</b>`;buzz([20,60,120]);$('#nx').textContent='7日目：LINEも声もない、手紙だけの日';$('#go').style.display='block';$('#go').onclick=go2},1800)});
   }
   if(n===7){
     dayFrame(7,'夜　手紙だけの日',`<div class="cap">今日は、手紙だけ。<br>いつもより長い手紙です。</div>
     <div class="letter"><div class="panel paper shadow" style="min-height:0">${S.name}さんへ<br>1週間たちました。正直に言うと、最初は続くか不安でした。<br>でも毎晩この時間になると、手紙が届くのを待っている自分がいます。<br>${S.sex==='f'?'僕':'私'}が一番うれしかったのは、折り返しの日に「続ける」を選んでくれたことです。</div></div>
     <div class="sub">返事に、いちばん近い気持ちを選んでください。AIが手紙に整えます。</div>
-    <div class="furn">${pickRow(['私も、待っている自分がいる','まだ分からない。でも楽しい','会うのが少し怖くなってきた'])}</div><div id="out" style="width:100%;max-width:350px"></div>`);
+    <div class="furn">${pickRow([(S.sex==='m'?'僕':'私')+'も、待っている自分がいる','まだ分からない。でも楽しい','会うのが少し怖くなってきた'])}</div><div id="out" style="width:100%;max-width:350px"></div>`);
     bindPick((i)=>{$('#out').innerHTML=`<div class="aiout paper shadow"><div class="h">整えた返事</div><div class="b">${['手紙を待っているのは、こっちも同じです。','まだ全部は分からないけど、毎晩の手紙が楽しみになっています。','会うのが近づいて、少し緊張しています。でも、会ってみたい気持ちの方が大きいです。'][i]}<br>あと3日、よろしくお願いします。</div></div>`;later(()=>{$('#nx').textContent='8日目：はじめての通話（3分）';$('#go').style.display='block';$('#go').onclick=go2},900)});
   }
   if(n===8){
@@ -555,7 +557,7 @@ function day(n){
     const PL=['カフェ','お店','公園の入口'];
     dayFrame(10,'はじめて会う日',`<div class="cap">待ち合わせまで、<br>あと30分です。</div>
     <div class="cont paper shadow"><div class="h">今日のメモ</div>場所：${PL[S.d9??0]}（提携店・予約済み）<br>合図：最初に「${S.call}」と呼ぶ<br>困ったとき：アプリの「帰りたい」ボタンで、運営から電話がかかってきます</div>
-    <div class="furn">${pickRow(['会った（体感版なので時間を進める）'])}</div><div id="out" style="width:100%;max-width:350px"></div>`,'もう一度、最初から');
+    <div class="furn">${pickRow(['待ち合わせ場所に着いた'])}</div><div id="out" style="width:100%;max-width:350px"></div>`,'もう一度、最初から');
     bindPick(()=>{$('#out').innerHTML=`<div class="cont paper shadow"><div class="h">判決</div>10日間の仮婚が終わりました。この人と、これからも会いますか？<div class="furn" id="c10" style="margin-top:8px"><button class="fi paper" data-c="1"><b>これからも会う</b></button><button class="fi paper" data-c="0"><b>ここで終わりにする</b></button></div><div class="sub">相手に答えが見えるのは、2人とも選んだあとです。</div></div>`;
       document.querySelectorAll('#c10 .fi').forEach(b=>b.onclick=()=>{buzz(15);const yes=b.dataset.c==='1';$('#c10').innerHTML='<div class="sub"><span class="pen">✎</span> 相手の答えを待っています</div>';
         later(()=>{$('#c10').innerHTML=yes?`<b style="display:inline-block;background:#F1E9D8;color:#3F5B34;padding:4px 14px;border-radius:999px">2人とも「これからも会う」を選びました</b><div class="sub" style="margin-top:8px">ここから先は、アプリの外で。連絡先を交換できるようになりました。</div>`:`<div class="sub">仮婚は、ここで円満に終わりました（仮バツイチ）。選ばなかった2通の手紙を、開けられるようになりました。</div>`;buzz([20,60,120]);$('#go').style.display='block';$('#go').onclick=()=>location.reload()},2000)})});
