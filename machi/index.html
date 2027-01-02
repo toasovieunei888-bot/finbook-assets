@@ -9959,6 +9959,32 @@ try{(function(){
  const _pl=dfPlay;dfPlay=function(pi,cards){let run=false;try{run=DR(K)&&isRun(cards);if(run)cards=cards.slice().sort((a,b)=>dfStr(b.r)-dfStr(a.r))}catch(e){}
   const fx=_pl.call(this,pi,cards);try{if(run&&DF.field){DF.field.kd=true;fx.skip=0;fx.give=0;fx.dis=0;fx.bomb=0;DF.log.push("階段！");try{if(typeof tbCut=="function"&&document.querySelector(".tb"))tbCut("階段",cards.length+"枚つづき","ct")}catch(e){}}}catch(e){}return fx};
 })()}catch(e){}
+/* ===== 大富豪：ヒントボタンをなくし、カードを上にはじいて出せる・強い手で画面がゆれる ===== */
+try{(function(){
+ const st=document.createElement("style");st.textContent=`#dfg #df-h{display:none!important}
+#dfg .tb-h{touch-action:none}
+@keyframes tbQuake{0%,100%{transform:translate(0,0)}12%{transform:translate(-8px,3px) rotate(-.4deg)}26%{transform:translate(7px,-4px) rotate(.4deg)}40%{transform:translate(-6px,-2px)}55%{transform:translate(4px,3px)}70%{transform:translate(-3px,1px)}85%{transform:translate(1px,-1px)}}
+#dfg.quake{animation:tbQuake .45s ease-out}
+#dfg .tb-h.flick{transition:transform .17s cubic-bezier(.3,.7,.4,1),opacity .17s!important;transform:translateY(-150px) scale(1.12) rotate(var(--r))!important;opacity:.15}
+.tb-flk{position:absolute;left:50%;bottom:calc(var(--hand-h,150px) + 12px);transform:translateX(-50%);background:#000b;color:#fff;font-size:13px;font-weight:700;padding:7px 14px;border-radius:99px;pointer-events:none;z-index:40;white-space:nowrap;animation:tbFlk 3.2s ease forwards}
+@keyframes tbFlk{0%{opacity:0;transform:translate(-50%,8px)}10%,80%{opacity:1;transform:translate(-50%,0)}100%{opacity:0}}`;
+ document.head.appendChild(st);
+ const vib=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+ /* 強い手で画面がゆれる */
+ try{const _cr=tbCutRun;tbCutRun=function(){try{const it=TB.q&&TB.q[0],g=document.getElementById("dfg");if(it&&g){const k=String(it[2]||"");if(/^(rv|ct|bm)/.test(k)||k=="up me"){g.classList.remove("quake");void g.offsetWidth;g.classList.add("quake");setTimeout(()=>g.classList.remove("quake"),500);vib(k=="rv"?[40,40,70]:k=="up me"?[30,30,30,30,80]:45)}}}catch(e){}return _cr.apply(this,arguments)}}catch(e){}
+ /* カードを上にはじいて出す */
+ let P0=null,last=0;
+ const canPlay=()=>{try{const b=document.getElementById("df-p");return !!b&&DF&&DF.alive&&!DF.mode&&!!document.querySelector("#dfg .tb-h.can")}catch(e){return false}};
+ document.addEventListener("pointerdown",e=>{const c=e.target.closest&&e.target.closest("#dfg .tb-h");P0=c?{i:c.dataset.i,x:e.clientX,y:e.clientY,t:Date.now()}:null},true);
+ document.addEventListener("pointerup",e=>{if(!P0)return;const p=P0;P0=null;const dy=p.y-e.clientY,dx=Math.abs(e.clientX-p.x);if(dy<45||dx>dy||Date.now()-p.t>700||!canPlay())return;
+  last=Date.now();let el=document.querySelector(`#dfg .tb-h[data-i="${p.i}"]`);if(!el)return;
+  if(!el.classList.contains("sel")){el.click();el=document.querySelector(`#dfg .tb-h[data-i="${p.i}"]`)}
+  document.querySelectorAll("#dfg .tb-h.sel").forEach(x=>x.classList.add("flick"));vib(18);
+  setTimeout(()=>{try{const b=document.getElementById("df-p");if(b&&!b.disabled)b.click();setTimeout(()=>document.querySelectorAll("#dfg .tb-h.flick").forEach(x=>x.classList.remove("flick")),60)}catch(e){}},150)},true);
+ document.addEventListener("click",e=>{if(e.isTrusted&&Date.now()-last<450&&e.target.closest&&e.target.closest("#dfg .tb-h")){e.stopImmediatePropagation();e.preventDefault()}},true);
+ /* はじき方のお知らせ（最初の3回だけ） */
+ try{const _dd=dfDraw;dfDraw=function(){const r=_dd.apply(this,arguments);try{const g=document.getElementById("dfg");if(g&&canPlay()&&!g.querySelector(".tb-flk")){let n=0;try{n=+localStorage.getItem("machi_flk")||0}catch(e){}if(n<3&&!dfDraw._sh){dfDraw._sh=1;try{localStorage.setItem("machi_flk",String(n+1))}catch(e){}const t=document.createElement("div");t.className="tb-flk";t.textContent="カードを上にシュッとはじくと出せます";g.appendChild(t);setTimeout(()=>{t.remove()},3300)}}}catch(e){}return r}}catch(e){}
+})()}catch(e){}
 
 
 /* ゲスト招待：会員が作った部屋に、リンクから名前だけで参加できる */
@@ -10001,7 +10027,7 @@ document.head.appendChild(st);
 const el=document.createElement("div");el.id="gst";document.body.appendChild(el);
 let saved="";try{saved=JSON.parse(localStorage.getItem("machi_name")||"null")||""}catch(e){}if(saved==="あなた")saved="";
 function show(msg,again){el.style.display="flex";el.innerHTML=`<div class="gsc"><div class="gst-tag">招待が届いています</div><div class="gst-h">${NM[kind]||"ゲーム"}</div><p class="gst-p">${again?"おつかれさまでした！<br>同じ部屋にもう一度入れます":"名前を入れるだけで、すぐ参加できます"}</p><div class="gst-cd">部屋の合言葉 <b>${code}</b></div><input id="gst-n" maxlength="8" placeholder="なまえ（8文字まで）" value="${String(saved).replace(/[&<>"]/g,"")}"><button id="gst-go">${again?"もう一度参加する":"参加する"}</button><small id="gst-m">${msg||""}</small></div>`;
- $("gst-go").onclick=go}
+ $("gst-go").onclick=go;const ni=$("gst-n");if(ni){ni.addEventListener("keydown",e=>{if(e.key=="Enter"){e.preventDefault();go()}});ni.setAttribute("enterkeyhint","go");if(!ni.value)setTimeout(()=>{try{ni.focus()}catch(e){}},300)}}
 const say=t=>{const m=$("gst-m");if(m)m.textContent=t};
 async function token(){if(TK)return true;const r=await fetch(api+"/guest",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({code})});const j=await r.json().catch(()=>({}));if(!r.ok||!j.token){say(r.status==429?"少し待ってからもう一度押してください":"部屋が見つかりません。招待した人に、部屋を作り直してもらってください");return false}TK=j.token;try{sessionStorage.setItem("gst_t_"+code,TK)}catch(e){}return true}
 async function go(){const b=$("gst-go"),n=(($("gst-n")||{}).value||"").trim().slice(0,8);if(!n){say("名前を入れてください");return}if(!kind){say("この招待リンクは使えません");return}
