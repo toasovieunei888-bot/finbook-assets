@@ -246,7 +246,7 @@ function s1(){
     const dx=dk.left+dk.width/2-(r.left+r.width/2),dy=dk.top+dk.height*.44-(r.top+r.height/2);
     d.style.transform=`translate(${dx}px,${dy}px) scale(1.42) rotateY(180deg)`;
     $('#meta').textContent='';
-    later(()=>{$('#meta').innerHTML=`<b style="color:#E0705A;font-size:14px">あなたとの星の相性 ${pct(i)}%</b>`;$('#act').innerHTML=`<div class="row2"><button class="cta line" id="bk">戻す</button><button class="cta" id="op">この1通を開ける</button></div>`;$('#bk').onclick=reset;$('#op').onclick=()=>go(s2)},650);
+    later(()=>{$('#meta').innerHTML=`<b style="display:inline-block;background:#F1E9D8;color:#B8341E;font-size:14px;padding:4px 14px;border-radius:999px">あなたとの星の相性 ${pct(i)}%</b>`;$('#act').innerHTML=`<div class="row2"><button class="cta line" id="bk">戻す</button><button class="cta" id="op">この1通を開ける</button></div>`;$('#bk').onclick=reset;$('#op').onclick=()=>go(s2)},650);
   }});
 }
 
