@@ -10044,6 +10044,10 @@ try{(function(){const st=document.createElement("style");st.textContent=".nnmiss
   setTimeout(()=>{try{const x=document.querySelector("#sheetin .nnx");if(!x||x.querySelector(".nnmiss,.nnstk"))return;const d=document.createElement("div");
    if(!won&&!NN.P[0].out&&m>0&&m<=3)d.innerHTML=`<div class="nnmiss">1位まで、あと${m}枚だった！</div>`;else if(won&&stk>=2)d.innerHTML=`<div class="nnstk">${stk}連続1位！</div>`;
    if(d.innerHTML){const h=x.querySelector(".gxh");h?h.after(d):x.prepend(d)}}catch(e){}},60)}catch(e){}return r}})()}catch(e){}
+/* 1/2 ばば抜き（ひとり）：結果に「◯連続1位！」と「通算1位 ◯回」を出す */
+try{(function(){let stk=0;const _e=bbEnd;bbEnd=function(){const two=BB&&BB.two;const r=_e.apply(this,arguments);try{if(two)return r;const won=BB.rank.indexOf(BB.p[0])==0;stk=won?stk+1:0;
+  const x=document.querySelector("#sheetin .bbr");if(!x||document.querySelector("#sheetin .bbstk"))return r;const d=document.createElement("p");d.className="bbstk";d.style.cssText="font-weight:900;font-size:14px;color:#b45309;margin:4px 0;text-align:center";
+  d.textContent=(won&&stk>=2?stk+"連続1位！　":"")+"通算1位 "+(G.win.bb||0)+"回";const b=document.getElementById("bb-again");b?b.before(d):x.after(d)}catch(e){}return r}})()}catch(e){}
 
 
 /* ゲスト招待：会員が作った部屋に、リンクから名前だけで参加できる */
