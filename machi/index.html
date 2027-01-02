@@ -10072,6 +10072,10 @@ try{(function(){let stk=0;const _e=pgEnd;pgEnd=function(w){const r=_e.apply(this
   setTimeout(()=>{try{const t=BGV&&BGV.querySelector("#bgrt");if(!t||t.parentNode.querySelector(".bgmiss,.bgbest"))return;const d=document.createElement("div");d.style.textAlign="center";
    if(won){if(stk>=2)d.innerHTML+=`<div class="bgmiss" style="color:#b45309">${stk}連勝中！</div>`;let best=0;try{best=+localStorage.getItem("machi_pg_best")||0}catch(e){}if(mv>0&&(!best||mv<best)){try{localStorage.setItem("machi_pg_best",String(mv))}catch(e){}if(best)d.innerHTML+=`<div class="bgbest">最短勝利を更新！ ${mv}手（前は${best}手）</div>`}}
    if(d.innerHTML)t.after(d)}catch(e){}},1900)}catch(e){}return r}})()}catch(e){}
+/* 1/2 パーティー：負けるたびに「◯回戦目」と、3回以上つづけて負けていない人に「◯連続セーフ！」を出す（次の人が気になって、もう一回を押したくなるように） */
+try{(function(){let SF={},rd=0,lastG=null;const _l=ptLose;ptLose=function(g,i){const r=_l.apply(this,arguments);try{if(lastG!==g){SF={};rd=0;lastG=g}rd++;const lo=PT.P[i]&&PT.P[i].n;PT.P.forEach(q=>{SF[q.n]=q.n===lo?0:(SF[q.n]||0)+1});
+  const st=document.querySelector("#pt-bd .pt-st");if(!st)return r;const d=document.createElement("div");d.className="pt-sf";d.style.cssText="text-align:center;font-weight:900;font-size:13px;margin-top:8px;color:#fff";
+  const hot=PT.P.filter(q=>SF[q.n]>=3).sort((a,b)=>SF[b.n]-SF[a.n]);d.innerHTML=`<div style="opacity:.85">${rd}回戦目</div>`+hot.map(q=>`<div style="color:#ffd65a">🔥 ${esc(q.n)} ${SF[q.n]}連続セーフ！</div>`).join("");st.after(d)}catch(e){}return r}})()}catch(e){}
 
 
 /* ゲスト招待：会員が作った部屋に、リンクから名前だけで参加できる */
