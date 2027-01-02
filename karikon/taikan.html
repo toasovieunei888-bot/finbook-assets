@@ -170,6 +170,7 @@ body.day .list{background:rgba(241,233,216,.9);border-radius:6px;padding:2px 12p
 .nextc{width:100%;max-width:350px;padding:10px 14px;margin-top:10px;color:#2B2620;font-size:13.5px;line-height:1.6;text-align:left}.nextc b{display:block;color:#B8341E;font-size:12.5px}
 .ms{display:flex;gap:6px;width:100%;max-width:350px;margin-top:8px}.ms i{flex:1;font-style:normal;text-align:center;font-size:11px;line-height:1.5;padding:6px 0;border-radius:8px;background:rgba(243,236,220,.88);color:#5A4F42;box-shadow:0 2px 6px rgba(0,0,0,.15)}.ms i em{font-style:normal;font-size:12.5px;font-weight:700}.ms i.g{background:#B8341E;color:#FFF3E6}
 @media (max-height:700px){.frame{width:min(185px,50vw);margin-top:0}}
+.cta.reg{display:block;text-align:center;text-decoration:none;margin-top:14px}
 .toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 96px);transform:translateX(-50%);z-index:60;background:rgba(20,22,28,.92);color:#F3ECDC;font-size:13px;padding:10px 16px;border-radius:999px;max-width:88vw;text-align:center;animation:fi .3s both}
 .ava2{width:110px;height:110px;border-radius:50%;margin:10px auto 4px;background:radial-gradient(circle at 50% 38%,#6D7584 0 24%,transparent 25%),radial-gradient(ellipse at 50% 108%,#6D7584 0 50%,transparent 51%),#E3DFD5;filter:blur(1px)}
 .mini{display:flex;align-items:center;gap:8px;font-size:11px;opacity:.75;margin:-8px 0 10px}.mini i{width:28px;height:28px;border-radius:50%;background:radial-gradient(circle at 50% 38%,#6D7584 0 24%,transparent 25%),radial-gradient(ellipse at 50% 108%,#6D7584 0 50%,transparent 51%),#E3DFD5}
@@ -592,7 +593,7 @@ function day(n){
     $('#home').onclick=()=>{buzz([60,40,60]);const o=document.createElement('div');o.className='ov';o.innerHTML=`<div><div class="sub" style="opacity:.7">着信　仮婚 運営</div><div class="m" style="font-size:20px;font-weight:800;line-height:1.8;margin:12px 0">「急用のお電話です。<br>すぐ戻れますか？」</div><div class="sub" style="opacity:.8">このボタンを押すと、1分以内に運営から電話がかかります。<br>相手には「急用で帰った」とだけ伝わります。</div><button class="cta" id="ob" style="margin-top:22px">体感版なので閉じる</button></div>`;document.body.appendChild(o);o.querySelector('#ob').onclick=()=>o.remove()};
     bindPick(()=>{$('#home').remove();$('#out').innerHTML=`<div class="cont paper shadow"><div class="h">判決</div>10日間の仮婚が終わりました。この人と、これからも会いますか？<div class="furn" id="c10" style="margin-top:8px"><button class="fi paper" data-c="1"><b>これからも会う</b></button><button class="fi paper" data-c="0"><b>ここで終わりにする</b></button></div><div class="sub">相手に答えが見えるのは、2人とも選んだあとです。</div></div>`;
       document.querySelectorAll('#c10 .fi').forEach(b=>b.onclick=()=>{buzz(15);const yes=b.dataset.c==='1';const sb=$('#c10').nextElementSibling;if(sb)sb.remove();$('#c10').innerHTML='<div class="sub"><span class="pen">✎</span> 相手の答えを待っています</div>';
-        later(()=>{$('#c10').innerHTML=yes?`<b style="display:inline-block;background:#F1E9D8;color:#3F5B34;padding:4px 14px;border-radius:999px">2人とも「これからも会う」を選びました</b><div class="sub" style="margin-top:8px">ここから先は、アプリの外で。連絡先を交換できるようになりました。</div><div class="cont paper shadow" id="mem"><div class="h">2人の10日間</div>${memLines().join('<br>')}<div class="furn" style="margin-top:10px"><button class="fi paper" id="svm"><b>この10日間を画像で保存</b><small>友達に見せたくなる1枚にしました</small></button></div></div>`:endSplit();buzz([20,60,120]);$('#go').style.display='block';$('#go').onclick=()=>location.reload();const sv=$('#svm');if(sv)sv.onclick=saveMem},2000)})});
+        later(()=>{$('#c10').innerHTML=yes?`<b style="display:inline-block;background:#F1E9D8;color:#3F5B34;padding:4px 14px;border-radius:999px">2人とも「これからも会う」を選びました</b><div class="sub" style="margin-top:8px">ここから先は、アプリの外で。連絡先を交換できるようになりました。</div><div class="cont paper shadow" id="mem"><div class="h">2人の10日間</div>${memLines().join('<br>')}<div class="furn" style="margin-top:10px"><button class="fi paper" id="svm"><b>この10日間を画像で保存</b><small>友達に見せたくなる1枚にしました</small></button></div></div>`:endSplit();buzz([20,60,120]);$('#c10').insertAdjacentHTML('beforeend',regBtn());$('#go').style.display='block';$('#go').onclick=()=>location.reload();const sv=$('#svm');if(sv)sv.onclick=saveMem},2000)})});
   }
 }
 function endSplit(){const {m}=P();const others=MEN.filter((_,j)=>j!==S.pick);
@@ -633,6 +634,8 @@ function sX(){
 }
 /* 画像の保存：Claudeアプリの中では専用の保存、ふつうのブラウザではダウンロード */
 let DL=null;try{if(window.claude&&window.claude.use)window.claude.use('downloads').then(d=>{DL=d}).catch(()=>{})}catch(_){}
+const LINE_URL='';/* 仮婚の公式LINEの友だち追加リンクをここに入れる */
+const regBtn=()=>LINE_URL?`<a class="cta reg" href="${LINE_URL}" target="_blank" rel="noopener">福岡の1期目に事前登録（無料）</a><div class="sub" style="opacity:.7;margin-top:4px">LINEで登録します。20組そろったら、最初の3通が届きます</div>`:'';
 function toast(t){const e=document.createElement('div');e.className='toast';e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),2600)}
 function savePNG(c,name){buzz(12);
   if(DL){c.toBlob(b=>{DL.save({filename:name,data:b}).then(()=>toast('保存しました')).catch(e=>{const k=e&&e.code;if(k==='declined')return;if(k==='host_unavailable')toast('このアプリでは保存できません。ブラウザで開くと保存できます');else toast('いまは保存できませんでした')})},'image/png');return}
