@@ -192,7 +192,11 @@ let tiltOn=false;
 addEventListener('pointerdown',()=>{const on=()=>{tiltOn=true;addEventListener('deviceorientation',e=>{if(e.gamma==null)return;const x=Math.max(-1,Math.min(1,e.gamma/30)),y=Math.max(-1,Math.min(1,((e.beta||45)-45)/30));document.documentElement.style.setProperty('--lx',x.toFixed(2));document.documentElement.style.setProperty('--ly',y.toFixed(2))})};
   try{if(window.DeviceOrientationEvent&&typeof DeviceOrientationEvent.requestPermission==='function'){DeviceOrientationEvent.requestPermission().then(r=>{if(r==='granted')on()}).catch(()=>{})}else if(window.DeviceOrientationEvent)on()}catch(e){}},{once:true});
 let dr=0;(function d(){dr+=.004;if(!tiltOn)document.documentElement.style.setProperty('--lx',(Math.sin(dr)*.5).toFixed(2));requestAnimationFrame(d)})();
-function go(f){T.forEach(clearTimeout);T=[];sc.classList.add('out');setTimeout(()=>{sc.classList.remove('out');sc.classList.add('pre');f();sc.offsetHeight;sc.classList.remove('pre')},450)}
+function go(f){T.forEach(clearTimeout);T=[];sc.classList.add('out');setTimeout(()=>{sc.classList.remove('out');sc.classList.add('pre');sc.scrollTop=0;f();sc.offsetHeight;sc.classList.remove('pre')},450)}
+/* 答えや次へボタンが画面の下に出たら、そこまで自動で送る */
+const follow=el=>{if(!el||!el.getBoundingClientRect)return;const r=el.getBoundingClientRect();if(r.bottom>innerHeight-8||r.top<0)el.scrollIntoView({behavior:'smooth',block:'end'})};
+new MutationObserver(ms=>{for(const m of ms){if(m.type==='childList'&&m.target!==sc){m.addedNodes.forEach(n=>{if(n.nodeType===1)setTimeout(()=>follow(n),120)})}
+  if(m.type==='attributes'&&m.target.id==='go'&&m.target.style.display==='block')setTimeout(()=>follow(m.target),120)}}).observe(sc,{childList:true,subtree:true,attributes:true,attributeFilter:['style']});
 const hhmm=()=>{const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
 
 const PEOPLE={
