@@ -139,7 +139,14 @@ body.day .list{background:rgba(241,233,216,.9);border-radius:6px;padding:2px 12p
 .safe{font-size:12.5px;margin-top:14px;opacity:.85;display:flex;gap:6px;align-items:center}.safe:before{content:"✓";color:#E0705A;font-weight:700}
 .mcard{display:inline-block;text-align:center;padding:8px 14px;border-radius:8px;font-size:12.5px;line-height:1.8;color:#2B2620}.mcard b{color:#B8341E;font-size:14px}.mcard span{color:#6E6354}
 .dcard{width:100%;max-width:350px;border-radius:6px;padding:4px 16px;margin-top:20px}.dcard div{padding:12px 0;border-top:1px solid rgba(120,100,70,.2);font-size:13.5px;line-height:1.6;color:#2B2620}.dcard div:first-child{border-top:none}.dcard b{display:block;font-size:14px}.dcard span{color:#5A5145}
+.de .vbadge.pend{color:#7A6A52;border-color:#B5A488}
 .de .vbadge{position:absolute;left:10px;top:9px;font-size:10px;color:#3F5B34;border:1px solid #6F8D5F;border-radius:3px;padding:0 5px;background:rgba(255,255,255,.4)}
+.oath{display:flex;gap:10px;align-items:flex-start;width:100%;max-width:350px;margin-top:18px;padding:12px 14px;border-radius:6px;font-size:13px;line-height:1.6;color:#2B2620;cursor:pointer}
+.oath input{width:20px;height:20px;flex:none;margin-top:1px;accent-color:#B8341E}
+.pick{display:flex;flex-direction:column;gap:10px;width:100%;max-width:350px;margin-top:12px}
+.pk{border:none;border-radius:6px;padding:13px 16px;text-align:left;cursor:pointer;font-family:inherit}.pk b{display:block;font-family:"Shippori Mincho B1",serif;font-size:16.5px;color:#2B2620}.pk small{font-size:12.5px;color:#5A5145;line-height:1.6}
+.pk.on{outline:2px solid var(--red)}
+.dhow{width:100%;max-width:350px;font-size:12.5px;opacity:.75;margin-top:6px;line-height:1.7}.dhow summary{cursor:pointer;text-decoration:underline}
 .price{font-size:12.5px;margin-top:10px;opacity:.8}
 .furn{display:flex;flex-direction:column;gap:10px;width:100%;max-width:340px;margin-top:20px}
 .fi{border:none;border-radius:6px;padding:14px 18px;text-align:left;font-family:"Shippori Mincho B1",serif;cursor:pointer;transition:opacity .4s,transform .3s}
@@ -244,7 +251,7 @@ function s1(){
   <div class="cap fadein">${S.name}さんと星が合う<br>${S.sex==='f'?'男性':'女性'}3人から、手紙が届きました。</div>
   <div class="sub fadein" style="animation-delay:.2s">1人を選ぶと、その人と10日間の仮婚が始まります。<br>選べるのは、あと <span id="clk">23:59:59</span></div>
   <div class="desk" id="desk">${MEN.map((m,i)=>`<div class="de drop" data-i="${i}" style="left:${pos[i].l};top:${pos[i].t};--r:${pos[i].r}deg;--r0:${pos[i].r*3}deg;animation-delay:${.5+i*.45}s">
-    <div class="face paper shadow"><div class="stp"></div><div class="nm">${S.name} 様</div><div class="fromL">${m.k}（${S.sex==='f'?'男性':'女性'}・${m.age}歳）より</div>${S.sex==='f'?'<div class="vbadge">✓ 独身証明済み</div>':''}</div>
+    <div class="face paper shadow"><div class="stp"></div><div class="nm">${S.name} 様</div><div class="fromL">${m.k}（${S.sex==='f'?'男性':'女性'}・${m.age}歳）より</div>${i===1?'<div class="vbadge pend">会う前に提出予定</div>':'<div class="vbadge">✓ 独身証明済み</div>'}</div>
     <div class="back paper shadow"><div class="flap"></div><div class="seal" style="--c:${m.c}">${m.k}</div><div class="first">${m.k}（${S.sex==='f'?'男性':'女性'}・${m.age}歳）<br>${m.ku}・${m.job}</div></div></div>`).join('')}</div>
   <div class="meta" id="meta">封筒をタップすると、裏返ります</div>
   <div id="act" style="width:100%;display:flex;flex-direction:column;align-items:center;min-height:62px"></div>`;
@@ -297,19 +304,24 @@ function s3(){
 }
 
 function sD(){
+  const m=M();const him=m.k+(S.sex==='f'?'くん':'さん');
   sc.innerHTML=`<div class="top">仮婚届の前に</div>
-  <div class="cap">独身証明書を<br>出してください。</div>
-  <div class="sub">相手も同じものを出しています。2人とも独身だと確認できた人だけが、仮婚できます。</div>
-  <div class="dcard paper shadow">
-   <div><b>どこで取れる？</b><span>本籍地の市区町村の役所（窓口か郵送）。1通300円前後です。</span></div>
-   <div><b>出し方</b><span>証明書を写真に撮って送るだけ。確認は1日以内に終わります。</span></div>
-   <div><b>見られるのは</b><span>運営だけです。相手には「確認済み」とだけ表示されます。</span></div>
+  <div class="cap">独身の確認を、<br>いつにしますか。</div>
+  <div class="sub">どちらを選んでも、10日目に会う前には全員が独身証明書を出します。</div>
+  <label class="oath paper shadow"><input type="checkbox" id="oa"><span>私は独身です。既婚と分かった場合は、強制退会と違約金に同意します。</span></label>
+  <div class="pick">
+   <button class="pk paper shadow" data-w="now"><b>いま出す</b><small>封筒に「✓独身証明済み」の印が付き、相手に選ばれやすくなります。写真を送るだけです。</small></button>
+   <button class="pk paper shadow" data-w="later"><b>10日目に会う前に出す</b><small>まずは始めたい人向け。相手には「会う前に提出予定」と表示されます。</small></button>
   </div>
   <div id="dst" class="sub" style="min-height:22px;opacity:.85"></div>
-  <div class="sub" style="opacity:.8">${S.sex==='m'?'男性は、仮婚を始める前に提出が必要です。':'女性は、10日目に会う前までに出せばOKです。'}</div><div class="grow"></div><button class="cta" id="up">写真を撮って送る</button>${S.sex==='m'?'':'<button class="ghost" id="lt2">あとで出す（10日目に会う前まで）</button>'}`;
-  const fin=t=>{$('#dst').innerHTML=t;$('#up').textContent='仮婚届へ進む';$('#up').onclick=()=>go(s4);if($('#lt2'))$('#lt2').style.display='none'};
-  $('#up').onclick=()=>{buzz(15);$('#up').disabled=true;$('#dst').textContent='確認しています…（体感版なので、押すだけで進みます）';later(()=>{$('#up').disabled=false;fin('<b style="color:#E0705A">✓ 独身証明書を確認しました</b>')},1800)};
-  if($('#lt2'))$('#lt2').onclick=()=>fin('10日目に会う前までに出してください。出すまで、相手には「提出待ち」と表示されます。');
+  <details class="dhow"><summary>独身証明書って、どこで取れる？</summary>本籍地の市区町村の役所で、窓口か郵送で取れます。1通300円前後です。見られるのは運営だけで、相手には「確認済み」とだけ表示されます。</details>
+  <div class="grow"></div><button class="cta" id="n" disabled>仮婚届へ進む</button>`;
+  let w='';const chk=()=>{$('#n').disabled=!($('#oa').checked&&w)};
+  $('#oa').onchange=chk;
+  document.querySelectorAll('.pk').forEach(b=>b.onclick=()=>{document.querySelectorAll('.pk').forEach(x=>x.classList.remove('on'));b.classList.add('on');w=b.dataset.w;S.cert=w;buzz(12);
+    if(w==='now'){$('#dst').textContent='確認しています…（体感版なので、押すだけで進みます）';later(()=>{$('#dst').innerHTML='<b style="display:inline-block;background:#F1E9D8;color:#3F5B34;padding:4px 14px;border-radius:999px">✓ 独身証明書を確認しました</b>';chk()},1500)}
+    else{$('#dst').textContent=`${him}には「会う前に提出予定」と表示されます。`;chk()}});
+  $('#n').onclick=()=>go(s4);
 }
 
 function s4(){
@@ -365,7 +377,8 @@ function s7(){
    <div><span>2日目の手紙</span><span id="tm">明日 21:00〜23:00のどこかで</span></div>
    <div><span>3日目</span><span>手の写真が届く</span></div>
    <div><span>5日目</span><span>はじめて声を聞く</span></div>
-   <div><span>10日目</span><span>はじめて会う（場所は2人で決める）</span></div></div>
+   <div><span>10日目</span><span>はじめて会う（場所は2人で決める）</span></div>
+   <div><span>終わったあと</span><span>選ばなかった2通も開けられます</span></div></div>
   <div class="price" id="pr"></div>
   <div class="live"><span class="dot"></span>${WHEN}の39組のうち、22組が同じ家具を選びました</div>
   <div class="grow"></div><button class="ghost" id="re">最初からもう一度</button>`;
