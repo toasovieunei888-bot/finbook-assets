@@ -128,6 +128,15 @@ SY.ready.then(function(){if(!shownToday()||/[?&]takara=1/.test(location.search))
  function put(){var rk=document.querySelector('#fhPoi .rk');if(!rk||rk.querySelector('[data-mnp]'))return;var rows=rk.querySelectorAll('.rr');
   var d=document.createElement('div');d.className='rr';d.setAttribute('data-mnp','1');d.innerHTML='<i>🥈</i><span>MNP：スマホを乗り換えるだけ<small>1人 4万〜12万円　🚄 東京は交通費・宿泊代あり</small></span><button type="button" class="g2" data-mnpopen>話を聞く ›</button>';
   if(rows[0])rows[0].parentNode.insertBefore(d,rows[0]);else rk.appendChild(d);
+  /* 1/2 1位と3位を入れかえ：1位＝モニター（Zoomでまとめて申し込む）、3位＝届いた商品を送り返すだけ */
+  try{var r1=rk.querySelector('.r1'),b1=r1&&r1.querySelector('[data-fhgo]'),bm=rk.querySelector('.rr [data-fhgo="pmon"]');
+   if(r1&&b1&&bm&&b1.getAttribute('data-fhgo')!=='pmon'){var row=bm.closest('.rr'),sp=row.querySelector('span'),sm=sp.querySelector('small');
+    var t2=sp.firstChild?sp.firstChild.textContent:'',p2=(sm?sm.textContent:'').split('　').filter(Boolean),a2=p2.shift()||'';
+    var h5=r1.querySelector('h5'),am=r1.querySelector('.am'),tg=r1.querySelector('.tg'),id1=b1.getAttribute('data-fhgo');
+    var t1=h5?h5.textContent:'',a1=am?am.textContent:'',p1=tg?[].map.call(tg.querySelectorAll('span'),function(x){return x.textContent.replace('時給にすると','時給').replace('人が選んだ','人')}):[];
+    var E=function(x){return String(x).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+    if(h5)h5.textContent=t2;if(am)am.textContent=a2;if(tg)tg.innerHTML=p2.map(function(x){return /^⚡/.test(x)?'<span class="hw">'+E(x.replace('時給','時給にすると'))+'</span>':/^🔥/.test(x)?'<span class="pp">'+E(x.replace(/人$/,'人が選んだ'))+'</span>':''}).join('');
+    b1.setAttribute('data-fhgo','pmon');sp.innerHTML=E(t1)+'<small>'+E([a1].concat(p1).join('　'))+'</small>';bm.setAttribute('data-fhgo',id1);bm.textContent='これをやる ›'}}catch(e){}
   var MD=['🥈','🥉','4位','5位','6位','7位'];rk.querySelectorAll('.rr').forEach(function(r,i){var ic=r.querySelector('i');if(ic){ic.textContent=MD[i]||((i+2)+'位');ic.className=i>1?'n':''}})}
  document.addEventListener('click',function(e){if(e.target.closest('[data-mnpopen]')){try{navigator.vibrate&&navigator.vibrate(12)}catch(x){}sh.querySelector('.tst').textContent='';sh.classList.add('on')}});
  new MutationObserver(function(){put()}).observe(document.body,{childList:true,subtree:true});put();
