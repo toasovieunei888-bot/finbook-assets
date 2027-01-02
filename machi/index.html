@@ -10048,6 +10048,16 @@ try{(function(){const st=document.createElement("style");st.textContent=".nnmiss
 try{(function(){let stk=0;const _e=bbEnd;bbEnd=function(){const two=BB&&BB.two;const r=_e.apply(this,arguments);try{if(two)return r;const won=BB.rank.indexOf(BB.p[0])==0;stk=won?stk+1:0;
   const x=document.querySelector("#sheetin .bbr");if(!x||document.querySelector("#sheetin .bbstk"))return r;const d=document.createElement("p");d.className="bbstk";d.style.cssText="font-weight:900;font-size:14px;color:#b45309;margin:4px 0;text-align:center";
   d.textContent=(won&&stk>=2?stk+"連続1位！　":"")+"通算1位 "+(G.win.bb||0)+"回";const b=document.getElementById("bb-again");b?b.before(d):x.after(d)}catch(e){}return r}})()}catch(e){}
+/* 1/2 4つならべ（ひとり）：負けたとき、あと1つで4つそろう列があれば「あと1つで4つだった！」／勝ったとき、少ない手数で勝てたら「最短勝利 ◯手」の自己ベスト */
+try{(function(){const _c=c4Check;c4Check=function(){const r=_c.apply(this,arguments);try{if(!r||C4.two)return r;const b=C4.b.slice(),wp=c4Win(b,1),wc=c4Win(b,-1);
+  let near=false;if(wc&&!wp){for(let rr=0;rr<6&&!near;rr++)for(let cc=0;cc<7&&!near;cc++)for(const[dr,dc]of[[0,1],[1,0],[1,1],[1,-1]]){let me=0,em=0,ok=true;for(let k=0;k<4;k++){const y=rr+dr*k,x=cc+dc*k;if(y<0||y>=6||x<0||x>=7){ok=false;break}const v=b[y*7+x];if(v==1)me++;else if(!v)em++;else{ok=false;break}}if(ok&&me==3&&em==1){near=true;break}}}
+  const mv=b.filter(x=>x==1).length;
+  setTimeout(()=>{try{const t=BGV&&BGV.querySelector("#bgrt");if(!t||t.parentNode.querySelector(".bgmiss,.bgbest"))return;const w=document.createElement("div");w.style.textAlign="center";
+   if(near)w.innerHTML=`<div class="bgmiss">あと1つで4つそろっていた！</div>`;
+   if(wp){let best=0;try{best=+localStorage.getItem("machi_c4_best")||0}catch(e){}if(!best||mv<best){try{localStorage.setItem("machi_c4_best",String(mv))}catch(e){}if(best)w.innerHTML+=`<div class="bgbest">最短勝利を更新！ ${mv}手（前は${best}手）</div>`}}
+   if(w.innerHTML)t.after(w)}catch(e){}},2100)}catch(e){}return r}})()}catch(e){}
+/* 1/2 結果画面の「あと少し」「自己ベスト」が次の対戦に残らないように、結果を出すたびに前のものを消す */
+try{(function(){const _r=bgResult;bgResult=function(){try{const t=BGV&&BGV.querySelector("#bgrt");if(t)t.parentNode.querySelectorAll(".bgmiss,.bgbest").forEach(e=>{const p=e.parentNode;e.remove();if(p&&p!==t.parentNode&&!p.children.length)p.remove()})}catch(e){}return _r.apply(this,arguments)}})()}catch(e){}
 
 
 /* ゲスト招待：会員が作った部屋に、リンクから名前だけで参加できる */
