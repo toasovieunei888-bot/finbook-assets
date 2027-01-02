@@ -170,6 +170,7 @@ body.day .list{background:rgba(241,233,216,.9);border-radius:6px;padding:2px 12p
 .nextc{width:100%;max-width:350px;padding:10px 14px;margin-top:10px;color:#2B2620;font-size:13.5px;line-height:1.6;text-align:left}.nextc b{display:block;color:#B8341E;font-size:12.5px}
 .ms{display:flex;gap:6px;width:100%;max-width:350px;margin-top:8px}.ms i{flex:1;font-style:normal;text-align:center;font-size:11px;line-height:1.5;padding:6px 0;border-radius:8px;background:rgba(243,236,220,.88);color:#5A4F42;box-shadow:0 2px 6px rgba(0,0,0,.15)}.ms i em{font-style:normal;font-size:12.5px;font-weight:700}.ms i.g{background:#B8341E;color:#FFF3E6}
 @media (max-height:700px){.frame{width:min(185px,50vw);margin-top:0}}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 96px);transform:translateX(-50%);z-index:60;background:rgba(20,22,28,.92);color:#F3ECDC;font-size:13px;padding:10px 16px;border-radius:999px;max-width:88vw;text-align:center;animation:fi .3s both}
 .ava2{width:110px;height:110px;border-radius:50%;margin:10px auto 4px;background:radial-gradient(circle at 50% 38%,#6D7584 0 24%,transparent 25%),radial-gradient(ellipse at 50% 108%,#6D7584 0 50%,transparent 51%),#E3DFD5;filter:blur(1px)}
 .mini{display:flex;align-items:center;gap:8px;font-size:11px;opacity:.75;margin:-8px 0 10px}.mini i{width:28px;height:28px;border-radius:50%;background:radial-gradient(circle at 50% 38%,#6D7584 0 24%,transparent 25%),radial-gradient(ellipse at 50% 108%,#6D7584 0 50%,transparent 51%),#E3DFD5}
 .price{font-size:12.5px;margin-top:10px;opacity:.8}
@@ -607,7 +608,7 @@ function saveMem(){const {m}=P();const c=document.createElement('canvas');c.widt
   x.fillStyle='#1C2840';x.font='800 76px "Shippori Mincho B1",serif';x.fillText(`${S.name} と ${m.k}`,540,270);
   x.textAlign='left';x.font='600 46px "Klee One",cursive';memLines().forEach((l,i)=>{x.fillStyle='#2B2620';x.fillText(l,130,420+i*110);x.strokeStyle='rgba(120,100,70,.3)';x.lineWidth=2;x.beginPath();x.moveTo(130,440+i*110);x.lineTo(950,440+i*110);x.stroke()});
   x.textAlign='center';x.fillStyle='#5D6472';x.font='500 36px "Zen Kaku Gothic New"';x.fillText('顔を知らないまま始まった、10日間。',540,1180);x.fillStyle='#B8341E';x.font='700 44px "Zen Kaku Gothic New"';x.fillText('#仮婚',540,1260);
-  const a=document.createElement('a');a.download='karikon-10days.png';a.href=c.toDataURL('image/png');document.body.appendChild(a);a.click();a.remove();buzz(12)}
+  savePNG(c,'karikon-10days.png')}
 function sX(){
   const m=M();const hon=m.k+(S.sex==='f'?'くん':'さん');
   sc.innerHTML=`<div class="top">途中でやめたくなったら</div>
@@ -630,6 +631,12 @@ function sX(){
   ['pointerup','pointerleave','pointercancel'].forEach(ev=>xi.addEventListener(ev,up));
   $('#bk').onclick=()=>go(S.xFrom===6?()=>day(6):s7);
 }
+/* 画像の保存：Claudeアプリの中では専用の保存、ふつうのブラウザではダウンロード */
+let DL=null;try{if(window.claude&&window.claude.use)window.claude.use('downloads').then(d=>{DL=d}).catch(()=>{})}catch(_){}
+function toast(t){const e=document.createElement('div');e.className='toast';e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),2600)}
+function savePNG(c,name){buzz(12);
+  if(DL){c.toBlob(b=>{DL.save({filename:name,data:b}).then(()=>toast('保存しました')).catch(e=>{const k=e&&e.code;if(k==='declined')return;if(k==='host_unavailable')toast('このアプリでは保存できません。ブラウザで開くと保存できます');else toast('いまは保存できませんでした')})},'image/png');return}
+  const a=document.createElement('a');a.download=name;a.href=c.toDataURL('image/png');document.body.appendChild(a);a.click();a.remove();toast('保存しました')}
 function saveTodoke(){
   const m=M();const c=document.createElement('canvas');c.width=1080;c.height=1350;const x=c.getContext('2d');
   x.fillStyle='#F3ECDC';x.fillRect(0,0,1080,1350);x.strokeStyle='#6F8D5F';x.lineWidth=6;x.strokeRect(90,180,900,760);
@@ -638,7 +645,7 @@ function saveTodoke(){
   x.textAlign='left';rows.forEach((r,i)=>{const y=180+i*190;if(i){x.lineWidth=3;x.beginPath();x.moveTo(90,y);x.lineTo(990,y);x.stroke()}x.fillStyle='#3F5B34';x.font='500 36px "Shippori Mincho B1",serif';x.fillText(r[0],130,y+110);x.fillStyle='#22324F';x.font='600 56px "Klee One",cursive';x.fillText(r[1],400,y+112)});
   x.strokeStyle='#B8341E';x.lineWidth=7;x.beginPath();x.arc(880,290,62,0,7);x.stroke();x.fillStyle='#B8341E';x.textAlign='center';x.font='800 34px "Shippori Mincho B1",serif';x.fillText('仮婚',880,302);
   x.fillStyle='#5D6472';x.font='500 38px "Zen Kaku Gothic New"';x.fillText('顔も知らない相手と、10日間だけ夫婦になりました。',540,1080);x.fillStyle='#B8341E';x.font='700 44px "Zen Kaku Gothic New"';x.fillText('#仮婚',540,1170);
-  const a=document.createElement('a');a.download='karikon-todoke.png';a.href=c.toDataURL('image/png');document.body.appendChild(a);a.click();a.remove();buzz(12);
+  savePNG(c,'karikon-todoke.png');
 }
 
 s0();
