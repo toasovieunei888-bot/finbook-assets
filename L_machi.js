@@ -91,6 +91,17 @@ setInterval(place,500);addEventListener('resize',place);setTimeout(place,300);
 /* ゲームをひらく：本体を取ってきて、このページと同じ場所で動かす（ログインと保存がそのまま使える） */
 var ov=null,url=null,urlAt=0;
 function getGame(i){return fetch(GAMES[i]+(i==0?'?t='+Date.now():''),{cache:'no-store'}).then(function(r){if(!r.ok)throw r.status;return r.text()}).then(function(h){if(h.indexOf('みんなのまち')<0)throw 'bad';return h}).catch(function(e){if(i+1<GAMES.length)return getGame(i+1);throw e})}
+/* 1/2 速くする：一度読んだゲームをスマホに残して使い回す。新しい版が出たとき（machi/ver.txt が変わったとき）だけ読み直す。
+   ホームを開いて少したったら裏で先に読んでおくので、押したらすぐ開く */
+var VERU=['https://raw.githubusercontent.com/toasovieunei888-bot/finbook-assets/main/machi/ver.txt','https://cdn.jsdelivr.net/gh/toasovieunei888-bot/finbook-assets@main/machi/ver.txt'];
+function getVer(i){i=i||0;if(i>=VERU.length)return Promise.resolve('');return fetch(VERU[i]+(i==0?'?t='+Date.now():''),{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){t=t.trim();if(!/^[0-9a-f]{6,40}$/.test(t))throw 0;return t}).catch(function(){return getVer(i+1)})}
+var CK='https://finbook.local/machi-game';
+function cachedGame(){if(!window.caches)return getGame(0);
+ return Promise.all([getVer(),caches.open('machi-v1')]).then(function(a){var v=a[0],c=a[1];
+  return c.match(CK).then(function(r){if(r&&v&&r.headers.get('x-ver')===v)return r.text().then(function(h){if(h.indexOf('みんなのまち')<0)throw 0;return h});
+   return getGame(0).then(function(h){if(v){try{c.put(CK,new Response(h,{headers:{'content-type':'text/html','x-ver':v}}))}catch(e){}}return h})})}).catch(function(){return getGame(0)})}
+var warmed=false;function warm(){if(warmed||url)return;warmed=true;cachedGame().then(function(h){if(url)return;url=URL.createObjectURL(new Blob([h],{type:'text/html'}));urlAt=Date.now()}).catch(function(){warmed=false})}
+setTimeout(function(){try{(window.requestIdleCallback||function(f){setTimeout(f,1)})(warm)}catch(e){}},4000);
 function openGame(){
  if(!ov){ov=document.createElement('div');ov.id='mcOv';ov.innerHTML='<div id="mcLd"><i></i>まちへ移動中…<small>はじめては少し時間がかかります</small></div><button id="mcX" type="button">‹ ホームへ</button>';document.body.appendChild(ov);
   ov.querySelector('#mcX').onclick=closeGame}
@@ -99,7 +110,7 @@ function openGame(){
  if(ov.querySelector('iframe')){ld.style.display='none';return}
  ld.style.display='flex';
  var t=setTimeout(function(){ov.querySelector('#mcX').style.display='block'},6000);
- (url&&Date.now()-urlAt<120000?Promise.resolve(url):getGame(0).then(function(h){if(url)try{URL.revokeObjectURL(url)}catch(e){}url=URL.createObjectURL(new Blob([h],{type:'text/html'}));urlAt=Date.now();return url}))
+ (url&&Date.now()-urlAt<600000?Promise.resolve(url):cachedGame().then(function(h){if(url)try{URL.revokeObjectURL(url)}catch(e){}url=URL.createObjectURL(new Blob([h],{type:'text/html'}));urlAt=Date.now();return url}))
  .then(function(u){var f=document.createElement('iframe');f.src=u;f.allow='autoplay';f.onload=function(){clearTimeout(t);setTimeout(function(){ld.style.display='none'},400)};ov.appendChild(f)})
  .catch(function(){ld.innerHTML='通信がうまくいきませんでした<small>もう一度ためしてください</small>';ov.querySelector('#mcX').style.display='block'})}
 function closeGame(){if(!ov)return;PK.n=0;setTimeout(pkPeek,1500);ov.classList.remove('on');document.documentElement.classList.remove('mc-lock');setTimeout(place,50);
