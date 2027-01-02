@@ -9946,7 +9946,7 @@ try{(function(){
 try{(function(){
  const K="kd";if(!DFR.some(x=>x[0]==K))DFR.push([K,"階段（同じマークで3枚以上続く数字を、いっしょに出せる）"]);
  DFSN[K]="階段";DFEZ[K]=["同じマークで、数字が3枚以上続いていれば、いっしょに出せる（例：♥4・♥5・♥6）","階段には、同じ枚数で、もっと強い階段しか出せない。一番上の数字でくらべる"];
- DFEX[K]=[`${rvMc("4","#d22","ok")}${rvMc("5","#d22","ok")}${rvMc("6","#d22","ok")}<em>🪜</em>`];
+ DFEX[K]=[`${rvMc("4","#d22","ok")}${rvMc("5","#d22","ok")}${rvMc("6","#d22","ok")}<em>つづき</em>`];
  const all=DFM.find(m=>m[0]=="all");if(all){if(!all[3].includes(K))all[3].push(K);all[2]=`${all[3].length}種類ぜんぶ。荒れる`}
  const isRun=cs=>{if(!cs||cs.length<3||cs.some(c=>c.j)||cs.some(c=>c.s!=cs[0].s))return false;const rs=cs.map(c=>c.r).sort((a,b)=>a-b);return rs.every((v,i)=>!i||v==rs[i-1]+1)};
  const top=cs=>cs.reduce((a,c)=>dfStr(c.r)>dfStr(a.r)?c:a,cs[0]);
