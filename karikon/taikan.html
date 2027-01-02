@@ -159,6 +159,9 @@ body.day .list{background:rgba(241,233,216,.9);border-radius:6px;padding:2px 12p
 .morning{width:100%;max-width:350px;font-size:13px;line-height:1.7;background:rgba(241,233,216,.92);color:#2B2620;border-radius:6px;padding:10px 14px;margin-bottom:12px}.morning b{color:#B8341E}
 .cont{width:100%;max-width:350px;border-radius:6px;padding:14px 16px;margin-top:12px;color:#2B2620;font-size:14px;line-height:1.8}.cont .h{font-size:11.5px;color:#B8341E;font-weight:700}
 .call{width:100%;max-width:300px;border-radius:12px;padding:22px;margin-top:18px;text-align:center;color:#2B2620}.call .ava{width:84px;height:84px;border-radius:50%;margin:0 auto;background:radial-gradient(circle at 50% 38%,#7D8592 0 24%,transparent 25%),radial-gradient(ellipse at 50% 105%,#7D8592 0 48%,transparent 49%),#D9D6CD;filter:blur(6px)}.call .nm2{font-family:"Shippori Mincho B1",serif;font-size:18px;font-weight:700;margin-top:10px}.call .tm{font-size:28px;letter-spacing:.08em;font-weight:700;color:#B8341E}
+.polar{width:220px;margin:12px auto 6px;padding:12px 12px 14px;transform:rotate(-2deg)}.polar .ph{height:190px;border-radius:2px;background:radial-gradient(circle at 50% 40%,#8A8F99 0 22%,transparent 23%),radial-gradient(ellipse at 50% 112%,#7C828D 0 52%,transparent 53%),linear-gradient(#C9C2B4,#A79F90);filter:blur(22px) brightness(.25);transition:filter 3s ease}.polar .ph.dev{filter:blur(7px) brightness(1)}.polar .bk{font-family:"Klee One",cursive;font-size:13px;line-height:1.6;margin-top:10px;color:#3A3226}
+.stamp{display:inline-block;font-family:"Shippori Mincho B1",serif;font-size:40px;font-weight:800;letter-spacing:.12em;color:#C23A22;border:3px solid #C23A22;border-radius:10px;padding:2px 14px 4px 20px;transform:rotate(-6deg);animation:stp .55s cubic-bezier(.3,1.6,.5,1) .25s both;margin:4px 0 14px;mix-blend-mode:normal}@keyframes stp{0%{opacity:0;transform:scale(2.4) rotate(-6deg)}70%{opacity:1;transform:scale(.94) rotate(-6deg)}100%{opacity:1;transform:scale(1) rotate(-6deg)}}
+.cnt{font-size:12.5px;margin-top:10px;opacity:.9;text-align:center}.cnt b{color:#E0705A}.cnt .bar{display:block;width:180px;height:4px;border-radius:2px;background:rgba(255,255,255,.15);margin:6px auto 0;overflow:hidden}.cnt .bar i{display:block;height:100%;width:85%;background:#E0705A}
 .ava2{width:110px;height:110px;border-radius:50%;margin:10px auto 4px;background:radial-gradient(circle at 50% 38%,#6D7584 0 24%,transparent 25%),radial-gradient(ellipse at 50% 108%,#6D7584 0 50%,transparent 51%),#E3DFD5;filter:blur(1px)}
 .mini{display:flex;align-items:center;gap:8px;font-size:11px;opacity:.75;margin:-8px 0 10px}.mini i{width:28px;height:28px;border-radius:50%;background:radial-gradient(circle at 50% 38%,#6D7584 0 24%,transparent 25%),radial-gradient(ellipse at 50% 108%,#6D7584 0 50%,transparent 51%),#E3DFD5}
 .price{font-size:12.5px;margin-top:10px;opacity:.8}
@@ -223,15 +226,15 @@ const M=()=>MEN[S.pick];
 
 function s0(){
   sc.innerHTML=`<div class="top">福岡限定のマッチングアプリ</div>
-  <div class="cap fadein" style="font-size:40px;letter-spacing:.1em;margin-bottom:6px">仮婚</div>
+  <div class="stamp">仮婚</div>
   <div class="cap fadein" style="animation-delay:.2s">顔を見ないまま、<br>10日間だけ夫婦になる。</div><div class="sample fadein" style="animation-delay:.35s"><div class="sEnv paper shadow"><i></i><u></u><u></u><u style="width:50%"></u></div><span>毎晩、こんな手紙が届きます</span></div>
   <div class="steps3 paper shadow fadein" style="animation-delay:.5s">
    <div><b>1</b><span>星の合う異性から、手紙が3通届く<small>生年月日で占います。顔はぼかしたまま</small></span></div>
    <div><b>2</b><span>1人を選んで、10日間の夫婦（仮）に<small>毎晩の手紙と、2人で決めるお題</small></span></div>
    <div><b>3</b><span>10日目、はじめて会う<small>場所は2人で決めます。続けるかも2人で。途中でやめてもOK</small></span></div>
   </div>
-  <div class="safe fadein" style="animation-delay:.8s">全員、本人確認と独身証明書の提出が済んでいます</div><div class="grow"></div><button class="cta" id="n">運命の人を占う（無料）</button>`;
-  $('#n').onclick=()=>go(s0b);
+  <div class="safe fadein" style="animation-delay:.8s">全員、本人確認と独身証明書の提出が済んでいます</div><div class="cnt fadein" style="animation-delay:1s">福岡の今期は、<b>20組</b>そろったら始まります　いま<b>17組</b><span class="bar"><i></i></span></div><div class="grow"></div><button class="cta" id="n">運命の人を占う（無料）</button>`;
+  later(()=>buzz(30),700);$('#n').onclick=()=>go(s0b);
 }
 function s0b(){
   const Y=[];for(let y=2006;y>=1970;y--)Y.push(y);
@@ -453,6 +456,14 @@ function s7(){
   $('#re').onclick=()=>{Object.assign(S,{name:"",pick:-1,call:"",t0:Date.now(),sex:"",bd:"",ku:"",furn:null});go(s0)};
 }
 const FN=['大きいソファ','大きいベッド','ダイニングテーブル'];
+const V={
+ '遥':{d2:'決めたことは守りたいので、この家具は10日間ちゃんと大事にします。',re:'それ、いいですね。明日の手紙で、もう少しくわしく教えてください',why:'母が来るなら、ちゃんと迎えたいと思いました。ただ、2人の時間も大事なので、次は相談してから決めます。',v:['こんばんは、遥です。','22時ちょうどに録ろうとしたら、3回やり直しました。','5日間、毎晩ありがとうございます。','……明日も、22時に。'],d7:'1週間、毎晩22時に書くという約束を守れました。<br>正直に言うと、最初は続くか不安でした。でも今は、この時間が1日でいちばん落ち着きます。<br>一番うれしかったのは、折り返しの日に「続ける」を選んでくれたことです。',back:'明日、5分前には着いています。'},
+ '湊':{d2:'正直、家具のことあんまり考えたことなかったです。でも選ぶの、けっこう楽しかった。',re:'わかる。それ、明日もうちょい聞かせて',why:'うちの母、来たら絶対3泊じゃ帰らないので（笑）。先に短くしとくのが平和です。',v:['もしもし、湊です。','……あ、これ録音か。','5日間、ありがとね。文字より声の方が、ちょっと照れます。','じゃ、おやすみ。'],d7:'1週間たちましたね。ゆるくって言ったのに、気づいたら毎晩ちゃんと書いてました。<br>サウナの中でも、今日なに書こうって考えてます。<br>「続ける」を選んでくれて、正直ほっとしました。',back:'たぶん、ちょっと遅れます。ごめん。'},
+ '朔':{d2:'選んだ理由、聞いてもいいですか？　僕のは上に書いた通りです。',re:'それ、もっと聞きたいです。いつの話ですか？',why:'どれが正解か分からなかったので、一番2人で話し合える答えにしました。どう思いました？',v:['こんばんは、朔です。','声で質問すると、なんか尋問みたいですね（笑）','なので今日は質問なしで。5日間、ありがとう。','おやすみなさい。'],d7:'1週間たちました。今日は質問をやめて、自分のことを書きます。<br>人の話を聞く方が楽なのは、自分の話をして引かれるのが怖いからです。<br>それでも「続ける」を選んでくれたので、ちゃんと話そうと思いました。',back:'最初に、ひとつだけ質問させてください。'},
+ '美月':{d2:'夜勤明けに帰る家を想像しながら選びました。',re:'そうなんですね。夜勤の休憩中に、ちょっと笑いました',why:'せっかく来てくれるなら、1泊だけでも迎えたいと思いました。2人で相談できてよかったです。',v:['こんばんは、美月です。','休憩室で、小さい声で録っています。','5日間、毎日ありがとうございます。','……夜勤、がんばってきます。'],d7:'1週間、1日も休まずに書けました。<br>夜勤のある日は正直しんどいのに、休憩中にこの手紙のことを考えると、少し元気が出ます。<br>折り返しの日に「続ける」を選んでくれたこと、うれしかったです。',back:'少し早めに着いて、先に座っています。'},
+ '彩':{d2:'休みの日はだいたい家にいるので、そこは大事かなって。',re:'えー、それいい。明日もっと聞かせて',why:'うちのお母さんなら、1泊でも十分うれしいと思う。長いとお互い疲れちゃうので。',v:['もしもし、彩です。','子どもたちの前では声大きいのに、今はなんか小さいです（笑）','5日間、ありがとう。','おやすみなさい。'],d7:'1週間たちましたね。ゆるくって言ってたのに、気づいたら毎晩ちゃんと書いてました。<br>園で子どもたちが寝てる時間に、今日なに書こうって考えてます。<br>「続ける」を選んでくれて、正直ほっとしました。',back:'緊張してたら、たぶん笑ってごまかします。'},
+ '玲奈':{d2:'理由を書くのって、けっこう難しいですね。あなたはどうでしたか？',re:'それ、気になります。そのあとどうなったんですか？',why:'3泊はお互い疲れるし、断るのも悪いので、間をとりました。あなたの理由も知りたいです。',v:['こんばんは、玲奈です。','ルール通り、質問を3つ……と思ったけど、声だと恥ずかしいのでやめます。','5日間、ありがとうございます。','おやすみなさい。'],d7:'1週間たちました。今日はルールを破って、質問なしで書きます。<br>質問ばかりしていたのは、自分の話をして「つまらない」と思われるのが怖かったからです。<br>それでも「続ける」を選んでくれたので、ちゃんと自分の話をしようと思いました。',back:'質問、今日は3つじゃ足りないかもしれません。'}};
+const MV=()=>V[M().k];
 const WHY=['2人で並んで映画を見たかったから','ちゃんと眠れる家がいいと思ったから','向かい合ってごはんを食べたかったから'];
 function s8(){
   const pc=[31,46,23];
@@ -467,7 +478,7 @@ function s8(){
 function s9(){
   const m=M();const me=S.sex==='f'?'僕':'私';const t=`22:${String(10+Math.floor(Math.random()*40)).padStart(2,'0')}`;
   const o=document.createElement('div');o.className='ov';o.innerHTML=`<div><div class="sub" style="opacity:.7">${t}</div><div class="m" style="font-size:21px;font-weight:800;line-height:1.8;margin:12px 0">${S.call}から、<br>2日目の手紙が届きました。</div></div>`;document.body.appendChild(o);buzz([30,60,30]);
-  const body=S.same?`${S.name}さんへ\n昨日の家具、同じでしたね。${me}が${FN[S.his]}を選んだのは、${WHY[S.his]}です。\n同じものを選んだ人がいて、ちょっとうれしかったです。`:`${S.name}さんへ\n家具、分かれましたね。${me}が${FN[S.his]}を選んだのは、${WHY[S.his]}です。\n${FN[S.furn]}もいいなと思いました。どっちにするか、${S.name}さんが決めてください。`;
+  const body=S.same?`${S.name}さんへ\n昨日の家具、同じでしたね。${me}が${FN[S.his]}を選んだのは、${WHY[S.his]}です。\n同じものを選んだ人がいて、ちょっとうれしかったです。\n${MV().d2}`:`${S.name}さんへ\n家具、分かれましたね。${me}が${FN[S.his]}を選んだのは、${WHY[S.his]}です。\n${FN[S.furn]}もいいなと思いました。どっちにするか、${S.name}さんが決めてください。\n${MV().d2}`;
   setTimeout(()=>{o.style.transition='opacity .5s';o.style.opacity=0;setTimeout(()=>o.remove(),500);
     sc.innerHTML=`<div class="top">2日目の夜　${m.k} より</div>
     <div class="letter"><div class="panel paper shadow" style="min-height:0">${body.replace(/\n/g,'<br>')}<div class="ps">P.S. 明日、${me}の手の写真を送ります。</div></div></div>
@@ -501,7 +512,7 @@ function day(n){
     <div class="sub">顔はまだ霧の中。今日のお題は、2人で同じ質問に答えることです。相手の答えは、あなたが答えたあとに見えます。</div>
     <div class="ql" style="width:100%;max-width:350px">お題：${Q[S.pick]}</div>
     <div class="furn" style="margin-top:6px">${pickRow(MYA[S.pick])}</div><div id="out" style="width:100%;max-width:350px"></div>`);
-    bindPick((i,t)=>{waitNote(him);reveal(`<div class="note him paper shadow" style="margin-top:-6px">${him}の答え：<br>${A[S.pick]}<br><span style="font-size:13.5px;color:#6E6354">あなたの「${t.trim()}」を読んで、ひとこと：「それ、わかります。明日くわしく聞かせてください」</span></div>`,0,'4日目：2人の家に、ある知らせが届きます',go2)});
+    bindPick((i,t)=>{waitNote(him);reveal(`<div class="note him paper shadow" style="margin-top:-6px">${him}の答え：<br>${A[S.pick]}<br><span style="font-size:13.5px;color:#6E6354">あなたの「${t.trim()}」を読んで、ひとこと：「${MV().re}」</span></div>`,0,'4日目：2人の家に、ある知らせが届きます',go2)});
   }
   if(n===4){
     const C=['3泊とも泊まってもらう','1泊だけにしてもらう','今回は断る'];const his=Math.floor(Math.random()*3);
@@ -509,16 +520,16 @@ function day(n){
     <div class="rec"><div class="tr" style="min-height:0;font-size:16px">「もしもし、${hon}の母です。今週末、そっちに3泊してもいいかしら。お布団は持っていくから。じゃあね」</div></div>
     <div class="sub">2人で決めるお題です。どうしますか。</div>
     <div class="furn">${pickRow(C)}</div><div id="out" style="width:100%;max-width:350px"></div>`);
-    bindPick(i=>{S.d4=i;waitNote(him);reveal(`<div class="note him paper shadow">${him}の答え：<b>${C[his]}</b><br><span style="font-size:14px">${his===i?'同じ答えでした。ここは2人とも同じ考えです。':'答えが分かれました。理由は明日の朝、手紙で届きます。'}</span></div>`,0,'5日目：はじめて声を聞きます',go2)});
+    bindPick(i=>{S.d4=i;S.d4h=his;waitNote(him);reveal(`<div class="note him paper shadow">${him}の答え：<b>${C[his]}</b><br><span style="font-size:14px">${his===i?'同じ答えでした。ここは2人とも同じ考えです。':'答えが分かれました。理由は明日の朝に届きます。'}</span></div>`,0,'5日目：はじめて声を聞きます',go2)});
   }
   if(n===5){
     const C4=['3泊とも泊まってもらう','1泊だけにしてもらう','今回は断る'];
-    dayFrame(5,'夜',`<div class="morning">けさの答え合わせ：昨日の留守電で、あなたと同じ「${C4[S.d4??1]}」を選んだのは、福岡の夫婦の<b>${[24,52,24][S.d4??1]}%</b>でした。${S.d4===1?'いちばん多い答えです。':'少数派の答えです。'}</div>
+    dayFrame(5,'夜',`<div class="morning">けさの答え合わせ：昨日の留守電で、あなたと同じ「${C4[S.d4??1]}」を選んだのは、福岡の夫婦の<b>${[24,52,24][S.d4??1]}%</b>でした。${S.d4===1?'いちばん多い答えです。':'少数派の答えです。'}${S.d4h!=null&&S.d4h!==S.d4?`<br><span style="font-family:'Klee One',cursive">${him}の理由：「${MV().why}」</span>`:''}</div>
     <div class="cap">5日目の夜。<br>はじめて、声を聞きます。</div>
     <div class="sub">5日間、手紙で中身を知ったあとなので、声だけで判断しなくて済みます。</div>
     <div class="rec"><div class="l"><button class="play" id="pl">▶</button><div class="wave" id="wv">${Array.from({length:30},()=>`<i style="height:${18+Math.random()*82}%"></i>`).join('')}</div></div><div class="tr" id="tr" style="min-height:110px"></div></div>
     <div id="out" style="width:100%;max-width:350px"></div>`);
-    const L=[`${S.name}さん、こんばんは。${m.k}です。`,'文字より、ちょっと緊張しますね。','5日間、毎晩ありがとう。','……おやすみなさい。'];let pl=false;
+    const L=MV().v;let pl=false;
     $('#pl').onclick=()=>{if(pl)return;pl=true;[...document.querySelectorAll('#wv i')].forEach((x,i)=>later(()=>x.classList.add('on'),i*150));L.forEach((l,i)=>later(()=>$('#tr').insertAdjacentHTML('beforeend',`<div class="fadein">${l}</div>`),i*1000));
       later(()=>{$('#out').innerHTML=`<div class="furn">${pickRow(['自分も10秒の声を返す'])}</div>`;bindPick(()=>{$('#out').insertAdjacentHTML('beforeend','<div class="sub">声を送りました。写真の霧が、また少し晴れました。</div>');later(()=>{$('#nx').textContent='6日目：折り返し地点。2人で「続けるか」を決めます';const g=$('#go');g.style.display='block';g.onclick=go2},800)})},4400)};
   }
@@ -532,7 +543,7 @@ function day(n){
   }
   if(n===7){
     dayFrame(7,'夜　手紙だけの日',`<div class="cap">今日は、手紙だけ。<br>いつもより長い手紙です。</div>
-    <div class="letter"><div class="panel paper shadow" style="min-height:0">${S.name}さんへ<br>${{'まじめ':`1週間、毎晩22時に書くという約束を守れました。<br>正直に言うと、最初は続くか不安でした。でも今は、この時間が1日でいちばん落ち着きます。<br>${me}が一番うれしかったのは、折り返しの日に「続ける」を選んでくれたことです。`,'ゆるい':`1週間たちましたね。ゆるくって言ったのに、気づいたら毎晩ちゃんと書いてました。<br>サウナの中でも、今日なに書こうって考えてます。<br>「続ける」を選んでくれて、正直ほっとしました。`,'質問が多い':`1週間たちました。今日は質問をやめて、${me}のことを書きます。<br>人の話を聞く方が楽なのは、自分の話をして引かれるのが怖いからです。<br>それでも「続ける」を選んでくれたので、ちゃんと話そうと思いました。`}[m.type]}</div></div>
+    <div class="letter"><div class="panel paper shadow" style="min-height:0">${S.name}さんへ<br>${MV().d7}</div></div>
     <div class="sub">返事に、いちばん近い気持ちを選んでください。AIが手紙に整えます。</div>
     <div class="furn">${pickRow([(S.sex==='m'?'僕':'私')+'も、待っている自分がいる','まだ分からない。でも楽しい','会うのが少し怖くなってきた'])}</div><div id="out" style="width:100%;max-width:350px"></div>`);
     bindPick((i)=>{$('#out').innerHTML=`<div class="aiout paper shadow"><div class="h">整えた返事</div><div class="b">${['手紙を待っているのは、こっちも同じです。','まだ全部は分からないけど、毎晩の手紙が楽しみになっています。','会うのが近づいて、少し緊張しています。でも、会ってみたい気持ちの方が大きいです。'][i]}<br>あと3日、よろしくお願いします。</div></div>`;later(()=>{$('#nx').textContent='8日目：はじめての通話（3分）';$('#go').style.display='block';$('#go').onclick=go2},900)});
@@ -563,7 +574,7 @@ function day(n){
     <div class="sub">2人が選んだ中から決まります。場所は仮婚の提携店から選べます。</div>
     <div class="furn">${pickRow(PL)}</div><div id="out" style="width:100%;max-width:350px"></div>`);
     bindPick(i=>{S.d9=i;$('#out').innerHTML=`<div class="cont paper shadow"><div class="h">顔の写真、どうしますか</div>霧は今夜で晴れます。会う前に写真を見るか、会うまで見ないかを選べます。<div class="furn" id="c9" style="margin-top:8px"><button class="fi paper" data-c="1"><b>今夜、写真を見る</b></button><button class="fi paper" data-c="0"><b>会うまで見ない</b></button></div></div>${S.cert==='later'?'<div class="sub" style="color:#B8341E;opacity:1">独身証明書は、明日会う前までに出してください</div>':''}`;
-      document.querySelectorAll('#c9 .fi').forEach(b=>b.onclick=()=>{S.d9p=b.dataset.c;buzz(15);$('#c9').innerHTML=b.dataset.c==='1'?'<div class="ava2"></div><div class="sub">霧が晴れました。（体感版なので、イラストです）</div>':'<div class="sub">明日、待ち合わせ場所で、はじめて顔を見ます。</div>';later(()=>{$('#nx').textContent='10日目：はじめて会う日';$('#go').style.display='block';$('#go').onclick=go2},900)})});
+      document.querySelectorAll('#c9 .fi').forEach(b=>b.onclick=()=>{S.d9p=b.dataset.c;buzz(15);later(()=>{const ph=$('#ph');if(ph){ph.classList.add('dev');later(()=>{const t=$('#phs');if(t)t.textContent='霧は90%まで晴れました。最後の10%は、明日、待ち合わせ場所で晴れます。';buzz([15,40,15])},3200)}},80);$('#c9').innerHTML=b.dataset.c==='1'?`<div class="polar paper shadow"><div class="ph" id="ph"></div><div class="bk">写真の裏に、ひとこと：「${MV().back}」</div></div><div class="sub" id="phs">写真が浮かび上がっています……</div>`:'<div class="sub">明日、待ち合わせ場所で、はじめて顔を見ます。</div>';later(()=>{$('#nx').textContent='10日目：はじめて会う日';$('#go').style.display='block';$('#go').onclick=go2},900)})});
   }
   if(n===10){
     const PL=['カフェ','お店','公園の入口'];
