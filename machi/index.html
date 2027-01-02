@@ -10015,6 +10015,15 @@ try{(function(){
  const _e=sjEnd;sjEnd=function(){const solo=SJ&&!SJ.two,[a,b]=SJ&&SJ.sc||[0,0];const r=_e.apply(this,arguments);cb=0;last=null;
   try{if(solo&&b>a&&b-a<=2){setTimeout(()=>{const bt=document.getElementById("sj-again");if(bt&&!document.querySelector(".sjmiss")){const d=document.createElement("div");d.className="sjmiss";d.textContent=`あと${b-a}組で館長に勝てた！`;bt.before(d)}},50)}}catch(e){}return r};
 })()}catch(e){}
+/* ===== オセロ：負けたとき「あと◯枚ひっくり返せば勝ちだった」／自分の石の数の自己ベスト更新 ===== */
+try{(function(){
+ const st=document.createElement("style");st.textContent=`.bgmiss{font-weight:900;font-size:16px;color:#c2410c;text-align:center;margin:4px 0;animation:tbMiss .6s cubic-bezier(.3,1.6,.5,1) both}.bgbest{display:inline-block;background:linear-gradient(90deg,#ffcf4a,#ff8a3d);color:#3a1a00;font-weight:900;font-size:14px;padding:4px 12px;border-radius:99px;margin:4px auto;animation:tbMiss .6s cubic-bezier(.3,1.6,.5,1) both}@keyframes tbMiss{0%{transform:scale(.4);opacity:0}100%{transform:scale(1);opacity:1}}`;document.head.appendChild(st);
+ const _e=otEnd;otEnd=function(){let k=0,w=0;try{OT.b.forEach(x=>{if(x>0)k++;if(x<0)w++})}catch(e){}const two=OT&&OT.two;const r=_e.apply(this,arguments);
+  setTimeout(()=>{try{const t=BGV&&BGV.querySelector("#bgrt");if(!t||t.parentNode.querySelector(".bgmiss,.bgbest"))return;const wrap=document.createElement("div");wrap.style.textAlign="center";
+   if(!two){if(w>k){const need=Math.ceil((w-k+1)/2);if(need<=4)wrap.innerHTML+=`<div class="bgmiss">あと${need}枚ひっくり返せば勝ちだった！</div>`}
+    let best=0;try{best=+localStorage.getItem("machi_ot_best")||0}catch(e){}if(k>best){try{localStorage.setItem("machi_ot_best",String(k))}catch(e){}if(best>0)wrap.innerHTML+=`<div class="bgbest">自己ベスト更新！ ${k}枚（前は${best}枚）</div>`}}
+   if(wrap.innerHTML)t.after(wrap)}catch(e){}},900);return r};
+})()}catch(e){}
 
 
 /* ゲスト招待：会員が作った部屋に、リンクから名前だけで参加できる */
