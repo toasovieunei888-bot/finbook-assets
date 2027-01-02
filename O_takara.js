@@ -81,9 +81,12 @@ function close(){ov.classList.remove('on');upd();setTimeout(SY.push,400);documen
 addEventListener('message',function(e){if(e.data==='takara-close')close()});
 btn.addEventListener('click',function(){try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}upd();mn.classList.add('on')});
 window.fbTakara={open:open,close:close};
+var LT=0;document.addEventListener('pointerdown',function(){LT=Date.now()},true);/* 1/2 ホームを開いただけで「毎朝の宝箱」のメニューが勝手に出ないように（自分で押したときだけ出す） */
+/* 1/2 宝箱ボタンが左下の「館長に相談」の上に重ならないように、そのすぐ上に置く */
+setInterval(function(){try{var l=document.querySelector('#fhSide .l');if(!l||!l.offsetWidth){btn.style.bottom='';btn.style.left='';return}var r=l.getBoundingClientRect();if(r.top<100)return;btn.style.bottom=Math.round(innerHeight-r.top+8)+'px';btn.style.left=Math.round(r.left)+'px'}catch(e){}},800);
 SY.ready.then(function(){if(!shownToday()||/[?&]takara=1/.test(location.search))setTimeout(open,300)});/* ?takara=1 を付けて開くと、今日開けたあとでも宝箱を出す（確認用） */
 /* 前の「連続ログイン特典」の画面が開いたら、閉じて宝箱を出す（今日まだ開けていなければ宝箱、開けたあとはメニュー） */
-(function(){function hook(){var sm=document.getElementById('smSheet');if(!sm||sm.__tk)return !!sm;sm.__tk=1;var fix=function(){if(!sm.classList.contains('on'))return;sm.classList.remove('on');if(ov.classList.contains('on'))return;if(!shownToday())open();else{upd();mn.classList.add('on')}};new MutationObserver(fix).observe(sm,{attributes:true,attributeFilter:['class']});fix();return true}var n=0;(function w(){if(hook())return;if(++n<40)setTimeout(w,250)})()})();
+(function(){function hook(){var sm=document.getElementById('smSheet');if(!sm||sm.__tk)return !!sm;sm.__tk=1;var fix=function(){if(!sm.classList.contains('on'))return;sm.classList.remove('on');if(ov.classList.contains('on'))return;if(!shownToday())open();else if(Date.now()-LT<1500){upd();mn.classList.add('on')}};new MutationObserver(fix).observe(sm,{attributes:true,attributeFilter:['class']});fix();return true}var n=0;(function w(){if(hook())return;if(++n<40)setTimeout(w,250)})()})();
 
 /* 1/2 会員ホームの見やすさ
    ・宝箱は、中身の準備ができてからふわっと出す（読み込み途中の小さい画面がポンと出ないように）
