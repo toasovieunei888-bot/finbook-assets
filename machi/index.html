@@ -10076,6 +10076,13 @@ try{(function(){let stk=0;const _e=pgEnd;pgEnd=function(w){const r=_e.apply(this
 try{(function(){let SF={},rd=0,lastG=null;const _l=ptLose;ptLose=function(g,i){const r=_l.apply(this,arguments);try{if(lastG!==g){SF={};rd=0;lastG=g}rd++;const lo=PT.P[i]&&PT.P[i].n;PT.P.forEach(q=>{SF[q.n]=q.n===lo?0:(SF[q.n]||0)+1});
   const st=document.querySelector("#pt-bd .pt-st");if(!st)return r;const d=document.createElement("div");d.className="pt-sf";d.style.cssText="text-align:center;font-weight:900;font-size:13px;margin-top:8px;color:#fff";
   const hot=PT.P.filter(q=>SF[q.n]>=3).sort((a,b)=>SF[b.n]-SF[a.n]);d.innerHTML=`<div style="opacity:.85">${rd}回戦目</div>`+hot.map(q=>`<div style="color:#ffd65a">🔥 ${esc(q.n)} ${SF[q.n]}連続セーフ！</div>`).join("");st.after(d)}catch(e){}return r}})()}catch(e){}
+/* 1/2 スピード（ひとり）：勝ったら「最速勝利」の自己ベスト（秒）と連勝、負けたら「あと◯枚で勝てた！」 */
+try{(function(){let t0=0,stk=0;const _s=spStart;spStart=function(two){t0=Date.now();return _s.apply(this,arguments)};
+ const _e=spEnd;spEnd=function(){const two=SP2&&SP2.two;const r=_e.apply(this,arguments);try{if(two)return r;const won=!spLeft(SP2.me),left=spLeft(SP2.me),sec=Math.round((Date.now()-t0)/1000);stk=won?stk+1:0;
+  const x=document.querySelector("#sheetin .spx");if(!x||x.querySelector(".spbest"))return r;const d=document.createElement("div");d.className="spbest";d.style.cssText="text-align:center;font-weight:900;margin:6px 0";
+  if(won){let best=0;try{best=+localStorage.getItem("machi_sp_best")||0}catch(e){}let h=`<div style="font-size:14px;color:#b45309">${sec}秒で勝利${stk>=2?`・${stk}連勝中！`:""}</div>`;if(sec>3&&(!best||sec<best)){try{localStorage.setItem("machi_sp_best",String(sec))}catch(e){}if(best)h+=`<div class="bgbest">最速を更新！ ${sec}秒（前は${best}秒）</div>`}d.innerHTML=h}
+  else if(left>0&&left<=4)d.innerHTML=`<div class="bgmiss">あと${left}枚で勝てた！</div>`;
+  if(d.innerHTML){const h=x.querySelector(".gxh");h?h.after(d):x.prepend(d)}}catch(e){}return r}})()}catch(e){}
 
 
 /* ゲスト招待：会員が作った部屋に、リンクから名前だけで参加できる */
