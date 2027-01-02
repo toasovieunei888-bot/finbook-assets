@@ -9919,6 +9919,19 @@ try{(function(){const s=document.createElement("style");s.textContent=`.gx-df .g
 .dfsw{justify-self:end;font-size:12px;font-weight:900;padding:5px 0;width:46px;text-align:center;border-radius:99px;background:rgba(255,255,255,.12);color:#bfae90}.dfpr.on .dfsw{background:#f2daad;color:#4a141e}
 .dfpk{margin-top:8px}.dfpk b{display:block;font-size:13px;color:#f2daad;margin-bottom:6px}.dfpk small{display:block;font-size:11.5px;color:#e2d2b0;margin-top:5px}`;document.head.appendChild(s)})()}catch(e){}
 
+/* ===== 大富豪：ローカルルール追加（砂嵐・9リバース）。「自分で選ぶ」「ぜんぶ入り」に入る ===== */
+try{(function(){
+ const ADD=[["sn","砂嵐（3を3枚いっしょに出すと場が流れる）","砂嵐",["3を3枚いっしょに出すと、そこで場が流れて、もう一度自分から出せる","弱い3が、3枚そろうと8切りと同じ強さに"],`${rvMc("3","#222","ok")}${rvMc("3","#d22","ok")}${rvMc("3","#222","ok")}<em>🌪️</em>`],
+  ["r9","9リバース（9を出すと回る向きが逆）","9リバース",["9を出すと、順番の回る向きが逆になる","もう一度9が出ると元にもどる"],`${rvMc("9","#222","ok")}<em>🔄 逆回り</em>`]];
+ ADD.forEach(([k,t,n,ez,ex])=>{if(!DFR.some(r=>r[0]==k))DFR.push([k,t]);DFSN[k]=n;DFEZ[k]=ez;DFEX[k]=[ex]});
+ const all=DFM.find(m=>m[0]=="all");if(all){ADD.forEach(a=>{if(!all[3].includes(a[0]))all[3].push(a[0])});all[2]=`${all[3].length}種類ぜんぶ。荒れる`}
+ const _np=nextP;nextP=function(t,skip=0){if(!DF||!DF.dir||DF.dir>0)return _np(t,skip);let k=t;for(let s=0;s<=skip;s++){let g=0;do{k=(k-1+DF.N)%DF.N;g++}while(g<=DF.N&&(DF.out.includes(k)||(DF.field&&DF.pass.has(k)&&k!=DF.last)))}return k};
+ const _pl=dfPlay;dfPlay=function(pi,cards){const fx=_pl.apply(this,arguments);try{const r=cards[0]&&cards[0].j?16:cards[0].r,n=cards.length,all3=cards.every(c=>!c.j&&c.r==3);
+  if(DR("sn")&&n==3&&all3){fx.cut=true;fx.sn=true;try{if(typeof tbCut=="function"&&document.querySelector(".tb"))tbCut("砂嵐","場が流れた","ct")}catch(e){}}
+  if(DR("r9")&&r==9){DF.dir=(DF.dir||1)*-1;DF.log.push(DF.dir<0?"9リバース！回る向きが逆になった":"9リバース！回る向きが元にもどった");try{if(typeof tbCut=="function"&&document.querySelector(".tb"))tbCut("9リバース",DF.dir<0?"逆回り":"元の向き","sk")}catch(e){}}}catch(e){}return fx};
+ const _rs=dfResolve;dfResolve=function(pi,fx){if(fx&&fx.sn&&dfActive().length>1){DF.log.push("砂嵐！3が3枚で場が流れた");dfClear(pi);dfNext();return}return _rs.apply(this,arguments)};
+})()}catch(e){}
+
 function hideHint(){if(!hinted){hinted=true;$("hint").style.opacity=0}}
 function speak(t){say(me,t);if(!greeted&&/こんにちは|はじめまして/.test(t)){greeted=true;coins++;setCoin();toast("はじめてのあいさつ +1まちコイン");const a=avs[0];if(a)timers.push(setTimeout(()=>say(a,"こんにちは〜！"),1200))}else if(/教えて/.test(t)){const a=avs.find(v=>v.data.k[1]>5)||avs[0];if(a){walk(a,me.x+12,me.y);timers.push(setTimeout(()=>say(a,"いいよ！質問ポストにも書いてみて"),1300))}}}
 function setCoin(){$("coin").innerHTML=`<i class="cic"></i>${coins.toLocaleString()}`;$("coin").setAttribute("aria-label",coins+"まちコイン")}
