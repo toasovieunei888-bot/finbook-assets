@@ -2779,7 +2779,7 @@ function petMon(){return G.mons.find(m=>m.id==PET.id)}
 function petCompat(s){return compat(myTi(),(s*5+3)%16)}
 function petSheet(){const L=G.mons.slice().sort((a,b)=>petCompat(b.s)-petCompat(a.s));const cur=petMon();
  open(`<div class="ptw"><b class="pth">ペット</b><small>えらんだマネトモが、まちであなたの後ろをついてきます</small>
- ${cur?`<div class="ptc"><span>${monSVG(cur.s,0,90)}</span><div><b>${MONS[cur.s].n}</b><em>相性 ${petCompat(cur.s)}%</em><small>得意：${(PERK[MONS[cur.s].t]||PERK.c)[0]}（${(PERK[MONS[cur.s].t]||PERK.c)[1]}）</small></div></div>`:`<p class="note">まだペットがいません。下からえらんでね</p>`}
+ ${cur?`<div class="ptc"><span>${monSVG(cur.s,0,90)}</span><div><b>${MONS[cur.s].n}</b><em>相性 ${petCompat(cur.s)}%</em><small>得意：${(PERK[MONS[cur.s].t]||PERK.c)[0]}（${(PERK[MONS[cur.s].t]||PERK.c)[1]}）</small></div></div>`:(L.length?`<p class="note">まだペットがいません。下からえらんでね</p>`:`<p class="note">まだペットがいません</p>`)}
  ${L.length?`<div class="ptl">${L.map(m=>{const S=MONS[m.s],p=petCompat(m.s),pk=PERK[S.t]||PERK.c;return`<button class="pti${cur&&cur.id==m.id?" on":""}" data-id="${m.id}"><span>${monSVG(m.s,0,54)}</span><b>${S.n}</b><i style="--p:${p}%"><u></u></i><small>相性 ${p}%・${pk[0]}が得意</small></button>`}).join("")}</div>`:`<p class="note">マネトモをつかまえると、ペットにできます。</p><button class="btn" id="pt-go">マネトモをさがしに行く</button>`}
  ${cur?`<button class="btn sub" id="pt-off" style="margin-top:8px">ペットを家にかえす</button>`:""}</div>`);
  $("sheetin").querySelectorAll(".pti").forEach(b=>b.onclick=()=>{PET.id=+b.dataset.id;SS("machi_pet",PET);petMesh(true);jingle();petSheet()});
