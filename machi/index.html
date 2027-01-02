@@ -10100,6 +10100,16 @@ try{(function(){
   try{if(rk<0)return r;let best=-1;try{const v=localStorage.getItem("machi_pk_best");best=v==null?-1:+v}catch(e){}if(rk<=best)return r;try{localStorage.setItem("machi_pk_best",String(rk))}catch(e){}
    if(best<0||!PKN[rk])return r;setTimeout(()=>{try{const p=document.querySelector("#sheetin .pkres");if(!p||p.querySelector(".pkbest"))return;const d=document.createElement("div");d.className="pkbest";d.textContent=`最高の役 更新！ ${PKN[rk]}（前は${PKN[best]}）`;p.prepend(d)}catch(e){}},60)}catch(e){}return r};
 })()}catch(e){}
+/* ===== パレット：勝った時「◯秒で勝利」と最速記録、負けて残り1〜2枚なら「あと◯枚で勝てた！」 ===== */
+try{(function(){
+ let t0=0;const _s=plStart;plStart=function(){const r=_s.apply(this,arguments);t0=Date.now();return r};
+ const _e=plEnd;plEnd=function(w){const first=PL&&!PL.end,solo=PL&&!PL.two;const r=_e.apply(this,arguments);
+  try{if(!first||!solo||!t0)return r;let add="";
+   if(w==0){const sec=Math.max(1,Math.round((Date.now()-t0)/1000));let best=0;try{best=+localStorage.getItem("machi_pl_best")||0}catch(e){}
+    if(!best||sec<best){try{localStorage.setItem("machi_pl_best",String(sec))}catch(e){}add=best?`　⏱ ${sec}秒で勝利（最速更新！前は${best}秒）`:`　⏱ ${sec}秒で勝利`}else add=`　⏱ ${sec}秒で勝利（最速 ${best}秒）`}
+   else{const n=PL.pl[0].h.length;if(n>=1&&n<=2)add=`　あと${n}枚で勝てた！`}
+   if(add){PL.msg+=add;plDraw()}t0=0}catch(e){}return r};
+})()}catch(e){}
 
 
 /* ゲスト招待：会員が作った部屋に、リンクから名前だけで参加できる */
