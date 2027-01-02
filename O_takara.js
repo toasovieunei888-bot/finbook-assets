@@ -144,8 +144,7 @@ SY.ready.then(function(){if(!shownToday()||/[?&]takara=1/.test(location.search))
 
 /* 1/2 ①「まずはこれ1つ」：まだ1つもお金を受け取っていない人に、入ってから3日間だけ、ホームで1日1回おすすめを1つ出す
    ・押した人 → 次の日「受け取れた？」（受け取れた→お祝いと次の1つ／まだ→館長LINE）
-   ・押さなかった人 → 次の日は別の1つ
-   ②メニューに「プランの確認・解約」：解約の手続きの前に「これまで受け取った額」と「まだ受け取れる額」を見せる（止めはしない） */
+   ・押さなかった人 → 次の日は別の1つ */
 (function(){try{
  var LN='https://lin.ee/vTbbZPM',IT=null,PL=null,JOIN=null;
  function EV(k){try{var u='https://minna-no-machi-api.toasovie-unei888.workers.dev/ev?k='+k;if(navigator.sendBeacon)navigator.sendBeacon(u);else fetch(u,{method:'POST',mode:'no-cors',keepalive:true})}catch(e){}}window.fbEv=EV;
@@ -190,15 +189,6 @@ SY.ready.then(function(){if(!shownToday()||/[?&]takara=1/.test(location.search))
   card('<small>まずはこれ1つ</small><b>'+E(x[1])+'</b><div class="am">'+E(x[2])+'</div><p>ほかは後回しでOK。これだけやってみる。</p>',[
    {t:'やってみる',f:function(){EV('h_first_tap');F.tap=x[0];save();openItem(x[0])}},
    {t:'べつのがいい',s:1,f:function(){EV('h_first_skip');F.skip=(F.skip||[]).concat([x[0]]);F.day='';save();first()}}])}
- /* ---- ② プランの確認・解約 ---- */
- var sh=document.createElement('div');sh.id='fbQt';sh.innerHTML='<div class="p"><h4>プランの確認・解約</h4><div class="n"><div><small>これまでに受け取った額</small><b id="fbQg">…</b></div><div><small>まだ受け取れる額</small><b id="fbQl">…</b></div></div><p id="fbQm"></p><button type="button" class="k" data-q="stay">このまま続ける</button><button type="button" class="c" data-q="go">解約の手続きへ進む</button></div>';document.body.appendChild(sh);
- sh.addEventListener('click',function(e){if(e.target===sh){sh.classList.remove('on');return}var b=e.target.closest('[data-q]');if(!b)return;var q=b.getAttribute('data-q');if(q==='stay'){EV('h_plan_stay');sh.classList.remove('on');return}EV('h_plan_go');
-  var ms=window.$memberstackDom;if(ms&&ms.launchStripeCustomerPortal){ms.launchStripeCustomerPortal({returnUrl:location.href}).catch(function(){window.open(LN,'_blank')})}else window.open(LN,'_blank')});
- function openQ(){EV('h_plan_open');sh.classList.add('on');Promise.all([loadIT(),plan()]).then(function(){var S=sums();document.getElementById('fbQg').textContent='¥'+yen(S.got);document.getElementById('fbQl').textContent='¥'+yen(S.left);
-  document.getElementById('fbQm').textContent=(S.left>0?'あなたのプランで、まだ ¥'+yen(S.left)+' 分の案件が残っています。':'')+'解約すると、次回の更新日からの請求は止まります。'})}
- window.fbPlanCheck=openQ;
- function putMenu(){var m=document.getElementById('scr-menu');if(!m||document.getElementById('fbQbtn'))return;var out=m.querySelector('.mn-item.out');var b=document.createElement('button');b.type='button';b.className='mn-item';b.id='fbQbtn';b.innerHTML='<span class="em">📄</span>プランの確認・解約<span class="go">›</span>';b.addEventListener('click',openQ);if(out)out.parentNode.insertBefore(b,out);else m.appendChild(b)}
- var n=0;(function w(){putMenu();if(document.getElementById('fbQbtn')||++n>40)return;setTimeout(w,500)})();
  Promise.all([loadIT(),plan()]).then(function(){setTimeout(first,2500)});
 }catch(e){}})();
 })();
