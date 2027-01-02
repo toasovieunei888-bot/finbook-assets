@@ -25,7 +25,7 @@ body.morning #room .curtain{display:block}
 @keyframes flick{0%,100%{opacity:1}47%{opacity:.93}50%{opacity:.98}}
 #room .vig{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,transparent 45%,rgba(0,0,0,.55))}
 body.day #room .vig{background:radial-gradient(ellipse at 50% 45%,transparent 55%,rgba(60,40,20,.25))}
-#sc{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;padding:calc(env(safe-area-inset-top) + 56px) 24px calc(env(safe-area-inset-bottom) + 28px);transition:opacity .45s,transform .6s cubic-bezier(.2,.7,.2,1)}
+#sc{position:fixed;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;align-items:center;padding:calc(env(safe-area-inset-top) + 56px) 24px calc(env(safe-area-inset-bottom) + 28px);transition:opacity .45s,transform .6s cubic-bezier(.2,.7,.2,1)}
 #sc.out{opacity:0;transform:scale(1.08)}
 #sc.pre{opacity:0;transform:scale(.94);transition:none}
 .cap{font-family:"Shippori Mincho B1",serif;font-size:21px;line-height:1.75;text-align:center;font-weight:700;text-shadow:0 2px 12px rgba(0,0,0,.35)}
@@ -147,6 +147,8 @@ body.day .list{background:rgba(241,233,216,.9);border-radius:6px;padding:2px 12p
 .pk{border:none;border-radius:6px;padding:13px 16px;text-align:left;cursor:pointer;font-family:inherit}.pk b{display:block;font-family:"Shippori Mincho B1",serif;font-size:16.5px;color:#2B2620}.pk small{font-size:12.5px;color:#5A5145;line-height:1.6}
 .pk.on{outline:2px solid var(--red)}
 .dhow{width:100%;max-width:350px;font-size:12.5px;opacity:.75;margin-top:6px;line-height:1.7}.dhow summary{cursor:pointer;text-decoration:underline}
+.rbox{width:100%;max-width:350px;border-radius:6px;padding:4px}.rbox textarea{width:100%;min-height:96px;border:none;background:transparent;font-family:"Klee One",cursive;font-size:16px;line-height:1.9;color:#2B2620;padding:10px;outline:none;resize:none;-webkit-user-select:text;user-select:text}
+.aiout{width:100%;max-width:350px;border-radius:6px;padding:14px 16px;margin-top:12px;color:#2B2620}.aiout .h{font-size:11.5px;color:#B8341E;font-weight:700;margin-bottom:4px}.aiout .b{font-family:"Klee One",cursive;font-size:15.5px;line-height:1.9}.aiout .tip{font-size:11.5px;color:#6E6354;margin-top:6px}
 .price{font-size:12.5px;margin-top:10px;opacity:.8}
 .furn{display:flex;flex-direction:column;gap:10px;width:100%;max-width:340px;margin-top:20px}
 .fi{border:none;border-radius:6px;padding:14px 18px;text-align:left;font-family:"Shippori Mincho B1",serif;cursor:pointer;transition:opacity .4s,transform .3s}
@@ -177,23 +179,23 @@ const hhmm=()=>{const d=new Date();return String(d.getHours()).padStart(2,'0')+'
 
 const PEOPLE={
  m:[
- {k:"遥",c:"#A8321E",age:28,ku:"中央区",job:"不動産の営業",type:"まじめ",first:"はじめまして。中央区で不動産の営業をしている遥です。",
+ {k:"遥",hook:"休みの日に大濠公園を走っているの、いいですね",c:"#A8321E",age:28,ku:"中央区",job:"不動産の営業",type:"まじめ",first:"はじめまして。中央区で不動産の営業をしている遥です。",
   p2:"仕事柄、約束の時間には必ず5分前に着きます。休みの日は大濠公園を走って、夜は家で映画を見ています。",
   p3:"手紙は毎晩22時に書くと決めました。10日間、1日も遅れずに届けます。",ps:"明日の手紙で、好きな映画を3本教えてください。"},
- {k:"湊",c:"#22324F",age:30,ku:"博多区",job:"システムエンジニア",type:"ゆるい",first:"はじめまして、湊です。博多区でエンジニアやってます。",
+ {k:"湊",hook:"サウナとラーメンの休日、ちょっとうらやましいです",c:"#22324F",age:30,ku:"博多区",job:"システムエンジニア",type:"ゆるい",first:"はじめまして、湊です。博多区でエンジニアやってます。",
   p2:"休みの日は、サウナ行ってラーメン食べて昼寝したら終わります。だいたい毎週それです。",
   p3:"手紙とか慣れてないので、ゆるく続けられたらうれしいです。よろしくです。",ps:"ラーメンは、とんこつ派ですか？"},
- {k:"朔",c:"#9A7440",age:29,ku:"早良区",job:"美容師",type:"質問が多い",first:"はじめまして。早良区で美容師をしている朔です。",
+ {k:"朔",hook:"質問たくさんありがとうございます",c:"#9A7440",age:29,ku:"早良区",job:"美容師",type:"質問が多い",first:"はじめまして。早良区で美容師をしている朔です。",
   p2:"仕事で毎日いろんな人と話すので、人の話を聞くのが好きです。なので、先に質問させてください。",
   p3:"休みの日は何をしていますか？朝型ですか、夜型ですか？最近いちばん笑ったことは何ですか？",ps:"質問が多すぎたら、1つだけ答えてくれたら大丈夫です。"}],
  f:[
- {k:"美月",c:"#A8321E",age:27,ku:"中央区",job:"看護師",type:"まじめ",first:"はじめまして。中央区の病院で看護師をしている美月です。",
+ {k:"美月",hook:"夜勤があるのに毎日書いてくれるの、うれしいです",c:"#A8321E",age:27,ku:"中央区",job:"看護師",type:"まじめ",first:"はじめまして。中央区の病院で看護師をしている美月です。",
   p2:"夜勤があるので生活は少し不規則ですが、手紙は必ず毎日書きます。休みの日は家でゆっくり料理をしています。",
   p3:"10日間、1日も休まずに届けます。よろしくお願いします。",ps:"明日の手紙で、好きな食べ物を教えてください。"},
- {k:"彩",c:"#22324F",age:29,ku:"南区",job:"保育士",type:"ゆるい",first:"はじめまして、彩です。南区で保育士してます。",
+ {k:"彩",hook:"休みの日は寝ている、すごく分かります",c:"#22324F",age:29,ku:"南区",job:"保育士",type:"ゆるい",first:"はじめまして、彩です。南区で保育士してます。",
   p2:"平日は子どもたちと走り回ってるので、休みの日はだいたい寝てます。お酒は少しだけ飲みます。",
   p3:"手紙は慣れてないので、ゆるく続けられたらうれしいです。",ps:"お酒は飲む派ですか？"},
- {k:"玲奈",c:"#9A7440",age:26,ku:"博多区",job:"事務職",type:"質問が多い",first:"はじめまして。博多区で事務の仕事をしている玲奈です。",
+ {k:"玲奈",hook:"質問たくさんありがとうございます",c:"#9A7440",age:26,ku:"博多区",job:"事務職",type:"質問が多い",first:"はじめまして。博多区で事務の仕事をしている玲奈です。",
   p2:"人の話を聞くのが好きなので、先に質問させてください。",
   p3:"休みの日は何をしていますか？朝型ですか、夜型ですか？最近いちばん笑ったことは何ですか？",ps:"質問が多すぎたら、1つだけ答えてくれたら大丈夫です。"}]
 };
@@ -321,7 +323,7 @@ function sD(){
   document.querySelectorAll('.pk').forEach(b=>b.onclick=()=>{document.querySelectorAll('.pk').forEach(x=>x.classList.remove('on'));b.classList.add('on');w=b.dataset.w;S.cert=w;buzz(12);
     if(w==='now'){$('#dst').textContent='確認しています…（体感版なので、押すだけで進みます）';later(()=>{$('#dst').innerHTML='<b style="display:inline-block;background:#F1E9D8;color:#3F5B34;padding:4px 14px;border-radius:999px">✓ 独身証明書を確認しました</b>';chk()},1500)}
     else{$('#dst').textContent=`${him}には「会う前に提出予定」と表示されます。`;chk()}});
-  $('#n').onclick=()=>go(s4);
+  $('#n').onclick=()=>go(S.sex==='m'?sPay:s4);
 }
 
 function s4(){
@@ -348,7 +350,43 @@ function s5(){
   document.querySelectorAll('.tag').forEach(b=>b.onclick=()=>{if(S.call)return;S.call=b.dataset.w;buzz(15);$('#tg').style.display='none';
     const nt=$('#nt');nt.innerHTML=`<div class="note me shadow">今日から「${S.call}」って呼ぶね</div><div class="note him paper shadow" id="hn"><span class="pen">✎</span> 書いています</div>`;
     later(()=>{$('#hn').outerHTML=`<div class="note him paper shadow">じゃあ${S.sex==='f'?'僕':'私'}は「${S.name}さん」って呼びます。<br>10日間、よろしくお願いします。</div>`;buzz(20);later(()=>{$('#n').style.display='block'},1200)},2200+Math.random()*1600)});
-  $('#n').onclick=()=>go(s6);
+  $('#n').onclick=()=>go(sR);
+}
+
+function sPay(){
+  const m=M();
+  sc.innerHTML=`<div class="top">仮婚を始める</div>
+  <div class="cap">${m.k}さんとの10日間を、<br>始めますか。</div>
+  <div class="sub">返事が来るか分からないアプリとは違います。仮婚では、相手も毎晩かならず手紙を書きます。</div>
+  <div class="dcard paper shadow">
+   <div><b>1期（10日間）　9,800円<span style="font-size:11px;font-weight:400;color:#8a7f70">（仮の金額）</span></b></div>
+   <div><b>毎晩、${m.k}さんから手紙が届く</b><span>10日間、既読のまま放置されることはありません。</span></div>
+   <div><b>手紙のAI添削つき</b><span>書いた返事を、読みやすく整えてから送れます。</span></div>
+   <div><b>相手が3日目までにやめたら、全額返金</b><span>始めてすぐ終わっても、損はしません。</span></div>
+  </div>
+  <div class="grow"></div><div class="sub" style="opacity:.55">体感版なので、押してもお金はかかりません</div><button class="cta" id="n">支払って始める</button>`;
+  $('#n').onclick=()=>{buzz([10,30,60]);go(s4)};
+}
+function sR(){
+  const m=M();const who=S.call;
+  const starts=S.sex==='m'?["手紙ありがとう。","はじめまして、読みました。","返事を書くのは緊張します。"]:["お手紙ありがとうございます。","はじめまして、読みました。","返事、何を書こうか迷いました。"];
+  sc.innerHTML=`<div class="top">1日目の夜　はじめての返事</div>
+  <div class="cap">${who}へ、<br>最初の返事を書きます。</div>
+  <div class="sub">1〜2行でも大丈夫です。書いたら、AIが読みやすく整えます。</div>
+  <div class="tags" style="margin:12px 0 6px">${starts.map((w,i)=>`<button class="tag paper" style="--t:${[-2,1,-1][i]}deg" data-w="${w}">${w}</button>`).join('')}</div>
+  <div class="rbox paper shadow"><textarea id="rt" maxlength="120" placeholder="例：映画は最近あまり見てないけど、おすすめがあれば知りたいです"></textarea></div>
+  <div id="ai"></div>
+  <div class="grow"></div><button class="cta line" id="fx" disabled>AIに整えてもらう</button><button class="cta" id="n" style="display:none;margin-top:10px">この返事を送る</button>`;
+  const t=$('#rt');const chk=()=>{$('#fx').disabled=!t.value.trim()};
+  document.querySelectorAll('.tag').forEach(b=>b.onclick=()=>{t.value=(t.value?t.value+' ':'')+b.dataset.w;buzz(8);chk()});
+  t.oninput=chk;
+  $('#fx').onclick=()=>{const raw=t.value.trim().replace(/[。]?$/,'。');buzz(12);$('#fx').disabled=true;$('#ai').innerHTML=`<div class="sub"><span class="pen">✎</span> 整えています</div>`;
+    const q=m.ps.replace(/^.*?(、|。)?/,'');
+    later(()=>{const sfx=S.sex==='m'?'さん':'くん';let body=raw.replace(/^(お?手紙ありがとう(ございます)?。?|はじめまして、読みました。?)\s*/,'');const thanks='お手紙ありがとうございます。';
+      const out=`${m.k}${sfx}へ\n${thanks}${m.hook}。\n${body&&body!=='。'?body+'\n':''}よかったら、${m.k}${sfx}の好きな休日の過ごし方も教えてください。`;
+      $('#ai').innerHTML=`<div class="aiout paper shadow"><div class="h">整えた返事</div><div class="b">${out.replace(/\n/g,'<br>')}</div><div class="tip">最後を質問で終えると、返事が来やすくなります</div></div>`;
+      $('#fx').style.display='none';$('#n').style.display='block'},1400)};
+  $('#n').onclick=()=>{buzz([20,40,80]);const o=document.createElement('div');o.className='ov';o.innerHTML=`<div><div class="m" style="font-size:22px;font-weight:800;line-height:1.8">返事を送りました。</div><div class="sub" style="opacity:.8">${who}が読むと、封筒に既読の印が付きます。</div></div>`;document.body.appendChild(o);setTimeout(()=>{o.style.transition='opacity .5s';o.style.opacity=0;setTimeout(()=>o.remove(),500);go(s6)},2000)};
 }
 
 function s6(){
@@ -395,7 +433,7 @@ function s7(){
   });
   later(()=>{const l=$('#ls');if(l)l.style.opacity=1},9000);
   const F=['大きいソファ','大きいベッド','ダイニングテーブル'];$('#tm').textContent=S.same?`明日の手紙に、${F[S.furn]}を選んだ理由`:'明日の手紙で、家具の決着がつきます';
-  $('#pr').innerHTML=S.sex==='f'?'料金：女性は無料です':'料金：男性は1期ごとの料金制です（金額は近日公開）';
+  $('#pr').innerHTML=S.sex==='f'?'料金：女性は無料です':'料金：男性は1期 9,800円（仮の金額）。相手が3日目までにやめたら全額返金';
   $('#re').onclick=()=>{Object.assign(S,{name:"",pick:-1,call:"",t0:Date.now(),sex:"",bd:"",ku:"",furn:null});go(s0)};
 }
 s0();
