@@ -10121,6 +10121,14 @@ try{(function(){
    if(cm>old&&old){clearTimeout(e.t);e.t=setTimeout(()=>e.classList.remove("on"),3200)}}catch(e){}return r};
  const st=document.createElement("style");st.textContent=`#get .fcm{white-space:pre-line;line-height:1.35;font-weight:900;font-size:15px;color:#c2410c;margin:2px 0}`;document.head.appendChild(st);
 })()}catch(e){}
+/* ===== 図鑑：つった魚に「最大◯cm」を表示 ===== */
+try{(function(){
+ const _z=zukan;zukan=function(){const r=_z.apply(this,arguments);
+  try{let B={};try{B=JSON.parse(localStorage.getItem("machi_fish_cm")||"{}")}catch(e){}if(!Object.keys(B).length)return r;
+   const ks=Object.keys(ITEMS).filter(k=>/^f\d/.test(k));$("sheetin").querySelectorAll(".zk2").forEach(g=>{const h=g.previousElementSibling&&g.previousElementSibling.textContent||"";if(!/さかな/.test(h))return;
+    [...g.children].forEach((d,i)=>{const k=ks[i],m=k&&/^f(\d+)$/.exec(k);if(!m||!B[m[1]]||d.classList.contains("no")||d.querySelector(".zkcm"))return;const s=document.createElement("small");s.className="zkcm";s.textContent=`最大 ${B[m[1]]}cm`;d.appendChild(s)})})}catch(e){}return r};
+ window.__zk=zukan;const st=document.createElement("style");st.textContent=`.zk2 .zkcm{display:block;color:#c2410c;font-weight:900;font-size:11px}`;document.head.appendChild(st);
+})()}catch(e){}
 
 
 /* ゲスト招待：会員が作った部屋に、リンクから名前だけで参加できる */
