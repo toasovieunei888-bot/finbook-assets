@@ -9996,6 +9996,12 @@ try{(function(){
     if(cor||n>=5){setTimeout(()=>{try{const b=BGV&&BGV.querySelector(".ot-b");if(b){b.classList.remove("quake");void b.offsetWidth;b.classList.add("quake");setTimeout(()=>b.classList.remove("quake"),500)}if(cor&&mine)vib([40,40,90])}catch(e){}},260)}}}}catch(e){}
   return r};
 })()}catch(e){}
+/* ===== 大富豪：負けたときに「あと◯枚で大富豪だった！」（惜しさを見せて、もう一回を押したくなる） ===== */
+try{(function(){
+ const st=document.createElement("style");st.textContent=`.tb-miss{margin:6px auto 2px;font-weight:900;font-size:17px;color:#ffd76a;text-shadow:0 2px 0 #000a;animation:tbMiss .6s cubic-bezier(.3,1.6,.5,1) both}.tb-miss small{display:block;font-size:12px;font-weight:700;color:#fff;opacity:.85;margin-top:2px}@keyframes tbMiss{0%{transform:scale(.4);opacity:0}100%{transform:scale(1);opacity:1}}`;document.head.appendChild(st);
+ const _co=dfCheckOut;dfCheckOut=function(pi){const before=DF&&DF.out?DF.out.length:0;const r=_co.apply(this,arguments);try{if(before==0&&DF.out.length==1&&DF.out[0]!=0&&!DF.two)DF.miss=DF.P[0].h.length}catch(e){}return r};
+ const _de=dfEnd;dfEnd=function(){const D=DF;const r=_de.apply(this,arguments);try{const m=D&&D.miss;if(m>0&&m<=3&&D.out&&D.out[0]!=0){let k=0;const iv=setInterval(()=>{const p=document.querySelector(".tb-res .tb-rbox>p");if(p&&!p.parentNode.querySelector(".tb-miss")){clearInterval(iv);const d=document.createElement("div");d.className="tb-miss";d.innerHTML=`あと${m}枚で大富豪だった！<small>${m==1?"本当にあと1枚…":"次は出す順番を変えてみよう"}</small>`;p.after(d)}if(++k>40)clearInterval(iv)},100)}}catch(e){}return r};
+})()}catch(e){}
 
 
 /* ゲスト招待：会員が作った部屋に、リンクから名前だけで参加できる */
