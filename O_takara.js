@@ -103,4 +103,33 @@ SY.ready.then(function(){if(!shownToday()||/[?&]takara=1/.test(location.search))
   new MutationObserver(function(){if(tr.innerHTML===last)return;load();k=0;show()}).observe(tr,{childList:true,characterData:true,subtree:true});
   if(items.length>1)setInterval(function(){if(document.hidden)return;tr.classList.add('out');setTimeout(function(){k++;show();tr.classList.remove('out')},320)},4200)})();
 }catch(e){}})();
+
+/* 1/2 ポイ活の「みんなが選んでるランキング」に MNP（携帯の乗り換え）を2位で入れる。
+   押すと説明の画面 → 「LINEで聞いてみる」で送る文章をコピーして館長のLINEを開く（LINEの友だち追加リンクは文章を入れておけないため、コピーして貼ってもらう） */
+(function(){try{
+ var LINE='https://line.me/ti/p/MHh3UJ77-2',MSG='おかねの図書館から来ました。MNPに興味があります';
+ var cs=document.createElement('style');cs.textContent='#mnpS{position:fixed;inset:0;z-index:2147483150;background:rgba(40,14,20,.5);display:none;align-items:flex-end;justify-content:center}#mnpS.on{display:flex}'+
+ '#mnpS .p{width:100%;max-width:480px;max-height:88vh;overflow:auto;background:#fff8ea;border-radius:22px 22px 0 0;padding:18px 18px 26px;font-family:"M PLUS Rounded 1c",sans-serif;color:#3a1f16;box-sizing:border-box}'+
+ '#mnpS h4{margin:0 0 4px;font-size:18px;font-weight:900;text-align:center}#mnpS .am{text-align:center;font-size:26px;font-weight:900;color:#E0402C;margin:2px 0 10px}#mnpS .am small{display:block;font-size:12px;color:#8A6A2E}'+
+ '#mnpS .bx{background:#fff;border-radius:14px;padding:11px 13px;margin:0 0 10px;box-shadow:0 2px 0 #ead3a8;font-size:13.5px;font-weight:700;line-height:1.65}#mnpS .bx b{display:block;font-size:14px;font-weight:900;color:#6B1F2C;margin-bottom:2px}'+
+ '#mnpS ol{margin:0;padding-left:1.3em}#mnpS .msg{display:flex;gap:8px;align-items:center;background:#F1F8EC;border:2px dashed #4FC36A;border-radius:12px;padding:8px 10px;font-size:13px;font-weight:800;margin-top:6px}#mnpS .msg span{flex:1}#mnpS .msg button{border:0;border-radius:10px;background:#4FC36A;color:#fff;font-weight:900;font-size:12px;font-family:inherit;padding:7px 10px;cursor:pointer}'+
+ '#mnpS .go{display:block;width:100%;border:0;border-radius:999px;padding:14px;margin-top:6px;background:#06C755;color:#fff;font:900 16px "M PLUS Rounded 1c",sans-serif;box-shadow:0 4px 0 #04883a;cursor:pointer}#mnpS .x{display:block;margin:12px auto 0;border:0;background:none;color:#8a6a50;font-weight:800;font-size:13px;font-family:inherit;cursor:pointer}'+
+ '#mnpS .tst{text-align:center;font-size:12.5px;font-weight:800;color:#1B7A34;min-height:18px;margin-top:6px}';
+ document.head.appendChild(cs);
+ var sh=document.createElement('div');sh.id='mnpS';
+ sh.innerHTML='<div class="p"><h4>📱 MNP（スマホの乗り換え）</h4><div class="am">1人 4万〜12万円<small>東京で手続きする場合は、交通費・宿泊代も出ます</small></div>'+
+ '<div class="bx"><b>どんなこと？</b>今使っているスマホの回線を、別の会社に乗り換えるだけ。新しく回線を作ってから乗り換える形でもOKです。</div>'+
+ '<div class="bx"><b>はじめ方</b><ol><li>下のボタンで、館長のLINEを友だち追加</li><li>この文章を送る<div class="msg"><span>'+MSG+'</span><button type="button" data-mnpcp>コピー</button></div></li><li>館長が説明用のトークルームを作ります</li><li>説明を聞いてから、やるか決めればOK</li></ol></div>'+
+ '<button type="button" class="go" data-mnpgo>LINEで聞いてみる</button><div class="tst"></div><button type="button" class="x" data-mnpx>とじる</button></div>';
+ document.body.appendChild(sh);
+ function cp(){var ok=false;try{if(navigator.clipboard){navigator.clipboard.writeText(MSG);ok=true}}catch(e){}if(!ok){try{var t=document.createElement('textarea');t.value=MSG;document.body.appendChild(t);t.select();document.execCommand('copy');t.remove()}catch(e){}}sh.querySelector('.tst').textContent='文章をコピーしました。友だち追加のあと、トークに貼って送ってください'}
+ sh.addEventListener('click',function(e){if(e.target===sh||e.target.closest('[data-mnpx]')){sh.classList.remove('on');return}if(e.target.closest('[data-mnpcp]')){cp();return}
+  if(e.target.closest('[data-mnpgo]')){cp();setTimeout(function(){try{window.open(LINE,'_blank')||(location.href=LINE)}catch(x){location.href=LINE}},350)}});
+ function put(){var rk=document.querySelector('#fhPoi .rk');if(!rk||rk.querySelector('[data-mnp]'))return;var rows=rk.querySelectorAll('.rr');
+  var d=document.createElement('div');d.className='rr';d.setAttribute('data-mnp','1');d.innerHTML='<i>🥈</i><span>MNP：スマホを乗り換えるだけ<small>1人 4万〜12万円　🚄 東京は交通費・宿泊代あり</small></span><button type="button" class="g2" data-mnpopen>話を聞く ›</button>';
+  if(rows[0])rows[0].parentNode.insertBefore(d,rows[0]);else rk.appendChild(d);
+  var MD=['🥈','🥉','4位','5位','6位','7位'];rk.querySelectorAll('.rr').forEach(function(r,i){var ic=r.querySelector('i');if(ic){ic.textContent=MD[i]||((i+2)+'位');ic.className=i>1?'n':''}})}
+ document.addEventListener('click',function(e){if(e.target.closest('[data-mnpopen]')){try{navigator.vibrate&&navigator.vibrate(12)}catch(x){}sh.querySelector('.tst').textContent='';sh.classList.add('on')}});
+ new MutationObserver(function(){put()}).observe(document.body,{childList:true,subtree:true});put();
+}catch(e){}})();
 })();
