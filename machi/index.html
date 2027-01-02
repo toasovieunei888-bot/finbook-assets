@@ -10058,6 +10058,14 @@ try{(function(){const _c=c4Check;c4Check=function(){const r=_c.apply(this,argume
    if(w.innerHTML)t.after(w)}catch(e){}},2100)}catch(e){}return r}})()}catch(e){}
 /* 1/2 結果画面の「あと少し」「自己ベスト」が次の対戦に残らないように、結果を出すたびに前のものを消す */
 try{(function(){const _r=bgResult;bgResult=function(){try{const t=BGV&&BGV.querySelector("#bgrt");if(t)t.parentNode.querySelectorAll(".bgmiss,.bgbest").forEach(e=>{const p=e.parentNode;e.remove();if(p&&p!==t.parentNode&&!p.children.length)p.remove()})}catch(e){}return _r.apply(this,arguments)}})()}catch(e){}
+/* 1/2 五目ならべ（ひとり）：負けたとき自分の石が4つ並んでいたら「あと1つで5つだった！」／少ない手数で勝てたら「最短勝利」の自己ベスト */
+try{(function(){const _c=gmCheck;gmCheck=function(i,p){const r=_c.apply(this,arguments);try{if(!r||GM.two)return r;const N=GM.N,b=GM.b.slice(),won=p>0&&!!gmLine(b,i,p,N);
+  let mx=0;for(let k=0;k<b.length;k++){if(b[k]!=1)continue;const y=(k/N)|0,x=k%N;for(const[dr,dc]of[[0,1],[1,0],[1,1],[1,-1]]){let n=1,yy=y+dr,xx=x+dc;while(yy>=0&&yy<N&&xx>=0&&xx<N&&b[yy*N+xx]==1){n++;yy+=dr;xx+=dc}if(n>mx)mx=n}}
+  const mv=b.filter(v=>v==1).length,lost=!won&&p<0;
+  setTimeout(()=>{try{const t=BGV&&BGV.querySelector("#bgrt");if(!t||t.parentNode.querySelector(".bgmiss,.bgbest"))return;const w=document.createElement("div");w.style.textAlign="center";
+   if(lost&&mx>=4)w.innerHTML=`<div class="bgmiss">あと1つで5つ並んでいた！</div>`;else if(lost&&mx==3)w.innerHTML=`<div class="bgmiss">あと2つで5つだった！</div>`;
+   if(won){let best=0;try{best=+localStorage.getItem("machi_gm_best")||0}catch(e){}if(!best||mv<best){try{localStorage.setItem("machi_gm_best",String(mv))}catch(e){}if(best)w.innerHTML+=`<div class="bgbest">最短勝利を更新！ ${mv}手（前は${best}手）</div>`}}
+   if(w.innerHTML)t.after(w)}catch(e){}},1900)}catch(e){}return r}})()}catch(e){}
 
 
 /* ゲスト招待：会員が作った部屋に、リンクから名前だけで参加できる */
