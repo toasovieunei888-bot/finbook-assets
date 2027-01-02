@@ -6493,7 +6493,7 @@ function bragDraw(o,cb){const W=720,H=960,c=document.createElement("canvas");c.w
   x.fillStyle="#fff";{let fs=44;x.font=`900 ${fs}px 'M PLUS Rounded 1c',sans-serif`;while(fs>24&&x.measureText(o.title).width>W-110){fs-=2;x.font=`900 ${fs}px 'M PLUS Rounded 1c',sans-serif`}}x.fillText(o.title,W/2,640);
   x.fillStyle="#e9cf9a";x.font="700 28px 'M PLUS Rounded 1c',sans-serif";x.fillText(`${bragName()}　${new Date().toLocaleDateString("ja-JP")}`,W/2,700);
   x.fillStyle="rgba(240,192,74,.15)";x.fillRect(80,760,W-160,120);x.strokeStyle="#f0c04a";x.lineWidth=3;x.strokeRect(80,760,W-160,120);
-  x.fillStyle="#ffe7a8";x.font="900 38px 'M PLUS Rounded 1c',sans-serif";x.fillText(o.kind=="home"?"マイホーム":"この記録、抜ける？",W/2,815);x.fillStyle="#fff";x.font="700 24px 'M PLUS Rounded 1c',sans-serif";x.fillText(o.kind=="home"?"みんなのまちの住宅街にあります":"リンクから すぐ挑戦できる",W/2,855);
+  x.fillStyle="#ffe7a8";x.font="900 38px 'M PLUS Rounded 1c',sans-serif";x.fillText(o.kind=="home"?"マイホーム":o.kind=="catch"?"この大きさ、超えられる？":"この記録、抜ける？",W/2,815);x.fillStyle="#fff";x.font="700 24px 'M PLUS Rounded 1c',sans-serif";x.fillText(o.kind=="home"?"みんなのまちの住宅街にあります":o.kind=="catch"?"みんなのまちの池で つりができる":"リンクから すぐ挑戦できる",W/2,855);
   cb(c)};
  try{const a=A[st.ch]||A[0],im=new Image();im.onload=()=>{x.save();x.beginPath();x.arc(W/2,300,120,0,7);x.fillStyle="#fff6dc";x.fill();x.clip();x.drawImage(im,W/2-110,190,220,220);x.restore();x.strokeStyle="#f0c04a";x.lineWidth=8;x.beginPath();x.arc(W/2,300,120,0,7);x.stroke();fin()};im.onerror=fin;im.src=IMG[a[0]=="館長"?16:a[1]]}catch(e){fin()}}
 /* ---------- 自慢の瞬間 ---------- */
