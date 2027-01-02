@@ -10037,6 +10037,13 @@ try{(function(){
     if(wrap.innerHTML)p.appendChild(wrap);
     if(r>0&&m==21){const s=document.getElementById("sheetin");if(s){s.classList.remove("bjq");void s.offsetWidth;s.classList.add("bjq");setTimeout(()=>s.classList.remove("bjq"),500)}try{navigator.vibrate&&navigator.vibrate(bj?[40,40,90]:60)}catch(e){}try{beep(880,.08,"triangle",.05);setTimeout(()=>beep(1320,.12,"triangle",.05),90)}catch(e){}}}catch(e){}},80)}catch(e){}return res};
 })()}catch(e){}
+/* 1/2 七並べ：負けたとき「1位まであと◯枚だった！」（1位の人が上がった瞬間の自分の手札の枚数）と連続1位を出す */
+try{(function(){const st=document.createElement("style");st.textContent=".nnmiss{font-weight:900;font-size:16px;color:#c2410c;text-align:center;margin:6px 0 2px;animation:nnMs .6s cubic-bezier(.3,1.6,.5,1) both}.nnstk{font-weight:900;font-size:15px;color:#b45309;text-align:center;margin:4px 0}@keyframes nnMs{0%{transform:scale(.4);opacity:0}100%{transform:none;opacity:1}}";document.head.appendChild(st);
+ let stk=0;const _d=nnDraw;nnDraw=function(){try{if(NN&&!NN.two&&NN.miss==null&&NN.rank.length&&!NN.rank.includes(0))NN.miss=NN.P[0].h.length}catch(e){}return _d.apply(this,arguments)};
+ const _e=nnEnd;nnEnd=function(){const two=NN&&NN.two;const r=_e.apply(this,arguments);try{if(two)return r;const won=NN.rank.indexOf(0)==0;stk=won?stk+1:0;const m=NN.miss;
+  setTimeout(()=>{try{const x=document.querySelector("#sheetin .nnx");if(!x||x.querySelector(".nnmiss,.nnstk"))return;const d=document.createElement("div");
+   if(!won&&!NN.P[0].out&&m>0&&m<=3)d.innerHTML=`<div class="nnmiss">1位まで、あと${m}枚だった！</div>`;else if(won&&stk>=2)d.innerHTML=`<div class="nnstk">${stk}連続1位！</div>`;
+   if(d.innerHTML){const h=x.querySelector(".gxh");h?h.after(d):x.prepend(d)}}catch(e){}},60)}catch(e){}return r}})()}catch(e){}
 
 
 /* ゲスト招待：会員が作った部屋に、リンクから名前だけで参加できる */
