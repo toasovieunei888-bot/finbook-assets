@@ -124,7 +124,7 @@ SY.ready.then(function(){if(!shownToday()||/[?&]takara=1/.test(location.search))
  document.body.appendChild(sh);
  function cp(){var ok=false;try{if(navigator.clipboard){navigator.clipboard.writeText(MSG);ok=true}}catch(e){}if(!ok){try{var t=document.createElement('textarea');t.value=MSG;document.body.appendChild(t);t.select();document.execCommand('copy');t.remove()}catch(e){}}sh.querySelector('.tst').textContent='文章をコピーしました。友だち追加のあと、トークに貼って送ってください'}
  sh.addEventListener('click',function(e){if(e.target===sh||e.target.closest('[data-mnpx]')){sh.classList.remove('on');return}if(e.target.closest('[data-mnpcp]')){cp();return}
-  if(e.target.closest('[data-mnpgo]')){cp();setTimeout(function(){try{window.open(LINE,'_blank')||(location.href=LINE)}catch(x){location.href=LINE}},350)}});
+  if(e.target.closest('[data-mnpgo]')){cp();try{window.fbEv&&fbEv('h_mnp_line')}catch(x){}setTimeout(function(){try{window.open(LINE,'_blank')||(location.href=LINE)}catch(x){location.href=LINE}},350)}});
  function put(){var rk=document.querySelector('#fhPoi .rk');if(!rk||rk.querySelector('[data-mnp]'))return;var rows=rk.querySelectorAll('.rr');
   var d=document.createElement('div');d.className='rr';d.setAttribute('data-mnp','1');d.innerHTML='<i>🥈</i><span>MNP：スマホを乗り換えるだけ<small>1人 4万〜12万円　🚄 東京は交通費・宿泊代あり</small></span><button type="button" class="g2" data-mnpopen>話を聞く ›</button>';
   if(rows[0])rows[0].parentNode.insertBefore(d,rows[0]);else rk.appendChild(d);
@@ -138,7 +138,7 @@ SY.ready.then(function(){if(!shownToday()||/[?&]takara=1/.test(location.search))
     if(h5)h5.textContent=t2;if(am)am.textContent=a2;if(tg)tg.innerHTML=p2.map(function(x){return /^⚡/.test(x)?'<span class="hw">'+E(x.replace('時給','時給にすると'))+'</span>':/^🔥/.test(x)?'<span class="pp">'+E(x.replace(/人$/,'人が選んだ'))+'</span>':''}).join('');
     b1.setAttribute('data-fhgo','pmon');sp.innerHTML=E(t1)+'<small>'+E([a1].concat(p1).join('　'))+'</small>';bm.setAttribute('data-fhgo',id1);bm.textContent='これをやる ›'}}catch(e){}
   var MD=['🥈','🥉','4位','5位','6位','7位'];rk.querySelectorAll('.rr').forEach(function(r,i){var ic=r.querySelector('i');if(ic){ic.textContent=MD[i]||((i+2)+'位');ic.className=i>1?'n':''}})}
- document.addEventListener('click',function(e){if(e.target.closest('[data-mnpopen]')){try{navigator.vibrate&&navigator.vibrate(12)}catch(x){}sh.querySelector('.tst').textContent='';sh.classList.add('on')}});
+ document.addEventListener('click',function(e){if(e.target.closest('[data-mnpopen]')){try{window.fbEv&&fbEv('h_mnp_open')}catch(x){}try{navigator.vibrate&&navigator.vibrate(12)}catch(x){}sh.querySelector('.tst').textContent='';sh.classList.add('on')}});
  new MutationObserver(function(){put()}).observe(document.body,{childList:true,subtree:true});put();
 }catch(e){}})();
 
@@ -148,6 +148,7 @@ SY.ready.then(function(){if(!shownToday()||/[?&]takara=1/.test(location.search))
    ②メニューに「プランの確認・解約」：解約の手続きの前に「これまで受け取った額」と「まだ受け取れる額」を見せる（止めはしない） */
 (function(){try{
  var LN='https://lin.ee/vTbbZPM',IT=null,PL=null,JOIN=null;
+ function EV(k){try{var u='https://minna-no-machi-api.toasovie-unei888.workers.dev/ev?k='+k;if(navigator.sendBeacon)navigator.sendBeacon(u);else fetch(u,{method:'POST',mode:'no-cors',keepalive:true})}catch(e){}}window.fbEv=EV;
  function LDs(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
  function g(k){try{return localStorage.getItem(k)}catch(e){return null}}function s(k,v){try{localStorage.setItem(k,v)}catch(e){}}
  function J(k,d){try{return JSON.parse(g(k)||'null')||d}catch(e){return d}}
@@ -183,17 +184,17 @@ SY.ready.then(function(){if(!shownToday()||/[?&]takara=1/.test(location.search))
   F.day=today;var save=function(){s('fb_first',JSON.stringify(F))};
   var next=function(){var sk=F.skip||[];for(var i=0;i<SEQ.length;i++){var x=byId(SEQ[i]);if(x&&sk.indexOf(SEQ[i])<0&&(PL==='all'||x[5]===1)&&st(SEQ[i])<3)return x}return null};
   if(F.tap){var x0=byId(F.tap);save();card('<small>きのう始めた1つ</small><b>'+E(x0?x0[1]:'')+'</b><p>受け取れましたか？</p>',[
-    {t:'受け取れた！',f:function(){F.done=1;F.tap=null;save();var x=next();card('<small>おめでとう！</small><b>はじめてのお金、受け取れました</b><p>ポイ活の画面で「受け取った」を押しておくと、合計に入ります。</p>',[{t:'ポイ活を見る',f:function(){try{window.showScr('poi')}catch(e){}}}])}},
-    {t:'まだ',s:1,f:function(){card('<small>だいじょうぶ</small><b>分からないところは館長に聞けます</b><p>申し込みのあと、どこで止まっているかを送ってもらえれば答えます。</p>',[{t:'館長に聞く',f:function(){window.open(LN,'_blank')}},{t:'あとで',s:1,f:function(){}}])}}]);return}
-  var x=next();if(!x)return;save();
+    {t:'受け取れた！',f:function(){EV('h_first_got');F.done=1;F.tap=null;save();var x=next();card('<small>おめでとう！</small><b>はじめてのお金、受け取れました</b><p>ポイ活の画面で「受け取った」を押しておくと、合計に入ります。</p>',[{t:'ポイ活を見る',f:function(){try{window.showScr('poi')}catch(e){}}}])}},
+    {t:'まだ',s:1,f:function(){EV('h_first_not');card('<small>だいじょうぶ</small><b>分からないところは館長に聞けます</b><p>申し込みのあと、どこで止まっているかを送ってもらえれば答えます。</p>',[{t:'館長に聞く',f:function(){window.open(LN,'_blank')}},{t:'あとで',s:1,f:function(){}}])}}]);return}
+  var x=next();if(!x)return;save();EV('h_first_show');
   card('<small>まずはこれ1つ</small><b>'+E(x[1])+'</b><div class="am">'+E(x[2])+'</div><p>ほかは後回しでOK。これだけやってみる。</p>',[
-   {t:'やってみる',f:function(){F.tap=x[0];save();openItem(x[0])}},
-   {t:'べつのがいい',s:1,f:function(){F.skip=(F.skip||[]).concat([x[0]]);F.day='';save();first()}}])}
+   {t:'やってみる',f:function(){EV('h_first_tap');F.tap=x[0];save();openItem(x[0])}},
+   {t:'べつのがいい',s:1,f:function(){EV('h_first_skip');F.skip=(F.skip||[]).concat([x[0]]);F.day='';save();first()}}])}
  /* ---- ② プランの確認・解約 ---- */
  var sh=document.createElement('div');sh.id='fbQt';sh.innerHTML='<div class="p"><h4>プランの確認・解約</h4><div class="n"><div><small>これまでに受け取った額</small><b id="fbQg">…</b></div><div><small>まだ受け取れる額</small><b id="fbQl">…</b></div></div><p id="fbQm"></p><button type="button" class="k" data-q="stay">このまま続ける</button><button type="button" class="c" data-q="go">解約の手続きへ進む</button></div>';document.body.appendChild(sh);
- sh.addEventListener('click',function(e){if(e.target===sh){sh.classList.remove('on');return}var b=e.target.closest('[data-q]');if(!b)return;var q=b.getAttribute('data-q');if(q==='stay'){sh.classList.remove('on');return}
+ sh.addEventListener('click',function(e){if(e.target===sh){sh.classList.remove('on');return}var b=e.target.closest('[data-q]');if(!b)return;var q=b.getAttribute('data-q');if(q==='stay'){EV('h_plan_stay');sh.classList.remove('on');return}EV('h_plan_go');
   var ms=window.$memberstackDom;if(ms&&ms.launchStripeCustomerPortal){ms.launchStripeCustomerPortal({returnUrl:location.href}).catch(function(){window.open(LN,'_blank')})}else window.open(LN,'_blank')});
- function openQ(){sh.classList.add('on');Promise.all([loadIT(),plan()]).then(function(){var S=sums();document.getElementById('fbQg').textContent='¥'+yen(S.got);document.getElementById('fbQl').textContent='¥'+yen(S.left);
+ function openQ(){EV('h_plan_open');sh.classList.add('on');Promise.all([loadIT(),plan()]).then(function(){var S=sums();document.getElementById('fbQg').textContent='¥'+yen(S.got);document.getElementById('fbQl').textContent='¥'+yen(S.left);
   document.getElementById('fbQm').textContent=(S.left>0?'あなたのプランで、まだ ¥'+yen(S.left)+' 分の案件が残っています。':'')+'解約すると、次回の更新日からの請求は止まります。'})}
  window.fbPlanCheck=openQ;
  function putMenu(){var m=document.getElementById('scr-menu');if(!m||document.getElementById('fbQbtn'))return;var out=m.querySelector('.mn-item.out');var b=document.createElement('button');b.type='button';b.className='mn-item';b.id='fbQbtn';b.innerHTML='<span class="em">📄</span>プランの確認・解約<span class="go">›</span>';b.addEventListener('click',openQ);if(out)out.parentNode.insertBefore(b,out);else m.appendChild(b)}
