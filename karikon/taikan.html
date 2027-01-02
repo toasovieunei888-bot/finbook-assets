@@ -115,7 +115,7 @@ body.day .frame{background:#6B5038}
 .photo .who{position:absolute;inset:0;background:radial-gradient(circle at 50% 38%,#5D6676 0 19%,transparent 20%),radial-gradient(ellipse at 50% 105%,#4B5261 0 46%,transparent 47%);filter:blur(7px)}
 .photo canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 .days{display:flex;gap:5px;width:100%;max-width:340px;margin:16px 0 6px}.days b{flex:1;height:5px;border-radius:3px;background:rgba(255,255,255,.18)}.days b.on{background:#E0705A}
-body.day .days b{background:rgba(0,0,0,.12)}
+body.day .days b{background:rgba(0,0,0,.18)}
 .list{width:100%;max-width:340px;font-size:13px}.list div{display:flex;justify-content:space-between;gap:10px;padding:9px 2px;border-top:1px solid rgba(255,255,255,.12)}
 body.day .list div{border-color:rgba(0,0,0,.1)}
 .list span:last-child{opacity:.6;font-size:12px;text-align:right}
@@ -149,6 +149,10 @@ body.day .list{background:rgba(241,233,216,.9);border-radius:6px;padding:2px 12p
 .dhow{width:100%;max-width:350px;font-size:12.5px;opacity:.75;margin-top:6px;line-height:1.7}.dhow summary{cursor:pointer;text-decoration:underline}
 .rbox{width:100%;max-width:350px;border-radius:6px;padding:4px}.rbox textarea{width:100%;min-height:96px;border:none;background:transparent;font-family:"Klee One",cursive;font-size:16px;line-height:1.9;color:#2B2620;padding:10px;outline:none;resize:none;-webkit-user-select:text;user-select:text}
 .aiout{width:100%;max-width:350px;border-radius:6px;padding:14px 16px;margin-top:12px;color:#2B2620}.aiout .h{font-size:11.5px;color:#B8341E;font-weight:700;margin-bottom:4px}.aiout .b{font-family:"Klee One",cursive;font-size:15.5px;line-height:1.9}.aiout .tip{font-size:11.5px;color:#6E6354;margin-top:6px}
+.row3{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}.row3 .ghost{margin-top:8px}
+.bars{width:100%;max-width:350px;border-radius:6px;padding:10px 16px;margin-top:20px;color:#2B2620}
+.br{padding:10px 0}.bl{display:flex;justify-content:space-between;font-size:14px;font-weight:700}.bt{height:10px;background:rgba(120,100,70,.15);border-radius:5px;margin-top:6px;overflow:hidden}.bt i{display:block;height:100%;background:#B8341E;border-radius:5px;transition:width 1.2s cubic-bezier(.2,.7,.2,1)}
+.bm{display:flex;gap:6px;margin-top:5px;min-height:18px}.bm b{font-size:11px;background:#22324F;color:#fff;border-radius:999px;padding:1px 9px}.bm b.h{background:#B8341E}
 .price{font-size:12.5px;margin-top:10px;opacity:.8}
 .furn{display:flex;flex-direction:column;gap:10px;width:100%;max-width:340px;margin-top:20px}
 .fi{border:none;border-radius:6px;padding:14px 18px;text-align:left;font-family:"Shippori Mincho B1",serif;cursor:pointer;transition:opacity .4s,transform .3s}
@@ -399,7 +403,7 @@ function s6(){
   document.querySelectorAll('.fi').forEach(b=>b.onclick=()=>{if(S.furn!=null)return;S.furn=+b.dataset.i;buzz(15);
     document.querySelectorAll('.fi').forEach(x=>{if(x!==b)x.classList.add('off')});b.classList.add('on');
     $('#nt').innerHTML=`<div class="note him paper shadow" id="hn"><span class="pen">✎</span> ${S.call}が選んでいます</div>`;
-    const his=Math.random()<.5?S.furn:(S.furn+1+Math.floor(Math.random()*2))%3;
+    const his=Math.random()<.5?S.furn:(S.furn+1+Math.floor(Math.random()*2))%3;S.his=his;
     later(()=>{const same=his===S.furn;S.same=same;buzz(same?[20,40,60]:25);
       $('#hn').outerHTML=`<div class="note him paper shadow">${S.call}の答え：<b>${F[his].n}</b><br><span style="font-size:14px">${same?'同じものを選びました。2人の家に、'+F[his].n+'が置かれます。':'答えが分かれました。どっちにするかは、明日の手紙で話し合います。'}</span></div>`;
       later(()=>{$('#n').style.display='block'},900)},2400+Math.random()*1500)});
@@ -419,7 +423,7 @@ function s7(){
    <div><span>終わったあと</span><span>選ばなかった2通も開けられます</span></div></div>
   <div class="price" id="pr"></div>
   <div class="live"><span class="dot"></span>${WHEN}の39組のうち、22組が同じ家具を選びました</div>
-  <div class="grow"></div><button class="ghost" id="re">最初からもう一度</button>`;
+  <div class="grow"></div><div class="sub" style="opacity:.55">体感版なので、時間を進めて2日目も見られます</div><button class="cta" id="d2">2日目の朝へ</button><div class="row3"><button class="ghost" id="sv">仮婚届を画像で保存</button><button class="ghost" id="qt">途中でやめたくなったら</button><button class="ghost" id="re">最初から</button></div>`;
   const cv=$('#cv');
   requestAnimationFrame(()=>{
   const r=cv.getBoundingClientRect(),dpr=devicePixelRatio||1;cv.width=r.width*dpr;cv.height=r.height*dpr;const x=cv.getContext('2d');x.scale(dpr,dpr);
@@ -434,8 +438,60 @@ function s7(){
   later(()=>{const l=$('#ls');if(l)l.style.opacity=1},9000);
   const F=['大きいソファ','大きいベッド','ダイニングテーブル'];$('#tm').textContent=S.same?`明日の手紙に、${F[S.furn]}を選んだ理由`:'明日の手紙で、家具の決着がつきます';
   $('#pr').innerHTML=S.sex==='f'?'料金：女性は無料です':'料金：男性は1期 9,800円（仮の金額）。相手が3日目までにやめたら全額返金';
+  $('#d2').onclick=()=>go(s8);$('#qt').onclick=()=>go(sX);$('#sv').onclick=saveTodoke;
   $('#re').onclick=()=>{Object.assign(S,{name:"",pick:-1,call:"",t0:Date.now(),sex:"",bd:"",ku:"",furn:null});go(s0)};
 }
+const FN=['大きいソファ','大きいベッド','ダイニングテーブル'];
+const WHY=['2人で並んで映画を見たかったから','ちゃんと眠れる家がいいと思ったから','向かい合ってごはんを食べたかったから'];
+function s8(){
+  const pc=[31,46,23];
+  sc.innerHTML=`<div class="top">2日目の朝　7:30</div>
+  <div class="cap">昨日のお題、<br>福岡の夫婦はこう選びました。</div>
+  <div class="bars paper shadow">${FN.map((f,i)=>`<div class="br"><div class="bl"><span>${f}</span><span>${pc[i]}%</span></div><div class="bt"><i style="width:0" data-w="${pc[i]}"></i></div><div class="bm">${i===S.furn?'<b>あなた</b>':''}${i===S.his?'<b class="h">'+S.call+'</b>':''}</div></div>`).join('')}</div>
+  <div class="sub">${S.same?'2人とも同じでした。同じ家具を選んだ夫婦は、39組中22組です。':'2人の答えは分かれました。今夜の手紙で決めます。'}</div>
+  <div class="grow"></div><div class="sub" style="opacity:.75">今夜21時〜23時のどこかで、${S.call}から2日目の手紙が届きます</div><button class="cta" id="n">夜まで時間を進める</button>`;
+  requestAnimationFrame(()=>document.querySelectorAll('.bt i').forEach(x=>{x.style.width=x.dataset.w+'%'}));
+  $('#n').onclick=()=>go(s9);
+}
+function s9(){
+  const m=M();const me=S.sex==='f'?'僕':'私';const t=`22:${String(10+Math.floor(Math.random()*40)).padStart(2,'0')}`;
+  const o=document.createElement('div');o.className='ov';o.innerHTML=`<div><div class="sub" style="opacity:.7">${t}</div><div class="m" style="font-size:21px;font-weight:800;line-height:1.8;margin:12px 0">${S.call}から、<br>2日目の手紙が届きました。</div></div>`;document.body.appendChild(o);buzz([30,60,30]);
+  const body=S.same?`${S.name}さんへ\n昨日の家具、同じでしたね。${me}が${FN[S.his]}を選んだのは、${WHY[S.his]}です。\n同じものを選んだ人がいて、ちょっとうれしかったです。`:`${S.name}さんへ\n家具、分かれましたね。${me}が${FN[S.his]}を選んだのは、${WHY[S.his]}です。\n${FN[S.furn]}もいいなと思いました。どっちにするか、${S.name}さんが決めてください。`;
+  setTimeout(()=>{o.style.transition='opacity .5s';o.style.opacity=0;setTimeout(()=>o.remove(),500);
+    sc.innerHTML=`<div class="top">2日目の夜　${m.k} より</div>
+    <div class="letter"><div class="panel paper shadow" style="min-height:0">${body.replace(/\n/g,'<br>')}<div class="ps">P.S. 明日、${me}の手の写真を送ります。</div></div></div>
+    <div id="dec" style="width:100%;max-width:350px">${S.same?'':`<div class="furn" style="margin-top:14px"><button class="fi paper shadow" data-i="${S.furn}"><b>${FN[S.furn]}にする</b><small>あなたが選んだもの</small></button><button class="fi paper shadow" data-i="${S.his}"><b>${FN[S.his]}にする</b><small>${S.call}が選んだもの</small></button></div>`}</div>
+    <div id="res" class="sub" style="min-height:22px"></div>
+    <div class="days" style="margin-top:10px">${Array.from({length:10},(_,i)=>`<b class="${i<2?'on':''}"></b>`).join('')}</div>
+    <div class="grow"></div><div class="sub" style="opacity:.75">3日目：${S.call}の手の写真が届きます</div><button class="ghost" id="re2">最初からもう一度</button>`;
+    document.querySelectorAll('#dec .fi').forEach(b=>b.onclick=()=>{buzz(15);document.querySelectorAll('#dec .fi').forEach(x=>x.classList.add('off'));b.classList.remove('off');b.classList.add('on');$('#res').innerHTML=`<b style="display:inline-block;background:#F1E9D8;color:#3F5B34;padding:4px 14px;border-radius:999px">2人の家に、${FN[+b.dataset.i]}が置かれました</b>`});
+    $('#re2').onclick=()=>location.reload();
+  },2200);
+}
+function sX(){
+  const m=M();
+  sc.innerHTML=`<div class="top">途中でやめたくなったら</div>
+  <div class="cap">仮離婚届</div>
+  <div class="sub">10日間の途中でも、いつでも終われます。理由は相手に伝わりません。</div>
+  <div class="tags" id="rs">${['気持ちが向かない','忙しくなった','ほかの理由'].map((w,i)=>`<button class="tag paper" style="--t:${[-2,1,-1][i]}deg">${w}</button>`).join('')}</div>
+  <div class="aiout paper shadow"><div class="h">${m.k}${S.sex==='f'?'くん':'さん'}に届く文</div><div class="b">${S.name}さんから、仮離婚届が届きました。<br>今回はここで終わりにしたいそうです。<br>短い間でしたが、手紙をありがとうございました。</div><div class="tip">責める言葉や理由は入りません。相手はまた次の期に参加できます</div></div>
+  ${S.sex==='m'?'<div class="sub">相手が3日目までに終えた場合は、あなたに全額返金されます。</div>':''}
+  <div class="grow"></div><div class="sub" style="opacity:.55">体感版なので、実際には送られません</div><button class="cta" id="n" disabled>仮離婚届を出す</button><button class="ghost" id="bk">やめずに戻る</button>`;
+  document.querySelectorAll('#rs .tag').forEach(b=>b.onclick=()=>{document.querySelectorAll('#rs .tag').forEach(x=>x.style.outline='');b.style.outline='2px solid #B8341E';$('#n').disabled=false;buzz(10)});
+  $('#n').onclick=()=>{const o=document.createElement('div');o.className='ov';o.innerHTML=`<div><div class="m" style="font-size:21px;font-weight:800;line-height:1.8">仮離婚届を出しました。</div><div class="sub" style="opacity:.8">次の期が始まったら、また参加できます。</div><button class="cta" id="ob" style="margin-top:24px">体感版なので戻る</button></div>`;document.body.appendChild(o);o.querySelector('#ob').onclick=()=>{o.remove();go(s7)}};
+  $('#bk').onclick=()=>go(s7);
+}
+function saveTodoke(){
+  const m=M();const c=document.createElement('canvas');c.width=1080;c.height=1350;const x=c.getContext('2d');
+  x.fillStyle='#F3ECDC';x.fillRect(0,0,1080,1350);x.strokeStyle='#6F8D5F';x.lineWidth=6;x.strokeRect(90,180,900,760);
+  x.fillStyle='#3F5B34';x.font='800 84px "Shippori Mincho B1",serif';x.textAlign='center';x.fillText('仮　婚　届',540,130);
+  const rows=[[S.sex==='f'?'妻になる人':'夫になる人',S.name],[S.sex==='f'?'夫になる人':'妻になる人',m.k+'（顔は霧の中）'],['期間','十日間'],['届出日',new Date().toLocaleDateString('ja-JP')]];
+  x.textAlign='left';rows.forEach((r,i)=>{const y=180+i*190;if(i){x.lineWidth=3;x.beginPath();x.moveTo(90,y);x.lineTo(990,y);x.stroke()}x.fillStyle='#3F5B34';x.font='500 36px "Shippori Mincho B1",serif';x.fillText(r[0],130,y+110);x.fillStyle='#22324F';x.font='600 56px "Klee One",cursive';x.fillText(r[1],400,y+112)});
+  x.strokeStyle='#B8341E';x.lineWidth=7;x.beginPath();x.arc(880,290,62,0,7);x.stroke();x.fillStyle='#B8341E';x.textAlign='center';x.font='800 34px "Shippori Mincho B1",serif';x.fillText('仮婚',880,302);
+  x.fillStyle='#5D6472';x.font='500 38px "Zen Kaku Gothic New"';x.fillText('顔も知らない相手と、10日間だけ夫婦になりました。',540,1080);x.fillStyle='#B8341E';x.font='700 44px "Zen Kaku Gothic New"';x.fillText('#仮婚',540,1170);
+  const a=document.createElement('a');a.download='karikon-todoke.png';a.href=c.toDataURL('image/png');document.body.appendChild(a);a.click();a.remove();buzz(12);
+}
+
 s0();
 </script>
 </body>
