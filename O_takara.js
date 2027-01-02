@@ -168,7 +168,7 @@ SY.ready.then(function(){if(!shownToday()||/[?&]takara=1/.test(location.search))
  '#fbQt p{font-size:12.5px;font-weight:700;line-height:1.65;margin:0 0 10px}#fbQt button{display:block;width:100%;border:0;border-radius:999px;padding:13px;margin-top:8px;font-weight:900;font-size:15px;font-family:inherit;cursor:pointer}#fbQt .k{background:linear-gradient(#4FC36A,#2F8A36);color:#fff;box-shadow:0 4px 0 #1B5E22}#fbQt .c{background:#fff;color:#8a6a50;box-shadow:0 2px 0 #ead3a8;font-size:13px}';
  document.head.appendChild(cs);
  /* ---- ① まずはこれ1つ ---- */
- var SEQ=['p3','p1','pmon','p2'];
+ var SEQ=['p1','pmon','p3','p2'];
  function openItem(id){try{if(typeof window.showScr==='function')window.showScr('poi')}catch(e){}
   setTimeout(function(){var b=document.querySelector('#fhPoi [data-fhgo="'+id+'"]');if(b){b.click();return}var pk=document.getElementById('pk3');if(!pk)return;var t=document.createElement('button');t.type='button';t.setAttribute('data-open',id);t.style.display='none';pk.appendChild(t);t.click();t.remove();
    var c=document.getElementById('pk3-'+id);if(c)c.scrollIntoView({behavior:'smooth',block:'start'})},450)}
