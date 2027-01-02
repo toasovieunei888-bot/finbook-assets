@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>仮婚 体感版</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@500;700;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#EEEDE7;--paper:#F8F7F2;--ink:#1C2840;--sub:#5D6472;--red:#C23A22;--beige:#E6E1D6;--line:#D3CFC3;--gold:#B38B4D;--sakura:#E8D6D4}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--bg);color:var(--ink);font-family:"Zen Kaku Gothic New",sans-serif;font-size:15px;line-height:1.7}
+#app{max-width:440px;margin:0 auto;min-height:100vh;padding:22px 18px 200px;position:relative}
+.m{font-family:"Shippori Mincho B1",serif}
+h2{font-family:"Shippori Mincho B1",serif;font-weight:800;font-size:25px;line-height:1.45;margin:8px 0 12px}
+.small{font-size:12px;color:var(--sub)}
+.kick{font-size:12px;color:var(--red);font-weight:700;letter-spacing:.06em}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:16px;margin:12px 0}
+.btn{display:block;width:100%;border:none;border-radius:999px;padding:15px 12px;font-size:16px;font-weight:700;font-family:inherit;cursor:pointer;margin:10px 0;letter-spacing:.04em}
+.btn.red{background:var(--red);color:#fff}.btn.ink{background:var(--ink);color:#fff}
+.btn.line{background:transparent;border:1px solid var(--ink);color:var(--ink)}
+.btn:disabled{opacity:.35}
+.link{background:none;border:none;color:var(--sub);font-family:inherit;font-size:13px;text-decoration:underline;display:block;margin:8px auto;cursor:pointer}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.chip{border:1px solid var(--ink);background:var(--paper);border-radius:999px;padding:10px 16px;font-size:15px;font-family:inherit;color:var(--ink);cursor:pointer}
+.chip.on{background:var(--ink);color:#fff}
+.steps{display:flex;gap:4px;margin-bottom:18px}.steps i{flex:1;height:3px;background:var(--line);border-radius:2px}.steps i.on{background:var(--red)}
+.foot{position:fixed;left:0;right:0;bottom:0;padding:12px 18px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 30%);}
+.foot>div{max-width:404px;margin:0 auto}
+.fade{animation:fd .5s ease both}@keyframes fd{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+/* live strip */
+.live{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--sub);margin:4px 0 14px}
+.live b{color:var(--ink)}.dot{width:8px;height:8px;border-radius:50%;background:var(--red);animation:bl 1.4s infinite}@keyframes bl{50%{opacity:.25}}
+.clock{font-family:"Shippori Mincho B1",serif;font-size:40px;font-weight:800;letter-spacing:.06em;text-align:center;color:var(--red);margin:6px 0 0}
+/* envelopes */
+.env{position:relative;background:#F3EEE2;border:1px solid var(--line);border-radius:6px;padding:16px 16px 16px 84px;margin:12px 0;cursor:pointer;transition:transform .2s,box-shadow .2s;min-height:104px}
+.env.on{border-color:var(--red);box-shadow:0 0 0 2px var(--red)}
+.env .seal{position:absolute;left:16px;top:18px;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;color:#fff;font-family:"Shippori Mincho B1",serif;font-weight:800;font-size:20px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18)}
+.env .first{font-family:"Shippori Mincho B1",serif;font-size:16px;line-height:1.6}
+.env .meta{font-size:12px;color:var(--sub);margin-top:6px}
+.env .fog{position:absolute;right:12px;bottom:10px;width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 50% 38%,#9AA0AA 0 28%,transparent 30%),radial-gradient(ellipse at 50% 100%,#9AA0AA 0 45%,transparent 47%);filter:blur(3px);opacity:.7}
+/* big letter */
+.big{position:relative;height:280px;display:grid;place-items:center;margin:18px 0 6px;user-select:none;-webkit-user-select:none;touch-action:none}
+.big .paper{position:absolute;inset:30px 20px;background:#F3EEE2;border:1px solid var(--line);border-radius:6px}
+.big .flap{position:absolute;left:20px;right:20px;top:30px;height:120px;background:#EBE3D2;clip-path:polygon(0 0,100% 0,50% 100%);border-bottom:1px solid var(--line);transform-origin:top;transition:transform .6s}
+.big.open .flap{transform:rotateX(180deg)}
+.ring{position:relative;width:110px;height:110px;z-index:2}
+.ring svg{position:absolute;inset:0;transform:rotate(-90deg)}
+.ring .sl{position:absolute;inset:18px;border-radius:50%;background:var(--red);display:grid;place-items:center;color:#fff;font-family:"Shippori Mincho B1",serif;font-weight:800;font-size:28px;box-shadow:inset 0 -4px 0 rgba(0,0,0,.2);transition:transform .1s}
+.big.hold .ring .sl{animation:sh .12s infinite}
+@keyframes sh{0%{transform:translate(0,0)}25%{transform:translate(1px,-1px)}50%{transform:translate(-1px,1px)}75%{transform:translate(1px,1px)}}
+.hint{text-align:center;font-size:13px;color:var(--sub)}
+.letter{background:#FBF8F0;border:1px solid var(--line);border-radius:6px;padding:20px 18px;font-family:"Shippori Mincho B1",serif;font-size:16px;line-height:2.05;background-image:repeating-linear-gradient(transparent 0 32px,#E4DDCC 32px 33px);background-position:0 14px;min-height:240px;white-space:pre-wrap}
+.ps{margin-top:12px;font-family:"Shippori Mincho B1",serif;font-size:15px;position:relative}
+.ps .cut{filter:blur(5px);user-select:none}
+.lock{display:inline-block;font-size:12px;background:var(--ink);color:#fff;border-radius:999px;padding:2px 10px;margin-left:6px;font-family:"Zen Kaku Gothic New",sans-serif;filter:none}
+/* form */
+.todoke{background:#FBF8F0;border:2px solid #7A8B6E;border-radius:4px;padding:16px;position:relative}
+.todoke h3{font-family:"Shippori Mincho B1",serif;text-align:center;font-size:22px;letter-spacing:.5em;color:#4E5E44;margin-bottom:10px}
+.tr{display:flex;border-top:1px solid #B9C2AE;padding:10px 0;align-items:center;gap:10px}
+.tr .k{width:64px;font-size:12px;color:#4E5E44}
+.tr .v{flex:1;font-family:"Shippori Mincho B1",serif;font-size:18px}
+.tr input{width:100%;border:none;border-bottom:1px dashed #9AA58E;background:transparent;font-family:"Shippori Mincho B1",serif;font-size:18px;color:var(--ink);padding:2px 0}
+.hanko{position:absolute;right:18px;bottom:16px;width:64px;height:64px;border-radius:50%;border:3px solid var(--red);color:var(--red);display:grid;place-items:center;font-family:"Shippori Mincho B1",serif;font-weight:800;font-size:14px;line-height:1.1;text-align:center;transform:scale(2.4) rotate(-14deg);opacity:0}
+.hanko.on{animation:st .35s cubic-bezier(.2,1.6,.4,1) forwards}
+@keyframes st{to{transform:scale(1) rotate(-14deg);opacity:.92}}
+.shake{animation:sk .3s}@keyframes sk{30%{transform:translateY(3px)}60%{transform:translateY(-2px)}}
+/* chat */
+.bub{max-width:82%;padding:10px 14px;border-radius:16px;margin:8px 0;font-size:15px}
+.bub.me{margin-left:auto;background:var(--ink);color:#fff;border-bottom-right-radius:4px}
+.bub.him{background:var(--paper);border:1px solid var(--line);border-bottom-left-radius:4px}
+.typing{display:inline-flex;gap:4px}.typing i{width:6px;height:6px;border-radius:50%;background:var(--sub);animation:tp 1s infinite}.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}@keyframes tp{50%{opacity:.2;transform:translateY(-3px)}}
+/* voice */
+.voice{display:flex;align-items:center;gap:12px;background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:10px 16px 10px 10px}
+.play{width:46px;height:46px;border-radius:50%;background:var(--red);border:none;color:#fff;font-size:18px;cursor:pointer;flex:none}
+.wave{flex:1;display:flex;align-items:center;gap:3px;height:36px}
+.wave i{flex:1;background:var(--line);border-radius:2px;transition:background .1s}
+.wave i.on{background:var(--red)}
+.trans{font-family:"Shippori Mincho B1",serif;font-size:17px;min-height:60px;margin:14px 4px}
+/* guchi card */
+canvas{width:100%;border-radius:6px;border:1px solid var(--line);display:block;margin:12px 0}
+textarea.t{width:100%;border:1px solid var(--line);background:#fff;border-radius:6px;padding:12px;font-size:16px;font-family:inherit;color:var(--ink);min-height:70px}
+/* end */
+.prog{display:flex;gap:6px;margin:14px 0}.prog b{flex:1;height:34px;border-radius:4px;background:var(--beige);display:grid;place-items:center;font-size:12px;color:var(--sub);font-weight:500}
+.prog b.on{background:var(--red);color:#fff}
+.face{width:120px;height:120px;border-radius:50%;margin:10px auto;background:radial-gradient(circle at 50% 36%,#7D8592 0 22%,transparent 23%),radial-gradient(ellipse at 50% 100%,#7D8592 0 48%,transparent 49%),#D9D6CD;filter:blur(14px);transition:filter 1.2s}
+.next{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);padding:10px 0;font-size:14px}
+.next .r{color:var(--sub);font-size:12px}
+.overlay{position:fixed;inset:0;background:rgba(28,40,64,.92);color:#F4EFE6;display:grid;place-items:center;text-align:center;z-index:50;padding:30px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const $=s=>document.querySelector(s);
+const S={word:"",pick:-1,name:"あいか",call:"",t0:Date.now()};
+const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+const STEPS=9;
+let timers=[];const later=(f,ms)=>{const t=setTimeout(f,ms);timers.push(t);return t};
+const clearT=()=>{timers.forEach(clearTimeout);timers=[]};
+function bar(i){return `<div class="steps">${Array.from({length:STEPS},(_,k)=>`<i class="${k<=i?'on':''}"></i>`).join('')}</div>`}
+function go(f){clearT();window.scrollTo(0,0);f()}
+
+/* 0 最初のひとこと */
+function s0(){
+  $('#app').innerHTML=`${bar(0)}<div class="fade">
+  <div class="kick">はじめに、ひとつだけ</div>
+  <h2>今週、あなたが<br>声に出した言葉は？</h2>
+  <p class="small">いちばん多く言ったものを選んでください。</p>
+  <div class="chips">${["袋いりません","お疲れさまです","すみません","大丈夫です","温めなくていいです"].map(w=>`<button class="chip" data-w="${w}">「${w}」</button>`).join('')}</div>
+  <div id="rx"></div></div>
+  <div class="foot"><div><button class="btn red" id="n" disabled>次へ</button></div></div>`;
+  document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{
+    document.querySelectorAll('.chip').forEach(x=>x.classList.remove('on'));b.classList.add('on');S.word=b.dataset.w;$('#n').disabled=false;buzz(15);
+    $('#rx').innerHTML=`<div class="card fade small">${S.word==="袋いりません"?"福岡で今週いちばん多かった答えも「袋いりません」でした。<br>あなただけじゃありません。":"福岡でいちばん多かったのは「袋いりません」。あなたの答えは2位でした。"}</div>`;
+  });
+  $('#n').onclick=()=>go(s1);
+}
+
+/* 1 届いている */
+function s1(){
+  $('#app').innerHTML=`${bar(1)}<div class="fade">
+  <div class="live"><span class="dot"></span>今夜、福岡で <b id="cnt">38</b> 組が入籍します</div>
+  <div class="kick">あなた宛</div>
+  <h2>封筒が3通、<br>届いています。</h2>
+  <p>3人とも、もう最初の手紙を書き終えています。<br>あなたが開けるのを待っています。</p>
+  <div class="card" style="text-align:center">
+    <div class="small">この3通を開けられるのは、あと</div>
+    <div class="clock" id="clk">23:59:59</div>
+    <div class="small">すぎると、次の人に届きます</div>
+  </div></div>
+  <div class="foot"><div><button class="btn red" id="n">封筒を見る</button><button class="link" id="later">あとで</button></div></div>`;
+  const end=S.t0+24*3600e3;
+  const tick=()=>{const r=Math.max(0,end-Date.now());const h=Math.floor(r/3600e3),m=Math.floor(r%3600e3/6e4),s=Math.floor(r%6e4/1e3);const el=$('#clk');if(!el)return;el.textContent=[h,m,s].map(x=>String(x).padStart(2,'0')).join(':');later(tick,1000)};tick();
+  const bump=()=>{const c=$('#cnt');if(!c)return;c.textContent=+c.textContent+1;later(bump,4000+Math.random()*5000)};later(bump,3000);
+  $('#n').onclick=()=>go(s2);
+  $('#later').onclick=()=>{
+    const o=document.createElement('div');o.className='overlay fade';
+    o.innerHTML=`<div><div class="m" style="font-size:22px;line-height:1.7">閉じても大丈夫です。<br>ただ、彼は今も<br>あなた宛の手紙を持ったまま<br>待っています。</div><p style="margin-top:16px;font-size:13px;opacity:.75">3通のうち1通は、あなたの答え「${S.word}」を読んで書かれています。</p><button class="btn red" id="bk" style="margin-top:22px">やっぱり見る</button><button class="link" id="cl" style="color:#BFC6C3">本当に閉じる</button></div>`;
+    document.body.appendChild(o);
+    o.querySelector('#bk').onclick=()=>{o.remove();go(s2)};
+    o.querySelector('#cl').onclick=()=>{o.querySelector('div').innerHTML=`<div class="m" style="font-size:20px;line-height:1.8">わかりました。<br>封筒は、あと<br><span style="color:#E98B78">23時間</span> だけ取っておきます。</div><button class="btn line" id="bk2" style="margin-top:22px;color:#F4EFE6;border-color:#F4EFE6">体感版なので戻る</button>`;o.querySelector('#bk2').onclick=()=>o.remove()};
+  };
+}
+
+/* 2 3通から選ぶ */
+const ENV=()=>[
+  {c:"#C23A22",k:"遥",first:`僕も今週、「${S.word}」しか言ってないかもしれません。`,meta:"星の相性 91%｜28歳｜福岡市中央区"},
+  {c:"#1C2840",k:"湊",first:"靴下は、ちゃんと洗濯かごに入れる派です。たぶん。",meta:"星の相性 84%｜30歳｜福岡市博多区"},
+  {c:"#B38B4D",k:"朔",first:"先に言っておくと、料理は僕がします。",meta:"星の相性 79%｜29歳｜福岡市早良区"}
+];
+function s2(){
+  const E=ENV();
+  $('#app').innerHTML=`${bar(2)}<div class="fade">
+  <div class="kick">1通だけ、開けられます</div>
+  <h2>どの封筒を開けますか。</h2>
+  <p class="small">見えるのは、手紙の1行目だけ。顔も名前も、まだ霧の中です。</p>
+  ${E.map((e,i)=>`<div class="env" data-i="${i}"><div class="seal" style="background:${e.c}">${e.k}</div><div class="first">${e.first}</div><div class="meta">${e.meta}</div><div class="fog"></div></div>`).join('')}
+  <p class="small" id="note" style="text-align:center;min-height:20px"></p></div>
+  <div class="foot"><div><button class="btn red" id="n" disabled>この封筒にする</button></div></div>`;
+  document.querySelectorAll('.env').forEach(el=>el.onclick=()=>{
+    document.querySelectorAll('.env').forEach(x=>x.classList.remove('on'));el.classList.add('on');S.pick=+el.dataset.i;$('#n').disabled=false;buzz(20);
+    $('#note').textContent=["この人も、同じ1週間を過ごしていたみたいです。","几帳面、と言い切らないところが正直です。","胃袋からつかみにくる人です。"][S.pick];
+  });
+  $('#n').onclick=()=>go(s3);
+}
+
+/* 3 長押しで開ける */
+function s3(){
+  const e=ENV()[S.pick];
+  $('#app').innerHTML=`${bar(3)}<div class="fade">
+  <div class="kick">封を切る</div>
+  <h2>封蝋を、押し続けてください。</h2>
+  <div class="big" id="big"><div class="paper"></div><div class="flap"></div>
+   <div class="ring" id="ring"><svg viewBox="0 0 110 110"><circle cx="55" cy="55" r="50" fill="none" stroke="#D3CFC3" stroke-width="5"/><circle id="arc" cx="55" cy="55" r="50" fill="none" stroke="#C23A22" stroke-width="5" stroke-linecap="round" stroke-dasharray="314" stroke-dashoffset="314"/></svg><div class="sl" style="background:${e.c}">${e.k}</div></div></div>
+  <p class="hint" id="hint">途中で指を離すと、封は閉じます</p></div>`;
+  const big=$('#big'),arc=$('#arc');let p=0,raf=0,holding=false,last=0;const DUR=2200;
+  const loop=t=>{if(!last)last=t;const dt=t-last;last=t;p+=holding?dt/DUR:-dt/600;p=Math.max(0,Math.min(1,p));arc.style.strokeDashoffset=314*(1-p);
+    if(holding&&Math.random()<.18)buzz(Math.round(8+p*40));
+    $('#hint').textContent=holding?(p<.5?"まだ……":p<.85?"もう少し":"開きます"):"途中で指を離すと、封は閉じます";
+    if(p>=1){big.classList.remove('hold');big.classList.add('open');buzz([60,40,120]);later(()=>go(s3b),700);return}
+    raf=requestAnimationFrame(loop)};
+  const down=ev=>{ev.preventDefault();holding=true;big.classList.add('hold')};
+  const up=()=>{holding=false;big.classList.remove('hold')};
+  big.addEventListener('pointerdown',down);window.addEventListener('pointerup',up);window.addEventListener('pointercancel',up);
+  raf=requestAnimationFrame(loop);
+}
+function s3b(){
+  const e=ENV()[S.pick];
+  const body=[
+   `はじめまして。\n${e.first}\n\n平日は家と会社の往復で、休みの日はほとんど誰とも話しません。それがちょっと怖くなって、ここに来ました。\n\n10日間だけ、あなたの旦那（仮）をやらせてください。毎晩、ちゃんと手紙を書きます。`,
+   `はじめまして。\n${e.first}\n\n人に「しっかりしてそう」と言われるけど、本当は日曜の夜に一人でアイスを2個食べるような人間です。\n\n10日間、あなたの旦那（仮）として、靴下の件も含めて正直にいきます。`,
+   `はじめまして。\n${e.first}\n\n得意料理は、冷蔵庫の残りで作るチャーハンです。誰かに「おいしい」と言われたのは、もう何年も前です。\n\n10日間だけ、あなたの晩ごはんを考える係にしてください。`
+  ][S.pick];
+  $('#app').innerHTML=`${bar(3)}<div class="fade">
+  <div class="kick">${e.k}より</div>
+  <div class="letter" id="lt"></div>
+  <div class="ps" id="ps" style="opacity:0">P.S. 実は、ひとつだけ言えていないことがあって、<span class="cut">最初の手紙に書くのは重いかなと思ったのでまた</span><span class="lock">入籍すると読めます</span></div></div>
+  <div class="foot"><div><button class="btn red" id="n" style="opacity:0">この人と、仮婚する</button></div></div>`;
+  let i=0;const lt=$('#lt');
+  const type=()=>{lt.textContent=body.slice(0,i);i+=2;if(i<=body.length+2)later(type,38);else{$('#ps').style.transition='opacity .6s';$('#ps').style.opacity=1;later(()=>{$('#n').style.transition='opacity .5s';$('#n').style.opacity=1},500)}};
+  type();lt.onclick=()=>{i=body.length};
+  $('#n').onclick=()=>go(s4);
+}
+
+/* 4 仮婚届 */
+function s4(){
+  const e=ENV()[S.pick];
+  $('#app').innerHTML=`${bar(4)}<div class="fade">
+  <div class="kick">今夜21時、福岡の38組と同時に</div>
+  <h2>仮婚届に、<br>はんこを押してください。</h2>
+  <div class="todoke" id="td"><h3>仮婚届</h3>
+   <div class="tr"><div class="k">妻になる人</div><div class="v"><input id="nm" value="${S.name}" maxlength="10"></div></div>
+   <div class="tr"><div class="k">夫になる人</div><div class="v" style="color:#8C8F96">${e.k}（顔はまだ霧の中）</div></div>
+   <div class="tr"><div class="k">期間</div><div class="v">10日間</div></div>
+   <div class="tr"><div class="k">届出日</div><div class="v">今夜 21:00</div></div>
+   <div class="hanko" id="hk">仮<br>婚</div></div>
+  <p class="small" style="margin-top:10px">10日目に、続けるか離婚するかを2人で決めます。途中でやめることもできます。</p></div>
+  <div class="foot"><div><button class="btn red" id="n">はんこを押す</button></div></div>`;
+  $('#n').onclick=()=>{
+    S.name=($('#nm').value||'あいか').trim();
+    if($('#hk').classList.contains('on')){go(s5);return}
+    $('#hk').classList.add('on');buzz([10,30,80]);later(()=>{$('#td').classList.add('shake')},260);
+    later(()=>{const o=document.createElement('div');o.className='overlay fade';o.innerHTML=`<div><div class="small" style="color:#BFC6C3;letter-spacing:.2em">受理されました</div><div class="m" style="font-size:30px;font-weight:800;margin:12px 0;line-height:1.5">${S.name}さん、<br>ご仮婚おめでとうございます。</div><div style="font-size:13px;opacity:.75">あなたは今夜、福岡で39組目の夫婦（仮）です</div></div>`;document.body.appendChild(o);later(()=>{o.remove();go(s5)},2300)},700);
+  };
+}
+
+/* 5 呼び名 */
+function s5(){
+  const e=ENV()[S.pick];
+  $('#app').innerHTML=`${bar(5)}<div class="fade">
+  <div class="kick">夫婦（仮）になって、最初の仕事</div>
+  <h2>${e.k}さんを、<br>なんて呼びますか。</h2>
+  <div class="chips">${[e.k+"くん",e.k,e.k.slice(0,1)+"っくん","旦那（仮）"].map(w=>`<button class="chip" data-w="${w}">${w}</button>`).join('')}</div>
+  <div id="chat"></div></div>
+  <div class="foot"><div><button class="btn red" id="n" style="display:none">次へ</button></div></div>`;
+  document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{
+    if(S.call)return;S.call=b.dataset.w;b.classList.add('on');buzz(15);
+    const c=$('#chat');c.innerHTML=`<div class="bub me fade">今日から「${S.call}」って呼ぶね</div><div class="bub him fade" id="ty"><span class="typing"><i></i><i></i><i></i></span></div>`;
+    later(()=>{$('#ty').innerHTML=`じゃあ僕は「${S.name}」って呼びます。<br>……いや、呼び捨てはまだ早いか。「${S.name}さん」で。`;buzz(20);
+      later(()=>{c.insertAdjacentHTML('beforeend',`<div class="bub him fade">あ、やっぱり「${S.name}」がいいです。夫婦なので（仮）</div>`);buzz(20);$('#n').style.display='block'},2200)},1800+Math.random()*1800);
+  });
+  $('#n').onclick=()=>go(s6);
+}
+
+/* 6 声メモ */
+function s6(){
+  const e=ENV()[S.pick];
+  const lines=[`${S.name}、おつかれ。`,`今日、何回「${S.word}」って言った？`,"僕は2回。","……明日は、1回減らしてあげたいです。","おやすみ。"];
+  $('#app').innerHTML=`${bar(6)}<div class="fade">
+  <div class="kick">1日目の夜</div>
+  <h2>${S.call}から、<br>10秒の声が届きました。</h2>
+  <p class="small">まだ通話はしません。2日目までは、声を聞くだけです。</p>
+  <div class="voice" style="margin-top:18px"><button class="play" id="pl">▶</button><div class="wave" id="wv">${Array.from({length:32},()=>`<i style="height:${20+Math.random()*80}%"></i>`).join('')}</div><span class="small">0:10</span></div>
+  <div class="trans" id="tr"></div>
+  <p class="small">体感版なので、声は文字で出ています。</p></div>
+  <div class="foot"><div><button class="btn red" id="n" style="display:none">返事のかわりに、愚痴を書く</button></div></div>`;
+  let played=false;
+  $('#pl').onclick=()=>{if(played)return;played=true;$('#pl').textContent='❚❚';const bars=[...document.querySelectorAll('#wv i')];let k=0;
+    const step=()=>{if(k<bars.length){bars[k].classList.add('on');k++;if(k%8===0)buzz(10);later(step,10000/32/1.6)}else{$('#pl').textContent='▶';$('#n').style.display='block'}};step();
+    lines.forEach((l,i)=>later(()=>{$('#tr').insertAdjacentHTML('beforeend',`<div class="fade">${l}</div>`)},i*1150));};
+  $('#n').onclick=()=>go(s7);
+}
+
+/* 7 愚痴カード */
+function s7(){
+  const e=ENV()[S.pick];
+  const sug=[`声メモで「おやすみ」って言ったあと、3秒無言だった`,`呼び捨てにするか5分悩んでた`,`手紙に絵文字がひとつもない`];
+  $('#app').innerHTML=`${bar(7)}<div class="fade">
+  <div class="kick">言ってみたかった、あの一言</div>
+  <h2>「うちの旦那（仮）がさ〜」</h2>
+  <p class="small">今日の愚痴を1行。名前も顔も出ません。</p>
+  <div class="chips">${sug.map(w=>`<button class="chip" data-w="${w}">${w}</button>`).join('')}</div>
+  <textarea class="t" id="gt" maxlength="40" placeholder="自分で書いてもOK"></textarea>
+  <canvas id="cv" width="1080" height="1080"></canvas></div>
+  <div class="foot"><div><button class="btn ink" id="sv">画像を保存する</button><button class="btn red" id="n">今日を終える</button></div></div>`;
+  const draw=()=>{const t=$('#gt').value||sug[0];const c=$('#cv'),x=c.getContext('2d');
+    x.fillStyle='#F3EEE2';x.fillRect(0,0,1080,1080);
+    x.strokeStyle='#D3CFC3';x.lineWidth=4;x.strokeRect(50,50,980,980);
+    x.fillStyle='#C23A22';x.font='700 38px "Zen Kaku Gothic New"';x.fillText('仮婚 1日目',110,170);
+    x.fillStyle='#1C2840';x.font='800 92px "Shippori Mincho B1"';x.fillText('うちの旦那（仮）',110,340);x.fillText('がさ〜、',110,460);
+    x.font='700 62px "Shippori Mincho B1"';const chars=[...t];let line='',y=620;
+    chars.forEach(ch=>{if(x.measureText(line+ch).width>860){x.fillText(line,110,y);line='';y+=90}line+=ch});x.fillText(line,110,y);
+    x.fillStyle='#5D6472';x.font='500 34px "Zen Kaku Gothic New"';x.fillText('顔も知らない夫と、10日間。 #仮婚',110,960);};
+  document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{$('#gt').value=b.dataset.w;draw();buzz(12)});
+  $('#gt').oninput=draw;document.fonts.ready.then(draw);draw();
+  $('#sv').onclick=()=>{const a=document.createElement('a');a.download='karikon-guchi.png';a.href=$('#cv').toDataURL('image/png');a.click()};
+  $('#n').onclick=()=>go(s8);
+}
+
+/* 8 明日への引き */
+function s8(){
+  const e=ENV()[S.pick];
+  $('#app').innerHTML=`${bar(8)}<div class="fade">
+  <div class="kick">1日目、おわり</div>
+  <h2>${S.call}の顔が、<br>少しだけ晴れました。</h2>
+  <div class="face" id="fc"></div>
+  <div class="prog">${Array.from({length:10},(_,i)=>`<b class="${i===0?'on':''}">${i+1}</b>`).join('')}</div>
+  <div class="card">
+   <div class="next"><span>2日目の手紙</span><span class="r">明日 21:00〜23:00のどこかで届きます</span></div>
+   <div class="next"><span>P.S. の続き</span><span class="r">明日の手紙に入っています</span></div>
+   <div class="next"><span>3日目</span><span class="r">初めての通話と、手の写真</span></div>
+   <div class="next"><span>10日目</span><span class="r">天神で、はじめて会う</span></div>
+  </div>
+  <div class="live"><span class="dot"></span>今夜の39組のうち、<b>31組</b>がもう声を送りました</div>
+  <button class="link" id="re">最初からもう一度</button></div>`;
+  later(()=>{$('#fc').style.filter='blur(10px)'},500);
+  $('#re').onclick=()=>{Object.assign(S,{word:"",pick:-1,call:"",t0:Date.now()});go(s0)};
+}
+s0();
+</script>
+</body>
+</html>
