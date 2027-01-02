@@ -10110,6 +10110,17 @@ try{(function(){
    else{const n=PL.pl[0].h.length;if(n>=1&&n<=2)add=`　あと${n}枚で勝てた！`}
    if(add){PL.msg+=add;plDraw()}t0=0}catch(e){}return r};
 })()}catch(e){}
+/* ===== つり：つりあげた魚に大きさ（cm）。同じ魚の自己最大を更新したら「自己最大！」 ===== */
+try{(function(){
+ const _gi=getItem;getItem=function(key,how){const r=_gi.apply(this,arguments);
+  try{const m=/^f(\d+)$/.exec(key||"");if(!m||!/つりあげた/.test(how||""))return r;const k=+m[1],f=FISH[k];if(!f||!(f[1]>0))return r;
+   const base=Math.min(18+f[1]*1.6,120),cm=Math.max(5,Math.round(base*(.7+Math.random()*.6)));
+   let B={};try{B=JSON.parse(localStorage.getItem("machi_fish_cm")||"{}")}catch(e){}const old=B[k]||0;if(cm>old){B[k]=cm;try{localStorage.setItem("machi_fish_cm",JSON.stringify(B))}catch(e){}}
+   const e=$("get"),b=e&&e.querySelector("b");if(!b)return r;const s=document.createElement("div");s.className="fcm";
+   s.textContent=cm>old&&old?`📏 ${cm}cm 自己最大！\n前は${old}cm`:`📏 ${cm}cm`+(old&&cm<=old?`（最大 ${old}cm）`:"");b.after(s);
+   if(cm>old&&old){clearTimeout(e.t);e.t=setTimeout(()=>e.classList.remove("on"),3200)}}catch(e){}return r};
+ const st=document.createElement("style");st.textContent=`#get .fcm{white-space:pre-line;line-height:1.35;font-weight:900;font-size:15px;color:#c2410c;margin:2px 0}`;document.head.appendChild(st);
+})()}catch(e){}
 
 
 /* ゲスト招待：会員が作った部屋に、リンクから名前だけで参加できる */
