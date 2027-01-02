@@ -10083,6 +10083,16 @@ try{(function(){let t0=0,stk=0;const _s=spStart;spStart=function(two){t0=Date.no
   if(won){let best=0;try{best=+localStorage.getItem("machi_sp_best")||0}catch(e){}let h=`<div style="font-size:14px;color:#b45309">${sec}秒で勝利${stk>=2?`・${stk}連勝中！`:""}</div>`;if(sec>3&&(!best||sec<best)){try{localStorage.setItem("machi_sp_best",String(sec))}catch(e){}if(best)h+=`<div class="bgbest">最速を更新！ ${sec}秒（前は${best}秒）</div>`}d.innerHTML=h}
   else if(left>0&&left<=4)d.innerHTML=`<div class="bgmiss">あと${left}枚で勝てた！</div>`;
   if(d.innerHTML){const h=x.querySelector(".gxh");h?h.after(d):x.prepend(d)}}catch(e){}return r}})()}catch(e){}
+/* ===== 神経衰弱：ひとりで取った組の自己ベスト（16枚・24枚で別々）を表示 ===== */
+try{(function(){
+ const st=document.createElement("style");st.textContent=`.sjstk{display:inline-block;background:linear-gradient(90deg,#ffcf4a,#ff8a3d);color:#3a1a00;font-weight:900;font-size:14px;padding:4px 12px;border-radius:99px;margin:4px 3px;animation:tbMiss .6s cubic-bezier(.3,1.6,.5,1) both}@keyframes tbMiss{0%{transform:scale(.4);opacity:0}100%{transform:scale(1);opacity:1}}`;document.head.appendChild(st);
+ let stk=0;
+ const _e=sjEnd;sjEnd=function(){const solo=SJ&&!SJ.two,[a,b]=SJ&&SJ.sc||[0,0],n=SJ&&SJ.c?SJ.c.length:0;const r=_e.apply(this,arguments);
+  try{if(!solo)return r;if(a>b)stk++;else stk=0;const K="machi_sj_best_"+n;let best=0;try{best=+localStorage.getItem(K)||0}catch(e){}const nb=a>best;if(nb)try{localStorage.setItem(K,String(a))}catch(e){}
+   setTimeout(()=>{try{const bt=document.getElementById("sj-again");if(!bt||document.querySelector(".sjstk"))return;const w=document.createElement("div");w.style.textAlign="center";
+    if(nb&&best>0)w.innerHTML+=`<span class="sjstk">自己ベスト ${a}組（前は${best}組）</span>`;
+    if(w.innerHTML)bt.before(w)}catch(e){}},80)}catch(e){}return r};
+})()}catch(e){}
 
 
 /* ゲスト招待：会員が作った部屋に、リンクから名前だけで参加できる */
