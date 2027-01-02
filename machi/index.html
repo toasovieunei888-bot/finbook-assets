@@ -10176,6 +10176,14 @@ try{(function(){
  const live=()=>{try{return(typeof NET!="undefined"&&NET.on)||(typeof netLive=="function"&&netLive())||/webflow\.io$|finbook/i.test(((parent&&parent.location)||location).hostname)}catch(e){return false}};
  const _f=farmSheet;farmSheet=function(){const r=_f.apply(this,arguments);try{if(live()){const b=document.getElementById("fm-day");if(b)b.remove()}}catch(e){}return r};
 })()}catch(e){}
+/* ===== 本番（会員ページ）では「見本の投稿です」「見本では、コード入力で…」の見本向けの文を出さない ===== */
+try{(function(){
+ const live=()=>{try{return(typeof NET!="undefined"&&NET.on)||(typeof netLive=="function"&&netLive())}catch(e){return false}};
+ const fix=()=>{try{if(!live())return;document.querySelectorAll("#sheetin .note").forEach(n=>{const t=n.textContent;
+   if(t.startsWith("見本の投稿です。"))n.textContent=t.replace("見本の投稿です。","");
+   else if(t.startsWith("見本では、コード入力で"))n.remove()})}catch(e){}};
+ ["timeline","ux_timeline","invSheet"].forEach(nm=>{try{const f=window[nm];if(typeof f!="function")return;const w=function(){const r=f.apply(this,arguments);fix();setTimeout(fix,60);return r};window[nm]=w;if(nm=="timeline")timeline=w;else if(nm=="invSheet")invSheet=w;else ux_timeline=w}catch(e){}});
+})()}catch(e){}
 
 
 /* ゲスト招待：会員が作った部屋に、リンクから名前だけで参加できる */
