@@ -473,7 +473,7 @@ function s9(){
     <div id="res" class="sub" style="min-height:22px"></div>
     <div class="days" style="margin-top:10px">${Array.from({length:10},(_,i)=>`<b class="${i<2?'on':''}"></b>`).join('')}</div>
     <div class="grow"></div><div class="sub" style="opacity:.75">3日目：${S.call}の手の写真が届きます</div><button class="cta" id="re2">3日目へ</button>`;
-    document.querySelectorAll('#dec .fi').forEach(b=>b.onclick=()=>{buzz(15);document.querySelectorAll('#dec .fi').forEach(x=>x.classList.add('off'));b.classList.remove('off');b.classList.add('on');$('#res').innerHTML=`<b style="display:inline-block;background:#F1E9D8;color:#3F5B34;padding:4px 14px;border-radius:999px">2人の家に、${FN[+b.dataset.i]}が置かれました</b>`});
+    document.querySelectorAll('#dec .fi').forEach(b=>b.onclick=()=>{buzz(15);document.querySelectorAll('#dec .fi').forEach(x=>x.classList.add('off'));b.classList.remove('off');b.classList.add('on');S.ff=+b.dataset.i;$('#res').innerHTML=`<b style="display:inline-block;background:#F1E9D8;color:#3F5B34;padding:4px 14px;border-radius:999px">2人の家に、${FN[+b.dataset.i]}が置かれました</b>`});
     $('#re2').onclick=()=>go(()=>day(3));
   },2200);
 }
@@ -511,7 +511,7 @@ function day(n){
   }
   if(n===5){
     const C4=['3泊とも泊まってもらう','1泊だけにしてもらう','今回は断る'];
-    dayFrame(5,'夜',`<div class="morning">けさの答え合わせ：昨日の留守電、福岡の夫婦の<b>52%</b>が「1泊だけ」を選びました。あなたは「${C4[S.d4??1]}」</div>
+    dayFrame(5,'夜',`<div class="morning">けさの答え合わせ：昨日の留守電で、あなたと同じ「${C4[S.d4??1]}」を選んだのは、福岡の夫婦の<b>${[24,52,24][S.d4??1]}%</b>でした。${S.d4===1?'いちばん多い答えです。':'少数派の答えです。'}</div>
     <div class="cap">5日目の夜。<br>はじめて、声を聞きます。</div>
     <div class="sub">5日間、手紙で中身を知ったあとなので、声だけで判断しなくて済みます。</div>
     <div class="rec"><div class="l"><button class="play" id="pl">▶</button><div class="wave" id="wv">${Array.from({length:30},()=>`<i style="height:${18+Math.random()*82}%"></i>`).join('')}</div></div><div class="tr" id="tr" style="min-height:110px"></div></div>
@@ -525,12 +525,12 @@ function day(n){
     dayFrame(6,'夜　折り返し',`<div class="cap">ひとつだけ、<br>小さな秘密を交換します。</div>
     <div class="sub">深刻な話ではなく、ちょっと恥ずかしいくらいのことを。2人とも出したら、同時に開きます。</div>
     <div class="furn">${pickRow(S6)}</div><div id="out" style="width:100%;max-width:350px"></div>`);
-    bindPick(()=>{waitNote(him);reveal(`<div class="note him paper shadow">${him}の秘密：<br>${{'まじめ':'実は、毎晩の手紙を書く前に、一度声に出して読んでいます','ゆるい':'実は、最初の手紙を出したあと、恥ずかしくて1日アプリを開けませんでした','質問が多い':'実は、質問をたくさんするのは、自分の話をするのが苦手だからです'}[m.type]}</div><div class="cont paper shadow"><div class="h">折り返しのチェック</div>残り4日、この人と続けますか？<div class="furn" id="c6" style="margin-top:8px"><button class="fi paper" data-c="1"><b>続ける</b></button><button class="fi paper" data-c="0"><b>ここで仮離婚する</b></button></div></div>`,0,'',()=>{})});
+    bindPick((i)=>{S.d6=S6[i];waitNote(him);reveal(`<div class="note him paper shadow">${him}の秘密：<br>${{'まじめ':'実は、毎晩の手紙を書く前に、一度声に出して読んでいます','ゆるい':'実は、最初の手紙を出したあと、恥ずかしくて1日アプリを開けませんでした','質問が多い':'実は、質問をたくさんするのは、自分の話をするのが苦手だからです'}[m.type]}</div><div class="cont paper shadow"><div class="h">折り返しのチェック</div>残り4日、この人と続けますか？<div class="furn" id="c6" style="margin-top:8px"><button class="fi paper" data-c="1"><b>続ける</b></button><button class="fi paper" data-c="0"><b>ここで仮離婚する</b></button></div></div>`,0,'',()=>{})});
     document.addEventListener('click',function f(e){const b=e.target.closest('#c6 .fi');if(!b)return;document.removeEventListener('click',f);buzz(15);if(b.dataset.c==='0'){go(sX);return}$('#c6').innerHTML='<div class="sub"><span class="pen">✎</span> 相手の答えを待っています</div>';later(()=>{$('#c6').innerHTML=`<b style="display:inline-block;background:#F1E9D8;color:#3F5B34;padding:4px 14px;border-radius:999px">2人とも「続ける」を選びました</b>`;buzz([20,60,120]);$('#nx').textContent='7日目：LINEも声もない、手紙だけの日';$('#go').style.display='block';$('#go').onclick=go2},1800)});
   }
   if(n===7){
     dayFrame(7,'夜　手紙だけの日',`<div class="cap">今日は、手紙だけ。<br>いつもより長い手紙です。</div>
-    <div class="letter"><div class="panel paper shadow" style="min-height:0">${S.name}さんへ<br>1週間たちました。正直に言うと、最初は続くか不安でした。<br>でも毎晩この時間になると、手紙が届くのを待っている自分がいます。<br>${S.sex==='f'?'僕':'私'}が一番うれしかったのは、折り返しの日に「続ける」を選んでくれたことです。</div></div>
+    <div class="letter"><div class="panel paper shadow" style="min-height:0">${S.name}さんへ<br>${{'まじめ':`1週間、毎晩22時に書くという約束を守れました。<br>正直に言うと、最初は続くか不安でした。でも今は、この時間が1日でいちばん落ち着きます。<br>${me}が一番うれしかったのは、折り返しの日に「続ける」を選んでくれたことです。`,'ゆるい':`1週間たちましたね。ゆるくって言ったのに、気づいたら毎晩ちゃんと書いてました。<br>サウナの中でも、今日なに書こうって考えてます。<br>「続ける」を選んでくれて、正直ほっとしました。`,'質問が多い':`1週間たちました。今日は質問をやめて、${me}のことを書きます。<br>人の話を聞く方が楽なのは、自分の話をして引かれるのが怖いからです。<br>それでも「続ける」を選んでくれたので、ちゃんと話そうと思いました。`}[m.type]}</div></div>
     <div class="sub">返事に、いちばん近い気持ちを選んでください。AIが手紙に整えます。</div>
     <div class="furn">${pickRow([(S.sex==='m'?'僕':'私')+'も、待っている自分がいる','まだ分からない。でも楽しい','会うのが少し怖くなってきた'])}</div><div id="out" style="width:100%;max-width:350px"></div>`);
     bindPick((i)=>{$('#out').innerHTML=`<div class="aiout paper shadow"><div class="h">整えた返事</div><div class="b">${['手紙を待っているのは、こっちも同じです。','まだ全部は分からないけど、毎晩の手紙が楽しみになっています。','会うのが近づいて、少し緊張しています。でも、会ってみたい気持ちの方が大きいです。'][i]}<br>あと3日、よろしくお願いします。</div></div>`;later(()=>{$('#nx').textContent='8日目：はじめての通話（3分）';$('#go').style.display='block';$('#go').onclick=go2},900)});
@@ -560,9 +560,17 @@ function day(n){
     <div class="furn">${pickRow(['待ち合わせ場所に着いた'])}</div><div id="out" style="width:100%;max-width:350px"></div>`,'もう一度、最初から');
     bindPick(()=>{$('#out').innerHTML=`<div class="cont paper shadow"><div class="h">判決</div>10日間の仮婚が終わりました。この人と、これからも会いますか？<div class="furn" id="c10" style="margin-top:8px"><button class="fi paper" data-c="1"><b>これからも会う</b></button><button class="fi paper" data-c="0"><b>ここで終わりにする</b></button></div><div class="sub">相手に答えが見えるのは、2人とも選んだあとです。</div></div>`;
       document.querySelectorAll('#c10 .fi').forEach(b=>b.onclick=()=>{buzz(15);const yes=b.dataset.c==='1';$('#c10').innerHTML='<div class="sub"><span class="pen">✎</span> 相手の答えを待っています</div>';
-        later(()=>{$('#c10').innerHTML=yes?`<b style="display:inline-block;background:#F1E9D8;color:#3F5B34;padding:4px 14px;border-radius:999px">2人とも「これからも会う」を選びました</b><div class="sub" style="margin-top:8px">ここから先は、アプリの外で。連絡先を交換できるようになりました。</div>`:`<div class="sub">仮婚は、ここで円満に終わりました（仮バツイチ）。選ばなかった2通の手紙を、開けられるようになりました。</div>`;buzz([20,60,120]);$('#go').style.display='block';$('#go').onclick=()=>location.reload()},2000)})});
+        later(()=>{$('#c10').innerHTML=yes?`<b style="display:inline-block;background:#F1E9D8;color:#3F5B34;padding:4px 14px;border-radius:999px">2人とも「これからも会う」を選びました</b><div class="sub" style="margin-top:8px">ここから先は、アプリの外で。連絡先を交換できるようになりました。</div><div class="cont paper shadow" id="mem"><div class="h">2人の10日間</div>${memLines().join('<br>')}<div class="furn" style="margin-top:10px"><button class="fi paper" id="svm"><b>この10日間を画像で保存</b><small>友達に見せたくなる1枚にしました</small></button></div></div>`:`<div class="sub">仮婚は、ここで円満に終わりました（仮バツイチ）。選ばなかった2通の手紙を、開けられるようになりました。</div>`;buzz([20,60,120]);$('#go').style.display='block';$('#go').onclick=()=>location.reload();const sv=$('#svm');if(sv)sv.onclick=saveMem},2000)})});
   }
 }
+function memLines(){const {m}=P();const C4=['3泊とも泊まってもらう','1泊だけにしてもらう','今回は断る'];const PL=['カフェ','夜ごはん','公園'];
+  return [`呼び名：${S.call}`,`2人の家の家具：${FN[S.ff??S.furn??1]}`,`義母の3泊：${C4[S.d4??1]}`,`交換した秘密：${(S.d6||'').replace('実は、','')}`,`はじめて会った場所：${PL[S.d9??0]}`,`手紙：10日間で20通`]}
+function saveMem(){const {m}=P();const c=document.createElement('canvas');c.width=1080;c.height=1350;const x=c.getContext('2d');
+  x.fillStyle='#F3ECDC';x.fillRect(0,0,1080,1350);x.fillStyle='#B8341E';x.font='700 40px "Zen Kaku Gothic New"';x.textAlign='center';x.fillText('仮婚　10日間の記録',540,150);
+  x.fillStyle='#1C2840';x.font='800 76px "Shippori Mincho B1",serif';x.fillText(`${S.name} と ${m.k}`,540,270);
+  x.textAlign='left';x.font='600 46px "Klee One",cursive';memLines().forEach((l,i)=>{x.fillStyle='#2B2620';x.fillText(l,130,420+i*110);x.strokeStyle='rgba(120,100,70,.3)';x.lineWidth=2;x.beginPath();x.moveTo(130,440+i*110);x.lineTo(950,440+i*110);x.stroke()});
+  x.textAlign='center';x.fillStyle='#5D6472';x.font='500 36px "Zen Kaku Gothic New"';x.fillText('顔を知らないまま始まった、10日間。',540,1180);x.fillStyle='#B8341E';x.font='700 44px "Zen Kaku Gothic New"';x.fillText('#仮婚',540,1260);
+  const a=document.createElement('a');a.download='karikon-10days.png';a.href=c.toDataURL('image/png');document.body.appendChild(a);a.click();a.remove();buzz(12)}
 function sX(){
   const m=M();
   sc.innerHTML=`<div class="top">途中でやめたくなったら</div>
