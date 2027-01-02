@@ -62,6 +62,8 @@ body.day .cap{text-shadow:none}
 .de.sel{z-index:5}
 .de.dim{opacity:.22;filter:blur(1px)}
 .meta{font-size:12px;opacity:.75;text-align:center;margin-top:6px;min-height:18px}
+#sc>*{flex-shrink:0}.row2 .cta{padding-left:8px;padding-right:8px;letter-spacing:.04em;white-space:nowrap}#sc>.desk{flex-shrink:1}
+@media (max-height:700px){.desk{min-height:270px}.mcard{font-size:12px;line-height:1.65;padding:6px 12px}.mcard .tease{font-size:12.5px;margin-top:5px;padding-top:5px}}
 .row2{display:flex;gap:10px;width:100%;max-width:360px}.row2>*{flex:1}
 .cta.line{background:transparent;border:1px solid currentColor;color:inherit;box-shadow:none}
 .bigEnv{position:relative;width:min(340px,88vw);aspect-ratio:1.5;border-radius:4px;margin-top:6vh;perspective:900px;touch-action:none;cursor:pointer}
@@ -587,8 +589,9 @@ function day(n){
     const PL=['カフェ','お店','公園の入口'];
     dayFrame(10,'はじめて会う日',`<div class="cap">待ち合わせまで、<br>あと30分です。</div>
     <div class="cont paper shadow"><div class="h">今日のメモ</div>場所：${PL[S.d9??0]}（提携店・予約済み）<br>合図：最初に「${S.call}」と呼ぶ<br>困ったとき：アプリの「帰りたい」ボタンで、運営から電話がかかってきます</div>
-    <div class="furn">${pickRow(['待ち合わせ場所に着いた'])}</div><div id="out" style="width:100%;max-width:350px"></div>`,'もう一度、最初から');
-    bindPick(()=>{$('#out').innerHTML=`<div class="cont paper shadow"><div class="h">判決</div>10日間の仮婚が終わりました。この人と、これからも会いますか？<div class="furn" id="c10" style="margin-top:8px"><button class="fi paper" data-c="1"><b>これからも会う</b></button><button class="fi paper" data-c="0"><b>ここで終わりにする</b></button></div><div class="sub">相手に答えが見えるのは、2人とも選んだあとです。</div></div>`;
+    <button class="ghost" id="home" style="margin:2px 0 6px">「帰りたい」ボタンを試す</button><div class="furn">${pickRow(['待ち合わせ場所に着いた'])}</div><div id="out" style="width:100%;max-width:350px"></div>`,'もう一度、最初から');
+    $('#home').onclick=()=>{buzz([60,40,60]);const o=document.createElement('div');o.className='ov';o.innerHTML=`<div><div class="sub" style="opacity:.7">着信　仮婚 運営</div><div class="m" style="font-size:20px;font-weight:800;line-height:1.8;margin:12px 0">「急用のお電話です。<br>すぐ戻れますか？」</div><div class="sub" style="opacity:.8">このボタンを押すと、1分以内に運営から電話がかかります。<br>相手には「急用で帰った」とだけ伝わります。</div><button class="cta" id="ob" style="margin-top:22px">体感版なので閉じる</button></div>`;document.body.appendChild(o);o.querySelector('#ob').onclick=()=>o.remove()};
+    bindPick(()=>{$('#home').remove();$('#out').innerHTML=`<div class="cont paper shadow"><div class="h">判決</div>10日間の仮婚が終わりました。この人と、これからも会いますか？<div class="furn" id="c10" style="margin-top:8px"><button class="fi paper" data-c="1"><b>これからも会う</b></button><button class="fi paper" data-c="0"><b>ここで終わりにする</b></button></div><div class="sub">相手に答えが見えるのは、2人とも選んだあとです。</div></div>`;
       document.querySelectorAll('#c10 .fi').forEach(b=>b.onclick=()=>{buzz(15);const yes=b.dataset.c==='1';const sb=$('#c10').nextElementSibling;if(sb)sb.remove();$('#c10').innerHTML='<div class="sub"><span class="pen">✎</span> 相手の答えを待っています</div>';
         later(()=>{$('#c10').innerHTML=yes?`<b style="display:inline-block;background:#F1E9D8;color:#3F5B34;padding:4px 14px;border-radius:999px">2人とも「これからも会う」を選びました</b><div class="sub" style="margin-top:8px">ここから先は、アプリの外で。連絡先を交換できるようになりました。</div><div class="cont paper shadow" id="mem"><div class="h">2人の10日間</div>${memLines().join('<br>')}<div class="furn" style="margin-top:10px"><button class="fi paper" id="svm"><b>この10日間を画像で保存</b><small>友達に見せたくなる1枚にしました</small></button></div></div>`:endSplit();buzz([20,60,120]);$('#go').style.display='block';$('#go').onclick=()=>location.reload();const sv=$('#svm');if(sv)sv.onclick=saveMem},2000)})});
   }
