@@ -79,6 +79,8 @@ body.day .cap{text-shadow:none}
 .panel.openp{transform:rotateX(0)}
 .ps{font-size:14.5px;line-height:1.9;margin-top:6px}
 .ps .cut{filter:blur(4px)}
+.mcard .tease{margin-top:8px;padding-top:8px;border-top:1px dashed rgba(120,100,70,.35);font-family:"Klee One",cursive;font-size:13.5px;line-height:1.7;color:#2B2620}.mcard .tease i{font-style:normal;filter:blur(3.5px);user-select:none}
+.call .tm.low{color:#B8341E}.call.on .ava{width:56px;height:56px}.call.on{padding:14px}.tr .me{color:#8A6A3A;text-align:right}.tr .cut{color:#B8341E}
 .lock{display:inline-block;font-family:"Zen Kaku Gothic New";font-size:11px;background:#22324F;color:#fff;border-radius:999px;padding:1px 9px;margin-left:4px;vertical-align:middle;line-height:1.8}
 .unf{font-size:13px;opacity:.7;margin-top:14px;text-align:center;animation:bob 1.6s ease-in-out infinite}@keyframes bob{50%{transform:translateY(4px)}}
 .form{position:relative;width:min(350px,92vw);padding:18px 16px 20px;border-radius:2px;margin-top:3vh;color:#2E3A28}
@@ -189,24 +191,24 @@ const hhmm=()=>{const d=new Date();return String(d.getHours()).padStart(2,'0')+'
 
 const PEOPLE={
  m:[
- {k:"遥",bd:"1998-08-03",hook:"休みの日に大濠公園を走っているの、いいですね",c:"#A8321E",age:28,ku:"中央区",job:"不動産の営業",type:"まじめ",first:"はじめまして。中央区で不動産の営業をしている遥です。",
-  p2:"仕事柄、約束の時間には必ず5分前に着きます。休みの日は大濠公園を走って、夜は家で映画を見ています。",
-  p3:"手紙は毎晩22時に書くと決めました。10日間、1日も遅れずに届けます。",ps:"明日の手紙で、好きな映画を3本教えてください。"},
- {k:"湊",bd:"1996-12-24",hook:"サウナとラーメンの休日、ちょっとうらやましいです",c:"#22324F",age:30,ku:"博多区",job:"システムエンジニア",type:"ゆるい",first:"はじめまして、湊です。博多区でエンジニアやってます。",
-  p2:"休みの日は、サウナ行ってラーメン食べて昼寝したら終わります。だいたい毎週それです。",
+ {k:"遥",bd:"1998-08-03",hook:"休みの日に大濠公園を走っているの、いいですね",c:"#A8321E",age:28,ku:"中央区",job:"不動産の営業",type:"まじめ",first:"はじめまして、遥です。先に正直に言うと、仮婚に申し込んだのは、友達に「お前は会う前に考えすぎ」と言われたからです。",
+  p2:"中央区で不動産の営業をしています。仕事柄、約束の時間には必ず5分前に着きます。休みの日は大濠公園を走って、夜は家で映画を見ています。",
+  p3:"なので今回は、考えすぎないまま10日間やってみます。手紙は毎晩22時に書くと決めました。10日間、1日も遅れずに届けます。",ps:"明日の手紙で、好きな映画を3本教えてください。"},
+ {k:"湊",bd:"1996-12-24",hook:"サウナとラーメンの休日、ちょっとうらやましいです",c:"#22324F",age:30,ku:"博多区",job:"システムエンジニア",type:"ゆるい",first:"はじめまして、湊です。いきなりですが、これはサウナの休憩中に書いてます。",
+  p2:"博多区でエンジニアやってます。休みの日は、サウナ行ってラーメン食べて昼寝したら終わります。だいたい毎週それです。",
   p3:"手紙とか慣れてないので、ゆるく続けられたらうれしいです。よろしくです。",ps:"ラーメンは、とんこつ派ですか？"},
- {k:"朔",bd:"1997-04-15",hook:"質問たくさんありがとうございます",c:"#9A7440",age:29,ku:"早良区",job:"美容師",type:"質問が多い",first:"はじめまして。早良区で美容師をしている朔です。",
-  p2:"仕事で毎日いろんな人と話すので、人の話を聞くのが好きです。なので、先に質問させてください。",
+ {k:"朔",bd:"1997-04-15",hook:"質問たくさんありがとうございます",c:"#9A7440",age:29,ku:"早良区",job:"美容師",type:"質問が多い",first:"はじめまして、朔です。美容師なので、初対面の人の髪型をつい見てしまいます。今回は見えないので、少しそわそわしています。",
+  p2:"早良区で美容師をしています。仕事で毎日いろんな人と話すので、人の話を聞くのが好きです。なので、先に質問させてください。",
   p3:"休みの日は何をしていますか？朝型ですか、夜型ですか？最近いちばん笑ったことは何ですか？",ps:"質問が多すぎたら、1つだけ答えてくれたら大丈夫です。"}],
  f:[
- {k:"美月",bd:"1999-07-20",hook:"夜勤があるのに毎日書いてくれるの、うれしいです",c:"#A8321E",age:27,ku:"中央区",job:"看護師",type:"まじめ",first:"はじめまして。中央区の病院で看護師をしている美月です。",
-  p2:"夜勤があるので生活は少し不規則ですが、手紙は必ず毎日書きます。休みの日は家でゆっくり料理をしています。",
+ {k:"美月",bd:"1999-07-20",hook:"夜勤があるのに毎日書いてくれるの、うれしいです",c:"#A8321E",age:27,ku:"中央区",job:"看護師",type:"まじめ",first:"はじめまして、美月です。この手紙は、夜勤の休憩中に書いています。",
+  p2:"中央区の病院で看護師をしています。夜勤があるので生活は少し不規則ですが、手紙は必ず毎日書きます。休みの日は家でゆっくり料理をしています。",
   p3:"10日間、1日も休まずに届けます。よろしくお願いします。",ps:"明日の手紙で、好きな食べ物を教えてください。"},
- {k:"彩",bd:"1997-10-05",hook:"休みの日は寝ている、すごく分かります",c:"#22324F",age:29,ku:"南区",job:"保育士",type:"ゆるい",first:"はじめまして、彩です。南区で保育士してます。",
-  p2:"平日は子どもたちと走り回ってるので、休みの日はだいたい寝てます。お酒は少しだけ飲みます。",
+ {k:"彩",bd:"1997-10-05",hook:"休みの日は寝ている、すごく分かります",c:"#22324F",age:29,ku:"南区",job:"保育士",type:"ゆるい",first:"はじめまして、彩です。今日、園の子に「せんせい、好きな人いるの？」と聞かれて、なんて答えるか迷いました。",
+  p2:"南区で保育士してます。平日は子どもたちと走り回ってるので、休みの日はだいたい寝てます。お酒は少しだけ飲みます。",
   p3:"手紙は慣れてないので、ゆるく続けられたらうれしいです。",ps:"お酒は飲む派ですか？"},
- {k:"玲奈",bd:"2000-02-14",hook:"質問たくさんありがとうございます",c:"#9A7440",age:26,ku:"博多区",job:"事務職",type:"質問が多い",first:"はじめまして。博多区で事務の仕事をしている玲奈です。",
-  p2:"人の話を聞くのが好きなので、先に質問させてください。",
+ {k:"玲奈",bd:"2000-02-14",hook:"質問たくさんありがとうございます",c:"#9A7440",age:26,ku:"博多区",job:"事務職",type:"質問が多い",first:"はじめまして、玲奈です。顔も声も分からない人に手紙を書くのは初めてなので、ルールを1つ決めました。",
+  p2:"博多区で事務の仕事をしています。決めたルールは「毎回、質問を3つ入れる」です。なので、先に質問させてください。",
   p3:"休みの日は何をしていますか？朝型ですか、夜型ですか？最近いちばん笑ったことは何ですか？",ps:"質問が多すぎたら、1つだけ答えてくれたら大丈夫です。"}]
 };
 const SIGN=(bd)=>{const [y,mo,d]=bd.split('-').map(Number);const c=[[1,20,'水瓶'],[2,19,'魚'],[3,21,'牡羊'],[4,20,'牡牛'],[5,21,'双子'],[6,22,'蟹'],[7,23,'獅子'],[8,23,'乙女'],[9,23,'天秤'],[10,24,'蠍'],[11,23,'射手'],[12,22,'山羊']];let n='山羊';for(const [m,dd,nm] of c){if(mo>m||(mo===m&&d>=dd))n=nm}return n};
@@ -284,7 +286,7 @@ function s1(){
     const dx=dk.left+dk.width/2-(r.left+r.width/2),dy=dk.top+dk.height*.44-(r.top+r.height/2);
     d.style.transform=`translate(${dx}px,${dy}px) scale(1.42) rotateY(180deg)`;
     $('#meta').textContent='';
-    later(()=>{$('#meta').innerHTML=`<div class="mcard paper"><b>あなたとの星の相性 ${pct(i)}%</b><br><span>${rel(i).t}</span><br><span>共通点：${common(i)}</span><br><span>手紙のタイプ：${MEN[i].type}</span></div>`;$('#act').innerHTML=`<div class="row2"><button class="cta line" id="bk">戻す</button><button class="cta" id="op">この1通を開ける</button></div>`;$('#bk').onclick=reset;$('#op').onclick=()=>go(s2)},650);
+    later(()=>{$('#meta').innerHTML=`<div class="mcard paper"><b>あなたとの星の相性 ${pct(i)}%</b><br><span>${rel(i).t}</span><br><span>共通点：${common(i)}</span><br><span>手紙のタイプ：${MEN[i].type}</span><div class="tease">「${MEN[i].first.slice(0,18)}<i>${MEN[i].first.slice(18,40)}</i>」</div></div>`;$('#act').innerHTML=`<div class="row2"><button class="cta line" id="bk">戻す</button><button class="cta" id="op">この1通を開ける</button></div>`;$('#bk').onclick=reset;$('#op').onclick=()=>go(s2)},650);
   }});
 }
 
@@ -539,11 +541,21 @@ function day(n){
     dayFrame(8,'夜　はじめての通話',`<div class="cap">3分間だけ、<br>電話がつながります。</div>
     <div class="sub">会う前に一度話しておくと、当日の「思っていたのと違う」が減ります。</div>
     <div class="call paper shadow"><div class="ava"></div><div class="nm2">${him}</div><div class="tm" id="tm">03:00</div><button class="play" id="pl" style="margin:10px auto 0;display:block">📞</button></div>
-    <div class="tr" id="tr" style="min-height:90px;width:100%;max-width:350px"></div><div id="out"></div>`);
-    const L=[`「もしもし、${S.name}さん？」`,'「声、思ってたより低いって言われます（笑）」','「あさって、何着ていくか迷ってます」','「……じゃあ、残りは会ったときに」'];let on=false;
-    $('#pl').onclick=()=>{if(on)return;on=true;buzz([40,40,40]);let t=180;const tk=()=>{t-=15;const e=$('#tm');if(!e)return;e.textContent=`0${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}`;if(t>0)later(tk,300)};later(tk,300);
-      L.forEach((l,i)=>later(()=>$('#tr').insertAdjacentHTML('beforeend',`<div class="fadein">${l}</div>`),600+i*950));
-      later(()=>{$('#nx').textContent='9日目：会う場所を2人で決めます';$('#go').style.display='block';$('#go').onclick=go2},4700)};
+    <div class="tr" id="tr" style="width:100%;max-width:350px;font-size:15px;line-height:1.75"></div><div id="out"></div>`);
+    const him2=S.sex==='f'?'僕':'私';
+    const L1=[`「もしもし、${S.name}さん？……あ、声出た」`,`「${M().k}です。なんか、変な感じですね（笑）」`];
+    const Q=['緊張してます','声、想像どおりでした','明日なに着ていくか決めました？'];
+    const RE=[`「よかった、${him2}だけじゃなかった」`,`「え、どんな声を想像してたんですか。それ、会ったら聞きます」`,`「まだです。${S.name}さんは？……いや、当日の楽しみにします」`];
+    let on=false;const add=(h,c='')=>{const t=$('#tr');if(t)t.insertAdjacentHTML('beforeend',`<div class="fadein ${c}">${h}</div>`)};
+    $('#pl').onclick=()=>{if(on)return;on=true;buzz([40,40,40]);$('#pl').style.display='none';document.querySelector('.call').classList.add('on');let t=180,stop=false;
+      const tk=()=>{if(stop)return;t=Math.max(0,t-5);const e=$('#tm');if(!e)return;e.textContent=`0${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}`;if(t<=30){e.classList.add('low');if(t%10===0)buzz(8)}
+        if(t===0){stop=true;add('「あ、最後に1個だけ言いたいことが——」');later(()=>{add('（3分たったので、通話が切れました）','cut');buzz([80,40,80]);
+          later(()=>{$('#out').innerHTML=`<div class="cont paper shadow" style="text-align:left"><div class="h">1分後、${him}からメッセージ</div>「切れるの早すぎました。言いたかったことは、10日目に直接言います」</div>`;later(()=>{$('#nx').textContent='9日目：会う場所を2人で決めます';$('#go').style.display='block';$('#go').onclick=go2},900)},1100)},700);return}
+        later(tk,260)};later(tk,260);
+      L1.forEach((l,i)=>later(()=>add(l),500+i*1100));
+      later(()=>{$('#out').innerHTML=`<div class="sub" style="opacity:1">何て言いますか（時間は止まりません）</div><div class="furn">${pickRow(Q)}</div>`;
+        bindPick(i=>{$('#out').innerHTML='';add(`あなた：「${Q[i]}」`,'me');later(()=>add(RE[i]),900);later(()=>add('「あの、明日の待ち合わせなんですけど……」'),2600)})},2600);
+    };
   }
   if(n===9){
     const PL=['カフェで、昼にお茶','夜ごはんを食べに行く','公園を歩きながら話す'];
@@ -559,10 +571,16 @@ function day(n){
     <div class="cont paper shadow"><div class="h">今日のメモ</div>場所：${PL[S.d9??0]}（提携店・予約済み）<br>合図：最初に「${S.call}」と呼ぶ<br>困ったとき：アプリの「帰りたい」ボタンで、運営から電話がかかってきます</div>
     <div class="furn">${pickRow(['待ち合わせ場所に着いた'])}</div><div id="out" style="width:100%;max-width:350px"></div>`,'もう一度、最初から');
     bindPick(()=>{$('#out').innerHTML=`<div class="cont paper shadow"><div class="h">判決</div>10日間の仮婚が終わりました。この人と、これからも会いますか？<div class="furn" id="c10" style="margin-top:8px"><button class="fi paper" data-c="1"><b>これからも会う</b></button><button class="fi paper" data-c="0"><b>ここで終わりにする</b></button></div><div class="sub">相手に答えが見えるのは、2人とも選んだあとです。</div></div>`;
-      document.querySelectorAll('#c10 .fi').forEach(b=>b.onclick=()=>{buzz(15);const yes=b.dataset.c==='1';$('#c10').innerHTML='<div class="sub"><span class="pen">✎</span> 相手の答えを待っています</div>';
-        later(()=>{$('#c10').innerHTML=yes?`<b style="display:inline-block;background:#F1E9D8;color:#3F5B34;padding:4px 14px;border-radius:999px">2人とも「これからも会う」を選びました</b><div class="sub" style="margin-top:8px">ここから先は、アプリの外で。連絡先を交換できるようになりました。</div><div class="cont paper shadow" id="mem"><div class="h">2人の10日間</div>${memLines().join('<br>')}<div class="furn" style="margin-top:10px"><button class="fi paper" id="svm"><b>この10日間を画像で保存</b><small>友達に見せたくなる1枚にしました</small></button></div></div>`:`<div class="sub">仮婚は、ここで円満に終わりました（仮バツイチ）。選ばなかった2通の手紙を、開けられるようになりました。</div>`;buzz([20,60,120]);$('#go').style.display='block';$('#go').onclick=()=>location.reload();const sv=$('#svm');if(sv)sv.onclick=saveMem},2000)})});
+      document.querySelectorAll('#c10 .fi').forEach(b=>b.onclick=()=>{buzz(15);const yes=b.dataset.c==='1';const sb=$('#c10').nextElementSibling;if(sb)sb.remove();$('#c10').innerHTML='<div class="sub"><span class="pen">✎</span> 相手の答えを待っています</div>';
+        later(()=>{$('#c10').innerHTML=yes?`<b style="display:inline-block;background:#F1E9D8;color:#3F5B34;padding:4px 14px;border-radius:999px">2人とも「これからも会う」を選びました</b><div class="sub" style="margin-top:8px">ここから先は、アプリの外で。連絡先を交換できるようになりました。</div><div class="cont paper shadow" id="mem"><div class="h">2人の10日間</div>${memLines().join('<br>')}<div class="furn" style="margin-top:10px"><button class="fi paper" id="svm"><b>この10日間を画像で保存</b><small>友達に見せたくなる1枚にしました</small></button></div></div>`:endSplit();buzz([20,60,120]);$('#go').style.display='block';$('#go').onclick=()=>location.reload();const sv=$('#svm');if(sv)sv.onclick=saveMem},2000)})});
   }
 }
+function endSplit(){const {m}=P();const others=MEN.filter((_,j)=>j!==S.pick);
+  later(()=>{document.querySelectorAll('.opn').forEach(b=>b.onclick=()=>{const o=others[+b.dataset.j];b.outerHTML=`<div class="note paper shadow" style="text-align:left">${o.k}（${o.age}歳・${o.job}）<br>「${o.first}」<div class="sub" style="margin-top:6px">${o.k}${S.sex==='f'?'くん':'さん'}は、次の期にも申し込んでいます。</div></div>`;buzz(12)});const nx=$('#nxk');if(nx)nx.onclick=()=>{nx.outerHTML='<b style="display:inline-block;background:#F1E9D8;color:#3F5B34;padding:4px 14px;border-radius:999px">次の期に申し込みました。届くのは4通です</b>';buzz([20,60,120])}},50);
+  return `<div class="sub" style="opacity:1">仮婚は、ここで円満に終わりました（仮バツイチ）。</div>
+  <div class="note him paper shadow" style="text-align:left">${m.k}から、最後の手紙：「10日間、毎晩ありがとうございました。${S.call}と呼ばれるのは、けっこう好きでした。」</div>
+  <div class="cont paper shadow"><div class="h">選ばなかった2通</div>最初の日に開けなかった手紙です。<div class="furn" style="margin-top:8px">${others.map((o,j)=>`<button class="fi paper opn" data-j="${j}"><b>${o.k}の手紙を開ける</b></button>`).join('')}</div></div>
+  <div class="cont paper shadow"><div class="h">次の期（2週間後）</div>仮バツイチの人には、次の期は3通ではなく4通届きます。今回の10日間の答えをもとに、星の相性を選び直します。<div class="furn" style="margin-top:8px"><button class="fi paper" id="nxk"><b>次の期に申し込む</b><small>お金がかかるのは、次の期が始まってからです</small></button></div></div>`}
 function memLines(){const {m}=P();const C4=['3泊とも泊まってもらう','1泊だけにしてもらう','今回は断る'];const PL=['カフェ','夜ごはん','公園'];
   return [`呼び名：${S.call}`,`2人の家の家具：${FN[S.ff??S.furn??1]}`,`義母の3泊：${C4[S.d4??1]}`,`交換した秘密：${(S.d6||'').replace('実は、','')}`,`はじめて会った場所：${PL[S.d9??0]}`,`手紙：10日間で20通`]}
 function saveMem(){const {m}=P();const c=document.createElement('canvas');c.width=1080;c.height=1350;const x=c.getContext('2d');
