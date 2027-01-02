@@ -10066,6 +10066,11 @@ try{(function(){const _c=gmCheck;gmCheck=function(i,p){const r=_c.apply(this,arg
    if(lost&&mx>=4)w.innerHTML=`<div class="bgmiss">あと1つで5つ並んでいた！</div>`;else if(lost&&mx==3)w.innerHTML=`<div class="bgmiss">あと2つで5つだった！</div>`;
    if(won){let best=0;try{best=+localStorage.getItem("machi_gm_best")||0}catch(e){}if(!best||mv<best){try{localStorage.setItem("machi_gm_best",String(mv))}catch(e){}if(best)w.innerHTML+=`<div class="bgbest">最短勝利を更新！ ${mv}手（前は${best}手）</div>`}}
    if(w.innerHTML)t.after(w)}catch(e){}},1900)}catch(e){}return r}})()}catch(e){}
+/* 1/2 ペンギン3つならべ（ひとり）：勝ったら「◯連勝中！」と、少ない手数で勝てたら「最短勝利」の自己ベスト */
+try{(function(){let stk=0;const _e=pgEnd;pgEnd=function(w){const r=_e.apply(this,arguments);try{if(PG.two)return r;const won=w==1;stk=won?stk+1:0;const mv=Math.ceil((PG.n||0)/2);
+  setTimeout(()=>{try{const t=BGV&&BGV.querySelector("#bgrt");if(!t||t.parentNode.querySelector(".bgmiss,.bgbest"))return;const d=document.createElement("div");d.style.textAlign="center";
+   if(won){if(stk>=2)d.innerHTML+=`<div class="bgmiss" style="color:#b45309">${stk}連勝中！</div>`;let best=0;try{best=+localStorage.getItem("machi_pg_best")||0}catch(e){}if(mv>0&&(!best||mv<best)){try{localStorage.setItem("machi_pg_best",String(mv))}catch(e){}if(best)d.innerHTML+=`<div class="bgbest">最短勝利を更新！ ${mv}手（前は${best}手）</div>`}}
+   if(d.innerHTML)t.after(d)}catch(e){}},1900)}catch(e){}return r}})()}catch(e){}
 
 
 /* ゲスト招待：会員が作った部屋に、リンクから名前だけで参加できる */
