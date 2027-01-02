@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1"><style>html.mnld body{opacity:0}html body{transition:opacity .28s ease-out}html.mnld{background:#bfe6fb}</style><script>document.documentElement.classList.add("mnld");(function(){var d=0;function go(){if(d)return;d=1;document.documentElement.classList.remove("mnld")}document.addEventListener("DOMContentLoaded",function(){requestAnimationFrame(function(){requestAnimationFrame(go)})});setTimeout(go,2500)})()</script>
 <title>おかねの図書館 みんなのまち 見本</title>
 <meta name="claude:search" content="おかねの図書館の中に作る「みんなのまち」の見本です。お金のタイプ診断に答えて自分のタイプを出し、キャラを選んでひろばに入ります。ひろばではタップで歩き、あいさつの吹き出しを出したり、館長や質問ポストに話しかけたりできます。アメーバピグやGatherのような見下ろし型の2Dの街です。">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/noto-sans-jp@5.3.2/500.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/noto-sans-jp@5.3.2/700.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/noto-sans-jp@5.3.2/900.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/m-plus-rounded-1c@5.3.1/800.css">
@@ -10099,6 +10099,42 @@ let wv=0;function watch(){clearInterval(wv);wv=setInterval(()=>{let busy=false;t
 const boot=()=>{try{const q=document.querySelectorAll("#hud,.hud,#topbar");q.forEach(x=>x.style.visibility="hidden")}catch(e){}show("")};
 if(document.readyState=="loading")document.addEventListener("DOMContentLoaded",boot);else setTimeout(boot,0);
 })();
+
+/* ---------- BGM 3：同じ4小節のくり返しで単調にならないように、1曲を「Aメロ → Aメロ（リズムを変える＋分散和音） → サビ（高い音・別の和音・楽器を替える） → Aメロ（1オクターブ上＋ハモり）」の流れにする。
+   曲の切りかわり（2周ごと）・音量・部屋ごとの曲はそのまま。曲も4つ足す ---------- */
+(function(){try{
+ const ADD={plaza:{n:"ぴかぴかの休日",bpm:112,root:67,sc:[0,2,4,7,9],prog:[0,3,4,5],lead:"bell",drum:"pop",seed:101},hobby:{n:"木もれび",bpm:88,root:60,sc:[0,2,4,7,9],prog:[0,5,3,4],lead:"mar",drum:"soft",seed:103},game:{n:"逆転のチャンス",bpm:134,root:60,sc:[0,2,3,5,7,8,10],prog:[0,5,3,4],lead:"pluck",drum:"beat",seed:107},umi:{n:"しおかぜ",bpm:98,root:62,sc:[0,2,4,7,9],prog:[0,4,5,3],lead:"bell",drum:"pop",seed:109}};
+ Object.keys(ADD).forEach(k=>{if(SONGS[k]&&!SONGS[k].some(x=>x.n==ADD[k].n))SONGS[k].push(ADD[k])});
+ const ALT={mar:"bell",bell:"mar",pluck:"mar",flute:"bell",sq:"pluck"};
+ bg2Make=function(c){const r=rnd(c.seed*131+7),N=c.sc.length;
+  const motif=(lo,hi,rest)=>{let d=Math.floor((lo+hi)/2),m=[];for(let i=0;i<8;i++){if(r()<rest&&i%2){m.push(null);continue}d=Math.max(lo,Math.min(hi,d+[-2,-1,-1,0,1,1,2][Math.floor(r()*7)]));m.push(d)}return m};
+  const A=motif(0,N*2-1,.3),B=motif(0,N*2-1,.3),A2=A.map((x,i)=>i>5&&x!=null?Math.max(0,x-1):x),E=A.slice(0,6).concat([N,null]);
+  const rv=m=>m.map((x,i)=>i%4==3?null:(x==null&&i%2?m[i-1]:x));
+  const C1=motif(N,N*2+1,.2),C2=motif(N-1,N*2,.25),C2e=C2.slice(0,6).concat([N+2,N]);
+  const S0=[...A,...A2,...B,...E],S1=[...rv(A),...A2,...rv(B),...E],S2=[...C1,...C2,...C1,...C2e];
+  const P=c.prog,P2=[P[2%P.length],P[3%P.length],P[0],P[1%P.length]];
+  return{mel:S0,secs:[S0,S1,S2,S0],p2:P2,c}};
+ bgm=function(r){const want=(bgmOn&&!mute&&!document.hidden&&(SONGS[r]||BGMS[r])&&!attract)?r:null;if(want===bgmCur)return;bgmCur=want;clearInterval(bgmT);bgmT=null;if(!want)return;const ac=au();if(!ac){bgmCur=null;return}
+  const out=bg2Mix(ac),L=SONGS[want]||[Object.assign({prog:[0,5,3,4],lead:"mar",drum:"soft"},BGMS[want])];if(BG2.room!==want){BG2.room=want;BG2.si=Math.floor(Math.random()*L.length)}
+  const start=()=>{const c=L[BG2.si%L.length];BG2.song=bg2Make(c);BG2.step=0;BG2.bars=0;try{const e=$("bgmname");if(e)e.textContent="♪ "+c.n}catch(e){}};start();BG2.next=ac.currentTime+.12;
+  bgmT=setInterval(()=>{if(!AC)return;const S=BG2.song,c=S.c,sp=60/c.bpm/2;while(BG2.next<AC.currentTime+.35){const s=BG2.step,i=s%32,sec=Math.floor(s/32)%4,first=s<32,P=sec==2?S.p2:c.prog,bar=Math.floor(i/8),ch=P[bar%P.length],t=BG2.next+(c.drum=="swing"&&s%2?sp*.18:0);
+   const deg=k=>{const N=c.sc.length;return c.sc[((k%N)+N)%N]+12*Math.floor(k/N)};const chordRoot=c.root-12+deg(ch),M=(S.secs||[S.mel])[sec]||S.mel,m=M[i];
+   const lead=INST[sec==2?(ALT[c.lead]||c.lead):c.lead]||INST.mar,up=sec==3?12:0;
+   if(m!=null){lead(AC,mf(c.root+up+deg(m+ch%2)),t,sp*1.6,out);if(sec==3)bgOsc(AC,"sine",mf(c.root+deg(m+ch%2-2)),t,.006,sp*1.4,.018,out)}
+   if(s%8==0)bgPad(AC,[0,2,4].map(k=>mf(c.root-12+deg(ch+k))),t,sp*8,out);
+   if((sec==1||sec==3)&&s%2==1)bgOsc(AC,"triangle",mf(c.root+deg(ch+[0,2,4,2][(s>>1)%4])),t,.003,.18,.013,out);
+   if(s%4==0||(c.drum!="none"&&s%8==6)||(sec==2&&s%8==3))bgOsc(AC,"triangle",mf(chordRoot-12+(sec==2&&s%8==3?7:0)),t,.005,sp*2.5,.06,out);
+   const fill=c.drum!="none"&&(sec==1||sec==3)&&i>=28;
+   if(fill){if(s%2==0||i>=30)bgDrum(AC,"snare",t,out)}
+   else if(first&&c.drum!="none"){if(s%8==0)bgDrum(AC,"kick",t,out);if(s%4==2)bgDrum(AC,"hat",t,out)}
+   else if(c.drum=="beat"){if(s%4==0)bgDrum(AC,"kick",t,out);if(s%8==4)bgDrum(AC,"snare",t,out);bgDrum(AC,"hat",t,out)}
+   else if(c.drum=="pop"||c.drum=="swing"){if(s%8==0||(sec==2&&s%8==3))bgDrum(AC,"kick",t,out);if(s%8==4)bgDrum(AC,"snare",t,out);if(s%2==0||sec==2)bgDrum(AC,"hat",t,out)}
+   else if(c.drum=="soft"){if(s%8==0)bgDrum(AC,"kick",t,out);if(s%4==2||(sec==2&&s%2==0))bgDrum(AC,"hat",t,out);if(sec==2&&s%16==12)bgDrum(AC,"snare",t,out)}
+   else if(sec==2&&s%4==2)bgDrum(AC,"hat",t,out);
+   if(i==0&&sec==2&&c.drum!="none"){bgDrum(AC,"kick",t,out);bgDrum(AC,"snare",t,out)}
+   BG2.step++;BG2.next+=sp;if(BG2.step%32==0){BG2.bars++;if(BG2.bars>=8){BG2.si++;start()}}}},80)};
+ if(bgmCur){const k=bgmCur;bgmCur=null;bgm(k)}
+}catch(e){}})();
 
 function hideHint(){if(!hinted){hinted=true;$("hint").style.opacity=0}}
 function speak(t){say(me,t);if(!greeted&&/こんにちは|はじめまして/.test(t)){greeted=true;coins++;setCoin();toast("はじめてのあいさつ +1まちコイン");const a=avs[0];if(a)timers.push(setTimeout(()=>say(a,"こんにちは〜！"),1200))}else if(/教えて/.test(t)){const a=avs.find(v=>v.data.k[1]>5)||avs[0];if(a){walk(a,me.x+12,me.y);timers.push(setTimeout(()=>say(a,"いいよ！質問ポストにも書いてみて"),1300))}}}

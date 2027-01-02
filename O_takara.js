@@ -74,7 +74,7 @@ function open(go){
  if(ov.classList.contains('on'))return;ov.classList.add('on');document.documentElement.style.overflow='hidden';if(!go||go=='box')mark();
  Promise.all([getHTML(),name(),Promise.race([SY.ready,new Promise(function(r){setTimeout(r,6000)})])]).then(function(a){
   var h=a[0].replace('__TK_BASE__',BASE).replace('<head>','<head><script>window.__TKN="'+esc(a[1])+'";window.__TKGO="'+(go&&go!='box'?go:'')+'";<\/script>');
-  var f=document.createElement('iframe');f.setAttribute('allow','autoplay; fullscreen');f.srcdoc=h;ov.appendChild(f);
+  var f=document.createElement('iframe');f.setAttribute('allow','autoplay; fullscreen');f.srcdoc=h;f.onload=function(){setTimeout(function(){f.classList.add('ld')},60)};setTimeout(function(){f.classList.add('ld')},4000);ov.appendChild(f);
  }).catch(function(){ov.querySelector('#tkLd span').textContent='読みこめませんでした。あとで🎁からもう一度開いてください';setTimeout(close,2500)});
 }
 function close(){ov.classList.remove('on');upd();setTimeout(SY.push,400);document.documentElement.style.overflow='';var f=ov.querySelector('iframe');if(f)setTimeout(function(){if(!ov.classList.contains('on')&&f.parentNode)f.parentNode.removeChild(f)},300)}
@@ -84,4 +84,22 @@ window.fbTakara={open:open,close:close};
 SY.ready.then(function(){if(!shownToday()||/[?&]takara=1/.test(location.search))setTimeout(open,300)});/* ?takara=1 を付けて開くと、今日開けたあとでも宝箱を出す（確認用） */
 /* 前の「連続ログイン特典」の画面が開いたら、閉じて宝箱を出す（今日まだ開けていなければ宝箱、開けたあとはメニュー） */
 (function(){function hook(){var sm=document.getElementById('smSheet');if(!sm||sm.__tk)return !!sm;sm.__tk=1;var fix=function(){if(!sm.classList.contains('on'))return;sm.classList.remove('on');if(ov.classList.contains('on'))return;if(!shownToday())open();else{upd();mn.classList.add('on')}};new MutationObserver(fix).observe(sm,{attributes:true,attributeFilter:['class']});fix();return true}var n=0;(function w(){if(hook())return;if(++n<40)setTimeout(w,250)})()})();
+
+/* 1/2 会員ホームの見やすさ
+   ・宝箱は、中身の準備ができてからふわっと出す（読み込み途中の小さい画面がポンと出ないように）
+   ・まん中の舞台は、画面の大きさに合わせる前の大きさが一瞬見えないようにする
+   ・「売れた!」の流れる文字は、1件ずつ入れかえて表示（流れる文字は読みにくく、動きを減らす設定だと右で止まって切れていた） */
+(function(){try{
+ var hs=document.createElement('style');hs.textContent='#tkOv.on{animation:tkFi .25s ease-out}@keyframes tkFi{from{opacity:0}}#tkOv iframe{opacity:0;transition:opacity .3s ease-out}#tkOv iframe.ld{opacity:1}'+
+ 'html:not(.tkfit) #fhStage .bx:not([style*="--s"]){visibility:hidden}'+
+ '.tick.tk1{border-radius:18px}.tick .win.tk1{white-space:normal}.tick .win.tk1 .tr{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;padding-left:0;animation:none!important;transform:none;white-space:normal;line-height:1.4;font-size:12.5px;transition:opacity .3s,transform .3s}.tick .win.tk1 .tr.out{opacity:0;transform:translateY(5px)}';
+ document.head.appendChild(hs);setTimeout(function(){document.documentElement.classList.add('tkfit')},2500);
+ var n=0;(function w(){var tk=document.querySelector('.tick'),win=tk&&tk.querySelector('.win'),tr=win&&win.querySelector('.tr');if(!tr){if(++n<60)setTimeout(w,250);return}
+  var items=[],k=0,last='';
+  function load(){items=tr.innerHTML.split('／').map(function(x){return x.replace(/^[\s　]+|[\s　]+$/g,'')}).filter(function(x){return x.replace(/<[^>]*>/g,'').trim()})}
+  function show(){if(!items.length)return;tr.innerHTML=items[k%items.length];last=tr.innerHTML}
+  load();if(!items.length)return;tk.classList.add('tk1');win.classList.add('tk1');show();
+  new MutationObserver(function(){if(tr.innerHTML===last)return;load();k=0;show()}).observe(tr,{childList:true,characterData:true,subtree:true});
+  if(items.length>1)setInterval(function(){if(document.hidden)return;tr.classList.add('out');setTimeout(function(){k++;show();tr.classList.remove('out')},320)},4200)})();
+}catch(e){}})();
 })();
