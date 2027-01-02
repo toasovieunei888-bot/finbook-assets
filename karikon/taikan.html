@@ -139,6 +139,7 @@ body.day .list{background:rgba(241,233,216,.9);border-radius:6px;padding:2px 12p
 .safe{font-size:12.5px;margin-top:14px;opacity:.85;display:flex;gap:6px;align-items:center}.safe:before{content:"✓";color:#E0705A;font-weight:700}
 .mcard{display:inline-block;text-align:center;padding:8px 14px;border-radius:8px;font-size:12.5px;line-height:1.8;color:#2B2620}.mcard b{color:#B8341E;font-size:14px}.mcard span{color:#6E6354}
 .dcard{width:100%;max-width:350px;border-radius:6px;padding:4px 16px;margin-top:20px}.dcard div{padding:12px 0;border-top:1px solid rgba(120,100,70,.2);font-size:13.5px;line-height:1.6;color:#2B2620}.dcard div:first-child{border-top:none}.dcard b{display:block;font-size:14px}.dcard span{color:#5A5145}
+.de .vbadge{position:absolute;left:10px;top:9px;font-size:10px;color:#3F5B34;border:1px solid #6F8D5F;border-radius:3px;padding:0 5px;background:rgba(255,255,255,.4)}
 .price{font-size:12.5px;margin-top:10px;opacity:.8}
 .furn{display:flex;flex-direction:column;gap:10px;width:100%;max-width:340px;margin-top:20px}
 .fi{border:none;border-radius:6px;padding:14px 18px;text-align:left;font-family:"Shippori Mincho B1",serif;cursor:pointer;transition:opacity .4s,transform .3s}
@@ -243,7 +244,7 @@ function s1(){
   <div class="cap fadein">${S.name}さんと星が合う<br>${S.sex==='f'?'男性':'女性'}3人から、手紙が届きました。</div>
   <div class="sub fadein" style="animation-delay:.2s">1人を選ぶと、その人と10日間の仮婚が始まります。<br>選べるのは、あと <span id="clk">23:59:59</span></div>
   <div class="desk" id="desk">${MEN.map((m,i)=>`<div class="de drop" data-i="${i}" style="left:${pos[i].l};top:${pos[i].t};--r:${pos[i].r}deg;--r0:${pos[i].r*3}deg;animation-delay:${.5+i*.45}s">
-    <div class="face paper shadow"><div class="stp"></div><div class="nm">${S.name} 様</div><div class="fromL">${m.k}（${S.sex==='f'?'男性':'女性'}・${m.age}歳）より</div></div>
+    <div class="face paper shadow"><div class="stp"></div><div class="nm">${S.name} 様</div><div class="fromL">${m.k}（${S.sex==='f'?'男性':'女性'}・${m.age}歳）より</div>${S.sex==='f'?'<div class="vbadge">✓ 独身証明済み</div>':''}</div>
     <div class="back paper shadow"><div class="flap"></div><div class="seal" style="--c:${m.c}">${m.k}</div><div class="first">${m.k}（${S.sex==='f'?'男性':'女性'}・${m.age}歳）<br>${m.ku}・${m.job}</div></div></div>`).join('')}</div>
   <div class="meta" id="meta">封筒をタップすると、裏返ります</div>
   <div id="act" style="width:100%;display:flex;flex-direction:column;align-items:center;min-height:62px"></div>`;
@@ -305,10 +306,10 @@ function sD(){
    <div><b>見られるのは</b><span>運営だけです。相手には「確認済み」とだけ表示されます。</span></div>
   </div>
   <div id="dst" class="sub" style="min-height:22px;opacity:.85"></div>
-  <div class="grow"></div><button class="cta" id="up">写真を撮って送る</button><button class="ghost" id="lt2">あとで出す（10日目に会う前まで）</button>`;
-  const fin=t=>{$('#dst').innerHTML=t;$('#up').textContent='仮婚届へ進む';$('#up').onclick=()=>go(s4);$('#lt2').style.display='none'};
+  <div class="sub" style="opacity:.8">${S.sex==='m'?'男性は、仮婚を始める前に提出が必要です。':'女性は、10日目に会う前までに出せばOKです。'}</div><div class="grow"></div><button class="cta" id="up">写真を撮って送る</button>${S.sex==='m'?'':'<button class="ghost" id="lt2">あとで出す（10日目に会う前まで）</button>'}`;
+  const fin=t=>{$('#dst').innerHTML=t;$('#up').textContent='仮婚届へ進む';$('#up').onclick=()=>go(s4);if($('#lt2'))$('#lt2').style.display='none'};
   $('#up').onclick=()=>{buzz(15);$('#up').disabled=true;$('#dst').textContent='確認しています…（体感版なので、押すだけで進みます）';later(()=>{$('#up').disabled=false;fin('<b style="color:#E0705A">✓ 独身証明書を確認しました</b>')},1800)};
-  $('#lt2').onclick=()=>fin('10日目に会う前までに出してください。出すまで、相手には「提出待ち」と表示されます。');
+  if($('#lt2'))$('#lt2').onclick=()=>fin('10日目に会う前までに出してください。出すまで、相手には「提出待ち」と表示されます。');
 }
 
 function s4(){
