@@ -10145,6 +10145,12 @@ try{(function(){
     [...g.children].forEach((d,i)=>{const k=ks[i];if(!k||!B[k]||d.classList.contains("no")||d.querySelector(".zkcm"))return;const s=document.createElement("small");s.className="zkcm";s.textContent=`最大 ${B[k]}mm`;d.appendChild(s)})})}catch(e){}return r};
  window.__zk=zukan;
 })()}catch(e){}
+/* ===== デイリーミッション：その日の3つを全部終えた瞬間に「コンプリート！」のお祝い（1日1回） ===== */
+try{(function(){
+ const _ev=ev;ev=function(){const before=(()=>{try{dailyInit();return dq.list.every(x=>dq.done[x[1]])}catch(e){return true}})();const r=_ev.apply(this,arguments);
+  try{if(before||typeof tut!="undefined"&&tut>=0)return r;if(!dq.list.length||!dq.list.every(x=>dq.done[x[1]]))return r;const d=today();let last="";try{last=localStorage.getItem("machi_dq_comp")||""}catch(e){}if(last==d)return r;try{localStorage.setItem("machi_dq_comp",d)}catch(e){}
+   const n=typeof streak!="undefined"&&streak&&streak.n?Math.max(1,streak.n):0;setTimeout(()=>{try{celebrate("今日のミッション コンプリート！",n>1?`${n}日つづけて来てくれてる。またあした`:"またあした、新しいミッションが出ます")}catch(e){}},3000)}catch(e){}return r};
+})()}catch(e){}
 
 
 /* ゲスト招待：会員が作った部屋に、リンクから名前だけで参加できる */
