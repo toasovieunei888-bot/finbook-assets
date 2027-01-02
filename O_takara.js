@@ -91,6 +91,7 @@ SY.ready.then(function(){if(!shownToday()||/[?&]takara=1/.test(location.search))
    ・「売れた!」の流れる文字は、1件ずつ入れかえて表示（流れる文字は読みにくく、動きを減らす設定だと右で止まって切れていた） */
 (function(){try{
  var hs=document.createElement('style');hs.textContent='#tkOv.on{animation:tkFi .25s ease-out}@keyframes tkFi{from{opacity:0}}#tkOv iframe{opacity:0;transition:opacity .3s ease-out}#tkOv iframe.ld{opacity:1}'+
+ '#mileMvMini,#mileMvBox,#mvpOv{display:none!important}'+/* 1/2 マイルの説明ムービー（ボタン・自動で出るポップアップ）は出さない。マイルは口コミで知ってもらう */
  'html:not(.tkfit) #fhStage .bx:not([style*="--s"]){visibility:hidden}'+
  '.tick.tk1{border-radius:18px}.tick .win.tk1{white-space:normal}.tick .win.tk1 .tr{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;padding-left:0;animation:none!important;transform:none;white-space:normal;line-height:1.4;font-size:12.5px;transition:opacity .3s,transform .3s}.tick .win.tk1 .tr.out{opacity:0;transform:translateY(5px)}';
  document.head.appendChild(hs);setTimeout(function(){document.documentElement.classList.add('tkfit')},2500);
