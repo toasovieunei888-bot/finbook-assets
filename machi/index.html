@@ -9931,6 +9931,15 @@ try{(function(){
   if(DR("r9")&&r==9){DF.dir=(DF.dir||1)*-1;DF.log.push(DF.dir<0?"9リバース！回る向きが逆になった":"9リバース！回る向きが元にもどった");try{if(typeof tbCut=="function"&&document.querySelector(".tb"))tbCut("9リバース",DF.dir<0?"逆回り":"元の向き","sk")}catch(e){}}}catch(e){}return fx};
  const _rs=dfResolve;dfResolve=function(pi,fx){if(fx&&fx.sn&&dfActive().length>1){DF.log.push("砂嵐！3が3枚で場が流れた");dfClear(pi);dfNext();return}return _rs.apply(this,arguments)};
 })()}catch(e){}
+/* ===== 大富豪：ローカルルール追加2（救急車・ろくろ首）。同じ数字を決まった枚数で出すと場が流れる ===== */
+try{(function(){
+ const CUTS=[["qq",9,2,"救急車（9を2枚いっしょに出すと場が流れる）","救急車",["9を2枚いっしょに出すと、そこで場が流れて、もう一度自分から出せる","9リバースも入っていると、向きも逆になる"],"🚑"],
+  ["rk",6,2,"ろくろ首（6を2枚いっしょに出すと場が流れる）","ろくろ首",["6を2枚いっしょに出すと、そこで場が流れて、もう一度自分から出せる","2枚の6が、8切りと同じ強さに"],"🦒"]];
+ CUTS.forEach(([k,r,n,t,nm,ez,ic])=>{if(!DFR.some(x=>x[0]==k))DFR.push([k,t]);DFSN[k]=nm;DFEZ[k]=ez;DFEX[k]=[`${rvMc(String(r),"#222","ok")}${rvMc(String(r),"#d22","ok")}<em>${ic}</em>`]});
+ const all=DFM.find(m=>m[0]=="all");if(all){CUTS.forEach(a=>{if(!all[3].includes(a[0]))all[3].push(a[0])});all[2]=`${all[3].length}種類ぜんぶ。荒れる`}
+ const _pl=dfPlay;dfPlay=function(pi,cards){const fx=_pl.apply(this,arguments);try{if(fx&&!fx.cut){for(const [k,r,n,,nm] of CUTS){if(DR(k)&&cards.length==n&&cards.every(c=>!c.j&&c.r==r)){fx.cut=true;fx.cx=nm;try{if(typeof tbCut=="function"&&document.querySelector(".tb"))tbCut(nm,"場が流れた","ct")}catch(e){}break}}}}catch(e){}return fx};
+ const _rs=dfResolve;dfResolve=function(pi,fx){if(fx&&fx.cx&&dfActive().length>1){DF.log.push(fx.cx+"！場が流れた");dfClear(pi);dfNext();return}return _rs.apply(this,arguments)};
+})()}catch(e){}
 
 
 /* ゲスト招待：会員が作った部屋に、リンクから名前だけで参加できる */
