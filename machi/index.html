@@ -10118,7 +10118,9 @@ try{(function(){
    let B={};try{B=JSON.parse(localStorage.getItem("machi_fish_cm")||"{}")}catch(e){}const old=B[k]||0;if(cm>old){B[k]=cm;try{localStorage.setItem("machi_fish_cm",JSON.stringify(B))}catch(e){}}
    const e=$("get"),b=e&&e.querySelector("b");if(!b)return r;const s=document.createElement("div");s.className="fcm";
    s.textContent=cm>old&&old?`📏 ${cm}cm 自己最大！\n前は${old}cm`:`📏 ${cm}cm`+(old&&cm<=old?`（最大 ${old}cm）`:"");b.after(s);
-   if(cm>old&&old){clearTimeout(e.t);e.t=setTimeout(()=>e.classList.remove("on"),3200)}}catch(e){}return r};
+   if(cm>old&&old){clearTimeout(e.t);e.t=setTimeout(()=>e.classList.remove("on"),3200)}
+   if(cm>old&&old&&(cm>=base*1.15||f[0]=="池の主")&&typeof bragMoment=="function")bragMoment({key:"fcm"+k,k:"fishcm",sc:cm,kind:"catch",label:"つり",big:`${f[0]} ${cm}cm`,title:`${f[0]}を${cm}cmでつりあげた`})}catch(e){}return r};
+ try{const _bt=bragText;bragText=function(o){if(o&&o.kind=="catch")return`みんなのまちで${o.title}。この大きさ、超えられる？\n${bragLink(o)}`;return _bt.apply(this,arguments)}}catch(e){}
  const st=document.createElement("style");st.textContent=`#get .fcm{white-space:pre-line;line-height:1.35;font-weight:900;font-size:15px;color:#c2410c;margin:2px 0}`;document.head.appendChild(st);
 })()}catch(e){}
 /* ===== 図鑑：つった魚に「最大◯cm」を表示 ===== */
