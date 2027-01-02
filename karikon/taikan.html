@@ -183,31 +183,34 @@ const hhmm=()=>{const d=new Date();return String(d.getHours()).padStart(2,'0')+'
 
 const PEOPLE={
  m:[
- {k:"遥",hook:"休みの日に大濠公園を走っているの、いいですね",c:"#A8321E",age:28,ku:"中央区",job:"不動産の営業",type:"まじめ",first:"はじめまして。中央区で不動産の営業をしている遥です。",
+ {k:"遥",bd:"1998-08-03",hook:"休みの日に大濠公園を走っているの、いいですね",c:"#A8321E",age:28,ku:"中央区",job:"不動産の営業",type:"まじめ",first:"はじめまして。中央区で不動産の営業をしている遥です。",
   p2:"仕事柄、約束の時間には必ず5分前に着きます。休みの日は大濠公園を走って、夜は家で映画を見ています。",
   p3:"手紙は毎晩22時に書くと決めました。10日間、1日も遅れずに届けます。",ps:"明日の手紙で、好きな映画を3本教えてください。"},
- {k:"湊",hook:"サウナとラーメンの休日、ちょっとうらやましいです",c:"#22324F",age:30,ku:"博多区",job:"システムエンジニア",type:"ゆるい",first:"はじめまして、湊です。博多区でエンジニアやってます。",
+ {k:"湊",bd:"1996-12-24",hook:"サウナとラーメンの休日、ちょっとうらやましいです",c:"#22324F",age:30,ku:"博多区",job:"システムエンジニア",type:"ゆるい",first:"はじめまして、湊です。博多区でエンジニアやってます。",
   p2:"休みの日は、サウナ行ってラーメン食べて昼寝したら終わります。だいたい毎週それです。",
   p3:"手紙とか慣れてないので、ゆるく続けられたらうれしいです。よろしくです。",ps:"ラーメンは、とんこつ派ですか？"},
- {k:"朔",hook:"質問たくさんありがとうございます",c:"#9A7440",age:29,ku:"早良区",job:"美容師",type:"質問が多い",first:"はじめまして。早良区で美容師をしている朔です。",
+ {k:"朔",bd:"1997-04-15",hook:"質問たくさんありがとうございます",c:"#9A7440",age:29,ku:"早良区",job:"美容師",type:"質問が多い",first:"はじめまして。早良区で美容師をしている朔です。",
   p2:"仕事で毎日いろんな人と話すので、人の話を聞くのが好きです。なので、先に質問させてください。",
   p3:"休みの日は何をしていますか？朝型ですか、夜型ですか？最近いちばん笑ったことは何ですか？",ps:"質問が多すぎたら、1つだけ答えてくれたら大丈夫です。"}],
  f:[
- {k:"美月",hook:"夜勤があるのに毎日書いてくれるの、うれしいです",c:"#A8321E",age:27,ku:"中央区",job:"看護師",type:"まじめ",first:"はじめまして。中央区の病院で看護師をしている美月です。",
+ {k:"美月",bd:"1999-07-20",hook:"夜勤があるのに毎日書いてくれるの、うれしいです",c:"#A8321E",age:27,ku:"中央区",job:"看護師",type:"まじめ",first:"はじめまして。中央区の病院で看護師をしている美月です。",
   p2:"夜勤があるので生活は少し不規則ですが、手紙は必ず毎日書きます。休みの日は家でゆっくり料理をしています。",
   p3:"10日間、1日も休まずに届けます。よろしくお願いします。",ps:"明日の手紙で、好きな食べ物を教えてください。"},
- {k:"彩",hook:"休みの日は寝ている、すごく分かります",c:"#22324F",age:29,ku:"南区",job:"保育士",type:"ゆるい",first:"はじめまして、彩です。南区で保育士してます。",
+ {k:"彩",bd:"1997-10-05",hook:"休みの日は寝ている、すごく分かります",c:"#22324F",age:29,ku:"南区",job:"保育士",type:"ゆるい",first:"はじめまして、彩です。南区で保育士してます。",
   p2:"平日は子どもたちと走り回ってるので、休みの日はだいたい寝てます。お酒は少しだけ飲みます。",
   p3:"手紙は慣れてないので、ゆるく続けられたらうれしいです。",ps:"お酒は飲む派ですか？"},
- {k:"玲奈",hook:"質問たくさんありがとうございます",c:"#9A7440",age:26,ku:"博多区",job:"事務職",type:"質問が多い",first:"はじめまして。博多区で事務の仕事をしている玲奈です。",
+ {k:"玲奈",bd:"2000-02-14",hook:"質問たくさんありがとうございます",c:"#9A7440",age:26,ku:"博多区",job:"事務職",type:"質問が多い",first:"はじめまして。博多区で事務の仕事をしている玲奈です。",
   p2:"人の話を聞くのが好きなので、先に質問させてください。",
   p3:"休みの日は何をしていますか？朝型ですか、夜型ですか？最近いちばん笑ったことは何ですか？",ps:"質問が多すぎたら、1つだけ答えてくれたら大丈夫です。"}]
 };
-const REASON=["話すテンポが同じ星","休みの過ごし方が似ている星","足りないところを補い合う星"];
-const common=i=>{const m=MEN[i];if(m.ku===S.ku)return `同じ${m.ku}に住んでいます`;const y=+(S.bd||"1998").slice(0,4),age=2027-y;if(Math.abs(age-m.age)<=2)return "年齢が近い（2歳以内）";return ["休みの日の過ごし方が同じ","朝型どうし","好きな季節が同じ（秋）"][i]};
+const SIGN=(bd)=>{const [y,mo,d]=bd.split('-').map(Number);const c=[[1,20,'水瓶'],[2,19,'魚'],[3,21,'牡羊'],[4,20,'牡牛'],[5,21,'双子'],[6,22,'蟹'],[7,23,'獅子'],[8,23,'乙女'],[9,23,'天秤'],[10,24,'蠍'],[11,23,'射手'],[12,22,'山羊']];let n='山羊';for(const [m,dd,nm] of c){if(mo>m||(mo===m&&d>=dd))n=nm}return n};
+const ELEM={'牡羊':'火','獅子':'火','射手':'火','牡牛':'地','乙女':'地','山羊':'地','双子':'風','天秤':'風','水瓶':'風','蟹':'水','蠍':'水','魚':'水'};
+const SEASON=bd=>{const m=+bd.split('-')[1];return m>=3&&m<=5?'春':m<=8&&m>=6?'夏':m>=9&&m<=11?'秋':'冬'};
+const rel=i=>{const a=ELEM[SIGN(S.bd)],b=ELEM[SIGN(MEN[i].bd)];if(a===b)return{t:`2人とも${a}の星座。考え方のテンポが似ている`,p:92};const ok=(a==='火'&&b==='風')||(a==='風'&&b==='火')||(a==='地'&&b==='水')||(a==='水'&&b==='地');if(ok)return{t:`${a}と${b}の星座。足りないところを補い合う`,p:86};return{t:`${a}と${b}の星座。違いから学び合う`,p:78}};
+const common=i=>{const m=MEN[i],out=[];if(m.ku===S.ku)out.push(`同じ${m.ku}に住んでいる`);const age=2027-+(S.bd.slice(0,4));if(Math.abs(age-m.age)<=2)out.push('年齢が2歳以内');if(SEASON(S.bd)===SEASON(m.bd))out.push(`2人とも${SEASON(m.bd)}生まれ`);return out.length?out.join('、'):'今回は、星の相性だけで選ばれました'};
 let MEN=PEOPLE.m;
 const hashP=(i)=>{const t=(S.bd||"1998-05-12").replace(/-/g,"");let h=0;for(const ch of t+i)h=(h*31+ch.charCodeAt(0))%9973;return h};
-const pct=i=>[91,84,78][i]-(hashP(i)%5);
+const pct=i=>rel(i).p-(hashP(i)%4);
 const M=()=>MEN[S.pick];
 
 function s0(){
@@ -275,7 +278,7 @@ function s1(){
     const dx=dk.left+dk.width/2-(r.left+r.width/2),dy=dk.top+dk.height*.44-(r.top+r.height/2);
     d.style.transform=`translate(${dx}px,${dy}px) scale(1.42) rotateY(180deg)`;
     $('#meta').textContent='';
-    later(()=>{$('#meta').innerHTML=`<div class="mcard paper"><b>あなたとの星の相性 ${pct(i)}%</b>｜${REASON[i]}<br><span>共通点：${common(i)}</span><br><span>手紙のタイプ：${MEN[i].type}</span></div>`;$('#act').innerHTML=`<div class="row2"><button class="cta line" id="bk">戻す</button><button class="cta" id="op">この1通を開ける</button></div>`;$('#bk').onclick=reset;$('#op').onclick=()=>go(s2)},650);
+    later(()=>{$('#meta').innerHTML=`<div class="mcard paper"><b>あなたとの星の相性 ${pct(i)}%</b><br><span>${rel(i).t}</span><br><span>共通点：${common(i)}</span><br><span>手紙のタイプ：${MEN[i].type}</span></div>`;$('#act').innerHTML=`<div class="row2"><button class="cta line" id="bk">戻す</button><button class="cta" id="op">この1通を開ける</button></div>`;$('#bk').onclick=reset;$('#op').onclick=()=>go(s2)},650);
   }});
 }
 
