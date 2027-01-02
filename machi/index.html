@@ -9932,6 +9932,66 @@ try{(function(){
  const _rs=dfResolve;dfResolve=function(pi,fx){if(fx&&fx.sn&&dfActive().length>1){DF.log.push("砂嵐！3が3枚で場が流れた");dfClear(pi);dfNext();return}return _rs.apply(this,arguments)};
 })()}catch(e){}
 
+
+/* ゲスト招待：会員が作った部屋に、リンクから名前だけで参加できる */
+(function(){
+const API="https://minna-no-machi-api.toasovie-unei888.workers.dev";
+const GU=window.GUEST&&/^\d{4}$/.test(window.GUEST.code||"")?window.GUEST:null;
+const link=(c,t)=>API+"/play?c="+c+"&t="+t;
+const sendLine=t=>{try{location.href="https://line.me/R/msg/text/?"+encodeURIComponent(t)}catch(e){}};
+window.guestLink=link;
+
+/* 会員側：LINEで送る文に、登録なしで入れるリンクを入れる */
+try{const _dl=dfoLobby;dfoLobby=function(){const r=_dl.apply(this,arguments);try{const b=$("dfo-line");if(b&&DFO){b.textContent="LINEで友だちを呼ぶ";b.onclick=()=>sendLine(`大富豪しよう！\nここを押すと、名前を入れるだけで参加できます（登録なし）👇\n${link(DFO.code,"df")}\n（会員の人は、トランプ館→大富豪→「みんなのスマホで遊ぶ」で合言葉 ${DFO.code} でも入れます）`)}}catch(e){}return r}}catch(e){}
+try{const _pl=ptoLobby;ptoLobby=function(){const r=_pl.apply(this,arguments);try{const b=$("pto-line");if(b&&PTO){b.textContent="LINEで友だちを呼ぶ";b.onclick=()=>sendLine(`パーティーゲームしよう！\nここを押すと、名前を入れるだけで参加できます（登録なし）👇\n${link(PTO.code,"pt")}\n（会員の人は、ドキドキパーティー→「みんなのスマホで遊ぶ」で合言葉 ${PTO.code} でも入れます）`)}}catch(e){}return r}}catch(e){}
+try{const _ow=onWait;onWait=function(m){const r=_ow.apply(this,arguments);try{const G=ONG[m.game],u=link(m.code,"m"),txt=`${G[0]}しよう！\nここを押すと、名前を入れるだけで対戦できます（登録なし）👇\n${u}\n（会員の人は「みんなの広場」で数字 ${m.code} でも入れます）`;const a=$("fr-line");if(a)a.href="https://line.me/R/share?text="+encodeURIComponent(txt);const c=$("fr-copy");if(c)c.onclick=()=>{try{navigator.clipboard.writeText(txt);toast("コピーしました")}catch(e){toast("数字："+m.code)}}}catch(e){}return r}}catch(e){}
+
+if(!GU)return;
+/* ここからゲストの画面 */
+document.documentElement.classList.add("gst");
+const code=GU.code,kind=({df:"df",pt:"pt",m:"m"})[GU.t]||"",api=GU.api||API;
+const OK=new Set(["/room/join","/room/get","/room/act","/room/leave","/room/again","/room/start","/match/join","/match/get","/match/move","/match/end","/match/rematch","/match/new"]);
+let TK="";try{TK=sessionStorage.getItem("gst_t_"+code)||""}catch(e){}
+try{NET.api=api}catch(e){}
+netLive=function(){return false};
+netTok=function(){return TK};
+const _nc=netCall;netCall=function(p,b){const k=String(p).split("?")[0];if(!OK.has(k)||!TK)return Promise.reject(Object.assign(new Error("guest"),{code:"guest"}));return _nc(p,b)};
+const NM={df:"大富豪",pt:"パーティーゲーム",m:"対戦ゲーム"};
+const st=document.createElement("style");st.textContent=`
+#gst{position:fixed;inset:0;z-index:190;display:flex;align-items:center;justify-content:center;background:radial-gradient(120% 90% at 50% 0%,#2a5a4a,#0f2a22 70%);color:#fff;font-family:inherit;padding:20px}
+#gst .gsc{width:100%;max-width:340px;text-align:center}
+#gst .gst-tag{display:inline-block;font-size:12px;background:#ffffff22;border-radius:99px;padding:4px 12px;margin-bottom:10px}
+#gst .gst-h{font-size:28px;font-weight:800;margin:0 0 8px;color:#fff;letter-spacing:.04em}
+#gst .gst-p{color:#fff;font-size:14px;opacity:.85;margin:0 0 18px;line-height:1.6}
+#gst .gst-cd{font-size:13px;color:#cfe;margin-bottom:14px;background:none;border:0;width:auto;height:auto;padding:0}#gst .gst-cd b{font-size:20px;letter-spacing:.2em;color:#fff;margin-left:6px}
+#gst input{width:100%;box-sizing:border-box;font-size:18px;padding:13px 14px;border-radius:14px;border:0;margin-bottom:12px;text-align:center;color:#222}
+#gst button{width:100%;font-size:18px;font-weight:700;padding:14px;border:0;border-radius:14px;background:#ffcf4a;color:#3a2a00}
+#gst button:disabled{opacity:.6}
+html.gst .bgrep2{display:none!important}
+#gst small{display:block;margin-top:12px;font-size:13px;min-height:1.2em;color:#ffe08a}`;
+document.head.appendChild(st);
+const el=document.createElement("div");el.id="gst";document.body.appendChild(el);
+let saved="";try{saved=JSON.parse(localStorage.getItem("machi_name")||"null")||""}catch(e){}if(saved==="あなた")saved="";
+function show(msg,again){el.style.display="flex";el.innerHTML=`<div class="gsc"><div class="gst-tag">招待が届いています</div><div class="gst-h">${NM[kind]||"ゲーム"}</div><p class="gst-p">${again?"おつかれさまでした！<br>同じ部屋にもう一度入れます":"名前を入れるだけで、すぐ参加できます"}</p><div class="gst-cd">部屋の合言葉 <b>${code}</b></div><input id="gst-n" maxlength="8" placeholder="なまえ（8文字まで）" value="${String(saved).replace(/[&<>"]/g,"")}"><button id="gst-go">${again?"もう一度参加する":"参加する"}</button><small id="gst-m">${msg||""}</small></div>`;
+ $("gst-go").onclick=go}
+const say=t=>{const m=$("gst-m");if(m)m.textContent=t};
+async function token(){if(TK)return true;const r=await fetch(api+"/guest",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({code})});const j=await r.json().catch(()=>({}));if(!r.ok||!j.token){say(r.status==429?"少し待ってからもう一度押してください":"部屋が見つかりません。招待した人に、部屋を作り直してもらってください");return false}TK=j.token;try{sessionStorage.setItem("gst_t_"+code,TK)}catch(e){}return true}
+async function go(){const b=$("gst-go"),n=(($("gst-n")||{}).value||"").trim().slice(0,8);if(!n){say("名前を入れてください");return}if(!kind){say("この招待リンクは使えません");return}
+ b.disabled=true;say("入っています…");
+ try{saved=n;MYN=n;try{localStorage.setItem("machi_name",JSON.stringify(n))}catch(e){}
+  if(!await token()){b.disabled=false;return}
+  NET.on=true;
+  if(kind=="m"){const j=await netCall("/match/join",{code,name:n,look:onLook()}).catch(e=>{throw e});el.style.display="none";onStart(j.match);watch();return}
+  const j=await netCall("/room/join",{code,name:n,look:onLook()});el.style.display="none";
+  if(kind=="df")dfoEnter(j.room);else ptoEnter(j.room);watch()}
+ catch(e){b.disabled=false;if(e&&e.code=="guest"||e&&e.status==401){TK="";try{sessionStorage.removeItem("gst_t_"+code)}catch(x){}say("もう一度押してください");return}
+  say(e&&e.code=="full"?"満員です（8人まで）":e&&e.code=="taken"?"その対戦はもう始まっています":"入れませんでした。部屋がもう始まっているか、閉じられています")}}
+let wv=0;function watch(){clearInterval(wv);wv=setInterval(()=>{let busy=false;try{busy=(typeof DFO!="undefined"&&!!DFO)||(typeof PTO!="undefined"&&!!PTO)||(document.getElementById("sheet")||{}).classList?.contains("on")||!!(document.getElementById("pt")&&$("pt").classList.contains("on"))||(typeof BGV!="undefined"&&!!BGV&&BGV.isConnected&&getComputedStyle(BGV).display!="none"&&BGV.getBoundingClientRect().height>0)}catch(e){}
+ if(!busy){clearInterval(wv);show("",true)}},1500)}
+const boot=()=>{try{const q=document.querySelectorAll("#hud,.hud,#topbar");q.forEach(x=>x.style.visibility="hidden")}catch(e){}show("")};
+if(document.readyState=="loading")document.addEventListener("DOMContentLoaded",boot);else setTimeout(boot,0);
+})();
+
 function hideHint(){if(!hinted){hinted=true;$("hint").style.opacity=0}}
 function speak(t){say(me,t);if(!greeted&&/こんにちは|はじめまして/.test(t)){greeted=true;coins++;setCoin();toast("はじめてのあいさつ +1まちコイン");const a=avs[0];if(a)timers.push(setTimeout(()=>say(a,"こんにちは〜！"),1200))}else if(/教えて/.test(t)){const a=avs.find(v=>v.data.k[1]>5)||avs[0];if(a){walk(a,me.x+12,me.y);timers.push(setTimeout(()=>say(a,"いいよ！質問ポストにも書いてみて"),1300))}}}
 function setCoin(){$("coin").innerHTML=`<i class="cic"></i>${coins.toLocaleString()}`;$("coin").setAttribute("aria-label",coins+"まちコイン")}
