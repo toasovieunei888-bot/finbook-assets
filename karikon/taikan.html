@@ -459,7 +459,7 @@ function s7(){
   later(()=>{const l=$('#ls'),m=$('#ms');if(l)l.style.opacity=1;if(m)m.style.opacity=1},9000);
   const F=['大きいソファ','大きいベッド','ダイニングテーブル'];$('#tm').textContent=S.same?`${S.call}の2通目。${F[S.furn]}を選んだ理由が届きます`:`${S.call}の2通目。家具の決着がつきます`;
   
-  $('#d2').onclick=()=>go(s8);$('#qt').onclick=()=>go(sX);$('#sv').onclick=saveTodoke;
+  $('#d2').onclick=()=>go(s8);$('#qt').onclick=()=>{S.xFrom=1;go(sX)};$('#sv').onclick=saveTodoke;
   $('#re').onclick=()=>{Object.assign(S,{name:"",pick:-1,call:"",t0:Date.now(),sex:"",bd:"",ku:"",furn:null});go(s0)};
 }
 const FN=['大きいソファ','大きいベッド','ダイニングテーブル'];
@@ -546,7 +546,7 @@ function day(n){
     <div class="sub">深刻な話ではなく、ちょっと恥ずかしいくらいのことを。2人とも出したら、同時に開きます。</div>
     <div class="furn">${pickRow(S6)}</div><div id="out" style="width:100%;max-width:350px"></div>`);
     bindPick((i)=>{S.d6=S6[i];waitNote(him);reveal(`<div class="note him paper shadow">${him}の秘密：<br>${{'まじめ':'実は、毎晩の手紙を書く前に、一度声に出して読んでいます','ゆるい':'実は、最初の手紙を出したあと、恥ずかしくて1日アプリを開けませんでした','質問が多い':'実は、質問をたくさんするのは、自分の話をするのが苦手だからです'}[m.type]}</div><div class="cont paper shadow"><div class="h">折り返しのチェック</div>残り4日、この人と続けますか？<div class="furn" id="c6" style="margin-top:8px"><button class="fi paper" data-c="1"><b>続ける</b></button><button class="fi paper" data-c="0"><b>ここで仮離婚する</b></button></div></div>`,0,'',()=>{})});
-    document.addEventListener('click',function f(e){const b=e.target.closest('#c6 .fi');if(!b)return;document.removeEventListener('click',f);buzz(15);if(b.dataset.c==='0'){go(sX);return}$('#c6').innerHTML='<div class="sub"><span class="pen">✎</span> 相手の答えを待っています</div>';later(()=>{$('#c6').innerHTML=`<b style="display:inline-block;background:#F1E9D8;color:#3F5B34;padding:4px 14px;border-radius:999px">2人とも「続ける」を選びました</b>`;buzz([20,60,120]);$('#nx').textContent='7日目：LINEも声もない、手紙だけの日';$('#go').style.display='block';$('#go').onclick=go2},1800)});
+    document.addEventListener('click',function f(e){const b=e.target.closest('#c6 .fi');if(!b)return;document.removeEventListener('click',f);buzz(15);if(b.dataset.c==='0'){S.xFrom=6;go(sX);return}$('#c6').innerHTML='<div class="sub"><span class="pen">✎</span> 相手の答えを待っています</div>';later(()=>{$('#c6').innerHTML=`<b style="display:inline-block;background:#F1E9D8;color:#3F5B34;padding:4px 14px;border-radius:999px">2人とも「続ける」を選びました</b>`;buzz([20,60,120]);$('#nx').textContent='7日目：LINEも声もない、手紙だけの日';$('#go').style.display='block';$('#go').onclick=go2},1800)});
   }
   if(n===7){
     dayFrame(7,'夜　手紙だけの日',`<div class="cap">今日は、手紙だけ。<br>いつもより長い手紙です。</div>
@@ -626,9 +626,9 @@ function sX(){
   const up=()=>{clearTimeout(tm);xi.classList.remove('hold')};
   xi.addEventListener('pointerdown',e=>{e.preventDefault();if(!ok){$('#xh').textContent='先に理由を選んでください';buzz(20);return}xi.classList.add('hold');buzz(15);
     tm=setTimeout(()=>{xi.classList.remove('hold');xi.classList.add('done');buzz([40,30,80]);later(()=>{$('#xf').classList.add('gone');
-      later(()=>{const o=document.createElement('div');o.className='ov';o.innerHTML=`<div><div class="m" style="font-size:21px;font-weight:800;line-height:1.8">仮離婚届を出しました。</div><div class="sub" style="opacity:.8">${hon}との10日間は、ここで終わりです。<br>次の期が始まったら、また参加できます。</div><button class="cta" id="ob" style="margin-top:24px">体感版なので戻る</button></div>`;document.body.appendChild(o);o.querySelector('#ob').onclick=()=>{o.remove();go(s7)}},900)},500)},1200)});
+      later(()=>{const o=document.createElement('div');o.className='ov';o.innerHTML=`<div><div class="m" style="font-size:21px;font-weight:800;line-height:1.8">仮離婚届を出しました。</div><div class="sub" style="opacity:.8">${hon}との10日間は、ここで終わりです。<br>次の期が始まったら、また参加できます。</div><button class="cta" id="ob" style="margin-top:24px">${S.xFrom===6?'最初から体験する':'体感版なので戻る'}</button></div>`;document.body.appendChild(o);o.querySelector('#ob').onclick=()=>{o.remove();if(S.xFrom===6){location.reload();return}go(s7)}},900)},500)},1200)});
   ['pointerup','pointerleave','pointercancel'].forEach(ev=>xi.addEventListener(ev,up));
-  $('#bk').onclick=()=>go(s7);
+  $('#bk').onclick=()=>go(S.xFrom===6?()=>day(6):s7);
 }
 function saveTodoke(){
   const m=M();const c=document.createElement('canvas');c.width=1080;c.height=1350;const x=c.getContext('2d');
