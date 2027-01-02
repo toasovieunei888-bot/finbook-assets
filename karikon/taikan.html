@@ -162,6 +162,9 @@ body.day .list{background:rgba(241,233,216,.9);border-radius:6px;padding:2px 12p
 .polar{width:220px;margin:12px auto 6px;padding:12px 12px 14px;transform:rotate(-2deg)}.polar .ph{height:190px;border-radius:2px;background:radial-gradient(circle at 50% 40%,#8A8F99 0 22%,transparent 23%),radial-gradient(ellipse at 50% 112%,#7C828D 0 52%,transparent 53%),linear-gradient(#C9C2B4,#A79F90);filter:blur(22px) brightness(.25);transition:filter 3s ease}.polar .ph.dev{filter:blur(7px) brightness(1)}.polar .bk{font-family:"Klee One",cursive;font-size:13px;line-height:1.6;margin-top:10px;color:#3A3226}
 .stamp{display:inline-block;font-family:"Shippori Mincho B1",serif;font-size:40px;font-weight:800;letter-spacing:.12em;color:#C23A22;border:3px solid #C23A22;border-radius:10px;padding:2px 14px 4px 20px;transform:rotate(-6deg);animation:stp .55s cubic-bezier(.3,1.6,.5,1) .25s both;margin:4px 0 14px;mix-blend-mode:normal}@keyframes stp{0%{opacity:0;transform:scale(2.4) rotate(-6deg)}70%{opacity:1;transform:scale(.94) rotate(-6deg)}100%{opacity:1;transform:scale(1) rotate(-6deg)}}
 .cnt{font-size:12.5px;margin-top:10px;opacity:.9;text-align:center}.cnt b{color:#E0705A}.cnt .bar{display:block;width:180px;height:4px;border-radius:2px;background:rgba(255,255,255,.15);margin:6px auto 0;overflow:hidden}.cnt .bar i{display:block;height:100%;width:85%;background:#E0705A}
+.plate{margin:14px auto 0;text-align:center}.plate .pl{display:inline-flex;align-items:center;gap:10px;padding:8px 18px;background:#5A4330;color:#F3E6CF;font-family:"Shippori Mincho B1",serif;font-weight:800;font-size:20px;letter-spacing:.2em;border-radius:4px;box-shadow:inset 0 0 0 2px #7A5C42,0 6px 14px rgba(0,0,0,.35);animation:sw 1.6s ease-out both;transform-origin:top center}.plate .pl i{width:1px;height:18px;background:#C9B08A}.plate small{display:block;font-size:12px;opacity:.8;margin-top:8px}@keyframes sw{0%{transform:rotate(12deg);opacity:0}30%{opacity:1;transform:rotate(-7deg)}55%{transform:rotate(4deg)}75%{transform:rotate(-2deg)}100%{transform:rotate(0)}}
+.sentEnv{position:relative;width:180px;height:116px;margin:0 auto;border-radius:6px;animation:fly .9s ease-out both}.sentEnv:before{content:"";position:absolute;inset:0;background:linear-gradient(155deg,transparent 49%,rgba(120,100,70,.35) 50%,transparent 51%),linear-gradient(25deg,transparent 49%,rgba(120,100,70,.35) 50%,transparent 51%)}.sentEnv .kd{position:absolute;right:12px;bottom:10px;width:54px;height:54px;border:3px solid #C23A22;color:#C23A22;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:"Shippori Mincho B1",serif;font-weight:800;font-size:15px;opacity:0;transform:scale(2) rotate(-14deg)}.sentEnv .kd.on{opacity:1;transform:scale(1) rotate(-14deg);transition:all .35s cubic-bezier(.3,1.6,.5,1)}@keyframes fly{0%{transform:translateY(40px) scale(.9);opacity:0}100%{transform:none;opacity:1}}
+.xform{width:100%;max-width:350px;padding:16px 16px 14px;margin-top:12px;color:#2B2620;position:relative;filter:grayscale(.35);transition:transform .9s ease-in,opacity .9s ease-in}.xform.gone{transform:translateY(-30px) rotate(-6deg) scale(.9);opacity:0}.xform .xt{text-align:center;font-family:"Shippori Mincho B1",serif;font-weight:800;font-size:20px;letter-spacing:.3em;color:#5D6472;margin-bottom:8px}.xform .xr{display:flex;justify-content:space-between;border-top:1px solid rgba(93,100,114,.35);padding:8px 2px;font-size:13.5px}.xform .xr span{color:#6E6354}.xform .xr b{font-family:"Klee One",cursive;font-size:16px}.xin{width:62px;height:62px;margin:10px 0 0 auto;border:2px dashed #8A8F99;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#8A8F99;font-family:"Shippori Mincho B1",serif;font-weight:800;touch-action:none;user-select:none;transition:transform .2s}.xin.hold{transform:scale(.9);border-color:#5D6472;box-shadow:0 0 0 6px rgba(93,100,114,.18)}.xin.done{border:3px solid #5D6472;color:#5D6472;transform:rotate(-10deg)}
 .ava2{width:110px;height:110px;border-radius:50%;margin:10px auto 4px;background:radial-gradient(circle at 50% 38%,#6D7584 0 24%,transparent 25%),radial-gradient(ellipse at 50% 108%,#6D7584 0 50%,transparent 51%),#E3DFD5;filter:blur(1px)}
 .mini{display:flex;align-items:center;gap:8px;font-size:11px;opacity:.75;margin:-8px 0 10px}.mini i{width:28px;height:28px;border-radius:50%;background:radial-gradient(circle at 50% 38%,#6D7584 0 24%,transparent 25%),radial-gradient(ellipse at 50% 108%,#6D7584 0 50%,transparent 51%),#E3DFD5}
 .price{font-size:12.5px;margin-top:10px;opacity:.8}
@@ -367,7 +370,7 @@ function s5(){
   <div class="notes" id="nt"></div><button class="cta" id="n" style="display:none">1日目のお題へ</button>`;
   document.querySelectorAll('.tag').forEach(b=>b.onclick=()=>{if(S.call)return;S.call=b.dataset.w;buzz(15);$('#tg').style.display='none';
     const nt=$('#nt');nt.innerHTML=`<div class="note me shadow">今日から「${S.call}」って呼ぶね</div><div class="note him paper shadow" id="hn"><span class="pen">✎</span> 書いています</div>`;
-    later(()=>{$('#hn').outerHTML=`<div class="note him paper shadow">じゃあ${S.sex==='f'?'僕':'私'}は「${S.name}さん」って呼びます。<br>10日間、よろしくお願いします。</div>`;buzz(20);later(()=>{$('#n').style.display='block'},1200)},2200+Math.random()*1600)});
+    later(()=>{const cm={'遥':S.name+'さん','湊':S.name+'ちゃん','朔':S.name+'さん','美月':S.name+'くん','彩':S.name+'くん','玲奈':S.name+'さん'}[m.k];S.callMe=cm;const rx={'遥':'了解です。','湊':'いいね、それ。','朔':'それ、なんで選んだんですか？（笑）','美月':'ちょっと照れますね。','彩':'えー、うれしい。','玲奈':'理由、あとで聞かせてください。'}[m.k];$('#hn').outerHTML=`<div class="note him paper shadow">${rx}じゃあ${S.sex==='f'?'僕':'私'}は「${cm}」って呼びます。<br>10日間、よろしくお願いします。</div>`;buzz(20);later(()=>{$('#nt').insertAdjacentHTML('beforeend',`<div class="plate"><div class="pl"><span>${m.k}</span><i></i><span>${S.name}</span></div><small>2人の家に、表札がかかりました</small></div>`);buzz([10,30,10]);later(()=>{$('#n').style.display='block'},900)},1100)},2200+Math.random()*1600)});
   $('#n').onclick=()=>go(sR);
 }
 
@@ -377,7 +380,7 @@ function sPay(){
   <div class="cap">${m.k}さんとの10日間を、<br>始めますか。</div>
   <div class="sub">返事が来るか分からないアプリとは違います。仮婚では、相手も毎晩かならず手紙を書きます。</div>
   <div class="dcard paper shadow">
-   <div><b>1期（10日間）　9,800円<span style="font-size:11px;font-weight:400;color:#8a7f70">（仮の金額）</span></b></div>
+   <div><b>1期（10日間）　3,980円</b><span>1日あたり398円。会えるところまで、この金額だけです。</span></div>
    <div><b>毎晩、${m.k}さんから手紙が届く</b><span>10日間、既読のまま放置されることはありません。</span></div>
    <div><b>手紙のAI添削つき</b><span>書いた返事を、読みやすく整えてから送れます。</span></div>
    <div><b>相手が3日目までにやめたら、全額返金</b><span>始めてすぐ終わっても、損はしません。</span></div>
@@ -392,7 +395,7 @@ function sR(){
   <div class="cap">${who}へ、<br>最初の返事を書きます。</div>
   <div class="sub">1〜2行でも大丈夫です。書いたら、AIが読みやすく整えます。</div>
   <div class="tags" style="margin:12px 0 6px">${starts.map((w,i)=>`<button class="tag paper" style="--t:${[-2,1,-1][i]}deg" data-w="${w}">${w}</button>`).join('')}</div>
-  <div class="rbox paper shadow"><textarea id="rt" maxlength="120" placeholder="例：映画は最近あまり見てないけど、おすすめがあれば知りたいです"></textarea></div>
+  <div class="rbox paper shadow"><textarea id="rt" maxlength="120" placeholder="例：${m.ps.replace(/^.*?(手紙で、|、)/,'').replace(/教えてください。|ですか？/,'')}への答えを、ひとことで"></textarea></div>
   <div id="ai"></div>
   <div class="grow"></div><button class="cta line" id="fx" disabled>AIに整えてもらう</button><button class="cta" id="n" style="display:none;margin-top:10px">この返事を送る</button>`;
   const t=$('#rt');const chk=()=>{$('#fx').disabled=!t.value.trim()};
@@ -404,7 +407,7 @@ function sR(){
       const out=`${m.k}${sfx}へ\n${thanks}${m.hook}。\n${body&&body!=='。'?body+'\n':''}よかったら、${m.k}${sfx}の好きな休日の過ごし方も教えてください。`;
       $('#ai').innerHTML=`<div class="aiout paper shadow"><div class="h">整えた返事</div><div class="b">${out.replace(/\n/g,'<br>')}</div><div class="tip">最後を質問で終えると、返事が来やすくなります</div></div>`;
       $('#fx').style.display='none';$('#n').style.display='block'},1400)};
-  $('#n').onclick=()=>{buzz([20,40,80]);const o=document.createElement('div');o.className='ov';o.innerHTML=`<div><div class="m" style="font-size:22px;font-weight:800;line-height:1.8">返事を送りました。</div><div class="sub" style="opacity:.8">${who}が読むと、封筒に既読の印が付きます。</div></div>`;document.body.appendChild(o);setTimeout(()=>{o.style.transition='opacity .5s';o.style.opacity=0;setTimeout(()=>o.remove(),500);go(s6)},2000)};
+  $('#n').onclick=()=>{buzz([20,40,80]);const o=document.createElement('div');o.className='ov';o.innerHTML=`<div><div class="sentEnv paper shadow"><div class="kd" id="kd">既読</div></div><div class="m" style="font-size:21px;font-weight:800;line-height:1.8;margin-top:18px">返事を送りました。</div><div class="sub" style="opacity:.8" id="kt">${who}が読むと、封筒に印が付きます。</div></div>`;document.body.appendChild(o);setTimeout(()=>{const k=o.querySelector('#kd');if(k){k.classList.add('on');buzz([30,20,60]);o.querySelector('#kt').textContent=`${who}が、いま読みました。`}},1500);setTimeout(()=>{o.style.transition='opacity .5s';o.style.opacity=0;setTimeout(()=>o.remove(),500);go(s6)},3300)};
 }
 
 function s6(){
@@ -478,7 +481,7 @@ function s8(){
 function s9(){
   const m=M();const me=S.sex==='f'?'僕':'私';const t=`22:${String(10+Math.floor(Math.random()*40)).padStart(2,'0')}`;
   const o=document.createElement('div');o.className='ov';o.innerHTML=`<div><div class="sub" style="opacity:.7">${t}</div><div class="m" style="font-size:21px;font-weight:800;line-height:1.8;margin:12px 0">${S.call}から、<br>2日目の手紙が届きました。</div></div>`;document.body.appendChild(o);buzz([30,60,30]);
-  const body=S.same?`${S.name}さんへ\n昨日の家具、同じでしたね。${me}が${FN[S.his]}を選んだのは、${WHY[S.his]}です。\n同じものを選んだ人がいて、ちょっとうれしかったです。\n${MV().d2}`:`${S.name}さんへ\n家具、分かれましたね。${me}が${FN[S.his]}を選んだのは、${WHY[S.his]}です。\n${FN[S.furn]}もいいなと思いました。どっちにするか、${S.name}さんが決めてください。\n${MV().d2}`;
+  const body=S.same?`${S.callMe||S.name+"さん"}へ\n昨日の家具、同じでしたね。${me}が${FN[S.his]}を選んだのは、${WHY[S.his]}です。\n同じものを選んだ人がいて、ちょっとうれしかったです。\n${MV().d2}`:`${S.callMe||S.name+"さん"}へ\n家具、分かれましたね。${me}が${FN[S.his]}を選んだのは、${WHY[S.his]}です。\n${FN[S.furn]}もいいなと思いました。どっちにするか、${S.callMe||S.name+"さん"}が決めてください。\n${MV().d2}`;
   setTimeout(()=>{o.style.transition='opacity .5s';o.style.opacity=0;setTimeout(()=>o.remove(),500);
     sc.innerHTML=`<div class="top">2日目の夜　${m.k} より</div>
     <div class="letter"><div class="panel paper shadow" style="min-height:0">${body.replace(/\n/g,'<br>')}<div class="ps">P.S. 明日、${me}の手の写真を送ります。</div></div></div>
@@ -543,7 +546,7 @@ function day(n){
   }
   if(n===7){
     dayFrame(7,'夜　手紙だけの日',`<div class="cap">今日は、手紙だけ。<br>いつもより長い手紙です。</div>
-    <div class="letter"><div class="panel paper shadow" style="min-height:0">${S.name}さんへ<br>${MV().d7}</div></div>
+    <div class="letter"><div class="panel paper shadow" style="min-height:0">${S.callMe||S.name+"さん"}へ<br>${MV().d7}</div></div>
     <div class="sub">返事に、いちばん近い気持ちを選んでください。AIが手紙に整えます。</div>
     <div class="furn">${pickRow([(S.sex==='m'?'僕':'私')+'も、待っている自分がいる','まだ分からない。でも楽しい','会うのが少し怖くなってきた'])}</div><div id="out" style="width:100%;max-width:350px"></div>`);
     bindPick((i)=>{$('#out').innerHTML=`<div class="aiout paper shadow"><div class="h">整えた返事</div><div class="b">${['手紙を待っているのは、こっちも同じです。','まだ全部は分からないけど、毎晩の手紙が楽しみになっています。','会うのが近づいて、少し緊張しています。でも、会ってみたい気持ちの方が大きいです。'][i]}<br>あと3日、よろしくお願いします。</div></div>`;later(()=>{$('#nx').textContent='8日目：はじめての通話（3分）';$('#go').style.display='block';$('#go').onclick=go2},900)});
@@ -554,9 +557,9 @@ function day(n){
     <div class="call paper shadow"><div class="ava"></div><div class="nm2">${him}</div><div class="tm" id="tm">03:00</div><button class="play" id="pl" style="margin:10px auto 0;display:block">📞</button></div>
     <div class="tr" id="tr" style="width:100%;max-width:350px;font-size:15px;line-height:1.75"></div><div id="out"></div>`);
     const him2=S.sex==='f'?'僕':'私';
-    const L1=[`「もしもし、${S.name}さん？……あ、声出た」`,`「${M().k}です。なんか、変な感じですね（笑）」`];
+    const L1=[`「もしもし、${S.callMe||S.name+"さん"}？……あ、声出た」`,`「${M().k}です。なんか、変な感じですね（笑）」`];
     const Q=['緊張してます','声、想像どおりでした','明日なに着ていくか決めました？'];
-    const RE=[`「よかった、${him2}だけじゃなかった」`,`「え、どんな声を想像してたんですか。それ、会ったら聞きます」`,`「まだです。${S.name}さんは？……いや、当日の楽しみにします」`];
+    const RE=[`「よかった、${him2}だけじゃなかった」`,`「え、どんな声を想像してたんですか。それ、会ったら聞きます」`,`「まだです。${S.callMe||S.name+"さん"}は？……いや、当日の楽しみにします」`];
     let on=false;const add=(h,c='')=>{const t=$('#tr');if(t)t.insertAdjacentHTML('beforeend',`<div class="fadein ${c}">${h}</div>`)};
     $('#pl').onclick=()=>{if(on)return;on=true;buzz([40,40,40]);$('#pl').style.display='none';document.querySelector('.call').classList.add('on');let t=180,stop=false;
       const tk=()=>{if(stop)return;t=Math.max(0,t-5);const e=$('#tm');if(!e)return;e.textContent=`0${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}`;if(t<=30){e.classList.add('low');if(t%10===0)buzz(8)}
@@ -601,16 +604,25 @@ function saveMem(){const {m}=P();const c=document.createElement('canvas');c.widt
   x.textAlign='center';x.fillStyle='#5D6472';x.font='500 36px "Zen Kaku Gothic New"';x.fillText('顔を知らないまま始まった、10日間。',540,1180);x.fillStyle='#B8341E';x.font='700 44px "Zen Kaku Gothic New"';x.fillText('#仮婚',540,1260);
   const a=document.createElement('a');a.download='karikon-10days.png';a.href=c.toDataURL('image/png');document.body.appendChild(a);a.click();a.remove();buzz(12)}
 function sX(){
-  const m=M();
+  const m=M();const hon=m.k+(S.sex==='f'?'くん':'さん');
   sc.innerHTML=`<div class="top">途中でやめたくなったら</div>
   <div class="cap">仮離婚届</div>
   <div class="sub">10日間の途中でも、いつでも終われます。理由は相手に伝わりません。</div>
-  <div class="tags" id="rs">${['気持ちが向かない','忙しくなった','ほかの理由'].map((w,i)=>`<button class="tag paper" style="--t:${[-2,1,-1][i]}deg">${w}</button>`).join('')}</div>
-  <div class="aiout paper shadow"><div class="h">${m.k}${S.sex==='f'?'くん':'さん'}に届く文</div><div class="b">${S.name}さんから、仮離婚届が届きました。<br>今回はここで終わりにしたいそうです。<br>短い間でしたが、手紙をありがとうございました。</div><div class="tip">責める言葉や理由は入りません。相手はまた次の期に参加できます</div></div>
+  <div class="xform paper shadow" id="xf"><div class="xt">仮　離　婚　届</div>
+   <div class="xr"><span>届け出る人</span><b>${S.name}</b></div><div class="xr"><span>相手</span><b>${hon}</b></div>
+   <div class="xr"><span>理由（相手には見えません）</span></div>
+   <div class="tags" id="rs" style="margin:4px 0 2px">${['気持ちが向かない','忙しくなった','ほかの理由'].map((w,i)=>`<button class="tag paper" style="--t:${[-2,1,-1][i]}deg">${w}</button>`).join('')}</div>
+   <div class="xin" id="xin"><i>印</i></div></div>
+  <div class="aiout paper shadow"><div class="h">${hon}に届く文</div><div class="b">${S.name}さんから、仮離婚届が届きました。<br>今回はここで終わりにしたいそうです。<br>短い間でしたが、手紙をありがとうございました。</div><div class="tip">責める言葉や理由は入りません。相手はまた次の期に参加できます</div></div>
   ${S.sex==='m'?'<div class="sub">相手が3日目までに終えた場合は、あなたに全額返金されます。</div>':''}
-  <div class="grow"></div><div class="sub" style="opacity:.55">体感版なので、実際には送られません</div><button class="cta" id="n" disabled>仮離婚届を出す</button><button class="ghost" id="bk">やめずに戻る</button>`;
-  document.querySelectorAll('#rs .tag').forEach(b=>b.onclick=()=>{document.querySelectorAll('#rs .tag').forEach(x=>x.style.outline='');b.style.outline='2px solid #B8341E';$('#n').disabled=false;buzz(10)});
-  $('#n').onclick=()=>{const o=document.createElement('div');o.className='ov';o.innerHTML=`<div><div class="m" style="font-size:21px;font-weight:800;line-height:1.8">仮離婚届を出しました。</div><div class="sub" style="opacity:.8">次の期が始まったら、また参加できます。</div><button class="cta" id="ob" style="margin-top:24px">体感版なので戻る</button></div>`;document.body.appendChild(o);o.querySelector('#ob').onclick=()=>{o.remove();go(s7)}};
+  <div class="grow"></div><div class="sub" id="xh" style="opacity:.75">理由を選んでから、印を長押しすると出せます</div><button class="ghost" id="bk">やめずに戻る</button>`;
+  let ok=false;document.querySelectorAll('#rs .tag').forEach(b=>b.onclick=()=>{document.querySelectorAll('#rs .tag').forEach(x=>x.style.outline='');b.style.outline='2px solid #6E6354';ok=true;$('#xh').textContent='印を長押しすると、仮離婚届を出します';buzz(10)});
+  const xi=$('#xin');let tm=null;
+  const up=()=>{clearTimeout(tm);xi.classList.remove('hold')};
+  xi.addEventListener('pointerdown',e=>{e.preventDefault();if(!ok){$('#xh').textContent='先に理由を選んでください';buzz(20);return}xi.classList.add('hold');buzz(15);
+    tm=setTimeout(()=>{xi.classList.remove('hold');xi.classList.add('done');buzz([40,30,80]);later(()=>{$('#xf').classList.add('gone');
+      later(()=>{const o=document.createElement('div');o.className='ov';o.innerHTML=`<div><div class="m" style="font-size:21px;font-weight:800;line-height:1.8">仮離婚届を出しました。</div><div class="sub" style="opacity:.8">${hon}との10日間は、ここで終わりです。<br>次の期が始まったら、また参加できます。</div><button class="cta" id="ob" style="margin-top:24px">体感版なので戻る</button></div>`;document.body.appendChild(o);o.querySelector('#ob').onclick=()=>{o.remove();go(s7)}},900)},500)},1200)});
+  ['pointerup','pointerleave','pointercancel'].forEach(ev=>xi.addEventListener(ev,up));
   $('#bk').onclick=()=>go(s7);
 }
 function saveTodoke(){
