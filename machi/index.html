@@ -9873,6 +9873,52 @@ try{const _tbRunJ=tbCutRun;tbCutRun=function(){try{const it=TB.q&&TB.q[0];if(it)
 /* ブラックジャック（人3〜4人）の結果：上のディーラーの文字がヘッダーに隠れないよう、カードを少し小さく */
 try{(function(){const s=document.createElement("style");s.textContent=`#sheetin:has(.bj2r~.bj2r~.bj2r) .bjrow{margin:3px 0}#sheetin:has(.bj2r~.bj2r~.bj2r) .bjrow small{margin-bottom:3px}#sheetin:has(.bj2r~.bj2r~.bj2r) .pkhc.big{zoom:.8}#sheetin:has(.bj2r~.bj2r~.bj2r~.bj2r) .pkhc.big{zoom:.66}`;document.head.appendChild(s)})()}catch(e){}
 
+/* ===== 大富豪：ルールを自分で選べる画面を、わかりやすく（はじめるの上に出す・説明つき） ===== */
+var DFUI={open:false};
+const DFEZ={
+ s3:["ジョーカーが1枚だけ出されたとき、♠の3を出すと勝てる","最強のジョーカーを止められる、ただ1枚"],
+ d3:["♦の3を持っている人が、最初にカードを出す","だれから始めるか迷わない"],
+ r5:["5を出すと、出した枚数だけ次の人の番がとばされる","5を2枚なら、2人とばし"],
+ r7:["7を出すと、出した枚数だけ、いらないカードを次の人にわたせる","7を1枚なら1枚わたす"],
+ r8:["8を出すと、そこで場が流れて、もう一度自分から出せる","強いカードがなくても流せる"],
+ r10:["10を出すと、出した枚数だけ、いらないカードを捨てられる","手札が一気にへる"],
+ r11:["J（11）を出すと、場が流れるまで強さが逆になる","3が強くて、2が弱くなる"],
+ r12:["Q（12）を出すと、数字を1つ決めて、全員その数字のカードを捨てる","相手の強いカードを消せる"],
+ mk:["同じマークが2回つづくと、場が流れるまでそのマークしか出せない","例：♥→♥と出たら、次も♥だけ"],
+ num:["数字が1つずつつづくと、次の数字しか出せない","例：5→6と出たら、次は7だけ"],
+ rev:["同じ数字を4枚いっしょに出すと、強さがずっと逆になる","もう一度4枚出すと元にもどる"],
+ draw:["パスしたら、山札から1枚引く","配る枚数を「全部」以外にしたときだけ"]};
+try{const _dfRU=dfSetup;dfSetup=function(){const r=_dfRU.apply(this,arguments);try{
+ const root=$("sheetin");const gx=root&&root.querySelector(".gx-df");if(!gx)return r;
+ gx.querySelectorAll(".gxd,.dfex").forEach(e=>e.remove());
+ const md=dfModeOf(),open=DFUI.open||md=="custom",ks=Object.keys(DFSN),on=ks.filter(k=>DFS.on[k]);
+ const gxm=gx.querySelector(".gxm");
+ if(gxm){gxm.querySelectorAll(".gxr").forEach(b=>{if(open)b.classList.remove("on")});
+  gxm.insertAdjacentHTML("beforeend",`<button class="gxr${open?" on":""}" data-mc="1"><b>自分で選ぶ</b><small>ルールを1つずつ オン・オフ</small><span>${open?`いま ${on.length}種類`:"タップして選ぶ"}</span></button>`)}
+ gx.querySelectorAll("p.note").forEach(p=>{if(/自分で選んだルール/.test(p.textContent))p.remove()});
+ const go=gx.querySelector("#df-go");
+ const chips=on.length?on.map(k=>`<i>${DFSN[k]}</i>`).join(""):`<i class="no">特別ルールなし（ふつうの大富豪）</i>`;
+ let h=`<div class="dfnow"><b>このルールで遊びます</b><div>${chips}</div><small>1人${DFS.k||"全部"}枚ずつ配ります</small></div>`;
+ if(open){h+=`<div class="dfpick"><div class="dfph">タップで オン・オフ。<b>オン</b>のルールだけ使います</div>${ks.map(k=>{const e=DFEZ[k]||["",""];return`<button class="dfpr${DFS.on[k]?" on":""}" data-rk="${k}"><span class="dfpc">${(DFEX[k]||[""])[0]}</span><span class="dfpt"><b>${DFSN[k]}</b><small>${e[0]}</small><em>${e[1]}</em></span><span class="dfsw">${DFS.on[k]?"オン":"オフ"}</span></button>`}).join("")}
+  <div class="dfpk"><b>配る枚数（1人）</b><div class="seg">${[4,5,6,7,8,10,0].map(k=>`<button class="${DFS.k==k?"on":""}" data-kk="${k}">${k||"全部"}</button>`).join("")}</div><small>配らなかった残りは山札になります</small></div></div>`}
+ if(go)go.insertAdjacentHTML("beforebegin",h);
+ const Q=s=>gx.querySelectorAll(s);
+ Q("[data-m]").forEach(b=>b.onclick=()=>{au();DFUI.open=false;dfSetMode(b.dataset.m);dfSetup()});
+ Q("[data-n]").forEach(b=>b.onclick=()=>{DFS.n=+b.dataset.n;SS("machi_dfs",DFS);dfSetup()});
+ Q("[data-mc]").forEach(b=>b.onclick=()=>{au();DFUI.open=true;dfSetup();setTimeout(()=>{try{$("sheetin").querySelector(".dfpick").scrollIntoView({behavior:"smooth",block:"start"})}catch(e){}},60)});
+ Q("[data-rk]").forEach(b=>b.onclick=()=>{au();const k=b.dataset.rk;DFS.on[k]=DFS.on[k]?0:1;DFUI.open=true;SS("machi_dfs",DFS);const st=$("sheetin").scrollTop;dfSetup();$("sheetin").scrollTop=st});
+ Q("[data-kk]").forEach(b=>b.onclick=()=>{DFS.k=+b.dataset.kk;DFUI.open=true;SS("machi_dfs",DFS);const st=$("sheetin").scrollTop;dfSetup();$("sheetin").scrollTop=st});
+}catch(e){}return r}}catch(e){}
+try{(function(){const s=document.createElement("style");s.textContent=`.gx-df .gxm{grid-template-columns:1fr}
+.dfnow{margin:10px 0 8px;padding:10px 12px;border-radius:14px;background:rgba(0,0,0,.22)}.dfnow b{display:block;font-size:12px;color:#f2daad;margin-bottom:6px}.dfnow div{display:flex;flex-wrap:wrap;gap:5px}.dfnow i{font-style:normal;font-size:12.5px;font-weight:800;padding:4px 9px;border-radius:99px;background:#f2daad;color:#4a141e}.dfnow i.no{background:rgba(255,255,255,.14);color:#f6ecd8}.dfnow small{display:block;margin-top:6px;font-size:11.5px;color:#e2d2b0}
+.dfpick{margin:4px 0 10px}.dfph{font-size:12.5px;color:#e2d2b0;margin:2px 2px 8px}.dfph b{color:#f2daad}
+.dfpr{display:grid;grid-template-columns:74px 1fr 48px;align-items:center;gap:8px;width:100%;text-align:left;margin:0 0 7px;padding:8px;border-radius:14px;border:1.5px solid rgba(255,255,255,.12);background:rgba(0,0,0,.2);color:#f6ecd8;font-family:inherit;cursor:pointer}
+.dfpr.on{border-color:#f2daad;background:rgba(242,218,173,.14)}
+.dfpc{display:flex;align-items:center;justify-content:center;gap:2px;transform:scale(.78);transform-origin:center}.dfpc em{font-style:normal;font-size:12px;font-weight:800;white-space:nowrap}
+.dfpt b{display:block;font-size:15px;font-weight:900;color:#f2daad}.dfpt small{display:block;font-size:12.5px;line-height:1.45;margin-top:2px}.dfpt em{display:block;font-style:normal;font-size:11.5px;color:#cbbd9f;margin-top:2px}
+.dfsw{justify-self:end;font-size:12px;font-weight:900;padding:5px 0;width:46px;text-align:center;border-radius:99px;background:rgba(255,255,255,.12);color:#bfae90}.dfpr.on .dfsw{background:#f2daad;color:#4a141e}
+.dfpk{margin-top:8px}.dfpk b{display:block;font-size:13px;color:#f2daad;margin-bottom:6px}.dfpk small{display:block;font-size:11.5px;color:#e2d2b0;margin-top:5px}`;document.head.appendChild(s)})()}catch(e){}
+
 function hideHint(){if(!hinted){hinted=true;$("hint").style.opacity=0}}
 function speak(t){say(me,t);if(!greeted&&/こんにちは|はじめまして/.test(t)){greeted=true;coins++;setCoin();toast("はじめてのあいさつ +1まちコイン");const a=avs[0];if(a)timers.push(setTimeout(()=>say(a,"こんにちは〜！"),1200))}else if(/教えて/.test(t)){const a=avs.find(v=>v.data.k[1]>5)||avs[0];if(a){walk(a,me.x+12,me.y);timers.push(setTimeout(()=>say(a,"いいよ！質問ポストにも書いてみて"),1300))}}}
 function setCoin(){$("coin").innerHTML=`<i class="cic"></i>${coins.toLocaleString()}`;$("coin").setAttribute("aria-label",coins+"まちコイン")}
