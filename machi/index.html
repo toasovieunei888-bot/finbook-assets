@@ -9985,6 +9985,17 @@ try{(function(){
  /* はじき方のお知らせ（最初の3回だけ） */
  try{const _dd=dfDraw;dfDraw=function(){const r=_dd.apply(this,arguments);try{const g=document.getElementById("dfg");if(g&&canPlay()&&!g.querySelector(".tb-flk")){let n=0;try{n=+localStorage.getItem("machi_flk")||0}catch(e){}if(n<3&&!dfDraw._sh){dfDraw._sh=1;try{localStorage.setItem("machi_flk",String(n+1))}catch(e){}const t=document.createElement("div");t.className="tb-flk";t.textContent="カードを上にシュッとはじくと出せます";g.appendChild(t);setTimeout(()=>{t.remove()},3300)}}}catch(e){}return r}}catch(e){}
 })()}catch(e){}
+/* ===== オセロ：返した枚数だけスマホがカタカタ震える・角を取る／5枚以上返すと盤がゆれる ===== */
+try{(function(){
+ const st=document.createElement("style");st.textContent=`@keyframes otQuake{0%,100%{transform:translate(0,0)}15%{transform:translate(-6px,2px) rotate(-.5deg)}30%{transform:translate(5px,-3px) rotate(.5deg)}48%{transform:translate(-4px,-1px)}66%{transform:translate(3px,2px)}84%{transform:translate(-1px,0)}}.ot-b.quake{animation:otQuake .45s ease-out}`;document.head.appendChild(st);
+ const vib=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+ let OPV=null;const _od=otDraw;otDraw=function(init){let pv=init?null:OPV;const r=_od.apply(this,arguments);try{OPV=OT&&OT.b?OT.b.slice():null}catch(e){}
+  try{if(pv&&OT&&OT.b&&OT.last!=null&&OT.last>=0){let n=0;OT.b.forEach((p,i)=>{if(p&&pv[i]&&Math.sign(p)!=Math.sign(pv[i]))n++});
+   if(n){const mine=OT.b[OT.last]>0;if(mine){const pat=[];for(let k=0;k<Math.min(n,10);k++){pat.push(14);pat.push(80)}vib(pat)}
+    const N=Math.round(Math.sqrt(OT.b.length)),cor=[0,N-1,N*(N-1),N*N-1].includes(OT.last);
+    if(cor||n>=5){setTimeout(()=>{try{const b=BGV&&BGV.querySelector(".ot-b");if(b){b.classList.remove("quake");void b.offsetWidth;b.classList.add("quake");setTimeout(()=>b.classList.remove("quake"),500)}if(cor&&mine)vib([40,40,90])}catch(e){}},260)}}}}catch(e){}
+  return r};
+})()}catch(e){}
 
 
 /* ゲスト招待：会員が作った部屋に、リンクから名前だけで参加できる */
