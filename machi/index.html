@@ -10002,6 +10002,19 @@ try{(function(){
  const _co=dfCheckOut;dfCheckOut=function(pi){const before=DF&&DF.out?DF.out.length:0;const r=_co.apply(this,arguments);try{if(before==0&&DF.out.length==1&&DF.out[0]!=0&&!DF.two)DF.miss=DF.P[0].h.length}catch(e){}return r};
  const _de=dfEnd;dfEnd=function(){const D=DF;const r=_de.apply(this,arguments);try{const m=D&&D.miss;if(m>0&&m<=3&&D.out&&D.out[0]!=0){let k=0;const iv=setInterval(()=>{const p=document.querySelector(".tb-res .tb-rbox>p");if(p&&!p.parentNode.querySelector(".tb-miss")){clearInterval(iv);const d=document.createElement("div");d.className="tb-miss";d.innerHTML=`あと${m}枚で大富豪だった！<small>${m==1?"本当にあと1枚…":"次は出す順番を変えてみよう"}</small>`;p.after(d)}if(++k>40)clearInterval(iv)},100)}}catch(e){}return r};
 })()}catch(e){}
+/* ===== 神経衰弱：続けて当てると「2連続！」…と大きく出て音が上がる／1人で負けたとき「あと◯組で勝ちだった」 ===== */
+try{(function(){
+ const st=document.createElement("style");st.textContent=`.sjcb{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);z-index:400;pointer-events:none;font-weight:900;color:#fff;text-align:center;-webkit-text-stroke:2px #5a1020;text-shadow:0 4px 0 #5a1020,0 0 24px #ffb84a;animation:sjCb 1s cubic-bezier(.2,1.6,.4,1) forwards;white-space:nowrap}.sjcb small{display:block;font-size:.42em;-webkit-text-stroke:0;text-shadow:0 2px 0 #0008}
+@keyframes sjCb{0%{transform:translate(-50%,-50%) scale(.3);opacity:0}25%{transform:translate(-50%,-50%) scale(1.15);opacity:1}70%{transform:translate(-50%,-55%) scale(1);opacity:1}100%{transform:translate(-50%,-70%) scale(.95);opacity:0}}
+.sjmiss{font-weight:900;font-size:17px;color:#d8562a;margin:6px 0;animation:tbMiss .6s cubic-bezier(.3,1.6,.5,1) both}@keyframes tbMiss{0%{transform:scale(.4);opacity:0}100%{transform:scale(1);opacity:1}}`;document.head.appendChild(st);
+ let last=null,cb=0;
+ const pop=n=>{try{document.querySelectorAll(".sjcb").forEach(x=>x.remove());const d=document.createElement("div");d.className="sjcb";d.style.fontSize=Math.min(34+n*6,64)+"px";d.innerHTML=`${n}連続！${n>=4?`<small>${n>=6?"止まらない！":"記憶の天才"}</small>`:""}`;document.body.appendChild(d);setTimeout(()=>d.remove(),1100);
+  [0,1,2].slice(0,Math.min(n-1,3)).forEach((k,j)=>setTimeout(()=>{try{beep(660+n*80+j*120,.08,"triangle",.05)}catch(e){}},j*90));try{navigator.vibrate&&navigator.vibrate(Math.min(20+n*15,120))}catch(e){}}catch(e){}};
+ const _d=sjDraw;sjDraw=function(){const r=_d.apply(this,arguments);try{if(SJ&&SJ.sc){const me=SJ.sc[0]||0;if(SJ.st&&SJ.st.every(x=>x==0)&&me==0){last=0;cb=0}
+   if(last!=null&&me>last){cb+=me-last;if(cb>=2)pop(cb)}else if(SJ.turn!=0){cb=0}last=me}}catch(e){}return r};
+ const _e=sjEnd;sjEnd=function(){const solo=SJ&&!SJ.two,[a,b]=SJ&&SJ.sc||[0,0];const r=_e.apply(this,arguments);cb=0;last=null;
+  try{if(solo&&b>a&&b-a<=2){setTimeout(()=>{const bt=document.getElementById("sj-again");if(bt&&!document.querySelector(".sjmiss")){const d=document.createElement("div");d.className="sjmiss";d.textContent=`あと${b-a}組で館長に勝てた！`;bt.before(d)}},50)}}catch(e){}return r};
+})()}catch(e){}
 
 
 /* ゲスト招待：会員が作った部屋に、リンクから名前だけで参加できる */
