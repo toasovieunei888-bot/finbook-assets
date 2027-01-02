@@ -10093,6 +10093,13 @@ try{(function(){
     if(nb&&best>0)w.innerHTML+=`<span class="sjstk">自己ベスト ${a}組（前は${best}組）</span>`;
     if(w.innerHTML)bt.before(w)}catch(e){}},80)}catch(e){}return r};
 })()}catch(e){}
+/* ===== ポーカー：勝負で見せた自分の役が、今までで一番強い役を超えたら「自分の最高の役 更新！」 ===== */
+try{(function(){
+ const st=document.createElement("style");st.textContent=`.pkbest{display:block;width:max-content;max-width:92%;margin:6px auto;background:linear-gradient(90deg,#ffcf4a,#ff8a3d);color:#3a1a00;font-weight:900;font-size:14px;padding:4px 12px;border-radius:99px;animation:tbMiss .6s cubic-bezier(.3,1.6,.5,1) both}@keyframes tbMiss{0%{transform:scale(.4);opacity:0}100%{transform:scale(1);opacity:1}}`;document.head.appendChild(st);
+ const _s=pkShow;pkShow=function(){let rk=-1;try{const me=PK.p[0],al=pkAlive();if(!PK.two&&al.length>1&&!me.f&&me.h)rk=pkEval(me.h.concat(PK.b))[0]}catch(e){}const r=_s.apply(this,arguments);
+  try{if(rk<0)return r;let best=-1;try{const v=localStorage.getItem("machi_pk_best");best=v==null?-1:+v}catch(e){}if(rk<=best)return r;try{localStorage.setItem("machi_pk_best",String(rk))}catch(e){}
+   if(best<0||!PKN[rk])return r;setTimeout(()=>{try{const p=document.querySelector("#sheetin .pkres");if(!p||p.querySelector(".pkbest"))return;const d=document.createElement("div");d.className="pkbest";d.textContent=`最高の役 更新！ ${PKN[rk]}（前は${PKN[best]}）`;p.prepend(d)}catch(e){}},60)}catch(e){}return r};
+})()}catch(e){}
 
 
 /* ゲスト招待：会員が作った部屋に、リンクから名前だけで参加できる */
