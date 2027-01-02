@@ -167,6 +167,9 @@ body.day .list{background:rgba(241,233,216,.9);border-radius:6px;padding:2px 12p
 .plate{margin:14px auto 0;text-align:center}.plate .pl{display:inline-flex;align-items:center;gap:10px;padding:8px 18px;background:#5A4330;color:#F3E6CF;font-family:"Shippori Mincho B1",serif;font-weight:800;font-size:20px;letter-spacing:.2em;border-radius:4px;box-shadow:inset 0 0 0 2px #7A5C42,0 6px 14px rgba(0,0,0,.35);animation:sw 1.6s ease-out both;transform-origin:top center}.plate .pl i{width:1px;height:18px;background:#C9B08A}.plate small{display:block;font-size:12px;opacity:.8;margin-top:8px}@keyframes sw{0%{transform:rotate(12deg);opacity:0}30%{opacity:1;transform:rotate(-7deg)}55%{transform:rotate(4deg)}75%{transform:rotate(-2deg)}100%{transform:rotate(0)}}
 .sentEnv{position:relative;width:180px;height:116px;margin:0 auto;border-radius:6px;animation:fly .9s ease-out both}.sentEnv:before{content:"";position:absolute;inset:0;background:linear-gradient(155deg,transparent 49%,rgba(120,100,70,.35) 50%,transparent 51%),linear-gradient(25deg,transparent 49%,rgba(120,100,70,.35) 50%,transparent 51%)}.sentEnv .kd{position:absolute;right:12px;bottom:10px;width:54px;height:54px;border:3px solid #C23A22;color:#C23A22;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:"Shippori Mincho B1",serif;font-weight:800;font-size:15px;opacity:0;transform:scale(2) rotate(-14deg)}.sentEnv .kd.on{opacity:1;transform:scale(1) rotate(-14deg);transition:all .35s cubic-bezier(.3,1.6,.5,1)}@keyframes fly{0%{transform:translateY(40px) scale(.9);opacity:0}100%{transform:none;opacity:1}}
 .xform{width:100%;max-width:350px;padding:16px 16px 14px;margin-top:12px;color:#2B2620;position:relative;filter:grayscale(.35);transition:transform .9s ease-in,opacity .9s ease-in}.xform.gone{transform:translateY(-30px) rotate(-6deg) scale(.9);opacity:0}.xform .xt{text-align:center;font-family:"Shippori Mincho B1",serif;font-weight:800;font-size:20px;letter-spacing:.3em;color:#5D6472;margin-bottom:8px}.xform .xr{display:flex;justify-content:space-between;border-top:1px solid rgba(93,100,114,.35);padding:8px 2px;font-size:13.5px}.xform .xr span{color:#6E6354}.xform .xr b{font-family:"Klee One",cursive;font-size:16px}.xin{width:62px;height:62px;margin:10px 0 0 auto;border:2px dashed #8A8F99;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#8A8F99;font-family:"Shippori Mincho B1",serif;font-weight:800;touch-action:none;user-select:none;transition:transform .2s}.xin.hold{transform:scale(.9);border-color:#5D6472;box-shadow:0 0 0 6px rgba(93,100,114,.18)}.xin.done{border:3px solid #5D6472;color:#5D6472;transform:rotate(-10deg)}
+.nextc{width:100%;max-width:350px;padding:10px 14px;margin-top:10px;color:#2B2620;font-size:13.5px;line-height:1.6;text-align:left}.nextc b{display:block;color:#B8341E;font-size:12.5px}
+.ms{display:flex;gap:6px;width:100%;max-width:350px;margin-top:8px}.ms i{flex:1;font-style:normal;text-align:center;font-size:11px;line-height:1.5;padding:6px 0;border-radius:8px;background:rgba(243,236,220,.88);color:#5A4F42;box-shadow:0 2px 6px rgba(0,0,0,.15)}.ms i em{font-style:normal;font-size:12.5px;font-weight:700}.ms i.g{background:#B8341E;color:#FFF3E6}
+@media (max-height:700px){.frame{width:min(185px,50vw);margin-top:0}}
 .ava2{width:110px;height:110px;border-radius:50%;margin:10px auto 4px;background:radial-gradient(circle at 50% 38%,#6D7584 0 24%,transparent 25%),radial-gradient(ellipse at 50% 108%,#6D7584 0 50%,transparent 51%),#E3DFD5;filter:blur(1px)}
 .mini{display:flex;align-items:center;gap:8px;font-size:11px;opacity:.75;margin:-8px 0 10px}.mini i{width:28px;height:28px;border-radius:50%;background:radial-gradient(circle at 50% 38%,#6D7584 0 24%,transparent 25%),radial-gradient(ellipse at 50% 108%,#6D7584 0 50%,transparent 51%),#E3DFD5}
 .price{font-size:12.5px;margin-top:10px;opacity:.8}
@@ -438,15 +441,10 @@ function s7(){
   <div class="cap">${S.call}の写真。<br>まだ、霧の中です。</div><div class="sub" id="fh">霧は1日1回だけ、指でなぞった所が少し晴れます。</div>
   <div class="frame shadow"><div class="photo"><div class="who"></div><canvas id="cv"></canvas></div></div>
   <div class="days">${Array.from({length:10},(_,i)=>`<b class="${i===0?'on':''}"></b>`).join('')}</div>
-  <div class="list" id="ls" style="opacity:0;transition:opacity .8s">
-   <div><span>2日目の手紙</span><span id="tm">明日 21:00〜23:00のどこかで</span></div>
-   <div><span>3日目</span><span>手の写真が届く</span></div>
-   <div><span>5日目</span><span>はじめて声を聞く</span></div>
-   <div><span>10日目</span><span>はじめて会う（場所は2人で決める）</span></div>
-   <div><span>終わったあと</span><span>選ばなかった2通も開けられます</span></div></div>
-  <div class="price" id="pr"></div>
+  <div class="nextc paper shadow" id="ls" style="opacity:0;transition:opacity .8s"><b>次：明日 21〜23時</b><span id="tm"></span></div>
+  <div class="ms" id="ms" style="opacity:0;transition:opacity .8s"><i>3日目<br><em>手の写真</em></i><i>5日目<br><em>声</em></i><i>8日目<br><em>3分通話</em></i><i class="g">10日目<br><em>会う</em></i></div>
   <div class="live"><span class="dot"></span>途中経過：${WHEN}の39組のうち、${[17,21,12][S.furn??1]}組が、2人とも同じ家具を選んでいます</div>
-  <div class="grow"></div><div class="sub" style="opacity:.55">体感版なので、時間を進めて2日目も見られます</div><button class="cta" id="d2">2日目の朝へ</button><div class="row3"><button class="ghost" id="sv">仮婚届を画像で保存</button><button class="ghost" id="qt">途中でやめたくなったら</button><button class="ghost" id="re">最初から</button></div>`;
+  <div class="grow"></div><button class="cta" id="d2">2日目の朝へ</button><div class="row3"><button class="ghost" id="sv">仮婚届を画像で保存</button><button class="ghost" id="qt">途中でやめたくなったら</button><button class="ghost" id="re">最初から</button></div>`;
   const cv=$('#cv');
   requestAnimationFrame(()=>{
   const r=cv.getBoundingClientRect(),dpr=devicePixelRatio||1;cv.width=r.width*dpr;cv.height=r.height*dpr;const x=cv.getContext('2d');x.scale(dpr,dpr);
@@ -454,13 +452,13 @@ function s7(){
   for(let i=0;i<260;i++){x.fillStyle=`rgba(255,255,255,${Math.random()*.3})`;x.beginPath();x.arc(Math.random()*r.width,Math.random()*r.height,Math.random()*2.2,0,7);x.fill()}
   let wiped=0,down=false,shown=false;
   const wipe=e=>{const b=cv.getBoundingClientRect(),px=e.clientX-b.left,py=e.clientY-b.top;x.globalCompositeOperation='destination-out';const g=x.createRadialGradient(px,py,2,px,py,26);g.addColorStop(0,'rgba(0,0,0,.5)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.beginPath();x.arc(px,py,26,0,7);x.fill();wiped++;if(wiped%10===0)buzz(5);
-    if(wiped>50&&!shown){shown=true;down=false;cv.style.pointerEvents='none';$('#fh').textContent='今日の分は、ここまで。明日またなぞると、もう少し晴れます。';$('#ls').style.opacity=1}};
+    if(wiped>50&&!shown){shown=true;down=false;cv.style.pointerEvents='none';$('#fh').textContent='今日の分は、ここまで。明日またなぞると、もう少し晴れます。';$('#ls').style.opacity=1;$('#ms').style.opacity=1}};
   cv.addEventListener('pointerdown',e=>{down=true;try{cv.setPointerCapture(e.pointerId)}catch(_){ }wipe(e)});cv.addEventListener('pointermove',e=>{if(down)wipe(e)});cv.addEventListener('pointerup',()=>down=false);
   const refog=()=>{if(!document.body.contains(cv))return;fog(.03);later(refog,120)};later(refog,1500);
   });
-  later(()=>{const l=$('#ls');if(l)l.style.opacity=1},9000);
-  const F=['大きいソファ','大きいベッド','ダイニングテーブル'];$('#tm').textContent=S.same?`明日の手紙に、${F[S.furn]}を選んだ理由`:'明日の手紙で、家具の決着がつきます';
-  $('#pr').innerHTML=S.sex==='f'?'料金：女性は無料です':'料金：男性は1期（10日間）3,980円。相手が3日目までにやめたら全額返金';
+  later(()=>{const l=$('#ls'),m=$('#ms');if(l)l.style.opacity=1;if(m)m.style.opacity=1},9000);
+  const F=['大きいソファ','大きいベッド','ダイニングテーブル'];$('#tm').textContent=S.same?`${S.call}の2通目。${F[S.furn]}を選んだ理由が届きます`:`${S.call}の2通目。家具の決着がつきます`;
+  
   $('#d2').onclick=()=>go(s8);$('#qt').onclick=()=>go(sX);$('#sv').onclick=saveTodoke;
   $('#re').onclick=()=>{Object.assign(S,{name:"",pick:-1,call:"",t0:Date.now(),sex:"",bd:"",ku:"",furn:null});go(s0)};
 }
