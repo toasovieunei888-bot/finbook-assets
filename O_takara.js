@@ -141,4 +141,63 @@ SY.ready.then(function(){if(!shownToday()||/[?&]takara=1/.test(location.search))
  document.addEventListener('click',function(e){if(e.target.closest('[data-mnpopen]')){try{navigator.vibrate&&navigator.vibrate(12)}catch(x){}sh.querySelector('.tst').textContent='';sh.classList.add('on')}});
  new MutationObserver(function(){put()}).observe(document.body,{childList:true,subtree:true});put();
 }catch(e){}})();
+
+/* 1/2 ①「まずはこれ1つ」：まだ1つもお金を受け取っていない人に、入ってから3日間だけ、ホームで1日1回おすすめを1つ出す
+   ・押した人 → 次の日「受け取れた？」（受け取れた→お祝いと次の1つ／まだ→館長LINE）
+   ・押さなかった人 → 次の日は別の1つ
+   ②メニューに「プランの確認・解約」：解約の手続きの前に「これまで受け取った額」と「まだ受け取れる額」を見せる（止めはしない） */
+(function(){try{
+ var LN='https://lin.ee/vTbbZPM',IT=null,PL=null,JOIN=null;
+ function LDs(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
+ function g(k){try{return localStorage.getItem(k)}catch(e){return null}}function s(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+ function J(k,d){try{return JSON.parse(g(k)||'null')||d}catch(e){return d}}
+ function yen(n){return Math.round(n).toLocaleString('ja-JP')}
+ function E(x){return String(x==null?'':x).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+ function loadIT(){if(IT)return Promise.resolve(IT);return fetch('/push/hub/hub.js').then(function(r){return r.text()}).then(function(t){var m=t.match(/var IT=(\[\[[\s\S]*?\]\]);/);IT=m?JSON.parse(m[1]):[];IT.push(['pmon','モニターを、Zoomでまとめて申し込む','合計 25,000〜150,000円',25000,3,1]);return IT}).catch(function(){IT=[];return IT})}
+ function plan(){return new Promise(function(res){var ms=window.$memberstackDom;if(!ms||!ms.getCurrentMember)return res(null);ms.getCurrentMember().then(function(r){var d=r&&r.data;if(!d)return res(null);
+  var pc=d.planConnections||[];PL=pc.some(function(p){var py=p.payment||{};return p.active!==false&&(+py.amount||0)>=2999})?'all':'free';JOIN=d.createdAt||d.created_at||null;res(d)}).catch(function(){res(null)})})}
+ function st(id){var D=J('pk3-done',{});var v=D[id];if(!v)return 0;if(v===1)return 1;return v.s||0}
+ function sums(){var tot=0,got=0;(IT||[]).forEach(function(x){if(PL!=='all'&&x[5]!==1)return;var v=st(x[0]);if(v>=3)got+=x[3];else tot+=x[3]});return{got:got,left:tot}}
+ function byId(id){for(var i=0;i<(IT||[]).length;i++)if(IT[i][0]===id)return IT[i]}
+ var cs=document.createElement('style');cs.textContent='#f1c{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 150px);transform:translate(-50%,20px);opacity:0;width:min(440px,calc(100% - 24px));z-index:2147483000;background:#fff8ea;border:3px solid #FFC94D;border-radius:20px;box-shadow:0 10px 30px rgba(60,30,10,.3);padding:14px 14px 12px;font-family:"M PLUS Rounded 1c",sans-serif;color:#3a1f16;transition:opacity .3s,transform .3s;box-sizing:border-box}#f1c.on{opacity:1;transform:translate(-50%,0)}'+
+ '#f1c small{display:block;font-size:11.5px;font-weight:900;color:#C2410C}#f1c b{display:block;font-size:16px;font-weight:900;margin:2px 0}#f1c .am{font-size:20px;font-weight:900;color:#E0402C}#f1c p{margin:4px 0 0;font-size:12.5px;font-weight:700;line-height:1.55}'+
+ '#f1c .bt{display:flex;gap:8px;margin-top:10px}#f1c .bt button{flex:1;border:0;border-radius:999px;padding:11px 6px;font-weight:900;font-size:14px;font-family:inherit;cursor:pointer;background:linear-gradient(#FF8A5C,#E0402C);color:#fff;box-shadow:0 3px 0 #A3281A}#f1c .bt button.s{background:#fff;color:#8a6a50;box-shadow:0 2px 0 #ead3a8}'+
+ '#f1c .x{position:absolute;top:6px;right:8px;border:0;background:none;font-size:18px;color:#a08060;cursor:pointer}'+
+ '#fbQt{position:fixed;inset:0;z-index:2147483100;background:rgba(40,14,20,.5);display:none;align-items:flex-end;justify-content:center}#fbQt.on{display:flex}#fbQt .p{width:100%;max-width:480px;background:#fff8ea;border-radius:22px 22px 0 0;padding:18px 18px 26px;font-family:"M PLUS Rounded 1c",sans-serif;color:#3a1f16;box-sizing:border-box}'+
+ '#fbQt h4{margin:0 0 10px;text-align:center;font-size:17px;font-weight:900}#fbQt .n{display:flex;gap:8px;margin-bottom:10px}#fbQt .n div{flex:1;background:#fff;border-radius:14px;padding:10px;text-align:center;box-shadow:0 2px 0 #ead3a8}#fbQt .n small{display:block;font-size:11.5px;font-weight:800;color:#8A6A2E}#fbQt .n b{display:block;font-size:22px;font-weight:900;color:#E0402C}#fbQt .n div+div b{color:#1B7A34}'+
+ '#fbQt p{font-size:12.5px;font-weight:700;line-height:1.65;margin:0 0 10px}#fbQt button{display:block;width:100%;border:0;border-radius:999px;padding:13px;margin-top:8px;font-weight:900;font-size:15px;font-family:inherit;cursor:pointer}#fbQt .k{background:linear-gradient(#4FC36A,#2F8A36);color:#fff;box-shadow:0 4px 0 #1B5E22}#fbQt .c{background:#fff;color:#8a6a50;box-shadow:0 2px 0 #ead3a8;font-size:13px}';
+ document.head.appendChild(cs);
+ /* ---- ① まずはこれ1つ ---- */
+ var SEQ=['p3','p1','pmon','p2'];
+ function openItem(id){try{if(typeof window.showScr==='function')window.showScr('poi')}catch(e){}
+  setTimeout(function(){var b=document.querySelector('#fhPoi [data-fhgo="'+id+'"]');if(b){b.click();return}var pk=document.getElementById('pk3');if(!pk)return;var t=document.createElement('button');t.type='button';t.setAttribute('data-open',id);t.style.display='none';pk.appendChild(t);t.click();t.remove();
+   var c=document.getElementById('pk3-'+id);if(c)c.scrollIntoView({behavior:'smooth',block:'start'})},450)}
+ function card(html,btns){var c=document.getElementById('f1c');if(c)c.remove();c=document.createElement('div');c.id='f1c';c.innerHTML='<button type="button" class="x" aria-label="閉じる">×</button>'+html+'<div class="bt">'+btns.map(function(b,i){return '<button type="button" data-i="'+i+'"'+(b.s?' class="s"':'')+'>'+E(b.t)+'</button>'}).join('')+'</div>';document.body.appendChild(c);
+  c.addEventListener('click',function(e){if(e.target.closest('.x')){c.classList.remove('on');setTimeout(function(){c.remove()},300);return}var b=e.target.closest('[data-i]');if(!b)return;c.classList.remove('on');setTimeout(function(){c.remove()},300);try{navigator.vibrate&&navigator.vibrate(12)}catch(x){}btns[+b.getAttribute('data-i')].f()});
+  setTimeout(function(){c.classList.add('on')},30)}
+ function first(){var F=J('fb_first',{});var today=LDs();if(F.day===today)return;
+  if(document.getElementById('tkOv')&&document.getElementById('tkOv').classList.contains('on'))return setTimeout(first,1500);
+  var sh0=document.getElementById('scr-home');if(!(document.body.classList.contains('fh-home')||(sh0&&sh0.classList.contains('on')))){if((first.n=(first.n||0)+1)<20)setTimeout(first,3000);return}
+  var fs=g('fb_first_seen');if(!fs){fs=String(Date.now());s('fb_first_seen',fs)}var j0=JOIN?Date.parse(JOIN):+fs;if(!j0||isNaN(j0))j0=+fs;
+  if(Date.now()-j0>3*864e5||F.done)return;var S=sums();if(S.got>0){F.done=1;s('fb_first',JSON.stringify(F));return}
+  F.day=today;var save=function(){s('fb_first',JSON.stringify(F))};
+  var next=function(){var sk=F.skip||[];for(var i=0;i<SEQ.length;i++){var x=byId(SEQ[i]);if(x&&sk.indexOf(SEQ[i])<0&&(PL==='all'||x[5]===1)&&st(SEQ[i])<3)return x}return null};
+  if(F.tap){var x0=byId(F.tap);save();card('<small>きのう始めた1つ</small><b>'+E(x0?x0[1]:'')+'</b><p>受け取れましたか？</p>',[
+    {t:'受け取れた！',f:function(){F.done=1;F.tap=null;save();var x=next();card('<small>おめでとう！</small><b>はじめてのお金、受け取れました</b><p>ポイ活の画面で「受け取った」を押しておくと、合計に入ります。</p>',[{t:'ポイ活を見る',f:function(){try{window.showScr('poi')}catch(e){}}}])}},
+    {t:'まだ',s:1,f:function(){card('<small>だいじょうぶ</small><b>分からないところは館長に聞けます</b><p>申し込みのあと、どこで止まっているかを送ってもらえれば答えます。</p>',[{t:'館長に聞く',f:function(){window.open(LN,'_blank')}},{t:'あとで',s:1,f:function(){}}])}}]);return}
+  var x=next();if(!x)return;save();
+  card('<small>まずはこれ1つ</small><b>'+E(x[1])+'</b><div class="am">'+E(x[2])+'</div><p>ほかは後回しでOK。これだけやってみる。</p>',[
+   {t:'やってみる',f:function(){F.tap=x[0];save();openItem(x[0])}},
+   {t:'べつのがいい',s:1,f:function(){F.skip=(F.skip||[]).concat([x[0]]);F.day='';save();first()}}])}
+ /* ---- ② プランの確認・解約 ---- */
+ var sh=document.createElement('div');sh.id='fbQt';sh.innerHTML='<div class="p"><h4>プランの確認・解約</h4><div class="n"><div><small>これまでに受け取った額</small><b id="fbQg">…</b></div><div><small>まだ受け取れる額</small><b id="fbQl">…</b></div></div><p id="fbQm"></p><button type="button" class="k" data-q="stay">このまま続ける</button><button type="button" class="c" data-q="go">解約の手続きへ進む</button></div>';document.body.appendChild(sh);
+ sh.addEventListener('click',function(e){if(e.target===sh){sh.classList.remove('on');return}var b=e.target.closest('[data-q]');if(!b)return;var q=b.getAttribute('data-q');if(q==='stay'){sh.classList.remove('on');return}
+  var ms=window.$memberstackDom;if(ms&&ms.launchStripeCustomerPortal){ms.launchStripeCustomerPortal({returnUrl:location.href}).catch(function(){window.open(LN,'_blank')})}else window.open(LN,'_blank')});
+ function openQ(){sh.classList.add('on');Promise.all([loadIT(),plan()]).then(function(){var S=sums();document.getElementById('fbQg').textContent='¥'+yen(S.got);document.getElementById('fbQl').textContent='¥'+yen(S.left);
+  document.getElementById('fbQm').textContent=(S.left>0?'あなたのプランで、まだ ¥'+yen(S.left)+' 分の案件が残っています。':'')+'解約すると、次回の更新日からの請求は止まります。'})}
+ window.fbPlanCheck=openQ;
+ function putMenu(){var m=document.getElementById('scr-menu');if(!m||document.getElementById('fbQbtn'))return;var out=m.querySelector('.mn-item.out');var b=document.createElement('button');b.type='button';b.className='mn-item';b.id='fbQbtn';b.innerHTML='<span class="em">📄</span>プランの確認・解約<span class="go">›</span>';b.addEventListener('click',openQ);if(out)out.parentNode.insertBefore(b,out);else m.appendChild(b)}
+ var n=0;(function w(){putMenu();if(document.getElementById('fbQbtn')||++n>40)return;setTimeout(w,500)})();
+ Promise.all([loadIT(),plan()]).then(function(){setTimeout(first,2500)});
+}catch(e){}})();
 })();
