@@ -9940,6 +9940,22 @@ try{(function(){
  const _pl=dfPlay;dfPlay=function(pi,cards){const fx=_pl.apply(this,arguments);try{if(fx&&!fx.cut){for(const [k,r,n,,nm] of CUTS){if(DR(k)&&cards.length==n&&cards.every(c=>!c.j&&c.r==r)){fx.cut=true;fx.cx=nm;try{if(typeof tbCut=="function"&&document.querySelector(".tb"))tbCut(nm,"場が流れた","ct")}catch(e){}break}}}}catch(e){}return fx};
  const _rs=dfResolve;dfResolve=function(pi,fx){if(fx&&fx.cx&&dfActive().length>1){DF.log.push(fx.cx+"！場が流れた");dfClear(pi);dfNext();return}return _rs.apply(this,arguments)};
 })()}catch(e){}
+/* ===== 大富豪：ローカルルール追加3（階段）。同じマークで数字が3枚以上続くと出せる ===== */
+try{(function(){
+ const K="kd";if(!DFR.some(x=>x[0]==K))DFR.push([K,"階段（同じマークで3枚以上続く数字を、いっしょに出せる）"]);
+ DFSN[K]="階段";DFEZ[K]=["同じマークで、数字が3枚以上続いていれば、いっしょに出せる（例：♥4・♥5・♥6）","階段には、同じ枚数で、もっと強い階段しか出せない。一番上の数字でくらべる"];
+ DFEX[K]=[`${rvMc("4","#d22","ok")}${rvMc("5","#d22","ok")}${rvMc("6","#d22","ok")}<em>🪜</em>`];
+ const all=DFM.find(m=>m[0]=="all");if(all){if(!all[3].includes(K))all[3].push(K);all[2]=`${all[3].length}種類ぜんぶ。荒れる`}
+ const isRun=cs=>{if(!cs||cs.length<3||cs.some(c=>c.j)||cs.some(c=>c.s!=cs[0].s))return false;const rs=cs.map(c=>c.r).sort((a,b)=>a-b);return rs.every((v,i)=>!i||v==rs[i-1]+1)};
+ const top=cs=>cs.reduce((a,c)=>dfStr(c.r)>dfStr(a.r)?c:a,cs[0]);
+ window.dfIsRun=isRun;
+ const _b=dfBeats;dfBeats=function(cards){try{const f=DF.field;if(DR(K)&&isRun(cards)){if(!f)return true;if(!f.kd||f.n!=cards.length)return false;if(DF.bind&&suitKey(cards)!=DF.bind)return false;return dfStr(top(cards).r)>dfStr(f.r)}if(f&&f.kd)return false}catch(e){}return _b.apply(this,arguments)};
+ const _o=dfOptions;dfOptions=function(h){const o=_o.apply(this,arguments);try{if(!DR(K))return o;const by={};h.forEach(c=>{if(!c.j)(by[c.s]=by[c.s]||[]).push(c)});
+  Object.values(by).forEach(g=>{g.sort((a,b)=>a.r-b.r);for(let i=0;i<g.length;i++){const run=[g[i]];for(let j=i+1;j<g.length&&g[j].r==run[run.length-1].r+1;j++){run.push(g[j]);if(run.length>=3&&run.length<=6){const cs=run.slice().sort((a,b)=>dfStr(b.r)-dfStr(a.r));if(dfBeats(cs))o.push(cs)}}}});
+  }catch(e){}return o};
+ const _pl=dfPlay;dfPlay=function(pi,cards){let run=false;try{run=DR(K)&&isRun(cards);if(run)cards=cards.slice().sort((a,b)=>dfStr(b.r)-dfStr(a.r))}catch(e){}
+  const fx=_pl.call(this,pi,cards);try{if(run&&DF.field){DF.field.kd=true;fx.skip=0;fx.give=0;fx.dis=0;fx.bomb=0;DF.log.push("階段！");try{if(typeof tbCut=="function"&&document.querySelector(".tb"))tbCut("階段",cards.length+"枚つづき","ct")}catch(e){}}}catch(e){}return fx};
+})()}catch(e){}
 
 
 /* ゲスト招待：会員が作った部屋に、リンクから名前だけで参加できる */
