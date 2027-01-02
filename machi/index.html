@@ -10024,6 +10024,19 @@ try{(function(){
     let best=0;try{best=+localStorage.getItem("machi_ot_best")||0}catch(e){}if(k>best){try{localStorage.setItem("machi_ot_best",String(k))}catch(e){}if(best>0)wrap.innerHTML+=`<div class="bgbest">自己ベスト更新！ ${k}枚（前は${best}枚）</div>`}}
    if(wrap.innerHTML)t.after(wrap)}catch(e){}},900);return r};
 })()}catch(e){}
+/* ===== ブラックジャック：21・ブラックジャックで画面がゆれる／負けたとき「ディーラーとあと◯点差」／連勝の表示 ===== */
+try{(function(){
+ const st=document.createElement("style");st.textContent=`@keyframes bjQuake{0%,100%{transform:translate(0,0)}15%{transform:translate(-7px,3px)}30%{transform:translate(6px,-3px)}48%{transform:translate(-4px,-2px)}66%{transform:translate(3px,2px)}84%{transform:translate(-1px,0)}}#sheetin.bjq{animation:bjQuake .45s ease-out}
+.bjmiss{font-weight:900;font-size:16px;color:#c2410c;margin:6px 0;text-align:center;animation:tbMiss .6s cubic-bezier(.3,1.6,.5,1) both}.bjstk{display:inline-block;background:linear-gradient(90deg,#ffcf4a,#ff8a3d);color:#3a1a00;font-weight:900;font-size:14px;padding:4px 12px;border-radius:99px;margin:4px 0;animation:tbMiss .6s cubic-bezier(.3,1.6,.5,1) both}@keyframes tbMiss{0%{transform:scale(.4);opacity:0}100%{transform:scale(1);opacity:1}}`;document.head.appendChild(st);
+ let stk=0;
+ const _e=bjEnd;bjEnd=function(r,t){let m=0,d=0,two=false,bj=false;try{two=!!(BJ&&BJ.two);m=bjV(BJ.me);d=bjV(BJ.dl);bj=m==21&&BJ.me.length==2}catch(e){}const res=_e.apply(this,arguments);
+  try{if(two)return res;if(r>0)stk++;else if(r<0)stk=0;
+   let kk=0;const iv=setInterval(()=>{try{if(++kk>40){clearInterval(iv);return}const p=document.querySelector("#sheetin .pkres");if(!p)return;clearInterval(iv);if(p.querySelector(".bjmiss,.bjstk"))return;const wrap=document.createElement("div");
+    if(r<0&&m<=21&&d<=21&&d-m<=2)wrap.innerHTML+=`<div class="bjmiss">ディーラーとあと${d-m}点差だった！</div>`;
+    if(r>0&&stk>=2)wrap.innerHTML+=`<div class="bjstk">${stk}連勝中！</div>`;
+    if(wrap.innerHTML)p.appendChild(wrap);
+    if(r>0&&m==21){const s=document.getElementById("sheetin");if(s){s.classList.remove("bjq");void s.offsetWidth;s.classList.add("bjq");setTimeout(()=>s.classList.remove("bjq"),500)}try{navigator.vibrate&&navigator.vibrate(bj?[40,40,90]:60)}catch(e){}try{beep(880,.08,"triangle",.05);setTimeout(()=>beep(1320,.12,"triangle",.05),90)}catch(e){}}}catch(e){}},80)}catch(e){}return res};
+})()}catch(e){}
 
 
 /* ゲスト招待：会員が作った部屋に、リンクから名前だけで参加できる */
